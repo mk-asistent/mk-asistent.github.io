@@ -6012,11 +6012,11 @@ function vychoziVikendTestu() {
         }, D);
         jistota(r.vpravo <= r.sirka && r.prekryv <= 0 && r.seznamVyska <= 330 && r.posouva, 'výběr se vejde, seznam se posouvá uvnitř: ' + JSON.stringify(r));
         await page.screenshot({ path: path.join(VYSTUP, (telefon ? 'telefon' : 'pc') + '_ig_vyber_lidi.png') });
-        // správa skupin: čip „Jméno · @účet“, bez jména jen @účet; klepnutí → upravit jméno (igJmenaUlozit)
+        // správa skupin: dlaždice „Jméno @účet“ (celé, nezkrácené), bez jména jen @účet; klepnutí → upravit jméno (igJmenaUlozit)
         await page.click(D + '.ig-cipy__sprava');
         const S = '[data-panel="ig-skupiny"] ';
         await page.waitForSelector(S + '[data-ig-sk="sk_test000001"] [data-ig-sk-jmeno="hrac_ukazka3"]');
-        jistota(/Šimon Vymyšlený · @hrac_ukazka1/.test(await page.textContent(S + '[data-ig-sk="sk_test000001"] [data-ig-sk-jmeno="hrac_ukazka1"]')), 'čip Jméno · @účet');
+        jistota(/Šimon Vymyšlený @hrac_ukazka1/.test(await page.textContent(S + '[data-ig-sk="sk_test000001"] [data-ig-sk-jmeno="hrac_ukazka1"]')), 'dlaždice Jméno @účet');
         jistota((await page.textContent(S + '[data-ig-sk="sk_test000001"] [data-ig-sk-jmeno="hrac_ukazka3"]')).trim() === '@hrac_ukazka3', 'čip bez jména');
         await page.click(S + '[data-ig-sk="sk_test000001"] [data-ig-sk-jmeno="hrac_ukazka3"]');
         await page.waitForSelector('.okno__pole .field');
@@ -6025,7 +6025,7 @@ function vychoziVikendTestu() {
         await page.waitForSelector('.okno-pozadi', { state: 'detached' });
         await cekej(() => jmenaTest.hrac_ukazka3 === 'Kryštof Doplněný', 4000, 'přejmenováno v motoru: ' + JSON.stringify(jmenaTest));
         jistota(skupinyVolani.some((d) => d.jmena && d.jmena.hrac_ukazka3 === 'Kryštof Doplněný' && !d.id), 'přejmenování akcí igJmenaUlozit');
-        await page.waitForFunction((sel) => /Kryštof Doplněný · @hrac_ukazka3/.test(document.querySelector(sel).textContent), S + '[data-ig-sk="sk_test000001"] [data-ig-sk-jmeno="hrac_ukazka3"]');
+        await page.waitForFunction((sel) => /Kryštof Doplněný @hrac_ukazka3/.test(document.querySelector(sel).textContent), S + '[data-ig-sk="sk_test000001"] [data-ig-sk-jmeno="hrac_ukazka3"]');
         // člen se jménem ve správě: @účet + jméno + Enter
         await page.fill(S + '[data-ig-sk-pridat="sk_test000002"]', '@trener_novy');
         await page.fill(S + '[data-ig-sk-pridat-jmeno="sk_test000002"]', 'Trenér Nový');
@@ -6072,10 +6072,17 @@ function vychoziVikendTestu() {
         const r = await page.evaluate((sel) => {
           const p = document.querySelector('[data-panel="ig-skupiny"]').getBoundingClientRect();
           const sloupcu = new Set(Array.from(document.querySelectorAll(sel + '.ig-sk')).map((x) => Math.round(x.getBoundingClientRect().left))).size;
-          return { sirka: Math.round(p.width), sloupcu, pretok: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+          // 22. 11. „ať tam vidím to celé, jméno i ig … ty 3 týmy přes celou šířku“: karty řady končí u pravého okraje, text dlaždice není oříznutý
+          const seznam = document.querySelector(sel + '.ig-sprava__seznam').getBoundingClientRect();
+          const karty = Array.from(document.querySelectorAll(sel + '.ig-sk')).map((x) => x.getBoundingClientRect());
+          const volno = Math.round(seznam.right - Math.max.apply(null, karty.filter((k) => Math.abs(k.top - karty[0].top) < 2).map((k) => k.right)));
+          const orez = Array.from(document.querySelectorAll(sel + '.ig-sk__clen .ig-sk__jmeno, ' + sel + '.ig-sk__clen .ig-sk__jmeno *'))
+            .filter((x) => x.scrollWidth > x.clientWidth + 1 || getComputedStyle(x).textOverflow === 'ellipsis').length;
+          return { sirka: Math.round(p.width), sloupcu, volno, orez, pretok: document.documentElement.scrollWidth - document.documentElement.clientWidth };
         }, S);
         if (telefon) jistota(r.sirka === 390 && r.sloupcu === 1 && r.pretok <= 0, 'telefon – správa: ' + JSON.stringify(r));
         else jistota(r.sirka >= Math.min(1500, v.sirka * 0.96) - 2 && r.sloupcu >= 3 && r.pretok <= 0, 'PC – široké okno: ' + JSON.stringify(r));
+        jistota(r.volno <= 2 && r.orez === 0, 'skupiny přes celou šířku a celé jméno i účet v dlaždici: ' + JSON.stringify(r));
         if (v.sirka === 1920) await page.screenshot({ path: path.join(VYSTUP, 'pc_ig_skupiny_siroke.png') });
         // Přidat z adresáře v kartě Áčko: hledání bez diakritiky, víc lidí po sobě bez zavření
         await page.click(S + '[data-ig-sk-zadr="sk_test000004"]');

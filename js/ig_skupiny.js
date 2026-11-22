@@ -11,7 +11,7 @@
 // Jména u účtů (Michal 22. 11.: „chci mít tyhle jména … abych je mohl vybrat a jednoduše doplnit“) – motor je drží
 // ve stejném souboru (skupiny.json → jmena { ucet: 'Jméno' }) a posílá je vedle skupin (pole jmena); zápis igJmenaUlozit
 // { jmena: { ucet: 'Jméno' | null } } a igSkupinaUlozit s jmena (člen i jméno naráz).
-// - Čip člena ve správě „Jméno · @účet“ (bez jména jen @účet), klepnutí = přejmenovat; přidání člena může mít jméno.
+// - Dlaždice člena ve správě „Jméno @účet“ – celé, nic se nezkracuje (bez jména jen @účet), klepnutí = přejmenovat; přidání člena může mít jméno.
 // - Vybrat lidi (u čipů pod polem): výběr přímo pod polem – hledání bez diakritiky, filtr skupin, klepnutí přidá / ubere
 //   jednoho člověka (stejná cesta jako čip skupiny: hodnota pole + input), limit 20; „+ Přidat člověka“ (účet, jméno,
 //   skupiny) ho uloží do motoru a hned vybere. Stav výběru drží modul (otevřeno, hledání, rozepsaný člověk), takže
@@ -489,9 +489,10 @@ function clenoveHtml(s) {
   return s.ucty.length
     ? '<ul class="ig-sk__clenove">' + s.ucty.map((u) => {
       const j = jmenoUctu(u);
-      // čip „Jméno · @účet“ (bez jména jen @účet) – klepnutí = upravit jméno
+      // dlaždice „Jméno @účet“ (bez jména jen @účet) – celé jméno i celý účet, nic se nezkracuje (22. 11.: „ať tam vidím
+      // to celé, jméno i ig“): na PC účet pod jménem, na telefonu na jednom řádku, když se vejde; klepnutí = upravit jméno
       return '<li class="ig-sk__clen"><button type="button" class="ig-sk__jmeno" data-ig-sk-jmeno="' + esc(u) + '" title="Upravit jméno">' +
-          (j ? esc(j) + ' <small>· @' + esc(u) + '</small>' : '@' + esc(u)) + '</button>' +
+          (j ? '<b>' + esc(j) + '</b> <small>@' + esc(u) + '</small>' : '<b>@' + esc(u) + '</b>') + '</button>' +
         '<button type="button" class="ig-sk__odebrat" data-ig-sk-odebrat="' + esc(u) + '" aria-label="Odebrat ' + esc(j || '@' + u) + '">' + IKONY.zavrit + '</button></li>';
     }).join('') + '</ul>'
     : '<p class="ig-sk__prazdne">Zatím nikdo – napiš @účet (a jméno) a Enter.</p>';

@@ -304,7 +304,7 @@ uspořádáno … primárně jen to, co čeká na Instagram … vše překliknou
   Data `REELY/skupiny.json` (píše jen motor – akce `igSkupiny`, `igSkupinaUlozit`, `igSkupinaSmazat`; skupiny jdou
   i s daty `reely` a `plakaty`), jména jen na Disku a v zařízení;
 - **jména u účtů a výběr jednotlivců** (Michal 22. 11.: „abych je mohl vybrat a jednoduše doplnit“): ve `skupiny.json` i `jmena`
-  { účet: Jméno } (akce `igJmenaUlozit`, `igSkupinaUlozit` s `jmena`). Čip člena ve správě „Jméno · @účet“, klepnutí = upravit
+  { účet: Jméno } (akce `igJmenaUlozit`, `igSkupinaUlozit` s `jmena`). Dlaždice člena ve správě „Jméno @účet“ (celé jméno i účet, skupiny přes celou šířku okna), klepnutí = upravit
   jméno; člen jde přidat i se jménem. Pod polem účtů **Vybrat lidi**: hledání jménem i @účtem bez diakritiky, filtr skupin,
   klepnutí přidá / ubere jednoho člověka, limit 20; **+ Přidat člověka** (účet, jméno, skupiny) ho uloží a hned vybere;
 - **adresář lidí** (22. 11.: „dej mi tam možnost přidávat z těch, co mám již obsaženo – abych měl seznam celkový“): okno Skupiny je na PC
