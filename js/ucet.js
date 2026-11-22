@@ -47,7 +47,7 @@ const KOPIE_ZAPISU = {
   // reely 15. 10.: úprava popisku, návrhy od Clauda, příběh z fotky (seznam a plán příběhů jsou v kopii reelů)
   reelPopisekUlozit: ['reely'], reelPopisekNavrhy: ['reely'], pribehNaplanovat: ['reely'], pribehZrusit: ['reely'],
   // skupiny lidí k označení (16. 10.) jsou v kopiích reelů i plakátů
-  igSkupinaUlozit: ['reely', 'plakaty'], igSkupinaSmazat: ['reely', 'plakaty'], igJmenaUlozit: ['reely', 'plakaty'],
+  igSkupinaUlozit: ['reely', 'plakaty'], igSkupinaSmazat: ['reely', 'plakaty'], igJmenaUlozit: ['reely', 'plakaty'], igBezUctuUlozit: ['reely', 'plakaty'], igClovekSmazat: ['reely', 'plakaty'], igClovekObnovit: ['reely', 'plakaty'],
   // krok zveřejnění na Instagram: aplikace ho posílá každých ~15 s – kopie zneplatní až změna stavu (js/ig.js zmenaOblasti)
   igKrok: [],
   // Knihovna: kopii na serveru nemá (čte se z motoru na své stránce) – zápis zneplatní jen značky změn, server je hned obnoví

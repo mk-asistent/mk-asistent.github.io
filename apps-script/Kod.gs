@@ -44,7 +44,7 @@
  * Postup nasazení: README.md v kořeni repozitáře.
  */
 
-const VERZE = '2026-11-22.2';
+const VERZE = '2026-11-22.3';
 const NAZEV_SLOZKY = 'CLAUDE_SCHRANKA';
 const CASOVE_PASMO = 'Europe/Prague';
 const DNI_POSTY = 30;  // Doručená pošta za 30 dní (oznámení starší 14 dní aplikace schová)
@@ -265,9 +265,13 @@ const AKCE = {
   igStav: function () { return igPrehled_(); },
   igKrok: function (d) { return igKrok_(d); },
   // Michal 16. 10.: „skupiny … k označení … a mít tam pak možnost přidávat si do těch skupin lidi“ – REELY/skupiny.json
-  igSkupiny: function (d) { return { skupiny: skupinyIg_(!!d.znovu), jmena: jmenaIg_() }; },
+  igSkupiny: function (d) { return { skupiny: skupinyIg_(!!d.znovu), jmena: jmenaIg_(), bezUctu: bezUctuIg_() }; },
   igSkupinaUlozit: function (d) { return igSkupinaUlozit_(d); },
   igJmenaUlozit: function (d) { return igJmenaUlozit_(d); },
+  // adresář lidí (22. 11.): lidé bez účtu (návrhy skupin), smazání člověka úplně a Vrátit
+  igBezUctuUlozit: function (d) { return igBezUctuUlozit_(d); },
+  igClovekSmazat: function (d) { return igClovekSmazat_(d); },
+  igClovekObnovit: function (d) { return igClovekObnovit_(d); },
   igSkupinaSmazat: function (d) { return igSkupinaSmazat_(d); },
   vaha: function (d) { return vaha_(d); },
   doplnky: function (d) { return doplnky_(d); },
@@ -3008,6 +3012,7 @@ function reely_(znovu) {
   data.planPribehu = nactiPlan_('PRIBEHY_PLAN');
   data.skupiny = skupinyIg_(znovu); // skupiny účtů k označení – aplikace na ně nemusí zvlášť
   data.jmena = jmenaIg_();          // jména u účtů (adresář lidí) – ze stejné mezipaměti
+  data.bezUctu = bezUctuIg_();      // lidé bez účtu (jméno + navržené skupiny)
   return data;
 }
 
@@ -3276,6 +3281,7 @@ function igOznacit_(x) {
 const REELY_SKUPINY = 'skupiny.json';
 const IG_MAX_SKUPIN = 30;
 const IG_MAX_VE_SKUPINE = 50; // 30 × 50 jmen po 30 znacích ≈ 50 kB – kopie reelů na serveru (limit 1 MB) to unese
+const IG_MAX_BEZ_UCTU = 200;  // lidé bez účtu { id, jmeno, skupiny } (22. 11.)
 const IG_MAX_JMEN = 400;      // jména u účtů { ucet: 'Jméno' } (22. 11.) – 400 × ~75 B ≈ 30 kB navíc
 
 /** Čisté funkce skupin (testuje motor.test.js). */
@@ -3384,25 +3390,127 @@ const SKUPINY_ = (function () {
     if (Object.keys(ven).length > IG_MAX_JMEN) throw new Error('Jmen může být nejvýš ' + IG_MAX_JMEN + '.');
     return ven;
   }
-  return { ID: ID, BARVY: BARVY, ucty: ucty, vycisti: vycisti, uloz: uloz, smaz: smaz, jmena: jmena, ulozJmena: ulozJmena };
+  // ---- lidé bez účtu (22. 11.: „jména, které nemám obsaženy z těch hráčů, co nastoupili … min. 2× na podzim“) – jméno a navržené
+  // skupiny, dokud Michal nezná jejich Instagram; prirad = účet do navržených skupin + jméno do jmena, záznam pryč.
+  const ID_BU = /^bu_[0-9a-z]{4,24}$/;
+  const klicJmena = function (j) { return nazev(j).toLowerCase(); };
+  /** bezUctu ze souboru: [{ id, jmeno, skupiny: [id existujících skupin] }] – neplatné, opakovaná id i jména pryč, nejvýš 200. */
+  function bezUctu(data, skupiny) {
+    const pole = data && Array.isArray(data.bezUctu) ? data.bezUctu : [];
+    const zname = {};
+    (skupiny || []).forEach(function (s) { zname[s.id] = true; });
+    const ven = [], ids = {}, jm = {};
+    pole.forEach(function (b) {
+      if (!b || ven.length >= IG_MAX_BEZ_UCTU) return;
+      const id = txt(b.id), j = nazev(b.jmeno).slice(0, MAX_NAZEV);
+      if (!ID_BU.test(id) || !j || ids[id] || jm[klicJmena(j)]) return;
+      ids[id] = true; jm[klicJmena(j)] = true;
+      ven.push({ id: id, jmeno: j, skupiny: (Array.isArray(b.skupiny) ? b.skupiny : []).map(txt)
+        .filter(function (x, i, a) { return zname[x] && a.indexOf(x) === i; }) });
+    });
+    return ven;
+  }
+  /**
+   * Úprava lidí bez účtu: st = { skupiny, jmena, bezUctu }, d = { pridat?: [{ jmeno, skupiny? }], smazat?: [id], prirad?: { id, ucet } },
+   * noveId(i) = id nového záznamu. Vrací { skupiny, jmena, bezUctu, preskoceno: [jména už známá], prirazeno?: účet }.
+   */
+  function upravBezUctu(st, d, noveId) {
+    d = d || {};
+    let skupiny = st.skupiny.map(function (s) { return Object.assign({}, s, { ucty: s.ucty.slice() }); });
+    const jm = Object.assign({}, st.jmena);
+    let bu = st.bezUctu.map(function (b) { return Object.assign({}, b, { skupiny: b.skupiny.slice() }); });
+    const preskoceno = [];
+    let prirazeno = '';
+    if (d.pridat == null && d.smazat == null && d.prirad == null) throw new Error('Není co uložit.');
+    if (d.smazat != null) {
+      if (!Array.isArray(d.smazat)) throw new Error('Smazat jde jen seznam.');
+      bu = bu.filter(function (b) { return d.smazat.indexOf(b.id) < 0; });
+    }
+    if (d.pridat != null) {
+      if (!Array.isArray(d.pridat)) throw new Error('Přidat jde jen seznam.');
+      const znameJm = {};
+      bu.forEach(function (b) { znameJm[klicJmena(b.jmeno)] = true; });
+      Object.keys(jm).forEach(function (u) { znameJm[klicJmena(jm[u])] = true; });
+      const zname = {};
+      skupiny.forEach(function (s) { zname[s.id] = true; });
+      d.pridat.forEach(function (x, i) {
+        const j = nazev(x && x.jmeno);
+        if (!j) throw new Error('Napiš jméno.');
+        if (j.length > MAX_NAZEV) throw new Error('Jméno je nejvýš ' + MAX_NAZEV + ' znaků.');
+        if (znameJm[klicJmena(j)]) { preskoceno.push(j); return; } // stejné jméno dvakrát ne (ani u člověka s účtem)
+        znameJm[klicJmena(j)] = true;
+        bu.push({ id: noveId(i), jmeno: j, skupiny: (Array.isArray(x.skupiny) ? x.skupiny : []).map(txt)
+          .filter(function (s, k, a) { return zname[s] && a.indexOf(s) === k; }) });
+      });
+      if (bu.length > IG_MAX_BEZ_UCTU) throw new Error('Lidí bez účtu může být nejvýš ' + IG_MAX_BEZ_UCTU + '.');
+    }
+    if (d.prirad != null) {
+      const p = d.prirad || {};
+      const b = bu.filter(function (x) { return x.id === txt(p.id); })[0];
+      if (!b) throw new Error('Člověk bez účtu už v seznamu není – obnov okno.');
+      const u = txt(p.ucet).trim().replace(/^@/, '');
+      if (!IG_UCET_JMENO.test(u)) throw new Error('Neplatné jméno účtu na Instagramu: ' + u + ' – jen písmena bez diakritiky, číslice, tečka a podtržítko.');
+      prirazeno = u.toLowerCase();
+      skupiny = skupiny.map(function (s) {
+        if (b.skupiny.indexOf(s.id) < 0 || s.ucty.indexOf(prirazeno) >= 0) return s;
+        if (s.ucty.length >= IG_MAX_VE_SKUPINE) throw new Error('Ve skupině „' + s.nazev + '“ je už ' + IG_MAX_VE_SKUPINE + ' účtů.');
+        return Object.assign({}, s, { ucty: s.ucty.concat(prirazeno) });
+      });
+      jm[prirazeno] = b.jmeno;
+      if (Object.keys(jm).length > IG_MAX_JMEN) throw new Error('Jmen může být nejvýš ' + IG_MAX_JMEN + '.');
+      bu = bu.filter(function (x) { return x !== b; });
+    }
+    const r = { skupiny: skupiny, jmena: jm, bezUctu: bu, preskoceno: preskoceno };
+    if (prirazeno) r.prirazeno = prirazeno;
+    return r;
+  }
+  /** Smazat člověka úplně: účet ze všech skupin i jméno → { skupiny, jmena, smazany: { ucet, jmeno, skupiny: [id] } } (pro Vrátit). */
+  function smazCloveka(st, ucet) {
+    const u = txt(ucet).trim().replace(/^@/, '').toLowerCase();
+    if (!IG_UCET_JMENO.test(u)) throw new Error('Neplatné jméno účtu na Instagramu: ' + u);
+    const ve = st.skupiny.filter(function (s) { return s.ucty.indexOf(u) >= 0; }).map(function (s) { return s.id; });
+    const jm = Object.assign({}, st.jmena);
+    const jmeno = jm.hasOwnProperty(u) ? jm[u] : '';
+    delete jm[u];
+    return { skupiny: st.skupiny.map(function (s) { return ve.indexOf(s.id) >= 0 ? Object.assign({}, s, { ucty: s.ucty.filter(function (x) { return x !== u; }) }) : s; }),
+      jmena: jm, smazany: { ucet: u, jmeno: jmeno, skupiny: ve } };
+  }
+  /** Vrátit smazaného: { ucet, jmeno?, skupiny: [id] } – do existujících skupin (na konec), jméno zpět. */
+  function obnovCloveka(st, c) {
+    c = c || {};
+    const u = txt(c.ucet).trim().replace(/^@/, '').toLowerCase();
+    if (!IG_UCET_JMENO.test(u)) throw new Error('Neplatné jméno účtu na Instagramu: ' + u);
+    const ids = Array.isArray(c.skupiny) ? c.skupiny.map(txt) : [];
+    const skupiny = st.skupiny.map(function (s) {
+      if (ids.indexOf(s.id) < 0 || s.ucty.indexOf(u) >= 0) return s;
+      if (s.ucty.length >= IG_MAX_VE_SKUPINE) throw new Error('Ve skupině „' + s.nazev + '“ je už ' + IG_MAX_VE_SKUPINE + ' účtů.');
+      return Object.assign({}, s, { ucty: s.ucty.concat(u) });
+    });
+    const jm = c.jmeno ? ulozJmena(st.jmena, { [u]: c.jmeno }) : st.jmena;
+    return { skupiny: skupiny, jmena: jm };
+  }
+  return { ID: ID, BARVY: BARVY, ucty: ucty, vycisti: vycisti, uloz: uloz, smaz: smaz, jmena: jmena, ulozJmena: ulozJmena,
+    bezUctu: bezUctu, upravBezUctu: upravBezUctu, smazCloveka: smazCloveka, obnovCloveka: obnovCloveka };
 })();
 
 /** Skupiny a jména z REELY/skupiny.json (mezipaměť 10 min, zápis ji smaže); bez souboru { skupiny: [], jmena: {} }. */
 function skupinyIgVse_(znovu) {
   const KLIC = 'reely:skupiny';
   const c = znovu ? null : nactiZCache_(KLIC);
-  if (c && Array.isArray(c.skupiny) && c.jmena) return c; // starší mezipaměť bez jmen se načte znovu
+  if (c && Array.isArray(c.skupiny) && c.jmena && Array.isArray(c.bezUctu)) return c; // starší mezipaměť bez jmen / bezUctu se načte znovu
   const it = koren_().getFoldersByName('REELY');
   const data = it.hasNext() ? nactiJson_(it.next(), REELY_SKUPINY).data : null;
-  const vse = { skupiny: SKUPINY_.vycisti(data), jmena: SKUPINY_.jmena(data) };
+  const skupiny = SKUPINY_.vycisti(data);
+  const vse = { skupiny: skupiny, jmena: SKUPINY_.jmena(data), bezUctu: SKUPINY_.bezUctu(data, skupiny) };
   ulozDoCache_(KLIC, vse, 600);
   return vse;
 }
 function skupinyIg_(znovu) { return skupinyIgVse_(znovu).skupiny; }
 function jmenaIg_() { return skupinyIgVse_(false).jmena; }
+function bezUctuIg_() { return skupinyIgVse_(false).bezUctu; }
 
-/** Úprava REELY/skupiny.json pod zámkem (jediný zapisovatel je motor): fn(skupiny, jmena) → { skupiny, jmena?, … };
- *  vrací výsledek vždy s jmena (beze změny, když je fn nevrátí). */
+/** Úprava REELY/skupiny.json pod zámkem (jediný zapisovatel je motor): fn(skupiny, jmena, bezUctu) → { skupiny, jmena?, bezUctu?, … };
+ *  vrací výsledek vždy s jmena a bezUctu (beze změny, když je fn nevrátí; návrhy smazaných skupin se vyřadí). */
 function upravSkupinyIg_(fn) {
   const zamek = LockService.getScriptLock();
   zamek.waitLock(20000);
@@ -3411,9 +3519,12 @@ function upravSkupinyIg_(fn) {
     const v = nactiJson_(slozka, REELY_SKUPINY);
     if (v.soubor && v.data === null) throw new Error('REELY/skupiny.json není platný JSON – oprav ho na Disku (motor ho nepřepíše).');
     const jmena = SKUPINY_.jmena(v.data);
-    const vysledek = fn(SKUPINY_.vycisti(v.data), jmena);
+    const sk = SKUPINY_.vycisti(v.data);
+    const bu = SKUPINY_.bezUctu(v.data, sk);
+    const vysledek = fn(sk, jmena, bu);
     if (!vysledek.jmena) vysledek.jmena = jmena;
-    const obsah = JSON.stringify({ skupiny: vysledek.skupiny, jmena: vysledek.jmena });
+    vysledek.bezUctu = SKUPINY_.bezUctu({ bezUctu: vysledek.bezUctu || bu }, vysledek.skupiny);
+    const obsah = JSON.stringify({ skupiny: vysledek.skupiny, jmena: vysledek.jmena, bezUctu: vysledek.bezUctu });
     if (v.soubor) v.soubor.setContent(obsah); else slozka.createFile(REELY_SKUPINY, obsah, MimeType.PLAIN_TEXT);
     smazCache_('reely:skupiny');
     return vysledek;
@@ -3439,6 +3550,24 @@ function igJmenaUlozit_(d) {
   return upravSkupinyIg_(function (skupiny, jmena) {
     return { skupiny: skupiny, jmena: SKUPINY_.ulozJmena(jmena, d && d.jmena) };
   });
+}
+
+/** Akce igBezUctuUlozit { pridat?: [{ jmeno, skupiny? }], smazat?: [id], prirad?: { id, ucet } } → { skupiny, jmena, bezUctu, preskoceno, prirazeno? }. */
+function igBezUctuUlozit_(d) {
+  const zaklad = Utilities.getUuid().replace(/-/g, '').slice(0, 8).toLowerCase();
+  return upravSkupinyIg_(function (skupiny, jmena, bezUctu) {
+    return SKUPINY_.upravBezUctu({ skupiny: skupiny, jmena: jmena, bezUctu: bezUctu }, d, function (i) { return 'bu_' + zaklad + i.toString(36); });
+  });
+}
+
+/** Akce igClovekSmazat { ucet } → { skupiny, jmena, bezUctu, smazany } (ze všech skupin i jméno; smazany pro Vrátit). */
+function igClovekSmazat_(d) {
+  return upravSkupinyIg_(function (skupiny, jmena) { return SKUPINY_.smazCloveka({ skupiny: skupiny, jmena: jmena }, d && d.ucet); });
+}
+
+/** Akce igClovekObnovit { ucet, jmeno?, skupiny: [id] } → { skupiny, jmena, bezUctu } (Vrátit po smazání úplně). */
+function igClovekObnovit_(d) {
+  return upravSkupinyIg_(function (skupiny, jmena) { return SKUPINY_.obnovCloveka({ skupiny: skupiny, jmena: jmena }, d); });
 }
 
 /** Akce igSkupinaSmazat { id } → { skupiny, smazana } (smazana = celá skupina – aplikace ji Vrátit uloží zpět se stejným id). */
@@ -4162,7 +4291,7 @@ function plakaty_() {
   const slozka = slozkaPlakatu_();
   const d = nactiPlakaty_(slozka).data;
   return { nastaveni: d.nastaveni, kola: d.kola, popisky: popiskyPlakatu_(d.popisky, popiskyClauda_(slozka)),
-    plan: nactiPlan_('PLAKATY_PLAN'), obrazky: obrazkyPlakatu_(slozka), ig: igStav_(), skupiny: skupinyIg_(), jmena: jmenaIg_() };
+    plan: nactiPlan_('PLAKATY_PLAN'), obrazky: obrazkyPlakatu_(slozka), ig: igStav_(), skupiny: skupinyIg_(), jmena: jmenaIg_(), bezUctu: bezUctuIg_() };
 }
 
 /** Akce plakatUlozit: { tyden, stav } = ruční úprava kola; { tyden, smazat } = zpět podle rozlosování. */

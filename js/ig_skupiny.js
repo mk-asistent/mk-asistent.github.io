@@ -57,6 +57,13 @@ export function jmena() {
   if (stav.plakaty && Array.isArray(stav.plakaty.skupiny)) return z(stav.plakaty) || {};
   return z(vlastni) || {};
 }
+/** Lidé bez účtu [{ id, jmeno, skupiny: [id] }] (motor od 2026-11-22.3) – v adresáři, ne ve výběru k označení. */
+export function bezUctu() {
+  const z = (x) => (x && Array.isArray(x.bezUctu) ? x.bezUctu : null);
+  if (stav.reely && Array.isArray(stav.reely.skupiny)) return z(stav.reely) || [];
+  if (stav.plakaty && Array.isArray(stav.plakaty.skupiny)) return z(stav.plakaty) || [];
+  return z(vlastni) || [];
+}
 const jmenoUctu = (u) => { const m = jmena(); return Object.prototype.hasOwnProperty.call(m, u) && typeof m[u] === 'string' ? m[u] : ''; };
 /** Bez diakritiky a velikosti písmen (hledání „Jméno nebo @účet“). */
 const bez = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -77,18 +84,19 @@ export function dotahni() {
   if ((stav.reely && Array.isArray(stav.reely.skupiny)) || (stav.plakaty && Array.isArray(stav.plakaty.skupiny))) return;
   nacitam = true;
   pokus = Date.now();
-  volej('igSkupiny').then((v) => { nacteno = true; prijmi(v && v.skupiny, v && v.jmena); }).catch(() => { /* zkusí se při dalším otevření */ })
+  volej('igSkupiny').then((v) => { nacteno = true; prijmi(v && v.skupiny, v && v.jmena, v && v.bezUctu); }).catch(() => { /* zkusí se při dalším otevření */ })
     .then(() => { nacitam = false; });
 }
 
-/** Nové skupiny (a jména, když je motor poslal) do všech míst, kde je aplikace drží (a do zařízení), pak překreslit. */
-function prijmi(skupiny, jm) {
+/** Nové skupiny (a jména a lidi bez účtu, když je motor poslal) do všech míst, kde je aplikace drží (a do zařízení), pak překreslit. */
+function prijmi(skupiny, jm, bu) {
   if (!Array.isArray(skupiny)) return;
   const j = jm && typeof jm === 'object' && !Array.isArray(jm) ? jm : jmena();
+  const b = Array.isArray(bu) ? bu : bezUctu();
   // reely a plakáty si data ukládají pod svými klíči (js/reely.js, js/plakaty.js) – skupiny se uloží s nimi
-  if (stav.reely) { stav.reely.skupiny = skupiny; stav.reely.jmena = j; uloziste.pis('asistent.data.reely', { data: stav.reely, kdy: Date.now() }); }
-  if (stav.plakaty) { stav.plakaty.skupiny = skupiny; stav.plakaty.jmena = j; uloziste.pis('asistent.data.plakaty', { data: stav.plakaty, kdy: Date.now() }); }
-  vlastni = { skupiny, jmena: j, kdy: Date.now() };
+  if (stav.reely) { Object.assign(stav.reely, { skupiny, jmena: j, bezUctu: b }); uloziste.pis('asistent.data.reely', { data: stav.reely, kdy: Date.now() }); }
+  if (stav.plakaty) { Object.assign(stav.plakaty, { skupiny, jmena: j, bezUctu: b }); uloziste.pis('asistent.data.plakaty', { data: stav.plakaty, kdy: Date.now() }); }
+  vlastni = { skupiny, jmena: j, bezUctu: b, kdy: Date.now() };
   uloziste.pis(ULOZISTE, vlastni);
   obnovVse();
   zmeneno();
@@ -367,6 +375,17 @@ function ulozNoveho(el) {
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (!t || !t.matches) return;
+  // adresář ve správě: hledání, nový člověk bez účtu, „Přidat z adresáře“ v kartě skupiny
+  if (t.matches('[data-ig-adr-hledat]')) { adr.hledat = t.value; const el = t.closest('[data-ig-sprava]'); if (el) obnovAdresar(el); return; }
+  if (t.matches('[data-ig-adr-novy-jmeno]')) { if (adr.novy) adr.novy.jmeno = t.value; if (adr.chyba) adresarChyba(''); return; }
+  if (t.matches('[data-ig-sk-zadr-hledat]')) {
+    const id = t.dataset.igSkZadrHledat;
+    (zAdr[id] = zAdr[id] || { otevreno: true, hledat: '' }).hledat = t.value;
+    const s = najdi(id);
+    const sez = t.closest('[data-ig-sk]') && t.closest('[data-ig-sk]').querySelector('[data-ig-sk-zadr-seznam]');
+    if (s && sez) sez.innerHTML = zAdresareSeznamHtml(s);
+    return;
+  }
   const box = t.matches('[data-ig-vyber-hledat], [data-ig-novy-ucet], [data-ig-novy-jmeno]') && boxVyberu(t);
   if (!box) return;
   const v = stavVyberu(box.dataset.igOznaceni);
@@ -429,10 +448,26 @@ document.addEventListener('input', (e) => {
 /** Obsah správy (vložit do okna nebo do Nastavení) – překresluje se sám (obnovVse), Nastavení i okno ho jen vloží. */
 export function spravaHtml() {
   dotahni();
-  return '<div class="ig-sprava" data-ig-sprava>' + spravaVnitrek() + '</div>';
+  return '<div class="ig-sprava" data-ig-sprava data-zalozka="' + zalozkaSpravy + '">' + spravaVnitrek() + '</div>';
+}
+
+// záložky správy (22. 11.: „dej mi tam možnost přidávat z těch, co mám již obsaženo – abych měl seznam celkový“): Skupiny · Lidé
+let zalozkaSpravy = 'skupiny';
+const adr = { hledat: '', filtr: 'vse', novy: null, chyba: '' }; // adresář: hledání, filtr (vse | bezSkupiny | bezUctu), rozepsaný člověk bez účtu
+const zAdr = {};                                                  // id skupiny → { otevreno, hledat } – „Přidat z adresáře“ v kartě
+
+function zalozkyHtml() {
+  const a = adresar();
+  return '<div class="ig-sprava__zalozky" role="tablist">' +
+    [['skupiny', 'Skupiny', seznam().length], ['lide', 'Lidé', a.length]].map((z) => '<button type="button" class="chip" role="tab" data-ig-sprava-zalozka="' + z[0] +
+      '" aria-selected="' + (zalozkaSpravy === z[0]) + '" aria-pressed="' + (zalozkaSpravy === z[0]) + '">' + z[1] + '<span class="pocet cisla">' + z[2] + '</span></button>').join('') + '</div>';
 }
 
 function spravaVnitrek() {
+  return zalozkyHtml() + (zalozkaSpravy === 'lide' ? adresarHtml() : skupinyVnitrek());
+}
+
+function skupinyVnitrek() {
   const sk = seznam();
   return '<p class="napoveda">Lidé, které na Instagramu často označuješ (hráči, trenéři, soupeři). U „Označit účty“ v reelu, plakátu i příběhu ' +
       'je přidáš klepnutím na skupinu najednou, druhým klepnutím zase uberou. Do skupiny piš @jméno a Enter – víc jmen naráz odděl mezerou ' +
@@ -478,8 +513,212 @@ function skupinaHtml(s) {
       'aria-label="Přidat lidi do skupiny ' + esc(s.nazev) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
       '<input class="field ig-sk__pridat-jmeno" data-ig-sk-pridat-jmeno="' + id + '" maxlength="' + MAX_JMENO + '" placeholder="Jméno (nepovinné)" ' +
       'aria-label="Jméno k účtu" autocomplete="off">' +
-      '<button type="button" class="btn btn--ghost btn--sm" data-ig-sk-pridat-btn="' + id + '">' + IKONY.plus + '<span>Přidat</span></button></div>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-ig-sk-pridat-btn="' + id + '">' + IKONY.plus + '<span>Přidat</span></button>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-ig-sk-zadr="' + id + '" aria-expanded="' + !!(zAdr[s.id] && zAdr[s.id].otevreno) + '">' + IKONY.lide +
+        '<span>Přidat z adresáře</span></button></div>' +
+    '<div data-ig-sk-zadr-misto>' + zAdresareHtml(s) + '</div>' +
     chybaHtml(s.id) + '</section>';
+}
+
+// ---------------------------------------------------------------- adresář lidí (22. 11.)
+
+/** Celý adresář: lidé s účtem (ze skupin i jen se jménem) + lidé bez účtu – podle jména (česky), bez jména na konec. */
+function adresar() {
+  const s = seznam();
+  const sNazvem = (ids) => ids.map((id) => s.find((x) => x.id === id)).filter(Boolean);
+  return lide().map((c) => ({ ucet: c.ucet, jmeno: c.jmeno, skupiny: c.skupiny }))
+    .concat(bezUctu().map((b) => ({ bu: b.id, jmeno: b.jmeno, skupiny: sNazvem(b.skupiny || []) })))
+    .sort((a, b) => (!a.jmeno - !b.jmeno) || (a.jmeno || a.ucet).localeCompare(b.jmeno || b.ucet, 'cs'));
+}
+
+function adresarHtml() {
+  const sk = seznam();
+  const n = adresarPocty();
+  return '<div class="ig-adr" data-ig-adr>' +
+    '<p class="ig-adr__pocty cisla" data-ig-adr-pocty>' + n + '</p>' +
+    '<div class="ig-adr__lista"><input class="field ig-adr__hledat" type="search" data-ig-adr-hledat data-pole="ig-adr-hledat" value="' + esc(adr.hledat) + '" ' +
+        'placeholder="Hledat jméno nebo @účet" aria-label="Hledat v adresáři" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<div class="ig-adr__filtr" data-ig-adr-filtry>' + filtryAdresareHtml() + '</div>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-ig-adr-novy-otevri>' + IKONY.plus + '<span>Člověk bez účtu</span></button></div>' +
+    '<div data-ig-adr-novy>' + novyBezUctuHtml(sk) + '</div>' +
+    '<div class="ig-adr__seznam" data-ig-adr-seznam>' + adresarSeznamHtml() + '</div></div>';
+}
+
+function adresarPocty() {
+  const a = adresar();
+  const bezSk = a.filter((c) => c.ucet && !c.skupiny.length).length, bu = a.filter((c) => c.bu).length;
+  return a.length + ' ' + tvar(a.length, 'člověk', 'lidé', 'lidí') + ' · ' + bezSk + ' bez skupiny · ' + bu + ' bez účtu';
+}
+
+function filtryAdresareHtml() {
+  return [['vse', 'Všichni'], ['bezSkupiny', 'Bez skupiny'], ['bezUctu', 'Bez účtu']].map((f) => '<button type="button" class="chip ig-vyber__f" data-ig-adr-filtr="' + f[0] +
+    '" aria-pressed="' + (adr.filtr === f[0]) + '">' + f[1] + '</button>').join('');
+}
+
+function novyBezUctuHtml(sk) {
+  const n = adr.novy;
+  if (!n) return '';
+  return '<div class="ig-novy ig-adr__novy"><div class="ig-novy__pole"><input class="field" data-ig-adr-novy-jmeno data-pole="ig-adr-novy-jmeno" value="' + esc(n.jmeno) + '" ' +
+      'maxlength="' + MAX_JMENO + '" placeholder="Jméno – třeba Pavel Novák" aria-label="Jméno člověka bez účtu" autocomplete="off"></div>' +
+    (sk.length ? '<div class="ig-novy__skupiny"><span class="ig-novy__popis">Navržené skupiny</span>' + sk.map((s) => '<button type="button" class="chip ig-cip" data-ig-adr-novy-sk="' +
+      esc(s.id) + '" aria-pressed="' + (n.skupiny.indexOf(s.id) >= 0) + '"><i class="ig-sk-tecka' + barva(s) + '" aria-hidden="true"></i>' + esc(s.nazev) + '</button>').join('') + '</div>' : '') +
+    '<p class="pruh pruh-varovani ig-sprava__chyba" data-ig-adr-chyba' + (adr.chyba ? '' : ' hidden') + '>' + esc(adr.chyba) + '</p>' +
+    '<div class="ig-novy__akce"><button type="button" class="btn btn--ghost btn--sm" data-ig-adr-novy-zrusit>Zrušit</button>' +
+      '<button type="button" class="btn btn--primary btn--sm" data-ig-adr-novy-ulozit>' + IKONY.plus + '<span>Přidat bez účtu</span></button></div></div>';
+}
+
+function adresarSeznamHtml() {
+  const q = bez(adr.hledat.trim().replace(/^@/, ''));
+  const sk = seznam();
+  const vse = adresar().filter((c) => (adr.filtr === 'bezUctu' ? c.bu : adr.filtr === 'bezSkupiny' ? c.ucet && !c.skupiny.length : true) &&
+    (!q || bez(c.jmeno).indexOf(q) >= 0 || (c.ucet && c.ucet.indexOf(q) >= 0)));
+  if (!vse.length) return '<p class="ig-vyber__prazdne">' + (q ? 'Nikdo neodpovídá „' + esc(adr.hledat.trim()) + '“.' : 'Tady nikdo není.') + '</p>';
+  return '<ul class="ig-adr__lide">' + vse.map((c) => {
+    if (c.bu) {
+      const id = esc(c.bu);
+      return '<li class="ig-adr__radek ig-adr__radek--bez" data-ig-adr-bu="' + id + '"><div class="ig-adr__kdo"><b>' + esc(c.jmeno) + '</b><span class="tag tag--warn">účet chybí</span></div>' +
+        '<div class="ig-adr__sk">' + (c.skupiny.length ? c.skupiny.map((s) => '<span class="ig-adr__navrh"><i class="ig-sk-tecka' + barva(s) + '" aria-hidden="true"></i>' + esc(s.nazev) + '</span>').join('')
+          : '<span class="ig-adr__nic">bez návrhu skupiny</span>') + '</div>' +
+        '<div class="ig-adr__ucet"><input class="field" data-ig-adr-ucet="' + id + '" data-pole="ig-adr-ucet-' + id + '" placeholder="@účet" aria-label="Účet pro ' + esc(c.jmeno) + '" ' +
+          'autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn btn--primary btn--sm" data-ig-adr-prirad="' + id + '">Uložit</button>' +
+          '<button type="button" class="ig-sk__odebrat" data-ig-adr-bu-smazat="' + id + '" aria-label="Smazat ' + esc(c.jmeno) + '">' + IKONY.zavrit + '</button></div></li>';
+    }
+    const u = esc(c.ucet);
+    return '<li class="ig-adr__radek" data-ig-adr-clovek="' + u + '"><div class="ig-adr__kdo"><button type="button" class="ig-sk__jmeno" data-ig-sk-jmeno="' + u + '" title="Upravit jméno">' +
+        (c.jmeno ? '<b>' + esc(c.jmeno) + '</b> <small>@' + u + '</small>' : '<b>@' + u + '</b> <small>bez jména</small>') + '</button></div>' +
+      '<div class="ig-adr__sk">' + sk.map((s) => '<button type="button" class="chip ig-cip" data-ig-adr-sk="' + esc(s.id) + '" data-ig-adr-ucet-sk="' + u + '" aria-pressed="' +
+        (s.ucty.indexOf(c.ucet) >= 0) + '"><i class="ig-sk-tecka' + barva(s) + '" aria-hidden="true"></i>' + esc(s.nazev) + '</button>').join('') + '</div>' +
+      '<div class="ig-adr__ucet"><button type="button" class="ig-sk__odebrat" data-ig-adr-smazat="' + u + '" aria-label="Odebrat ' + esc(c.jmeno || '@' + c.ucet) + ' úplně">' + IKONY.smazat + '</button></div></li>';
+  }).join('') + '</ul>';
+}
+
+function adresarChyba(text) {
+  adr.chyba = text || '';
+  document.querySelectorAll('[data-ig-adr-chyba]').forEach((p) => { p.textContent = adr.chyba; p.hidden = !adr.chyba; });
+  if (text && !document.querySelector('[data-ig-adr-chyba]')) toast(text, true);
+}
+
+/** Překreslí jen počty, filtry a seznam adresáře (hledání a rozepsaná pole zůstanou). */
+function obnovAdresar(el) {
+  const p = el.querySelector('[data-ig-adr-pocty]');
+  if (p) p.textContent = adresarPocty();
+  const f = el.querySelector('[data-ig-adr-filtry]');
+  if (f) { const h = filtryAdresareHtml(); if (f.innerHTML !== h) f.innerHTML = h; }
+  const s = el.querySelector('[data-ig-adr-seznam]');
+  if (s) {
+    const hodnoty = {};
+    s.querySelectorAll('[data-ig-adr-ucet]').forEach((i) => { hodnoty[i.dataset.igAdrUcet] = i.value; });
+    const a = document.activeElement;
+    const fokus = a && s.contains(a) && a.dataset.igAdrUcet;
+    const h = adresarSeznamHtml();
+    if (s.__html !== h) {
+      s.__html = h;
+      s.innerHTML = h;
+      s.querySelectorAll('[data-ig-adr-ucet]').forEach((i) => { if (hodnoty[i.dataset.igAdrUcet]) i.value = hodnoty[i.dataset.igAdrUcet]; });
+      const z = fokus && s.querySelector('[data-ig-adr-ucet="' + CSS.escape(fokus) + '"]');
+      if (z) z.focus({ preventScroll: true });
+    }
+  }
+  const z = el.querySelector('.ig-sprava__zalozky');
+  if (z) { const h = zalozkyHtml(); if (z.outerHTML !== h) z.outerHTML = h; }
+}
+
+/** Zaškrtnutí skupiny u člověka v adresáři: přidá / odebere ze skupiny (limit 50). */
+function prepniSkupinuCloveka(idSk, ucet) {
+  const s = najdi(idSk);
+  if (!s) return;
+  if (s.ucty.indexOf(ucet) >= 0) { ulozCleny(s, s.ucty.filter((u) => u !== ucet)); return; }
+  if (s.ucty.length >= MAX_VE_SKUPINE) { adresarChyba('Ve skupině „' + s.nazev + '“ je už ' + MAX_VE_SKUPINE + ' účtů.'); toast('Ve skupině „' + s.nazev + '“ je už ' + MAX_VE_SKUPINE + ' účtů.', true); return; }
+  ulozCleny(s, s.ucty.concat(ucet));
+}
+
+/** Smazat člověka úplně (ze všech skupin i jméno) s Vrátit. */
+function smazCloveka(ucet) {
+  const jm = jmenoUctu(ucet);
+  const ve = seznam().filter((s) => s.ucty.indexOf(ucet) >= 0).map((s) => s.id);
+  const j = Object.assign({}, jmena());
+  delete j[ucet];
+  mistne(seznam().map((s) => (ve.indexOf(s.id) >= 0 ? Object.assign({}, s, { ucty: s.ucty.filter((u) => u !== ucet) }) : s)), j);
+  obnovVse();
+  zmeneno();
+  zapis('igClovekSmazat', { ucet })
+    .then((v) => toastAkce((jm || '@' + ucet) + ' smazán z adresáře', 'Vrátit', () => {
+      zapis('igClovekObnovit', (v && v.smazany) || { ucet, jmeno: jm, skupiny: ve }).then(() => toast((jm || '@' + ucet) + ' je zpět')).catch((e) => toast(e.message, true));
+    }))
+    .catch((e) => { toast(e.message, true); zpetZMotoru(); });
+}
+
+/** Člověk bez účtu: vyplněný @účet → účet do navržených skupin + jméno (igBezUctuUlozit prirad). */
+function priradUcet(id) {
+  const b = bezUctu().find((x) => x.id === id);
+  const pole = document.querySelector('[data-ig-adr-ucet="' + CSS.escape(id) + '"]');
+  if (!b || !pole) return;
+  const u = String(pole.value || '').trim().replace(/^@/, '');
+  if (!JMENO.test(u)) { adresarChyba('Neplatný účet „' + u + '“ – jen písmena bez diakritiky, číslice, tečka a podtržítko (nejvýš 30 znaků).'); pole.focus(); return; }
+  adresarChyba('');
+  pole.disabled = true;
+  zapis('igBezUctuUlozit', { prirad: { id, ucet: u } })
+    .then((v) => toast(b.jmeno + ' je teď @' + ((v && v.prirazeno) || u.toLowerCase()) + (b.skupiny.length ? ' – ve skupinách' : '')))
+    .catch((e) => { pole.disabled = false; adresarChyba(e.message); });
+}
+
+function smazBezUctu(id) {
+  const b = bezUctu().find((x) => x.id === id);
+  if (!b) return;
+  mistne(seznam(), null, bezUctu().filter((x) => x.id !== id));
+  obnovVse();
+  zapis('igBezUctuUlozit', { smazat: [id] })
+    .then(() => toastAkce(b.jmeno + ' smazán', 'Vrátit', () => {
+      zapis('igBezUctuUlozit', { pridat: [{ jmeno: b.jmeno, skupiny: b.skupiny }] }).then(() => toast(b.jmeno + ' je zpět')).catch((e) => toast(e.message, true));
+    }))
+    .catch((e) => { toast(e.message, true); zpetZMotoru(); });
+}
+
+function ulozBezUctu() {
+  const n = adr.novy;
+  if (!n) return;
+  const j = String(n.jmeno || '').replace(/\s+/g, ' ').trim();
+  if (!j) { adresarChyba('Napiš jméno.'); return; }
+  if (j.length > MAX_JMENO) { adresarChyba('Jméno je nejvýš ' + MAX_JMENO + ' znaků.'); return; }
+  if (adresar().some((c) => bez(c.jmeno) === bez(j))) { adresarChyba('„' + j + '“ už v adresáři je.'); return; }
+  adresarChyba('');
+  zapis('igBezUctuUlozit', { pridat: [{ jmeno: j, skupiny: n.skupiny }] }).then((v) => {
+    if (v && v.preskoceno && v.preskoceno.length) { adresarChyba('„' + j + '“ už v adresáři je.'); return; }
+    adr.novy = null;
+    document.querySelectorAll('[data-ig-adr-novy]').forEach((x) => { x.innerHTML = ''; });
+    toast(j + ' přidán – účet doplníš, až ho zjistíš');
+  }).catch((e) => adresarChyba(e.message));
+}
+
+// ---- „Přidat z adresáře“ v kartě skupiny: hledání nad lidmi s účtem, kteří ve skupině nejsou; klepnutí přidá (víc po sobě)
+
+function zAdresareHtml(s) {
+  const z = zAdr[s.id];
+  if (!z || !z.otevreno) return '';
+  return '<div class="ig-sk__zadr"><input class="field" type="search" data-ig-sk-zadr-hledat="' + esc(s.id) + '" data-pole="ig-zadr-' + esc(s.id) + '" value="' + esc(z.hledat) + '" ' +
+      'placeholder="Hledat jméno nebo @účet" aria-label="Hledat v adresáři pro ' + esc(s.nazev) + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+    '<div class="ig-sk__zadr-seznam" data-ig-sk-zadr-seznam>' + zAdresareSeznamHtml(s) + '</div></div>';
+}
+
+function zAdresareSeznamHtml(s) {
+  const z = zAdr[s.id] || { hledat: '' };
+  const q = bez(z.hledat.trim().replace(/^@/, ''));
+  const kdo = lide().filter((c) => s.ucty.indexOf(c.ucet) < 0 && (!q || bez(c.jmeno).indexOf(q) >= 0 || c.ucet.indexOf(q) >= 0));
+  if (!kdo.length) return '<p class="ig-vyber__prazdne">' + (q ? 'Nikdo neodpovídá.' : 'Všichni z adresáře už ve skupině jsou.') + '</p>';
+  return '<ul class="ig-vyber__lide">' + kdo.map((c) => '<li><button type="button" class="ig-clovek" data-ig-sk-zadr-pridat="' + esc(c.ucet) + '">' +
+    '<span class="ig-clovek__znak" aria-hidden="true">' + IKONY.plus + '</span><span class="ig-clovek__text"><b>' + esc(c.jmeno || '@' + c.ucet) + '</b>' +
+    (c.jmeno ? '<small>@' + esc(c.ucet) + '</small>' : '') + '</span></button></li>').join('') + '</ul>';
+}
+
+function pridejZAdresare(el) {
+  const sk = el.closest('[data-ig-sk]');
+  const s = sk && najdi(sk.dataset.igSk);
+  if (!s) return;
+  const u = el.dataset.igSkZadrPridat;
+  if (s.ucty.indexOf(u) >= 0) return;
+  if (s.ucty.length >= MAX_VE_SKUPINE) { ukazChybu(s.id, 'Ve skupině může být nejvýš ' + MAX_VE_SKUPINE + ' účtů.'); return; }
+  ukazChybu(s.id, '');
+  ulozCleny(s, s.ucty.concat(u));
 }
 
 /** Překreslí správu (okno i Nastavení) a čipy u polí v otevřených oknech. Když se změnili jen členové a názvy (stejné skupiny
@@ -488,8 +727,12 @@ function skupinaHtml(s) {
 function obnovVse() {
   const idy = seznam().map((s) => s.id).join();
   document.querySelectorAll('[data-ig-sprava]').forEach((el) => {
-    if (Array.from(el.querySelectorAll('[data-ig-sk]')).map((x) => x.dataset.igSk).join() === idy && idy) {
+    // adresář: jen počty, filtry a seznam (hledání a rozepsaná pole zůstanou); po přepnutí záložky celé znovu
+    if (el.dataset.zalozka === zalozkaSpravy && zalozkaSpravy === 'lide') { obnovAdresar(el); return; }
+    if (el.dataset.zalozka === zalozkaSpravy && Array.from(el.querySelectorAll('[data-ig-sk]')).map((x) => x.dataset.igSk).join() === idy && idy) {
       seznam().forEach((s) => obnovSkupinu(s.id, el));
+      const z = el.querySelector('.ig-sprava__zalozky');
+      if (z) { const h = zalozkyHtml(); if (z.outerHTML !== h) z.outerHTML = h; }
       return;
     }
     const a = document.activeElement;
@@ -500,6 +743,7 @@ function obnovVse() {
     const POLE = '[data-ig-sk-pridat], [data-ig-sk-pridat-jmeno], [data-ig-sk-novy]';
     el.querySelectorAll(POLE).forEach((i) => { hodnoty[klic(i)] = i.value; });
     el.innerHTML = spravaVnitrek();
+    el.dataset.zalozka = zalozkaSpravy;
     el.querySelectorAll(POLE).forEach((i) => { const h = hodnoty[klic(i)]; if (h) i.value = h; });
     const zpet = ve && el.querySelector(ve);
     if (zpet) zpet.focus({ preventScroll: true });
@@ -526,6 +770,8 @@ function obnovSkupinu(id, koren) {
     if (t && t.innerHTML !== hlavaHtml(s)) t.innerHTML = hlavaHtml(s);
     const c = el.querySelector('[data-ig-sk-clenove]');
     if (c && c.innerHTML !== clenoveHtml(s)) c.innerHTML = clenoveHtml(s);
+    const za = el.querySelector('[data-ig-sk-zadr-seznam]');
+    if (za) { const h = zAdresareSeznamHtml(s); if (za.innerHTML !== h) za.innerHTML = h; }
   });
   ukazChybu(id);
   if (!koren) obnovCipyVOknech();
@@ -558,7 +804,7 @@ let cekajici = 0;
 function zapis(akce, data) {
   cekajici++;
   const vysledek = fronta.then(() => volej(akce, data)).then((v) => {
-    if (--cekajici === 0) prijmi(v && v.skupiny, v && v.jmena);
+    if (--cekajici === 0) prijmi(v && v.skupiny, v && v.jmena, v && v.bezUctu);
     return v;
   }, (e) => { cekajici--; throw e; });
   fronta = vysledek.catch(() => {});
@@ -566,16 +812,17 @@ function zapis(akce, data) {
 }
 
 /** Optimisticky v zařízení: skupiny (a jména) = nový stav (motor ho potvrdí nebo opraví). */
-function mistne(skupiny, jm) {
+function mistne(skupiny, jm, bu) {
   const j = jm || jmena();
-  if (stav.reely) { stav.reely.skupiny = skupiny; stav.reely.jmena = j; }
-  if (stav.plakaty) { stav.plakaty.skupiny = skupiny; stav.plakaty.jmena = j; }
-  vlastni = { skupiny, jmena: j, kdy: Date.now() };
+  const b = bu || bezUctu();
+  if (stav.reely) Object.assign(stav.reely, { skupiny, jmena: j, bezUctu: b });
+  if (stav.plakaty) Object.assign(stav.plakaty, { skupiny, jmena: j, bezUctu: b });
+  vlastni = { skupiny, jmena: j, bezUctu: b, kdy: Date.now() };
 }
 
 /** Po chybě zápisu: skupiny znovu z motoru (optimistická změna se vrátí). */
 function zpetZMotoru() {
-  volej('igSkupiny', { znovu: true }).then((v) => prijmi(v && v.skupiny, v && v.jmena)).catch(() => {});
+  volej('igSkupiny', { znovu: true }).then((v) => prijmi(v && v.skupiny, v && v.jmena, v && v.bezUctu)).catch(() => {});
 }
 
 async function zaloz(pole) {
@@ -684,6 +931,48 @@ function smaz(id) {
 
 export function klikSkupiny(el) {
   if (el.dataset.igSkupina) { prepniSkupinu(el); return true; }
+  // záložky správy a adresář (22. 11.)
+  if (el.dataset.igSpravaZalozka) {
+    zalozkaSpravy = el.dataset.igSpravaZalozka;
+    document.querySelectorAll('[data-ig-sprava]').forEach((x) => { x.innerHTML = spravaVnitrek(); x.dataset.zalozka = zalozkaSpravy; });
+    return true;
+  }
+  if (el.dataset.igAdrFiltr) { adr.filtr = el.dataset.igAdrFiltr; document.querySelectorAll('[data-ig-sprava]').forEach((x) => obnovAdresar(x)); return true; }
+  if (el.dataset.igAdrSk) { prepniSkupinuCloveka(el.dataset.igAdrSk, el.dataset.igAdrUcetSk); return true; }
+  if (el.dataset.igAdrSmazat) { smazCloveka(el.dataset.igAdrSmazat); return true; }
+  if (el.dataset.igAdrPrirad) { priradUcet(el.dataset.igAdrPrirad); return true; }
+  if (el.dataset.igAdrBuSmazat) { smazBezUctu(el.dataset.igAdrBuSmazat); return true; }
+  if (el.hasAttribute('data-ig-adr-novy-otevri')) {
+    adr.novy = adr.novy || { jmeno: '', skupiny: [] };
+    adr.chyba = '';
+    document.querySelectorAll('[data-ig-adr-novy]').forEach((x) => { x.innerHTML = novyBezUctuHtml(seznam()); });
+    const p = document.querySelector('[data-ig-adr-novy-jmeno]');
+    if (p) p.focus();
+    return true;
+  }
+  if (el.dataset.igAdrNovySk && adr.novy) {
+    const i = adr.novy.skupiny.indexOf(el.dataset.igAdrNovySk);
+    if (i >= 0) adr.novy.skupiny.splice(i, 1); else adr.novy.skupiny.push(el.dataset.igAdrNovySk);
+    el.setAttribute('aria-pressed', String(i < 0));
+    return true;
+  }
+  if (el.hasAttribute('data-ig-adr-novy-zrusit')) { adr.novy = null; adr.chyba = ''; document.querySelectorAll('[data-ig-adr-novy]').forEach((x) => { x.innerHTML = ''; }); return true; }
+  if (el.hasAttribute('data-ig-adr-novy-ulozit')) { ulozBezUctu(); return true; }
+  if (el.dataset.igSkZadr) {
+    const id = el.dataset.igSkZadr;
+    const z = zAdr[id] = zAdr[id] || { otevreno: false, hledat: '' };
+    z.otevreno = !z.otevreno;
+    el.setAttribute('aria-expanded', String(z.otevreno));
+    const s = najdi(id);
+    const misto = el.closest('[data-ig-sk]') && el.closest('[data-ig-sk]').querySelector('[data-ig-sk-zadr-misto]');
+    if (s && misto) {
+      misto.innerHTML = zAdresareHtml(s);
+      const h = z.otevreno && !window.matchMedia('(pointer: coarse)').matches && misto.querySelector('[data-ig-sk-zadr-hledat]');
+      if (h) h.focus();
+    }
+    return true;
+  }
+  if (el.dataset.igSkZadrPridat) { pridejZAdresare(el); return true; }
   // výběr jednotlivců pod polem
   if (el.hasAttribute('data-ig-vybrat')) { prepniVyber(el); return true; }
   if (el.dataset.igClovek) { prepniCloveka(el); return true; }
@@ -733,6 +1022,8 @@ document.addEventListener('keydown', (e) => {
   const t = e.target;
   if (!t || !t.matches) return;
   if (t.matches('[data-ig-sk-pridat]')) { e.preventDefault(); pridej(t); } else if (t.matches('[data-ig-sk-novy]')) { e.preventDefault(); zaloz(t); }
+  else if (t.matches('[data-ig-adr-ucet]')) { e.preventDefault(); priradUcet(t.dataset.igAdrUcet); }
+  else if (t.matches('[data-ig-adr-novy-jmeno]')) { e.preventDefault(); ulozBezUctu(); }
   else if (t.matches('[data-ig-sk-pridat-jmeno]')) {
     e.preventDefault();
     const p = t.closest('[data-ig-sk]') && t.closest('[data-ig-sk]').querySelector('[data-ig-sk-pridat]');

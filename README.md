@@ -307,6 +307,11 @@ uspořádáno … primárně jen to, co čeká na Instagram … vše překliknou
   { účet: Jméno } (akce `igJmenaUlozit`, `igSkupinaUlozit` s `jmena`). Čip člena ve správě „Jméno · @účet“, klepnutí = upravit
   jméno; člen jde přidat i se jménem. Pod polem účtů **Vybrat lidi**: hledání jménem i @účtem bez diakritiky, filtr skupin,
   klepnutí přidá / ubere jednoho člověka, limit 20; **+ Přidat člověka** (účet, jméno, skupiny) ho uloží a hned vybere;
+- **adresář lidí** (22. 11.: „dej mi tam možnost přidávat z těch, co mám již obsaženo – abych měl seznam celkový“): okno Skupiny je na PC
+  skoro přes celou šířku (karty ve 3–4 sloupcích) a má záložky **Skupiny · Lidé**. Lidé = všichni s účtem (i bez skupiny) + **lidé bez
+  účtu** (`skupiny.json` → `bezUctu`, akce `igBezUctuUlozit`): hledání, filtr Bez skupiny / Bez účtu, počty, skupina zaškrtnutím u člověka,
+  upravit jméno, smazat úplně s Vrátit (`igClovekSmazat` / `igClovekObnovit`), u člověka bez účtu pole @účet → účet do navržených skupin.
+  V kartě skupiny **Přidat z adresáře** (víc lidí po sobě). Lidé bez účtu ve výběru k označení nejsou;
 - **popisek**: pole přímo v detailu, uloží se 700 ms po psaní (akce `reelPopisekUlozit` → `REELY/upravy.json`, píše jen
   motor), štítek „upraveno“, počítadlo do 2 200 znaků, **Vrátit původní** (popisek z PC); naplánovanému reelu se změní
   i popisek plánu; když se popisek na PC od úpravy změnil, detail to řekne;

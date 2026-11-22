@@ -1308,7 +1308,8 @@ a.reel__nahled:hover .reel__play { background: var(--limetka); }
 .ig-cipy__pocet--moc { color: var(--danger); font-weight: 650; }
 .ig-cipy__varovani { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--zluta-tint); color: var(--zluta-text); font-size: 12.5px; line-height: 1.4; }
 /* správa skupin – okno Skupiny (stránka Reely) a Nastavení → Instagram */
-@media (min-width: 760px) { .panel.panel-okno.panel-skupiny { width: min(var(--sirka-okna), 94vw); } }
+/* 22. 11.: „skupiny k označení mi dej širší“ – skoro přes celou šířku, karty ve 3–4 sloupcích */
+@media (min-width: 760px) { .panel.panel-okno.panel-skupiny { width: min(1500px, 96vw); max-width: min(1500px, 96vw); } }
 .ig-sprava { display: flex; flex-direction: column; gap: 12px; }
 .ig-sprava > .napoveda { margin: 0; }
 .ig-sprava__novy { display: flex; gap: 8px; align-items: center; }
@@ -1316,7 +1317,7 @@ a.reel__nahled:hover .reel__play { background: var(--limetka); }
 .ig-sprava__novy .btn, .ig-sk .btn { border-radius: 999px; }
 .ig-sprava__chyba { margin: 0; }
 .ig-sprava__prazdne { margin: 0; padding: 14px; border: 1px dashed var(--sand-2); border-radius: 12px; color: var(--muted); font-size: 13px; text-align: center; }
-.ig-sprava__seznam { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; }
+.ig-sprava__seznam { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; align-items: start; }
 .ig-sk { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
 .ig-sk__hlava { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
 .ig-sk__titul { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -1324,7 +1325,8 @@ a.reel__nahled:hover .reel__play { background: var(--limetka); }
 .ig-sk__pocet { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .ig-sk__akce { display: flex; gap: 6px; }
 .ig-sk__akce .btn svg { width: 14px; height: 14px; }
-.ig-sk__clenove { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ig-sk__clenove { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 6px; }
+.ig-sk__clenove .ig-sk__clen { min-width: 0; justify-content: space-between; }
 .ig-sk__clen { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 2px 2px 2px 10px; border-radius: 999px; background: var(--sand); font-size: 12.5px; }
 .ig-sk__clen > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* čip člena „Jméno · @účet“ – klepnutí = upravit jméno (22. 11.) */
@@ -1375,6 +1377,38 @@ a.reel__nahled:hover .reel__play { background: var(--limetka); }
 .ig-novy__popis { font-size: 12px; color: var(--muted); margin-right: 2px; }
 .ig-novy__akce { display: flex; justify-content: flex-end; gap: 8px; }
 .ig-novy__akce .btn { border-radius: 999px; }
+/* správa: záložky Skupiny · Lidé, adresář (22. 11.), Přidat z adresáře v kartě skupiny */
+.ig-sprava__zalozky { display: flex; gap: 6px; }
+.ig-sk__zadr { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px dashed var(--sand-2); border-radius: 12px; }
+.ig-sk__zadr-seznam { max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
+.ig-sk__zadr-seznam .ig-vyber__lide { grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); }
+.ig-adr { display: flex; flex-direction: column; gap: 10px; }
+.ig-adr__pocty { margin: 0; color: var(--muted); font-size: 13px; }
+.ig-adr__lista { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ig-adr__hledat { flex: 1 1 260px; min-width: 0; }
+.ig-adr__filtr { display: flex; gap: 6px; flex-wrap: wrap; }
+.ig-adr__lista .btn { border-radius: 999px; }
+.ig-adr__lide { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ig-adr__radek { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.ig-adr__radek--bez { background: color-mix(in srgb, var(--zluta-tint) 45%, var(--surface)); }
+.ig-adr__kdo { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ig-adr__kdo b { font-weight: 650; }
+.ig-adr__kdo small { color: var(--muted); }
+.ig-adr__sk { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.ig-adr__navrh { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px dashed var(--sand-2); border-radius: 999px; font-size: 12px; color: var(--muted); }
+.ig-adr__nic { font-size: 12px; color: var(--muted); }
+.ig-adr__ucet { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.ig-adr__ucet .field { width: 170px; }
+.ig-adr__ucet .btn { border-radius: 999px; }
+.ig-adr__novy { padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+@media (max-width: 759px) {
+  .ig-adr__radek { grid-template-columns: minmax(0, 1fr) auto; }
+  .ig-adr__sk { grid-column: 1 / -1; }
+  .ig-adr__ucet { grid-column: 1 / -1; justify-content: stretch; }
+  .ig-adr__ucet .field { flex: 1; width: auto; }
+  .ig-adr__radek:not(.ig-adr__radek--bez) .ig-adr__ucet { grid-column: 2; grid-row: 1; }
+}
 .tag--plan { gap: 4px; background: var(--fialova-tint); color: var(--fialova); }
 .tag--plan svg { width: 12px; height: 12px; }
 .btn--plan { background: var(--fialova); border-color: var(--fialova); color: #fff; }

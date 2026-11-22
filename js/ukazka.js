@@ -367,7 +367,11 @@ const pribehyUkazka = [], pribehyPlan = {};
 const skupinyUkazka = [{ id: 'sk_ukazka0001', nazev: 'Dorost – hráči', ucty: ['hrac_ukazka1', 'hrac_ukazka2', 'hrac_ukazka3'], barva: 'zelena' },
   { id: 'sk_ukazka0002', nazev: 'Trenéři', ucty: ['trener_ukazka'], barva: 'modra' }];
 // jména u účtů (motor: skupiny.json → jmena, 22. 11.) – vymyšlená; hrac_ukazka3 schválně bez jména (čip jen @účet)
-const jmenaUkazka = { hrac_ukazka1: 'Ondra Vymyšlený', hrac_ukazka2: 'Šimon Ukázkový', trener_ukazka: 'Trenér Příkladný' };
+const jmenaUkazka = { hrac_ukazka1: 'Ondra Vymyšlený', hrac_ukazka2: 'Šimon Ukázkový', trener_ukazka: 'Trenér Příkladný', fanousek_ukazka: 'Fanda Bez Skupiny' };
+// lidé bez účtu (motor: skupiny.json → bezUctu, 22. 11.) – vymyšlení hráči, účet se doplní v adresáři
+const bezUctuUkazka = [{ id: 'bu_ukazka01', jmeno: 'Adam Nevyplněný', skupiny: ['sk_ukazka0001'] }, { id: 'bu_ukazka02', jmeno: 'Bořek Bezúčtový', skupiny: ['sk_ukazka0001'] },
+  { id: 'bu_ukazka03', jmeno: 'Cyril Zatímní', skupiny: [] }];
+const skupinyVse = () => kopie({ skupiny: skupinyUkazka, jmena: jmenaUkazka, bezUctu: bezUctuUkazka });
 /** Změna jmen jako motor (SKUPINY_.ulozJmena): null / prázdné = smazat, jméno jeden řádek nejvýš 40 znaků. */
 function ulozJmenaUkazky(zmeny) {
   if (!zmeny || typeof zmeny !== 'object' || Array.isArray(zmeny)) throw new Error('Chybí jména.');
@@ -403,7 +407,7 @@ function ulozSkupinuUkazky(d) {
     s.ucty = ucty;
   }
   if (d.jmena != null) ulozJmenaUkazky(d.jmena);
-  return { skupiny: kopie(skupinyUkazka), skupina: kopie(s), jmena: kopie(jmenaUkazka) };
+  return { skupiny: kopie(skupinyUkazka), skupina: kopie(s), jmena: kopie(jmenaUkazka), bezUctu: kopie(bezUctuUkazka) };
 }
 /** Reel, jak ho vrací motor: s úpravou popisku a návrhy od Clauda. */
 const reelUkazky = (r) => {
@@ -1089,15 +1093,50 @@ const akce = {
   podpisyUlozit: (d) => { Object.assign(podpisy, { osobni: String((d.podpisy || {}).osobni || ''), pracovni: String((d.podpisy || {}).pracovni || '') }); return akce.info().posta; },
   fotbal: () => kopie({ data: fotbalUkazka, vKalendari: fotbalVKalendari, kalendar: null }),
   reely: () => kopie({ aktualizovano: new Date(ted - 2 * H).toISOString(), reely: reelyUkazka.map(reelUkazky), zverejneno: reelyZverejneno, plan: reelyPlan,
-    popiskyPlanu: reelyPopisky, pribehy: pribehyUkazka, planPribehu: pribehyPlan, skupiny: skupinyUkazka, jmena: jmenaUkazka,
+    popiskyPlanu: reelyPopisky, pribehy: pribehyUkazka, planPribehu: pribehyPlan, skupiny: skupinyUkazka, jmena: jmenaUkazka, bezUctu: bezUctuUkazka,
     instagram: { nastaveno: true, ucet: 'klub_ukazka' } }),
-  igSkupiny: () => kopie({ skupiny: skupinyUkazka, jmena: jmenaUkazka }),
-  igJmenaUlozit: (d) => { ulozJmenaUkazky(d.jmena); return kopie({ skupiny: skupinyUkazka, jmena: jmenaUkazka }); },
+  igSkupiny: () => skupinyVse(),
+  igJmenaUlozit: (d) => { ulozJmenaUkazky(d.jmena); return skupinyVse(); },
+  // adresář: lidé bez účtu (přidat / smazat / přiřadit účet), smazání člověka úplně a Vrátit – jako motor, zjednodušeně
+  igBezUctuUlozit: (d) => {
+    const preskoceno = [];
+    let prirazeno;
+    (d.smazat || []).forEach((id) => { const i = bezUctuUkazka.findIndex((b) => b.id === id); if (i >= 0) bezUctuUkazka.splice(i, 1); });
+    (d.pridat || []).forEach((x) => {
+      const j = String(x.jmeno || '').replace(/\s+/g, ' ').trim();
+      if (!j) throw new Error('Napiš jméno.');
+      if (bezUctuUkazka.some((b) => b.jmeno.toLowerCase() === j.toLowerCase()) || Object.values(jmenaUkazka).some((y) => y.toLowerCase() === j.toLowerCase())) { preskoceno.push(j); return; }
+      bezUctuUkazka.push({ id: 'bu_' + Date.now().toString(36) + bezUctuUkazka.length, jmeno: j, skupiny: (x.skupiny || []).filter((id) => skupinyUkazka.some((s) => s.id === id)) });
+    });
+    if (d.prirad) {
+      const b = bezUctuUkazka.find((x) => x.id === d.prirad.id);
+      if (!b) throw new Error('Člověk bez účtu už v seznamu není – obnov okno.');
+      const u = String(d.prirad.ucet || '').trim().replace(/^@/, '').toLowerCase();
+      if (!/^[a-z0-9._]{1,30}$/.test(u)) throw new Error('Neplatné jméno účtu na Instagramu: ' + u);
+      skupinyUkazka.forEach((s) => { if (b.skupiny.indexOf(s.id) >= 0 && s.ucty.indexOf(u) < 0) s.ucty.push(u); });
+      jmenaUkazka[u] = b.jmeno;
+      bezUctuUkazka.splice(bezUctuUkazka.indexOf(b), 1);
+      prirazeno = u;
+    }
+    return Object.assign(skupinyVse(), { preskoceno, prirazeno });
+  },
+  igClovekSmazat: (d) => {
+    const u = String(d.ucet || '').replace(/^@/, '').toLowerCase();
+    const smazany = { ucet: u, jmeno: jmenaUkazka[u] || '', skupiny: skupinyUkazka.filter((s) => s.ucty.indexOf(u) >= 0).map((s) => s.id) };
+    skupinyUkazka.forEach((s) => { s.ucty = s.ucty.filter((x) => x !== u); });
+    delete jmenaUkazka[u];
+    return Object.assign(skupinyVse(), { smazany });
+  },
+  igClovekObnovit: (d) => {
+    skupinyUkazka.forEach((s) => { if ((d.skupiny || []).indexOf(s.id) >= 0 && s.ucty.indexOf(d.ucet) < 0) s.ucty.push(d.ucet); });
+    if (d.jmeno) jmenaUkazka[d.ucet] = d.jmeno;
+    return skupinyVse();
+  },
   igSkupinaUlozit: (d) => ulozSkupinuUkazky(d),
   igSkupinaSmazat: (d) => {
     const i = skupinyUkazka.findIndex((x) => x.id === d.id);
     const smazana = i >= 0 ? skupinyUkazka.splice(i, 1)[0] : null;
-    return { skupiny: kopie(skupinyUkazka), smazana: kopie(smazana), jmena: kopie(jmenaUkazka) };
+    return Object.assign(skupinyVse(), { smazana: kopie(smazana) });
   },
   reelNaplanovat: (d) => {
     const r = reelyUkazka.find((x) => x.id === d.id);
@@ -1144,7 +1183,7 @@ const akce = {
     return { plan: kopie(pribehyPlan), pribehy: kopie(pribehyUkazka) };
   },
   reelZrusitPlan: (d) => { delete reelyPlan[d.id]; delete reelyPopisky[d.id]; return { plan: kopie(reelyPlan), popisky: kopie(reelyPopisky) }; },
-  plakaty: () => kopie(Object.assign({}, plakatyUkazka, { ig: { nastaveno: true, ucet: 'klub_ukazka' }, skupiny: skupinyUkazka, jmena: jmenaUkazka })),
+  plakaty: () => kopie(Object.assign({}, plakatyUkazka, { ig: { nastaveno: true, ucet: 'klub_ukazka' }, skupiny: skupinyUkazka, jmena: jmenaUkazka, bezUctu: bezUctuUkazka })),
   plakatUlozit: (d) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.tyden || ''))) throw new Error('Víkend má tvar RRRR-MM-DD (sobota).');
     if (d.smazat) delete plakatyUkazka.kola[d.tyden];
