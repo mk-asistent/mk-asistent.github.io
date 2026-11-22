@@ -2510,7 +2510,7 @@ test('reely: seznam z REELY/reely.json, odkaz na video na Disku, skóre z FOTBAL
   let o = p.volej('reely');
   assert.strictEqual(o.ok, true, o.chyba);
   assert.deepStrictEqual(json(o.data), { aktualizovano: '', reely: [], zverejneno: {}, plan: {}, popiskyPlanu: {}, instagram: { nastaveno: false, ucet: '' },
-    pribehy: [], planPribehu: {}, skupiny: [] }); // export ještě neproběhl
+    pribehy: [], planPribehu: {}, skupiny: [], jmena: {} }); // export ještě neproběhl
   assert.ok(!p.schranka.deti.REELY, 'čtení složku REELY nezakládá');
   const reely = p.schranka.createFolder('REELY');
   reely.createFile('reely.json', JSON.stringify({ verze: 1, aktualizovano: '2026-10-05T08:05:02+02:00', reely: [
@@ -4884,7 +4884,7 @@ test('Instagram: skupiny k označení – uložit, přejmenovat, členové, kont
   assert.deepStrictEqual(json(s1), { id: s1.id, nazev: 'Dorost – hráči', ucty: ['hrac_ukazka1', 'hrac_ukazka2', 'hrac.ukazka3'], barva: 'zelena' });
   const soubor = REELY.soubory.find((f) => f.getName() === 'skupiny.json');
   assert.ok(soubor, 'REELY/skupiny.json');
-  assert.deepStrictEqual(JSON.parse(soubor.getBlob().getDataAsString()), { skupiny: [json(s1)] });
+  assert.deepStrictEqual(JSON.parse(soubor.getBlob().getDataAsString()), { skupiny: [json(s1)], jmena: {} });
   // přejmenování: členové zůstanou; členové: celý nový seznam (pole i text)
   o = p.volej('igSkupinaUlozit', { id: s1.id, nazev: 'Dorost' });
   assert.deepStrictEqual([o.data.skupina.nazev, json(o.data.skupina.ucty)], ['Dorost', ['hrac_ukazka1', 'hrac_ukazka2', 'hrac.ukazka3']]);
@@ -4966,6 +4966,71 @@ test('Instagram: skupiny – každý zápis pod zámkem, poškozený soubor se n
   }
   const velikost = Buffer.byteLength(JSON.stringify(seznam), 'utf8');
   assert.ok(seznam.length === 30 && velikost < 60000, 'velikost skupin: ' + velikost + ' B');
+});
+
+// ---- Instagram 22. 11.: jména u účtů (Michal: „chci mít tyhle jména … abych je mohl vybrat a jednoduše doplnit“) – vymyšlená
+
+test('Instagram: jména u účtů – starý soubor bez jmen, igJmenaUlozit (uložit, přejmenovat, smazat), meze, neplatný účet, jména s reely i plakáty', () => {
+  const p = prostredi();
+  reelyProInstagram(p);
+  const REELY = p.schranka.deti.REELY;
+  assert.ok(p.volej('info').data.akce.indexOf('igJmenaUlozit') >= 0, 'aplikace pozná novou akci');
+  // starý soubor (jen skupiny) = prázdná jména; čtení soubor nemění
+  const stary = JSON.stringify({ skupiny: [{ id: 'sk_aaaa1111', nazev: 'Dorost', ucty: ['hrac_ukazka1'], barva: 'zelena' }] });
+  const soubor = REELY.createFile('skupiny.json', stary, 'text/plain');
+  let o = p.volej('igSkupiny', { znovu: true });
+  assert.deepStrictEqual([o.ok, json(o.data.jmena), o.data.skupiny.length], [true, {}, 1]);
+  assert.deepStrictEqual(json(p.volej('reely', { znovu: true }).data.jmena), {});
+  assert.strictEqual(soubor.getBlob().getDataAsString(), stary, 'čtení nic nepřepisuje');
+  // uložit: klíč bez @ a malými, jméno na jeden řádek bez mezer navíc; skupiny zůstanou
+  o = p.volej('igJmenaUlozit', { jmena: { '@Hrac_Ukazka1': '  Pavel \n  Ukázkový ', hrac_ukazka2: 'Jan Vymyšlený' } });
+  assert.strictEqual(o.ok, true, o.chyba);
+  assert.deepStrictEqual([json(o.data.jmena), o.data.skupiny.map((s) => s.nazev).join()],
+    [{ hrac_ukazka1: 'Pavel Ukázkový', hrac_ukazka2: 'Jan Vymyšlený' }, 'Dorost']);
+  assert.deepStrictEqual(JSON.parse(soubor.getBlob().getDataAsString()).jmena, { hrac_ukazka1: 'Pavel Ukázkový', hrac_ukazka2: 'Jan Vymyšlený' });
+  // přejmenovat, smazat (null i prázdné) – ostatní zůstanou; smazání neznámého nevadí
+  o = p.volej('igJmenaUlozit', { jmena: { hrac_ukazka1: 'Pavel U.', hrac_ukazka2: null, hrac_ukazka9: '' } });
+  assert.deepStrictEqual(json(o.data.jmena), { hrac_ukazka1: 'Pavel U.' });
+  o = p.volej('igJmenaUlozit', { jmena: { hrac_ukazka2: 'Jan' } });
+  o = p.volej('igJmenaUlozit', { jmena: { hrac_ukazka2: '   ' } });
+  assert.deepStrictEqual(json(o.data.jmena), { hrac_ukazka1: 'Pavel U.' });
+  // meze a chyby: nic se neuloží
+  const pred = soubor.getBlob().getDataAsString();
+  assert.ok(/Neplatné jméno účtu na Instagramu: špatné!/.test(p.volej('igJmenaUlozit', { jmena: { 'špatné!': 'X' } }).chyba));
+  assert.ok(/Neplatné jméno/.test(p.volej('igJmenaUlozit', { jmena: { ['x'.repeat(31)]: 'X' } }).chyba), 'účet nejvýš 30 znaků');
+  assert.ok(/nejvýš 40 znaků/.test(p.volej('igJmenaUlozit', { jmena: { hrac_ukazka3: 'x'.repeat(41) } }).chyba));
+  assert.ok(/Chybí jména/.test(p.volej('igJmenaUlozit', {}).chyba));
+  assert.ok(/Chybí jména/.test(p.volej('igJmenaUlozit', { jmena: ['a'] }).chyba));
+  const moc = {};
+  for (let i = 0; i < 400; i++) moc['hrac_' + i] = 'Hráč ' + i;
+  assert.ok(/nejvýš 400/.test(p.volej('igJmenaUlozit', { jmena: moc }).chyba), '400 + 1 už ne');
+  assert.strictEqual(soubor.getBlob().getDataAsString(), pred, 'chyby soubor nemění');
+  // igSkupinaUlozit s jmena: člen i jméno jedním zápisem; chyba jména = nic (ani člen)
+  o = p.volej('igSkupinaUlozit', { id: 'sk_aaaa1111', ucty: ['hrac_ukazka1', 'hrac_ukazka5'], jmena: { hrac_ukazka5: 'Petr Nový' } });
+  assert.strictEqual(o.ok, true, o.chyba);
+  assert.deepStrictEqual([json(o.data.skupina.ucty), json(o.data.jmena)], [['hrac_ukazka1', 'hrac_ukazka5'], { hrac_ukazka1: 'Pavel U.', hrac_ukazka5: 'Petr Nový' }]);
+  const pred2 = soubor.getBlob().getDataAsString();
+  assert.ok(/nejvýš 40/.test(p.volej('igSkupinaUlozit', { id: 'sk_aaaa1111', ucty: ['hrac_ukazka6'], jmena: { hrac_ukazka6: 'y'.repeat(41) } }).chyba));
+  assert.strictEqual(soubor.getBlob().getDataAsString(), pred2, 'chyba jména – ani člen se neuloží');
+  // smazání skupiny jména nechá; jména jdou s igSkupiny, reely i plakaty (po zápisu bez staré mezipaměti)
+  o = p.volej('igSkupinaSmazat', { id: 'sk_aaaa1111' });
+  assert.deepStrictEqual([o.data.skupiny.length, Object.keys(o.data.jmena).length], [0, 2]);
+  assert.deepStrictEqual(json(p.volej('igSkupiny').data.jmena), { hrac_ukazka1: 'Pavel U.', hrac_ukazka5: 'Petr Nový' });
+  assert.deepStrictEqual(json(p.volej('reely').data.jmena), { hrac_ukazka1: 'Pavel U.', hrac_ukazka5: 'Petr Nový' });
+  assert.deepStrictEqual(json(p.volej('plakaty').data.jmena), { hrac_ukazka1: 'Pavel U.', hrac_ukazka5: 'Petr Nový' });
+  // čistá funkce: ručně upravený soubor – neplatné tiše pryč, dlouhé zkrácené, nejvýš 400
+  const S = vm.runInContext('SKUPINY_', p.ctx);
+  assert.deepStrictEqual(json(S.jmena({ jmena: { '@A_b': ' Á  b ', 'špatně': 'X', c: '', d: 5, e: 'z'.repeat(50) } })),
+    { a_b: 'Á b', d: '5', e: 'z'.repeat(40) });
+  assert.deepStrictEqual(json(S.jmena({ jmena: ['x'] })), {});
+  assert.deepStrictEqual(json(S.jmena(null)), {});
+  const hodne = {};
+  for (let i = 0; i < 450; i++) hodne['u' + i] = 'J' + i;
+  assert.strictEqual(Object.keys(S.jmena({ jmena: hodne })).length, 400);
+  // 400 jmen po 40 znacích + nejhorší skupiny se do kopie reelů vejdou (≤ 1 MB s rezervou)
+  const velke = {};
+  for (let i = 0; i < 400; i++) velke[('u' + i).padEnd(30, 'x')] = 'Ž'.repeat(40);
+  assert.ok(Buffer.byteLength(JSON.stringify(velke), 'utf8') < 50000);
 });
 test('Tréninky: seznam cviků (bez dlouhých částí), celá karta, náhled a video z TRENINKY/nahledy, moje hvězdy / poznámka / oblíbené', () => {
   const p = prostredi();

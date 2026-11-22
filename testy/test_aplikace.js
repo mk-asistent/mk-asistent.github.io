@@ -208,11 +208,18 @@ const motor = {
   // reely: včerejší dorost (nezveřejněný, s popiskem a videem) a starší béčko (video se ještě nahrává, bez popisku)
   reely: () => ({ aktualizovano: new Date(ted - H).toISOString(), zverejneno: Object.assign({}, reelyZverejneno), plan: Object.assign({}, reelyPlan),
     popiskyPlanu: Object.assign({}, reelyPopisky), pribehy: JSON.parse(JSON.stringify(pribehyTest)), planPribehu: JSON.parse(JSON.stringify(pribehyPlan)),
-    instagram: { nastaveno: true, ucet: 'klub_test' }, reely: REELY_TEST.map(reelTestu), skupiny: JSON.parse(JSON.stringify(skupinyTest)) }),
+    instagram: { nastaveno: true, ucet: 'klub_test' }, reely: REELY_TEST.map(reelTestu), skupiny: JSON.parse(JSON.stringify(skupinyTest)), jmena: Object.assign({}, jmenaTest) }),
   // skupiny lidí k označení (motor REELY/skupiny.json) – jako SKUPINY_ v motoru: jména bez @ malými, nejvýš 50, 30 skupin
-  igSkupiny: () => ({ skupiny: JSON.parse(JSON.stringify(skupinyTest)) }),
+  igSkupiny: () => ({ skupiny: JSON.parse(JSON.stringify(skupinyTest)), jmena: Object.assign({}, jmenaTest) }),
+  // jména u účtů (skupiny.json → jmena, 22. 11.) – jako SKUPINY_.ulozJmena: null / prázdné = smazat, nejvýš 40 znaků
+  igJmenaUlozit: (d) => {
+    skupinyVolani.push({ jmena: JSON.parse(JSON.stringify(d.jmena)) });
+    ulozJmenaTestu(d.jmena);
+    return { skupiny: JSON.parse(JSON.stringify(skupinyTest)), jmena: Object.assign({}, jmenaTest) };
+  },
   igSkupinaUlozit: (d) => {
     skupinyVolani.push(JSON.parse(JSON.stringify(d)));
+    if (d.jmena != null) ulozJmenaTestu(d.jmena);
     let sk = d.id ? skupinyTest.find((x) => x.id === d.id) : null;
     const nova = !sk;
     const nazev = d.nazev == null ? null : String(d.nazev).replace(/\s+/g, ' ').trim();
@@ -227,13 +234,13 @@ const motor = {
       if (ucty.length > 50) throw new Error('Ve skupině může být nejvýš 50 účtů.');
       sk.ucty = ucty.filter((u, i) => ucty.indexOf(u) === i);
     }
-    return { skupiny: JSON.parse(JSON.stringify(skupinyTest)), skupina: JSON.parse(JSON.stringify(sk)) };
+    return { skupiny: JSON.parse(JSON.stringify(skupinyTest)), skupina: JSON.parse(JSON.stringify(sk)), jmena: Object.assign({}, jmenaTest) };
   },
   igSkupinaSmazat: (d) => {
     skupinyVolani.push({ smazat: d.id });
     const i = skupinyTest.findIndex((x) => x.id === d.id);
     const smazana = i >= 0 ? skupinyTest.splice(i, 1)[0] : null;
-    return { skupiny: JSON.parse(JSON.stringify(skupinyTest)), smazana };
+    return { skupiny: JSON.parse(JSON.stringify(skupinyTest)), smazana, jmena: Object.assign({}, jmenaTest) };
   },
   reelStav: (d) => { if (d.zverejneno) reelyZverejneno[d.id] = iso(ted); else delete reelyZverejneno[d.id]; return { zverejneno: Object.assign({}, reelyZverejneno) }; },
   // úprava popisku z aplikace (motor 2026-10-15.2, REELY/upravy.json): prázdný / stejný jako z PC / vratit = původní
@@ -283,7 +290,7 @@ const motor = {
   },
   reelZrusitPlan: (d) => { delete reelyPlan[d.id]; delete reelyPopisky[d.id]; return { plan: Object.assign({}, reelyPlan), popisky: Object.assign({}, reelyPopisky) }; },
   // plakáty (motor 2026-10-09.3, CLAUDE_SCHRANKA/PLAKATY): ruční úpravy kol, nastavení, popisky, obrázky a plán na Instagram
-  plakaty: () => JSON.parse(JSON.stringify(Object.assign({}, plakatyData, { ig: plakatyIg, skupiny: skupinyTest }))),
+  plakaty: () => JSON.parse(JSON.stringify(Object.assign({}, plakatyData, { ig: plakatyIg, skupiny: skupinyTest, jmena: jmenaTest }))),
   plakatUlozit: (d) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.tyden || ''))) throw new Error('Víkend má tvar RRRR-MM-DD (sobota).');
     if (d.smazat) delete plakatyData.kola[d.tyden];
@@ -662,11 +669,25 @@ const reelyUpravy = {}, reelyNavrhy = {}, reelyNavrhyPozadano = {};
 const pribehyTest = [], pribehyPlan = {};
 // skupiny k označení (napodobený REELY/skupiny.json) – vymyšlená jména; testy si je nastaví přes skupinyVychozi()
 const skupinyTest = [], skupinyVolani = [];
+// jména u účtů (vymyšlená, s diakritikou kvůli hledání bez ní); hrac_ukazka3 schválně bez jména
+const jmenaTest = {};
+const JMENA_VYCHOZI = { hrac_ukazka1: 'Šimon Vymyšlený', hrac_ukazka2: 'Ondřej Ukázkový', trener_ukazka: 'Trenér Příkladný' };
+function ulozJmenaTestu(zmeny) {
+  Object.keys(zmeny).forEach((k) => {
+    const u = String(k).replace(/^@/, '').toLowerCase();
+    if (!/^[a-z0-9._]{1,30}$/.test(u)) throw new Error('Neplatné jméno účtu na Instagramu: ' + k);
+    const j = String(zmeny[k] == null ? '' : zmeny[k]).replace(/\s+/g, ' ').trim();
+    if (j.length > 40) throw new Error('Jméno u @' + u + ' je nejvýš 40 znaků.');
+    if (j) jmenaTest[u] = j; else delete jmenaTest[u];
+  });
+}
 const SKUPINY_VYCHOZI = [{ id: 'sk_test000001', nazev: 'Dorost – hráči', ucty: ['hrac_ukazka1', 'hrac_ukazka2', 'hrac_ukazka3'], barva: 'zelena' },
   { id: 'sk_test000002', nazev: 'Trenéři', ucty: ['trener_ukazka', 'hrac_ukazka1'], barva: 'modra' }];
-function skupinyVychozi(seznam) {
+function skupinyVychozi(seznam, jmena) {
   skupinyTest.length = 0;
   skupinyVolani.length = 0;
+  Object.keys(jmenaTest).forEach((k) => delete jmenaTest[k]);
+  Object.assign(jmenaTest, jmena || JMENA_VYCHOZI);
   (seznam || SKUPINY_VYCHOZI).forEach((x) => skupinyTest.push(JSON.parse(JSON.stringify(x))));
 }
 skupinyVychozi();
@@ -5847,6 +5868,137 @@ function vychoziVikendTestu() {
       await ctx.close();
     }
   });
+
+  // Michal 22. 11.: „chci mít tyhle jména co sem ti dal tak, abych je mohl vybrat a jednoduše doplnit případně“ (jména vymyšlená)
+  for (const v of [{ nazev: 'pc', sirka: 1920, vyska: 1080, dotyk: false }, VELIKOSTI[0]]) {
+    await test('Skupiny – výběr jednotlivců (' + v.nazev + ' ' + v.sirka + '): hledání bez diakritiky, filtr skupiny, dva lidé do pole, limit 20, + Přidat člověka se jménem, ruční účet, přejmenování a člen se jménem ve správě', async () => {
+      reelyZverejneno = {};
+      const velka = { id: 'sk_test000003', nazev: 'Celý kádr', ucty: Array.from({ length: 18 }, (_, i) => 'kadr_ukazka' + i), barva: 'oranz' };
+      skupinyVychozi(SKUPINY_VYCHOZI.concat(velka));
+      const telefon = v.nazev === 'telefon';
+      const { ctx, page, chybyStranky } = await novaStranka(prohlizec, v);
+      try {
+        await page.goto(WEB);
+        if (telefon) {
+          await page.waitForSelector('#dnes-mobil .reel-krok');
+          await page.evaluate(() => import('/js/stav.js').then((m) => { m.prejdi('reely'); m.zmeneno(); }));
+        } else await page.click('#rail [data-cil="reely"]');
+        await page.click('#p-reely [data-reel-vyber="reel_dorost_tesany"]');
+        const D = '[data-panel="reel-detail"] ';
+        const pole = D + '[data-rd="oznacit"]';
+        const lide = () => page.$$eval(D + '[data-ig-clovek]', (x) => x.map((b) => b.dataset.igClovek));
+        await page.waitForSelector(D + '[data-ig-vybrat]');
+        await page.locator(D + '[data-ig-oznaceni]').scrollIntoViewIfNeeded();
+        await page.click(D + '[data-ig-vybrat]');
+        await page.waitForSelector(D + '[data-ig-vyber] [data-ig-clovek]');
+        // všichni jednou (hrac_ukazka1 je v Dorostu i u Trenérů), se jménem „Jméno“ + malé @účet, bez jména jen @účet
+        const vsichni = await lide();
+        jistota(vsichni.length === 22 && new Set(vsichni).size === 22, 'všichni jednou: ' + vsichni.join());
+        jistota(/Šimon Vymyšlený\s*@hrac_ukazka1/.test(await page.textContent(D + '[data-ig-clovek="hrac_ukazka1"]')), 'řádek se jménem: ' + await page.textContent(D + '[data-ig-clovek="hrac_ukazka1"]'));
+        jistota((await page.textContent(D + '[data-ig-clovek="hrac_ukazka3"]')).trim() === '@hrac_ukazka3', 'bez jména jen @účet');
+        // hledání bez diakritiky a velikosti písmen, jménem i @účtem
+        await page.fill(D + '[data-ig-vyber-hledat]', 'simon');
+        jistota((await lide()).join() === 'hrac_ukazka1', 'simon → Šimon: ' + (await lide()).join());
+        await page.fill(D + '[data-ig-vyber-hledat]', 'UKAZKOVY');
+        jistota((await lide()).join() === 'hrac_ukazka2', 'UKAZKOVY → Ukázkový: ' + (await lide()).join());
+        await page.fill(D + '[data-ig-vyber-hledat]', '@Trener');
+        jistota((await lide()).join() === 'trener_ukazka', '@Trener: ' + (await lide()).join());
+        await page.fill(D + '[data-ig-vyber-hledat]', 'nikdo_takovy');
+        jistota(/Nikdo neodpovídá/.test(await page.textContent(D + '[data-ig-vyber-seznam]')), 'nic nenalezeno');
+        await page.fill(D + '[data-ig-vyber-hledat]', '');
+        // filtr skupiny Trenéři → jen jejich dva; Všichni zpět
+        await page.click(D + '[data-ig-vyber-filtr="sk_test000002"]');
+        jistota((await lide()).sort().join() === 'hrac_ukazka1,trener_ukazka', 'filtr Trenéři: ' + (await lide()).join());
+        await page.click(D + '[data-ig-vyber-filtr=""]');
+        jistota((await lide()).length === 22, 'Všichni zpět');
+        // dva lidé klepnutím → pole (jako čip skupiny – změna hodnoty pole), počet 3 / 20; druhé klepnutí ubere
+        await page.click(D + '[data-ig-clovek="hrac_ukazka2"]');
+        await page.click(D + '[data-ig-clovek="trener_ukazka"]');
+        jistota(await page.inputValue(pole) === '@dorost_agro, @hrac_ukazka2, @trener_ukazka', 'dva lidé v poli: ' + await page.inputValue(pole));
+        jistota(await page.getAttribute(D + '[data-ig-clovek="hrac_ukazka2"]', 'aria-pressed') === 'true' && /3 \/ 20/.test(await page.textContent(D + '[data-ig-pocet]')), 'vybraní, 3 / 20');
+        await page.click(D + '[data-ig-clovek="hrac_ukazka2"]');
+        jistota(await page.inputValue(pole) === '@dorost_agro, @trener_ukazka', 'ubráno: ' + await page.inputValue(pole));
+        // limit 20: Celý kádr (18) doplní na 20 → ostatní zašedlí, klepnutí nic nepřidá a řekne proč
+        await page.click(D + '[data-ig-skupina="sk_test000003"]');
+        jistota(/20 \/ 20/.test(await page.textContent(D + '[data-ig-pocet]')), '20 / 20: ' + await page.textContent(D + '[data-ig-pocet]'));
+        jistota(await page.getAttribute(D + '[data-ig-clovek="hrac_ukazka3"]', 'aria-disabled') === 'true' && await page.locator(D + '.ig-vyber__plno').count() === 1, 'na limitu zašedlí');
+        await page.click(D + '[data-ig-clovek="hrac_ukazka3"]', { force: true }); // aria-disabled – klepnout jde, jen řekne proč ne
+        await page.waitForSelector(D + '[data-ig-varovani]:not([hidden])');
+        jistota(/20 účtů/.test(await page.textContent(D + '[data-ig-varovani]')) && !/hrac_ukazka3/.test(await page.inputValue(pole)), 'limit: ' + await page.textContent(D + '[data-ig-varovani]'));
+        await page.click(D + '[data-ig-skupina="sk_test000003"]');
+        jistota(await page.inputValue(pole) === '@dorost_agro, @trener_ukazka', 'kádr pryč: ' + await page.inputValue(pole));
+        // ruční účet, který v adresáři není: v poli zůstane, v seznamu nic
+        await page.click(pole);
+        await page.keyboard.press('End');
+        await page.keyboard.type(', @rucni_ucet');
+        jistota(await page.locator(D + '[data-ig-clovek="rucni_ucet"]').count() === 0 && /3 \/ 20/.test(await page.textContent(D + '[data-ig-pocet]')), 'ruční účet: nic nového');
+        // + Přidat člověka: chybný účet → chyba pod polem; pak správně se jménem do Dorostu → motor (igSkupinaUlozit s jmena) a hned vybraný
+        await page.click(D + '[data-ig-novy-otevri]');
+        await page.waitForSelector(D + '[data-ig-novy-ucet]');
+        await page.fill(D + '[data-ig-novy-ucet]', 'špatný účet');
+        await page.fill(D + '[data-ig-novy-jmeno]', 'Řehoř Nový');
+        await page.click(D + '[data-ig-novy-ulozit]');
+        await page.waitForSelector(D + '[data-ig-novy-chyba]:not([hidden])');
+        jistota(/Neplatný účet/.test(await page.textContent(D + '[data-ig-novy-chyba]')), 'chyba účtu: ' + await page.textContent(D + '[data-ig-novy-chyba]'));
+        await page.fill(D + '[data-ig-novy-ucet]', '@Novy_Hrac');
+        // předvybraná je naposledy použitá skupina (Celý kádr) – přepnout na Dorost
+        await page.click(D + '[data-ig-novy-skupina="sk_test000001"]');
+        if (await page.getAttribute(D + '[data-ig-novy-skupina="sk_test000003"]', 'aria-pressed') === 'true') await page.click(D + '[data-ig-novy-skupina="sk_test000003"]');
+        if (!telefon) await page.screenshot({ path: path.join(VYSTUP, 'pc_ig_pridat_cloveka.png') });
+        await page.click(D + '[data-ig-novy-ulozit]');
+        await cekej(() => skupinyTest[0].ucty.indexOf('novy_hrac') >= 0 && jmenaTest.novy_hrac === 'Řehoř Nový', 4000, 'nový člověk v motoru: ' + JSON.stringify(skupinyVolani.slice(-2)));
+        jistota(skupinyTest[2].ucty.indexOf('novy_hrac') < 0, 'jen do vybrané skupiny');
+        jistota(skupinyVolani.some((d) => d.id === 'sk_test000001' && d.jmena && d.jmena.novy_hrac === 'Řehoř Nový'), 'jméno v jednom zápisu se členem');
+        jistota(/@novy_hrac$/.test(await page.inputValue(pole)), 'nový hned vybraný: ' + await page.inputValue(pole));
+        await page.waitForSelector(D + '[data-ig-clovek="novy_hrac"][aria-pressed="true"]');
+        jistota(/Řehoř Nový/.test(await page.textContent(D + '[data-ig-clovek="novy_hrac"]')) && await page.locator(D + '[data-ig-vyber]').count() === 1, 'výběr zůstal otevřený, nový se jménem');
+        // snímek: výběr otevřený s hledáním a vybranými
+        await page.fill(D + '[data-ig-vyber-hledat]', '');
+        await page.locator(D + '[data-ig-vyber]').scrollIntoViewIfNeeded();
+        const r = await page.evaluate((sel) => {
+          const vy = document.querySelector(sel + '[data-ig-vyber]').getBoundingClientRect();
+          const s = document.querySelector(sel + '[data-ig-vyber-seznam]');
+          return { vpravo: Math.round(vy.right), sirka: innerWidth, prekryv: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            seznamVyska: s.clientHeight, posouva: s.scrollHeight > s.clientHeight + 4 };
+        }, D);
+        jistota(r.vpravo <= r.sirka && r.prekryv <= 0 && r.seznamVyska <= 330 && r.posouva, 'výběr se vejde, seznam se posouvá uvnitř: ' + JSON.stringify(r));
+        await page.screenshot({ path: path.join(VYSTUP, (telefon ? 'telefon' : 'pc') + '_ig_vyber_lidi.png') });
+        // správa skupin: čip „Jméno · @účet“, bez jména jen @účet; klepnutí → upravit jméno (igJmenaUlozit)
+        await page.click(D + '.ig-cipy__sprava');
+        const S = '[data-panel="ig-skupiny"] ';
+        await page.waitForSelector(S + '[data-ig-sk="sk_test000001"] [data-ig-sk-jmeno="hrac_ukazka3"]');
+        jistota(/Šimon Vymyšlený · @hrac_ukazka1/.test(await page.textContent(S + '[data-ig-sk="sk_test000001"] [data-ig-sk-jmeno="hrac_ukazka1"]')), 'čip Jméno · @účet');
+        jistota((await page.textContent(S + '[data-ig-sk="sk_test000001"] [data-ig-sk-jmeno="hrac_ukazka3"]')).trim() === '@hrac_ukazka3', 'čip bez jména');
+        await page.click(S + '[data-ig-sk="sk_test000001"] [data-ig-sk-jmeno="hrac_ukazka3"]');
+        await page.waitForSelector('.okno__pole .field');
+        await page.fill('.okno__pole .field', 'Kryštof Doplněný');
+        await page.click('[data-okno="ano"]');
+        await page.waitForSelector('.okno-pozadi', { state: 'detached' });
+        await cekej(() => jmenaTest.hrac_ukazka3 === 'Kryštof Doplněný', 4000, 'přejmenováno v motoru: ' + JSON.stringify(jmenaTest));
+        jistota(skupinyVolani.some((d) => d.jmena && d.jmena.hrac_ukazka3 === 'Kryštof Doplněný' && !d.id), 'přejmenování akcí igJmenaUlozit');
+        await page.waitForFunction((sel) => /Kryštof Doplněný · @hrac_ukazka3/.test(document.querySelector(sel).textContent), S + '[data-ig-sk="sk_test000001"] [data-ig-sk-jmeno="hrac_ukazka3"]');
+        // člen se jménem ve správě: @účet + jméno + Enter
+        await page.fill(S + '[data-ig-sk-pridat="sk_test000002"]', '@trener_novy');
+        await page.fill(S + '[data-ig-sk-pridat-jmeno="sk_test000002"]', 'Trenér Nový');
+        await page.press(S + '[data-ig-sk-pridat-jmeno="sk_test000002"]', 'Enter');
+        await cekej(() => skupinyTest[1].ucty.indexOf('trener_novy') >= 0 && jmenaTest.trener_novy === 'Trenér Nový', 4000, 'člen se jménem: ' + JSON.stringify(skupinyVolani.slice(-1)));
+        await page.waitForSelector(S + '[data-ig-sk-jmeno="trener_novy"]');
+        const r2 = await page.evaluate(() => ({ prekryv: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          siroke: Array.from(document.querySelectorAll('[data-panel="ig-skupiny"] .ig-sk__clen, [data-panel="ig-skupiny"] .ig-sk__pridat .field')).filter((x) => x.getBoundingClientRect().right > innerWidth + 1).length }));
+        jistota(r2.prekryv <= 0 && r2.siroke === 0, 'správa nepřetéká: ' + JSON.stringify(r2));
+        if (telefon) await page.screenshot({ path: path.join(VYSTUP, 'telefon_ig_sprava_jmena.png') });
+        // zpět v okně reelu: výběr pořád otevřený a jména nová
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('[data-panel="ig-skupiny"]', { state: 'detached' });
+        jistota(/Kryštof Doplněný/.test(await page.textContent(D + '[data-ig-clovek="hrac_ukazka3"]')), 'nové jméno i ve výběru');
+        jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
+      } finally {
+        Object.keys(reelyPlan).forEach((k) => delete reelyPlan[k]);
+        skupinyVychozi();
+        await ctx.close();
+      }
+    });
+  }
 
   await test('Reely s účtem: stará kopie „vyjde 20:15“ u reelu, který už vyšel → přímé čtení z motoru ukáže Na Instagramu a server kopii obnoví', async () => {
     const u = 'uzivatele/' + FB_UZIVATEL.uid;

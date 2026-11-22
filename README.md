@@ -303,6 +303,10 @@ uspořádáno … primárně jen to, co čeká na Instagram … vše překliknou
   skupin: klepnutí přidá všechny členy (bez opakování), druhé je ubere; počet „N / 20“ a přes 20 účtů nic nepřidá.
   Data `REELY/skupiny.json` (píše jen motor – akce `igSkupiny`, `igSkupinaUlozit`, `igSkupinaSmazat`; skupiny jdou
   i s daty `reely` a `plakaty`), jména jen na Disku a v zařízení;
+- **jména u účtů a výběr jednotlivců** (Michal 22. 11.: „abych je mohl vybrat a jednoduše doplnit“): ve `skupiny.json` i `jmena`
+  { účet: Jméno } (akce `igJmenaUlozit`, `igSkupinaUlozit` s `jmena`). Čip člena ve správě „Jméno · @účet“, klepnutí = upravit
+  jméno; člen jde přidat i se jménem. Pod polem účtů **Vybrat lidi**: hledání jménem i @účtem bez diakritiky, filtr skupin,
+  klepnutí přidá / ubere jednoho člověka, limit 20; **+ Přidat člověka** (účet, jméno, skupiny) ho uloží a hned vybere;
 - **popisek**: pole přímo v detailu, uloží se 700 ms po psaní (akce `reelPopisekUlozit` → `REELY/upravy.json`, píše jen
   motor), štítek „upraveno“, počítadlo do 2 200 znaků, **Vrátit původní** (popisek z PC); naplánovanému reelu se změní
   i popisek plánu; když se popisek na PC od úpravy změnil, detail to řekne;

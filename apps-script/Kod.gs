@@ -44,7 +44,7 @@
  * Postup nasazení: README.md v kořeni repozitáře.
  */
 
-const VERZE = '2026-11-17.1';
+const VERZE = '2026-11-22.1';
 const NAZEV_SLOZKY = 'CLAUDE_SCHRANKA';
 const CASOVE_PASMO = 'Europe/Prague';
 const DNI_POSTY = 30;  // Doručená pošta za 30 dní (oznámení starší 14 dní aplikace schová)
@@ -262,8 +262,9 @@ const AKCE = {
   igStav: function () { return igPrehled_(); },
   igKrok: function (d) { return igKrok_(d); },
   // Michal 16. 10.: „skupiny … k označení … a mít tam pak možnost přidávat si do těch skupin lidi“ – REELY/skupiny.json
-  igSkupiny: function (d) { return { skupiny: skupinyIg_(!!d.znovu) }; },
+  igSkupiny: function (d) { return { skupiny: skupinyIg_(!!d.znovu), jmena: jmenaIg_() }; },
   igSkupinaUlozit: function (d) { return igSkupinaUlozit_(d); },
+  igJmenaUlozit: function (d) { return igJmenaUlozit_(d); },
   igSkupinaSmazat: function (d) { return igSkupinaSmazat_(d); },
   vaha: function (d) { return vaha_(d); },
   doplnky: function (d) { return doplnky_(d); },
@@ -3003,6 +3004,7 @@ function reely_(znovu) {
   data.pribehy = seznamPribehu_(znovu);
   data.planPribehu = nactiPlan_('PRIBEHY_PLAN');
   data.skupiny = skupinyIg_(znovu); // skupiny účtů k označení – aplikace na ně nemusí zvlášť
+  data.jmena = jmenaIg_();          // jména u účtů (adresář lidí) – ze stejné mezipaměti
   return data;
 }
 
@@ -3263,13 +3265,15 @@ function igOznacit_(x) {
 
 // ---------------------------------------------------------------- Instagram: skupiny účtů k označení (Michal 16. 10.)
 // „chtěl bych si udělat nějaké skupiny na Instagram reely k označení … a mít tam pak možnost přidávat si do těch skupin lidi“.
-// REELY/skupiny.json { skupiny: [ { id, nazev, ucty: ['uzivatelske_jmeno', …], barva? } ] } píše jen motor (pod zámkem);
+// REELY/skupiny.json { skupiny: [ { id, nazev, ucty: ['uzivatelske_jmeno', …], barva? } ], jmena: { 'uzivatelske_jmeno': 'Jméno' } }
+// píše jen motor (pod zámkem); jmena (22. 11.) = adresář lidí pro výběr jednotlivců v aplikaci, zápis igJmenaUlozit;
 // aplikace je dostane v datech akcí reely a plakaty (pole skupiny) i samostatnou akcí igSkupiny; zápis igSkupinaUlozit
 // (nová, přejmenování, členové; neznámé platné id = Vrátit po smazání) a igSkupinaSmazat. Uživatelská jména jsou Michalova
 // data – jen na Disku, v zařízení a v soukromé kopii reelů na serveru, nikdy v repu (ukázka má vymyšlená).
 const REELY_SKUPINY = 'skupiny.json';
 const IG_MAX_SKUPIN = 30;
 const IG_MAX_VE_SKUPINE = 50; // 30 × 50 jmen po 30 znacích ≈ 50 kB – kopie reelů na serveru (limit 1 MB) to unese
+const IG_MAX_JMEN = 400;      // jména u účtů { ucet: 'Jméno' } (22. 11.) – 400 × ~75 B ≈ 30 kB navíc
 
 /** Čisté funkce skupin (testuje motor.test.js). */
 const SKUPINY_ = (function () {
@@ -3347,21 +3351,55 @@ const SKUPINY_ = (function () {
     const smazana = seznam.filter(function (s) { return s.id === id; })[0] || null;
     return { skupiny: seznam.filter(function (s) { return s.id !== id; }), smazana: smazana };
   }
-  return { ID: ID, BARVY: BARVY, ucty: ucty, vycisti: vycisti, uloz: uloz, smaz: smaz };
+  /** Jména u účtů ze souboru: { ucet: 'Jméno' } – klíč platné uživatelské jméno (malými), jméno jeden řádek 1–40 znaků
+   *  (delší se zkrátí), nejvýš IG_MAX_JMEN; ostatní tiše pryč. Starý soubor bez jmena → {}. */
+  function jmena(data) {
+    const m = data && data.jmena && typeof data.jmena === 'object' && !Array.isArray(data.jmena) ? data.jmena : {};
+    const ven = {};
+    let n = 0;
+    Object.keys(m).forEach(function (k) {
+      const u = txt(k).trim().replace(/^@/, '').toLowerCase();
+      const j = nazev(m[k]).slice(0, MAX_NAZEV);
+      if (n >= IG_MAX_JMEN || !IG_UCET_JMENO.test(u) || !j || ven.hasOwnProperty(u)) return;
+      ven[u] = j;
+      n++;
+    });
+    return ven;
+  }
+  /** Změna jmen: zmeny = { ucet: 'Jméno' | null | '' } (null / prázdné = smazat). Vrací novou mapu, chyby hází česky. */
+  function ulozJmena(mapa, zmeny) {
+    if (!zmeny || typeof zmeny !== 'object' || Array.isArray(zmeny)) throw new Error('Chybí jména.');
+    const ven = Object.assign({}, mapa);
+    Object.keys(zmeny).forEach(function (k) {
+      const u = txt(k).trim().replace(/^@/, '');
+      if (!IG_UCET_JMENO.test(u)) throw new Error('Neplatné jméno účtu na Instagramu: ' + u + ' – jen písmena bez diakritiky, číslice, tečka a podtržítko.');
+      const j = nazev(zmeny[k]);
+      if (!j) { delete ven[u.toLowerCase()]; return; }
+      if (j.length > MAX_NAZEV) throw new Error('Jméno u @' + u.toLowerCase() + ' je nejvýš ' + MAX_NAZEV + ' znaků.');
+      ven[u.toLowerCase()] = j;
+    });
+    if (Object.keys(ven).length > IG_MAX_JMEN) throw new Error('Jmen může být nejvýš ' + IG_MAX_JMEN + '.');
+    return ven;
+  }
+  return { ID: ID, BARVY: BARVY, ucty: ucty, vycisti: vycisti, uloz: uloz, smaz: smaz, jmena: jmena, ulozJmena: ulozJmena };
 })();
 
-/** Skupiny z REELY/skupiny.json (mezipaměť 10 min, zápis ji smaže); bez souboru [] (nic nezakládá). */
-function skupinyIg_(znovu) {
+/** Skupiny a jména z REELY/skupiny.json (mezipaměť 10 min, zápis ji smaže); bez souboru { skupiny: [], jmena: {} }. */
+function skupinyIgVse_(znovu) {
   const KLIC = 'reely:skupiny';
   const c = znovu ? null : nactiZCache_(KLIC);
-  if (c && Array.isArray(c.skupiny)) return c.skupiny;
+  if (c && Array.isArray(c.skupiny) && c.jmena) return c; // starší mezipaměť bez jmen se načte znovu
   const it = koren_().getFoldersByName('REELY');
-  const skupiny = SKUPINY_.vycisti(it.hasNext() ? nactiJson_(it.next(), REELY_SKUPINY).data : null);
-  ulozDoCache_(KLIC, { skupiny: skupiny }, 600);
-  return skupiny;
+  const data = it.hasNext() ? nactiJson_(it.next(), REELY_SKUPINY).data : null;
+  const vse = { skupiny: SKUPINY_.vycisti(data), jmena: SKUPINY_.jmena(data) };
+  ulozDoCache_(KLIC, vse, 600);
+  return vse;
 }
+function skupinyIg_(znovu) { return skupinyIgVse_(znovu).skupiny; }
+function jmenaIg_() { return skupinyIgVse_(false).jmena; }
 
-/** Úprava REELY/skupiny.json pod zámkem (jediný zapisovatel je motor): fn(skupiny) → { skupiny, … }. */
+/** Úprava REELY/skupiny.json pod zámkem (jediný zapisovatel je motor): fn(skupiny, jmena) → { skupiny, jmena?, … };
+ *  vrací výsledek vždy s jmena (beze změny, když je fn nevrátí). */
 function upravSkupinyIg_(fn) {
   const zamek = LockService.getScriptLock();
   zamek.waitLock(20000);
@@ -3369,8 +3407,10 @@ function upravSkupinyIg_(fn) {
     const slozka = podslozka_(koren_(), 'REELY');
     const v = nactiJson_(slozka, REELY_SKUPINY);
     if (v.soubor && v.data === null) throw new Error('REELY/skupiny.json není platný JSON – oprav ho na Disku (motor ho nepřepíše).');
-    const vysledek = fn(SKUPINY_.vycisti(v.data));
-    const obsah = JSON.stringify({ skupiny: vysledek.skupiny });
+    const jmena = SKUPINY_.jmena(v.data);
+    const vysledek = fn(SKUPINY_.vycisti(v.data), jmena);
+    if (!vysledek.jmena) vysledek.jmena = jmena;
+    const obsah = JSON.stringify({ skupiny: vysledek.skupiny, jmena: vysledek.jmena });
     if (v.soubor) v.soubor.setContent(obsah); else slozka.createFile(REELY_SKUPINY, obsah, MimeType.PLAIN_TEXT);
     smazCache_('reely:skupiny');
     return vysledek;
@@ -3379,10 +3419,23 @@ function upravSkupinyIg_(fn) {
   }
 }
 
-/** Akce igSkupinaUlozit { id?, nazev?, ucty?, barva? } → { skupiny, skupina }. */
+/** Akce igSkupinaUlozit { id?, nazev?, ucty?, barva?, jmena? } → { skupiny, skupina, jmena } (jmena = jako igJmenaUlozit,
+ *  v jednom zápisu – „+ Přidat člověka“ uloží člena i jméno naráz). */
 function igSkupinaUlozit_(d) {
   const noveId = 'sk_' + Utilities.getUuid().replace(/-/g, '').slice(0, 10).toLowerCase();
-  return upravSkupinyIg_(function (skupiny) { return SKUPINY_.uloz(skupiny, d, noveId); });
+  return upravSkupinyIg_(function (skupiny, jmena) {
+    const nova = d && d.jmena != null ? SKUPINY_.ulozJmena(jmena, d.jmena) : jmena; // chyba jména = nic se neuloží
+    const v = SKUPINY_.uloz(skupiny, d, noveId);
+    v.jmena = nova;
+    return v;
+  });
+}
+
+/** Akce igJmenaUlozit { jmena: { ucet: 'Jméno' | null } } → { skupiny, jmena } (null / prázdné = jméno smazat). */
+function igJmenaUlozit_(d) {
+  return upravSkupinyIg_(function (skupiny, jmena) {
+    return { skupiny: skupiny, jmena: SKUPINY_.ulozJmena(jmena, d && d.jmena) };
+  });
 }
 
 /** Akce igSkupinaSmazat { id } → { skupiny, smazana } (smazana = celá skupina – aplikace ji Vrátit uloží zpět se stejným id). */
@@ -4106,7 +4159,7 @@ function plakaty_() {
   const slozka = slozkaPlakatu_();
   const d = nactiPlakaty_(slozka).data;
   return { nastaveni: d.nastaveni, kola: d.kola, popisky: popiskyPlakatu_(d.popisky, popiskyClauda_(slozka)),
-    plan: nactiPlan_('PLAKATY_PLAN'), obrazky: obrazkyPlakatu_(slozka), ig: igStav_(), skupiny: skupinyIg_() };
+    plan: nactiPlan_('PLAKATY_PLAN'), obrazky: obrazkyPlakatu_(slozka), ig: igStav_(), skupiny: skupinyIg_(), jmena: jmenaIg_() };
 }
 
 /** Akce plakatUlozit: { tyden, stav } = ruční úprava kola; { tyden, smazat } = zpět podle rozlosování. */

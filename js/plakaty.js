@@ -71,6 +71,7 @@ function upravData(d) {
   d = obj(d);
   const ven = { nastaveni: obj(d.nastaveni), kola: obj(d.kola), popisky: obj(d.popisky), plan: obj(d.plan), obrazky: obj(d.obrazky), ig: obj(d.ig) };
   if (Array.isArray(d.skupiny)) ven.skupiny = d.skupiny; // skupiny k označení (motor od 2026-10-16.3) – js/ig_skupiny.js
+  if (d.jmena && typeof d.jmena === 'object' && !Array.isArray(d.jmena)) ven.jmena = d.jmena; // jména u účtů (motor od 2026-11-22.1)
   return ven;
 }
 
