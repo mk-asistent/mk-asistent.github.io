@@ -428,7 +428,10 @@ const motor = {
   reelyPlanUlozit: (d) => { planMojeTest = RP.moje(RP.zmen(PLAN_TEST, planMojeTest, d, Date.now(), stavyPlanuTestu()), PLAN_TEST); return planTestu(); },
   reelKlipy: (d) => ({ klipy: RP.klipySDrahami(KLIPY_TEST, drahyWebTest, d.dil || ''), ted: Date.now() }),
   dilPopisekNavrhy: (d) => { planMojeTest = RP.moje(RP.zmen(PLAN_TEST, planMojeTest, { navrhy: { id: d.dil, poznamka: d.poznamka } }, Date.now()), PLAN_TEST); return planTestu(); },
-  dilObrazky: (d) => ({ obrazky: d.dil === 'd-kar' ? [1, 2].map((i) => ({ nazev: '0' + i + '.jpg', typ: 'image/jpeg', data: SNIMEK_TEST })) : [] }),
+  dilObrazky: (d) => ({ obrazky: d.dil === 'd-kar' ? [1, 2, 3].slice(0, snimkuTest).map((i) => ({ nazev: '0' + i + '.jpg', typ: 'image/jpeg', data: SNIMEK_TEST })) : [], zmena: zmenaSnimkuTest }),
+  // poznámky ke snímkům karuselu (22. 11.) – jako motor přes jádro; poslání jen označí odeslané
+  dilSnimekPoznamka: (d) => { planMojeTest = RP.moje(RP.zmen(PLAN_TEST, planMojeTest, { snimek: { id: d.dil, cislo: d.snimek, text: d.text } }, Date.now()), PLAN_TEST); return planTestu(); },
+  dilSnimkyPoslat: (d) => { planMojeTest = RP.moje(RP.zmen(PLAN_TEST, planMojeTest, { poslatSnimky: d.dil }, Date.now()), PLAN_TEST); return planTestu(); },
   reelKlip: (d) => { if (!KLIPY_TEST.klipy.some((k) => k.id === d.id)) throw new Error('Náhled klipu na Disku není.'); return { typ: 'video/mp4', velikost: 3786, data: MINI_VIDEO_TEST }; },
   reelDrahaUlozit: (d) => {
     const k = RP.klipySDrahami(KLIPY_TEST, {}, '').find((x) => x.id === d.id);
@@ -768,7 +771,9 @@ const NAVRHY_PLANU_TEST = { 'reel_a-tym_soupera1': { varianty: ['Věcný návrh 
   'dil_d-kar': { varianty: ['Karusel 1', 'Karusel 2'], kdy: '2020-01-01T10:00:00+01:00' },
   'reel_benfika_lipov': { varianty: ['Lipov návrh 1', 'Lipov návrh 2'], kdy: '2020-01-01T10:00:00+01:00' } };
 const SNIMEK_TEST = '/9j/4AAQSkZJRgABAgAAAQABAAD//gAPTGF2YzYzLjEuMTAwAP/bAEMACBAQExATFhYWFhYWGhgaGxsbGhoaGhsbGx0dHSIiIh0dHRsbHR0gICIiJSYlIyMiIyYmKCgoMDAuLjg4OkVFU//EAE0AAQEAAAAAAAAAAAAAAAAAAAAGAQEBAQAAAAAAAAAAAAAAAAAABQYQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCACHAGwDASIAAhEAAxEA/9oADAMBAAIRAxEAPwCHAVWuAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf//Z';
-const zdrojePlanuTestu = () => ({ navrhy: NAVRHY_PLANU_TEST, snimky: { 'd-kar': 2 },
+// poznámky ke snímkům (22. 11.): počet snímků a čas jejich změny (nové snímky od Clauda = vyšší), vyřízení z vyrizeno.json
+let snimkuTest = 2, zmenaSnimkuTest = 1000, vyrizenoTest = {};
+const zdrojePlanuTestu = () => ({ navrhy: NAVRHY_PLANU_TEST, snimky: { 'd-kar': snimkuTest }, zmenaSnimku: { 'd-kar': zmenaSnimkuTest }, vyrizeno: vyrizenoTest,
   upravy: Object.keys(reelyUpravy).reduce((o, k) => Object.assign(o, { [k]: { text: reelyUpravy[k] } }), {}), klipy: RP.klipySDrahami(KLIPY_TEST, drahyWebTest, ''), plan: PLAN_TEST, moje: planMojeTest, audit: PLAN_AUDIT_TEST, vyroba: PLAN_VYROBA_TEST,
   fotbal: { zapasy: PLAN_ZAPASY_TEST, detaily: PLAN_DETAILY_TEST }, reely: REELY_TEST.map(reelTestu), zverejneno: Object.assign({}, reelyZverejneno), planIg: JSON.parse(JSON.stringify(reelyPlan)) });
 const planTestu = () => JSON.parse(JSON.stringify(Object.assign(RP.vystup(zdrojePlanuTestu()), { chybne: [], ted: Date.now() })));
@@ -9192,10 +9197,11 @@ function vychoziVikendTestu() {
         jistota(await page.locator(O + '.do-tecka').count() === 2, 'dvě tečky');
         await page.click(O + '[data-do-snimek="1"]');
         await page.waitForFunction((o) => /2 \/ 2/.test(document.querySelector(o + '.do-galerie__pocet').textContent), O);
-        await page.click(O + '[data-do-snimek-velky]');
-        await page.waitForSelector(O + '.do-galerie--velke');
         await page.screenshot({ path: path.join(VYSTUP, 'pc_reely_okno_karusel.png') });
-        await page.click(O + '[data-do-snimek-velky]');
+        await page.click(O + '[data-do-snimek-velky]'); // zvětšení = prohlížeč snímků (podrobně test „poznámky ke snímkům“)
+        await page.waitForSelector('[data-sp] img');
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('[data-sp]', { state: 'detached' });
         // nabídka pravým tlačítkem: první položka Otevřít
         await page.keyboard.press('Escape');
         await page.waitForSelector('[data-panel="dil-okno"]', { state: 'detached' });
@@ -9230,6 +9236,117 @@ function vychoziVikendTestu() {
     lipov.odkaz = odkazLipova;
     jistota(!chyby.length, chyby.join('\n'));
   });
+
+  // Michal 22. 11.: „můžu na webu si ty fotky zvětšit a dát ti k tomu zpětnou vazbu vždy?“
+  for (const v of [{ nazev: 'pc', sirka: 1920, vyska: 1080, dotyk: false }, VELIKOSTI[0]]) {
+    await test('Reely → poznámky ke snímkům karuselu (' + v.nazev + ' ' + v.sirka + '): zvětšení přes celé okno, listování, poznámka ke 2 snímkům, Poslat Claudovi, značky v galerii a na kartě, vyřízená s odpovědí a nové snímky', async () => {
+      planMojeTest = RP.moje(null, PLAN_TEST);
+      snimkuTest = 3; zmenaSnimkuTest = 1000; vyrizenoTest = {};
+      const telefon = v.nazev === 'telefon';
+      const O = '[data-panel="dil-okno"] ';
+      const SP = '[data-sp] ';
+      const vidim = (sel) => `Array.from(document.querySelectorAll('${sel}')).find((b) => b.offsetParent)`;
+      const { ctx, page, chybyStranky } = await novaStranka(prohlizec, v, telefon ? 'light' : 'dark');
+      try {
+        await page.goto(WEB);
+        if (telefon) {
+          await page.click('.hlava-ja [data-menu]');
+          await page.click('[data-panel="menu"] [data-menu-cil="reely"]');
+        } else await page.click('#rail [data-cil="reely"]');
+        await page.click('#p-reely [data-reely-zalozka="plan"]');
+        if (telefon) await page.click('#p-reely [data-rp-filtr="vse"]');
+        await page.waitForSelector('#p-reely .rp-dil[data-rp-dil="d-kar"]', { state: 'attached' });
+        const otevriKarusel = async () => {
+          await page.evaluate(`${vidim('#p-reely .rp-dil[data-rp-dil="d-kar"] .rp-dil__nazev')}.click()`);
+          await page.waitForSelector(O + '[data-do-galerie] img');
+        };
+        await otevriKarusel();
+        jistota(await page.locator(O + '.do-tecka').count() === 3 && await page.locator(O + '.do-tecka--pozn').count() === 0, 'tři snímky bez poznámek');
+        // zvětšení: prohlížeč přes celé okno aplikace (vlastní prvek), 1 / 3
+        await page.click(O + '[data-do-snimek-velky]');
+        await page.waitForSelector(SP + 'img');
+        const r0 = await page.evaluate(() => { const s = document.querySelector('[data-sp]').getBoundingClientRect(); return { w: Math.round(s.width), h: Math.round(s.height), top: s.top }; });
+        jistota(r0.w === v.sirka && r0.h === v.vyska && r0.top === 0, 'přes celé okno: ' + JSON.stringify(r0));
+        jistota((await page.textContent(SP + '[data-sp-pocet]')).trim() === '1 / 3', 'počet 1 / 3');
+        // listování: klávesy (PC) / tažení do strany (telefon) a tlačítka
+        if (telefon) {
+          const b = await page.locator(SP + '[data-sp-obr] img').boundingBox();
+          await page.mouse.move(b.x + b.width * 0.8, b.y + b.height / 2);
+          await page.mouse.down();
+          await page.mouse.move(b.x + b.width * 0.2, b.y + b.height / 2, { steps: 5 });
+          await page.mouse.up();
+        } else await page.keyboard.press('ArrowRight');
+        await page.waitForFunction((s) => document.querySelector(s + '[data-sp-pocet]').textContent.trim() === '2 / 3', SP);
+        if (telefon) await page.click(SP + '[data-sp-krok="-1"]'); else await page.keyboard.press('ArrowLeft');
+        await page.waitForFunction((s) => document.querySelector(s + '[data-sp-pocet]').textContent.trim() === '1 / 3', SP);
+        // poznámka ke snímku 1 a 2 – ukládá se sama (dilSnimekPoznamka), stav „uloženo – ještě neodesláno“
+        let pred = volano.length;
+        await page.click(SP + '[data-sp-pole="1"]');
+        await page.keyboard.type('Větší číslo gólů');
+        await cekej(() => volano.slice(pred).some((x) => x.akce === 'dilSnimekPoznamka' && x.dil === 'd-kar' && Number(x.snimek) === 1 && x.text === 'Větší číslo gólů'), 4000, 'poznámka 1 uložená');
+        await page.waitForFunction((s) => /uloženo – ještě neodesláno/.test(document.querySelector(s + '[data-sp-stav]').textContent), SP);
+        jistota(await page.locator('[data-sp]').count() === 1 && await page.evaluate(() => document.activeElement && document.activeElement.dataset.spPole) === '1', 'prohlížeč zůstal otevřený, fokus v poli');
+        await page.click(SP + '[data-sp-krok="1"]');
+        await page.waitForSelector(SP + '[data-sp-pole="2"]');
+        jistota(await page.inputValue(SP + '[data-sp-pole="2"]') === '', 'snímek 2 má vlastní prázdné pole');
+        await page.click(SP + '[data-sp-pole="2"]');
+        await page.keyboard.type('Jiná fotka, tahle je rozmazaná');
+        await cekej(() => planMojeTest.dily['d-kar'] && planMojeTest.dily['d-kar'].snimky && planMojeTest.dily['d-kar'].snimky['2'], 4000, 'poznámka 2 uložená');
+        await page.waitForFunction((s) => /Poslat Claudovi 2 poznámky/.test((document.querySelector(s + '[data-do-snimky-poslat]') || {}).textContent || ''), SP);
+        // rozvržení: PC snímek vlevo, pole vpravo; telefon snímek nahoře přes šířku, pole pod ním; nic nepřetéká
+        const r = await page.evaluate(() => {
+          const img = document.querySelector('[data-sp] [data-sp-obr] img').getBoundingClientRect(), pole = document.querySelector('[data-sp] [data-sp-pole]').getBoundingClientRect();
+          return { img: [Math.round(img.left), Math.round(img.top), Math.round(img.right), Math.round(img.bottom)], pole: [Math.round(pole.left), Math.round(pole.top), Math.round(pole.right)],
+            pretok: document.documentElement.scrollWidth - document.documentElement.clientWidth, spPretok: document.querySelector('[data-sp]').scrollWidth - innerWidth,
+            pismo: getComputedStyle(document.querySelector('[data-sp] [data-sp-pole]')).fontSize };
+        });
+        if (telefon) jistota(r.img[0] === 0 && r.img[2] === 390 && r.pole[1] >= r.img[3] && r.pole[2] <= 390 && r.pretok <= 0 && r.spPretok <= 0 && r.pismo === '16px', 'telefon – rozvržení: ' + JSON.stringify(r));
+        else jistota(r.pole[0] >= r.img[2] && r.img[3] - r.img[1] >= 700 && r.pretok <= 0, 'PC – rozvržení: ' + JSON.stringify(r));
+        await page.evaluate(() => { const a = document.activeElement; if (a) a.blur(); });
+        await page.screenshot({ path: path.join(VYSTUP, (telefon ? 'telefon' : 'pc') + '_plan_snimek_velky.png') });
+        // Poslat Claudovi: obě naráz, stav „odesláno Claudovi …“, oznámení
+        pred = volano.length;
+        await page.click(SP + '[data-do-snimky-poslat]');
+        await cekej(() => volano.slice(pred).some((x) => x.akce === 'dilSnimkyPoslat' && x.dil === 'd-kar'), 4000, 'dilSnimkyPoslat');
+        await page.waitForFunction(() => /Claude snímky upraví/.test(document.querySelector('#toast').textContent));
+        await page.waitForFunction((s) => /odesláno Claudovi \d/.test(document.querySelector(s + '[data-sp-stav]').textContent), SP);
+        jistota(Object.values(planMojeTest.dily['d-kar'].snimky).every((x) => x.odeslano > 0) && await page.locator(SP + '[data-do-snimky-poslat]').count() === 0, 'obě odeslané, tlačítko pryč');
+        // Esc zavře jen prohlížeč – okno dílu zůstane; tečky odeslaných poznámek
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('[data-sp]', { state: 'detached' });
+        jistota(await page.locator('[data-panel="dil-okno"]').count() === 1, 'okno dílu zůstalo');
+        jistota(await page.locator(O + '.do-tecka--pozn.do-znak--odeslano').count() === 2, 'dvě tečky odeslaných poznámek');
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('[data-panel="dil-okno"]', { state: 'detached' });
+        jistota(/^2 poznámky ke snímkům$/.test(await page.evaluate(`(${vidim('#p-reely .rp-dil[data-rp-dil="d-kar"] [data-rp-snimky-pozn]')} || {}).textContent`)), 'karta: 2 poznámky ke snímkům');
+        // Claude vyřídil snímek 1 a snímky přegeneroval → hotovo s odpovědí, nové snímky se načtou samy, karta 1 poznámka
+        vyrizenoTest = { 'd-kar': { 1: { kdy: new Date(Date.now() + 60000).toISOString(), text: 'Číslo je o polovinu větší.' } } };
+        zmenaSnimkuTest = 2000;
+        await page.evaluate(() => import('/js/reely_plan_stranka.js').then((m) => m.nactiPlan(true)));
+        await page.waitForFunction(() => Array.from(document.querySelectorAll('#p-reely .rp-dil[data-rp-dil="d-kar"] [data-rp-snimky-pozn]'))
+          .some((x) => x.offsetParent && x.textContent === '1 poznámka ke snímkům'));
+        pred = volano.length;
+        await otevriKarusel();
+        await cekej(() => volano.slice(pred).some((x) => x.akce === 'dilObrazky' && x.dil === 'd-kar'), 4000, 'nové snímky načtené');
+        await page.waitForSelector(O + '.do-tecka--pozn.do-znak--hotovo');
+        await page.click(O + '[data-do-snimek-na="0"]');
+        await page.click(O + '[data-do-snimek-velky]');
+        await page.waitForSelector(SP + '[data-sp-stav]');
+        jistota(/hotovo \d+\. \d+\. – Číslo je o polovinu větší\./.test(await page.textContent(SP + '[data-sp-stav]')), 'vyřízená s odpovědí: ' + await page.textContent(SP + '[data-sp-stav]'));
+        await page.click(SP + '[data-sp-zavrit]');
+        await page.waitForSelector('[data-sp]', { state: 'detached' });
+        // Načíst snímky znovu
+        pred = volano.length;
+        await page.click(O + '[data-do-snimky-znovu]');
+        await cekej(() => volano.slice(pred).some((x) => x.akce === 'dilObrazky'), 4000, 'Načíst snímky znovu');
+        jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
+      } finally {
+        planMojeTest = RP.moje(null, PLAN_TEST);
+        snimkuTest = 2; zmenaSnimkuTest = 1000; vyrizenoTest = {};
+        await ctx.close();
+      }
+    });
+  }
 
   await test('Reely → Plán je jediné místo: Na Instagram z Přehledu otevře okno dílu, Naplánovat v okně (čas z termínu dílu) → karta Naplánováno bez přeskoku, Zveřejnit teď jen příběh, Mimo plán (přetažení do vlny), odezva tažení, filtr týmů, Skupiny a Nový příběh na liště, plakáty víkendů; telefon', async () => {
     planMojeTest = RP.moje(null, PLAN_TEST);

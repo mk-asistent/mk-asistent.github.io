@@ -6,9 +6,16 @@
 // Od 16. 11. pozdě večer i Instagram (Kam, účty, čas, Zveřejnit teď / Naplánovat / Uložit změny / Zrušit plán, průběh, Už je venku, Kopírovat,
 // video) – stejné části jako detail reelu (reely.js instagramReelu), záložka Reely je pryč. Kde se popisek drží: díl s reelem v reely.json → reelPopisekUlozit (stejný text jako detail reelu), jinak plan_moje.json → dily.<id>.popisek.
 // Modul načte js/reely_plan_stranka.js až po klepnutí na díl; data a tlačítka dílu dostane od ní (api), aby nevznikl kruhový import.
+// Od 22. 11. (Michal: „můžu na webu si ty fotky zvětšit a dát ti k tomu zpětnou vazbu vždy?“): klepnutí na snímek karuselu otevře
+// prohlížeč snímků přes celé okno aplikace (vlastní prvek .sp v body nad oknem dílu – ← →, klávesy, tažení, Esc / ×) a vedle snímku
+// (na telefonu pod ním) pole „Co na tomhle snímku upravit“ – každý snímek svou poznámku (dilSnimekPoznamka, ukládá se samo),
+// Poslat Claudovi pošle všechny neodeslané naráz (dilSnimkyPoslat → poznámka …_kar.md). Stav poznámek přijde s plánem
+// (d.poznamkySnimku: ceka / odeslano / hotovo s odpovědí Clauda z karusely/<díl>/vyrizeno.json); tečky v galerii mají barvu stavu.
+// Snímky se načtou znovu, když motor hlásí novější změnu souborů (d.snimkyZmena), nebo tlačítkem Načíst snímky znovu.
 
 import { volej, jeDemo } from './api.js';
-import { esc, prepisSPolem } from './pomocne.js';
+import { umiMotor } from './stav.js';
+import { esc, prepisSPolem, tvar } from './pomocne.js';
 import { IKONY } from './ikony.js';
 import { toast, toastAkce, segment } from './ui.js';
 import { otevriPanel, jeOtevreny, elementPanelu } from './panely.js';
@@ -41,7 +48,10 @@ export function otevri(idDilu, a) {
     paticka: () => '<div class="akce akce--reel do-pata" data-do-pata>' + pataHtml() + '</div>',
     zavritMimo: true,
     poOtevreni: (el) => { dotahni(); el.focus({ preventScroll: true }); },
-    priZavreni: () => { Object.keys(casovace).forEach((k) => { if (casovace[k]) { clearTimeout(casovace[k]); casovace[k] = 0; ulozPole(k); } }); }
+    priZavreni: () => {
+      zavriProhlizec();
+      Object.keys(casovace).forEach((k) => { if (casovace[k]) { clearTimeout(casovace[k]); casovace[k] = 0; if (/^sn:/.test(k)) ulozPoznamku(k); else ulozPole(k); } });
+    }
   });
 }
 
@@ -52,6 +62,8 @@ export function obnovOkno() {
   const telo = p.querySelector('[data-do-telo]'), pata = p.querySelector('[data-do-pata]');
   if (telo) { const h = teloHtml(); if (telo.__html !== h) { telo.__html = h; prepisSPolem(telo, h); } }
   if (pata) { const h = pataHtml(); if (pata.__html !== h) { pata.__html = h; pata.innerHTML = h; } }
+  dotahni(); // snímky přegenerované Claudem (novější snimkyZmena) se načtou znovu
+  obnovProhlizec();
 }
 export function jeOtevrene() { return jeOtevreny(OKNO); }
 
@@ -61,11 +73,18 @@ function dotahni() {
   const d = dil();
   if (!d) return;
   const r = d.reel && reelPodleId(d.reel);
-  if (!r && d.snimku && !snimky[d.id]) {
-    snimky[d.id] = { obrazky: [], i: 0, nacita: true };
-    volej('dilObrazky', { dil: d.id }).then((x) => {
-      snimky[d.id] = { obrazky: ((x && x.obrazky) || []).map((o) => 'data:' + (o.typ || 'image/jpeg') + ';base64,' + o.data), i: 0 };
-    }, (e) => { snimky[d.id] = { obrazky: [], i: 0, chyba: (e && e.message) || 'chyba' }; }).then(obnovOkno);
+  const g0 = snimky[d.id];
+  // snímky se načtou poprvé, po klepnutí na Načíst znovu, nebo když motor hlásí novější změnu souborů (Claude snímky přegeneroval)
+  if (!r && d.snimku && (!g0 || (!g0.nacita && !g0.chyba && d.snimkyZmena && g0.zmena && d.snimkyZmena > g0.zmena))) {
+    const i = g0 ? g0.i : 0;
+    snimky[d.id] = { obrazky: g0 && !g0.chyba ? g0.obrazky : [], cisla: g0 ? g0.cisla : [], i, nacita: true, zmena: g0 ? g0.zmena : 0 };
+    const idd = d.id;
+    volej('dilObrazky', { dil: idd }).then((x) => {
+      const o = (x && x.obrazky) || [];
+      snimky[idd] = { obrazky: o.map((y) => 'data:' + (y.typ || 'image/jpeg') + ';base64,' + y.data),
+        cisla: o.map((y, j) => RP.cisloSnimku(String(y.nazev || '').replace(/\.jpg$/i, '')) || j + 1),
+        i: Math.min(i, Math.max(0, o.length - 1)), zmena: (x && x.zmena) || d.snimkyZmena || 1 };
+    }, (e) => { snimky[idd] = { obrazky: [], cisla: [], i: 0, chyba: (e && e.message) || 'chyba' }; }).then(obnovOkno);
   }
   if (!r && !d.snimku && d.webKlipu && !klipy[d.id]) {
     klipy[d.id] = { klipy: [], nacita: true };
@@ -87,17 +106,26 @@ function mediaHtml(d) {
   }
   if (d.snimku) {
     const g = snimky[d.id];
-    if (!g || g.nacita) return '<div class="do-media do-galerie do-galerie--nacita"><span>Načítám snímky…</span></div>';
-    if (!g.obrazky.length) return '<div class="do-media do-galerie do-galerie--nacita"><span>Snímky se nenačetly' + (g.chyba ? ': ' + esc(g.chyba) : '') + '</span></div>';
+    const znovu = '<button type="button" class="odkaz do-galerie__znovu" data-do-snimky-znovu>' + IKONY.obnovit + '<span>Načíst snímky znovu</span></button>';
+    if (!g || (g.nacita && !g.obrazky.length)) return '<div class="do-media do-galerie do-galerie--nacita"><span>Načítám snímky…</span></div>';
+    if (!g.obrazky.length) return '<div class="do-media do-galerie do-galerie--nacita"><span>Snímky se nenačetly' + (g.chyba ? ': ' + esc(g.chyba) : '') + '</span>' + znovu + '</div>';
     const i = Math.min(g.i, g.obrazky.length - 1);
-    return '<div class="do-media do-galerie' + (g.velke ? ' do-galerie--velke' : '') + '" data-do-galerie>' +
-      '<button type="button" class="do-galerie__obr" data-do-snimek-velky aria-label="' + (g.velke ? 'Zmenšit' : 'Zvětšit přes celé okno') + '">' +
-        '<img src="' + g.obrazky[i] + '" alt="Snímek ' + (i + 1) + ' z ' + g.obrazky.length + '"></button>' +
+    const pz = poznamkyDilu(d);
+    const stavSnimku = (j) => { const p = pz[cisloNa(g, j)]; return p ? p.stav : ''; };
+    const st = stavSnimku(i);
+    return '<div class="do-media do-galerie" data-do-galerie>' +
+      '<button type="button" class="do-galerie__obr" data-do-snimek-velky aria-label="Zvětšit snímek ' + (i + 1) + (umiPoznamky() ? ' a napsat k němu poznámku' : '') + '">' +
+        '<img src="' + g.obrazky[i] + '" alt="Snímek ' + (i + 1) + ' z ' + g.obrazky.length + '">' +
+        (st ? '<span class="do-galerie__stav do-znak--' + st + '">' + esc(NAZVY_STAVU_POZN[st]) + '</span>' : '') +
+        '<span class="do-galerie__lupa" aria-hidden="true">' + IKONY.hledat + '</span></button>' +
       '<div class="do-galerie__ovl"><button type="button" class="btn btn--ikona" data-do-snimek="-1" aria-label="Předchozí snímek"' + (i ? '' : ' disabled') + '>‹</button>' +
-        '<span class="do-galerie__tecky">' + g.obrazky.map((_, j) => '<button type="button" class="do-tecka' + (j === i ? ' do-tecka--ano' : '') + '" data-do-snimek-na="' + j +
-          '" aria-label="Snímek ' + (j + 1) + '"' + (j === i ? ' aria-current="true"' : '') + '></button>').join('') + '</span>' +
+        '<span class="do-galerie__tecky">' + g.obrazky.map((_, j) => { const s = stavSnimku(j);
+          return '<button type="button" class="do-tecka' + (j === i ? ' do-tecka--ano' : '') + (s ? ' do-tecka--pozn do-znak--' + s : '') + '" data-do-snimek-na="' + j +
+            '" aria-label="Snímek ' + (j + 1) + (s ? ' – poznámka ' + NAZVY_STAVU_POZN[s] : '') + '"' + (j === i ? ' aria-current="true"' : '') + '></button>'; }).join('') + '</span>' +
         '<button type="button" class="btn btn--ikona" data-do-snimek="1" aria-label="Další snímek"' + (i < g.obrazky.length - 1 ? '' : ' disabled') + '>›</button></div>' +
-      '<small class="do-galerie__pocet cisla">' + (i + 1) + ' / ' + g.obrazky.length + '</small></div>';
+      '<small class="do-galerie__pocet cisla">' + (i + 1) + ' / ' + g.obrazky.length + (g.nacita ? ' · načítám nové…' : '') + '</small>' +
+      (umiPoznamky() ? '<p class="napoveda do-galerie__napoveda">Klepni na snímek – zvětší se a napíšeš k němu, co upravit.</p>' + poslatHtml(d, 'do-galerie__poslat') : '') +
+      znovu + '</div>';
   }
   if (d.webKlipu) {
     const k = klipy[d.id];
@@ -115,6 +143,224 @@ function mediaHtml(d) {
   const text = d.format !== 'reel' ? 'Snímky zatím nejsou' : d.vyroba && d.vyroba.klipu ? 'Klipy jsou nachystané na domácím PC · ' + drahy
     : 'Klipy zatím nejsou nachystané';
   return '<div class="do-media do-media--prazdne"><i class="kruh">' + IKONY.reely + '</i><span>' + esc(text) + '</span></div>';
+}
+
+// ---------------------------------------------------------------- poznámky ke snímkům a prohlížeč snímků (22. 11.)
+
+const NAZVY_STAVU_POZN = { ceka: 'neodeslaná', odeslano: 'odeslaná', hotovo: 'vyřízená' };
+const rozepsanePozn = {}; // id dílu → { číslo: text } – rozepsané poznámky (přežijí překreslení)
+let prohlizec = null;     // { dil, i } – otevřený prohlížeč snímků
+let posila = false;
+
+const umiPoznamky = () => umiMotor('dilSnimekPoznamka');
+/** Číslo snímku na pozici j (podle názvu NN.jpg). */
+const cisloNa = (g, j) => (g.cisla && g.cisla[j]) || j + 1;
+/** Poznámky dílu z plánu { číslo: { text, stav, odeslano, odpoved, vyrizeno } }. */
+function poznamkyDilu(d) {
+  const r = {};
+  (d.poznamkySnimku || []).forEach((p) => { r[p.cislo] = p; });
+  return r;
+}
+const kdyKratce = (ms) => new Date(ms).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+const denKratce = (s) => { const t = Date.parse(s); return t ? new Date(t).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' }) : ''; };
+
+/** Kolik poznámek by šlo poslat: neodeslané z plánu + rozepsané, které se ještě ukládají. */
+function kPoslani(d) {
+  const pz = poznamkyDilu(d);
+  const roz = rozepsanePozn[d.id] || {};
+  const cisla = {};
+  Object.keys(pz).forEach((c) => { if (pz[c].stav === 'ceka') cisla[c] = true; });
+  Object.keys(roz).forEach((c) => { const t = RP.textSnimku(roz[c]); if (t && (!pz[c] || pz[c].text !== t)) cisla[c] = true; else if (!t) delete cisla[c]; });
+  return Object.keys(cisla).length;
+}
+
+function poslatHtml(d, trida) {
+  const n = kPoslani(d);
+  if (!n) return '';
+  return '<button type="button" class="btn btn--primary btn--sm ' + trida + '" data-do-snimky-poslat' + (posila ? ' disabled' : '') + '>' + IKONY.claude +
+    '<span>' + (posila ? 'Posílám…' : 'Poslat Claudovi ' + n + ' ' + tvar(n, 'poznámku', 'poznámky', 'poznámek')) + '</span></button>';
+}
+
+/** Stav poznámky pod polem v prohlížeči. */
+function stavPoznamkyText(d, c) {
+  const k = 'sn:' + c;
+  if (uklada[k] === 'uklada' || casovace[k]) return 'ukládám…';
+  if (uklada[k] === 'chyba') return 'neuloženo – zkusím znovu';
+  const p = poznamkyDilu(d)[c];
+  if (!p) return 'Ukládá se samo při psaní – pak ji pošli Claudovi.';
+  if (p.stav === 'hotovo') return 'hotovo ' + denKratce(p.vyrizeno) + (p.odpoved ? ' – ' + p.odpoved : '');
+  if (p.stav === 'odeslano') return 'odesláno Claudovi ' + kdyKratce(p.odeslano);
+  return 'uloženo – ještě neodesláno';
+}
+
+function prohlizecHtml() {
+  const d = prohlizec && api ? api.dil(prohlizec.dil) : null;
+  const g = d && snimky[d.id];
+  if (!g || !g.obrazky.length) return '';
+  const n = g.obrazky.length;
+  const i = Math.max(0, Math.min(prohlizec.i, n - 1));
+  const c = cisloNa(g, i);
+  const p = poznamkyDilu(d)[c];
+  const roz = (rozepsanePozn[d.id] || {})[c];
+  const text = roz != null ? roz : p ? p.text : '';
+  const stav = p && roz == null ? p.stav : (roz != null && p && RP.textSnimku(roz) === p.text ? p.stav : '');
+  return '<div class="sp__lista"><span class="sp__pocet cisla" data-sp-pocet>' + (i + 1) + ' / ' + n + '</span>' +
+      '<span class="sp__nazev">' + esc(d.nazev) + '</span>' +
+      '<button type="button" class="btn btn--ikona sp__zavrit" data-sp-zavrit aria-label="Zavřít snímky">' + IKONY.zavrit + '</button></div>' +
+    '<div class="sp__telo">' +
+      '<div class="sp__obr" data-sp-obr>' +
+        '<img src="' + g.obrazky[i] + '" alt="Snímek ' + (i + 1) + ' z ' + n + '" draggable="false">' +
+        '<button type="button" class="sp__krok sp__krok--vlevo" data-sp-krok="-1" aria-label="Předchozí snímek"' + (i ? '' : ' disabled') + '>‹</button>' +
+        '<button type="button" class="sp__krok sp__krok--vpravo" data-sp-krok="1" aria-label="Další snímek"' + (i < n - 1 ? '' : ' disabled') + '>›</button></div>' +
+      (umiPoznamky() ? '<div class="sp__panel">' +
+        '<label class="sp__pole"><span class="label">Co na tomhle snímku upravit</span>' +
+          '<textarea class="odpoved" data-sp-pole="' + c + '" data-pole="sp-pozn-' + c + '" rows="5" maxlength="' + RP.POZNAMKA_SNIMKU_MAX + '" ' +
+            'placeholder="Např. větší číslo, jiná fotka, překlep ve jménu…">' + esc(text) + '</textarea></label>' +
+        '<div class="sp__stav' + (stav ? ' do-znak-text--' + stav : '') + '" data-sp-stav role="status">' +
+          (stav ? '<i class="sp__tecka do-znak--' + stav + '" aria-hidden="true"></i>' : '') + '<span>' + esc(stavPoznamkyText(d, c)) + '</span>' +
+          '<small class="cisla" data-sp-znaky>' + text.length + ' / ' + RP.POZNAMKA_SNIMKU_MAX + '</small></div>' +
+        poslatHtml(d, 'sp__poslat') + '</div>' : '') +
+    '</div>';
+}
+
+/** Otevře prohlížeč snímků dílu na snímku i – vlastní prvek nad oknem dílu (body > .sp). */
+function otevriProhlizec(d, i) {
+  prohlizec = { dil: d.id, i };
+  let el = document.querySelector('[data-sp]');
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'sp';
+    el.setAttribute('data-sp', '');
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', 'Snímky karuselu');
+    el.tabIndex = -1;
+    document.body.appendChild(el);
+    pripojTazeni(el);
+  }
+  el.__html = '';
+  obnovProhlizec();
+  document.documentElement.classList.add('sp-otevreny');
+  const z = el.querySelector('[data-sp-zavrit]');
+  if (z) z.focus({ preventScroll: true });
+}
+
+function zavriProhlizec() {
+  const el = document.querySelector('[data-sp]');
+  prohlizec = null;
+  document.documentElement.classList.remove('sp-otevreny');
+  if (el) el.remove();
+  if (jeOtevreny(OKNO)) {
+    const p = elementPanelu(OKNO);
+    const obr = p && p.querySelector('[data-do-snimek-velky]');
+    if (obr) obr.focus({ preventScroll: true });
+  }
+}
+
+/** Překreslí prohlížeč (po listování, uložení, nových datech) – pole s fokusem zůstane (prepisSPolem, klávesnice v telefonu taky). */
+function obnovProhlizec() {
+  const el = document.querySelector('[data-sp]');
+  if (!el || !prohlizec) return;
+  const h = prohlizecHtml();
+  if (!h) { zavriProhlizec(); return; }
+  if (el.__html !== h) { el.__html = h; prepisSPolem(el, h); }
+}
+
+function krokProhlizece(o) {
+  const g = prohlizec && snimky[prohlizec.dil];
+  if (!g) return;
+  const i = Math.max(0, Math.min(g.obrazky.length - 1, prohlizec.i + o));
+  if (i === prohlizec.i) return;
+  prohlizec.i = i;
+  g.i = i; // galerie v okně dílu ukáže stejný snímek
+  const a = document.activeElement;
+  if (a && a.matches && a.matches('[data-sp-pole]')) a.blur(); // pole je jiného snímku – fokus by držel starý text
+  obnovProhlizec();
+  obnovOkno();
+}
+
+/** Tažení do stran na snímku = další / předchozí (telefon); svislý pohyb nechá posouvat. */
+function pripojTazeni(el) {
+  let start = null;
+  el.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-sp-obr]') && !e.target.closest('button')) start = { x: e.clientX, y: e.clientY }; });
+  el.addEventListener('pointerup', (e) => {
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) krokProhlizece(dx < 0 ? 1 : -1);
+  });
+  el.addEventListener('pointercancel', () => { start = null; });
+}
+
+function pisePoznamku(t) {
+  const d = prohlizec && api ? api.dil(prohlizec.dil) : null;
+  if (!d) return;
+  const c = Number(t.dataset.spPole);
+  (rozepsanePozn[d.id] = rozepsanePozn[d.id] || {})[c] = t.value;
+  const z = t.closest('[data-sp]').querySelector('[data-sp-znaky]');
+  if (z) z.textContent = t.value.length + ' / ' + RP.POZNAMKA_SNIMKU_MAX;
+  const k = 'sn:' + c;
+  clearTimeout(casovace[k]);
+  casovace[k] = setTimeout(() => { casovace[k] = 0; ulozPoznamku(k, d.id); }, ULOZIT_PO);
+  ukazStavPoznamky(d, c);
+}
+
+function ukazStavPoznamky(d, c) {
+  const el = document.querySelector('[data-sp] [data-sp-stav] span');
+  if (el && prohlizec && cisloNa(snimky[d.id], prohlizec.i) === c) el.textContent = stavPoznamkyText(d, c);
+  // tlačítko Poslat (počet) bez překreslení pole
+  document.querySelectorAll('[data-do-snimky-poslat]').forEach((b) => {
+    const n = kPoslani(d);
+    const s = b.querySelector('span');
+    if (s && !posila) s.textContent = 'Poslat Claudovi ' + n + ' ' + tvar(n, 'poznámku', 'poznámky', 'poznámek');
+    b.hidden = !n;
+  });
+}
+
+/** Uloží rozepsanou poznámku snímku (k = 'sn:<číslo>') → dilSnimekPoznamka; vrací Promise (Poslat na ni počká). */
+function ulozPoznamku(k, idDilu) {
+  const dilId = idDilu || (prohlizec && prohlizec.dil) || id;
+  const c = Number(k.slice(3));
+  const roz = rozepsanePozn[dilId] || {};
+  const text = roz[c];
+  if (text == null) return Promise.resolve();
+  if (text.length > RP.POZNAMKA_SNIMKU_MAX) { uklada[k] = 'chyba'; return Promise.resolve(); }
+  uklada[k] = 'uklada';
+  return volej('dilSnimekPoznamka', { dil: dilId, snimek: c, text }).then((plan) => {
+    if (roz[c] === text) delete roz[c]; // mezitím se nepsalo dál
+    delete uklada[k];
+    if (plan && plan.dily) api.naPlan(plan); else api.obnovPlan();
+    const d = api.dil(dilId);
+    if (d) ukazStavPoznamky(d, c);
+  }, (e) => {
+    uklada[k] = 'chyba';
+    const d = api.dil(dilId);
+    if (d) ukazStavPoznamky(d, c);
+    toast('Poznámka se neuložila: ' + ((e && e.message) || 'chyba'), true);
+  });
+}
+
+/** Poslat Claudovi: nejdřív uložit rozepsané, pak dilSnimkyPoslat (všechny neodeslané poznámky dílu naráz). */
+async function poslatPoznamky() {
+  const d = (prohlizec && api.dil(prohlizec.dil)) || dil();
+  if (!d || posila) return;
+  posila = true;
+  obnovProhlizec();
+  obnovOkno();
+  try {
+    const cekajici = Object.keys(casovace).filter((k) => /^sn:/.test(k) && casovace[k]);
+    cekajici.forEach((k) => { clearTimeout(casovace[k]); casovace[k] = 0; });
+    await Promise.all(cekajici.map((k) => ulozPoznamku(k, d.id)));
+    const plan = await volej('dilSnimkyPoslat', { dil: d.id });
+    if (plan && plan.dily) api.naPlan(plan); else api.obnovPlan();
+    toast(jeDemo() ? 'V ukázce Claude nic neupraví – ve skutečnosti do pár hodin' : 'Claude snímky upraví – do pár hodin');
+  } catch (e) {
+    toast('Neposlalo se: ' + ((e && e.message) || 'chyba'), true);
+  } finally {
+    posila = false;
+    obnovProhlizec();
+    obnovOkno();
+  }
 }
 
 // ---------------------------------------------------------------- vpravo
@@ -301,12 +547,40 @@ document.addEventListener('click', (e) => {
   const g = snimky[d.id];
   if (g && ds.doSnimek) { g.i = Math.max(0, Math.min(g.obrazky.length - 1, g.i + Number(ds.doSnimek))); obnovOkno(); return; }
   if (g && ds.doSnimekNa != null && b.hasAttribute('data-do-snimek-na')) { g.i = Number(ds.doSnimekNa) || 0; obnovOkno(); return; }
-  if (g && b.hasAttribute('data-do-snimek-velky')) { g.velke = !g.velke; obnovOkno(); }
+  if (g && g.obrazky.length && b.hasAttribute('data-do-snimek-velky')) { otevriProhlizec(d, Math.min(g.i, g.obrazky.length - 1)); return; }
+  if (b.hasAttribute('data-do-snimky-poslat')) { poslatPoznamky(); return; }
+  if (b.hasAttribute('data-do-snimky-znovu')) { delete snimky[d.id]; dotahni(); obnovOkno(); }
 });
+
+// prohlížeč snímků (prvek v body – mimo panel okna dílu)
+document.addEventListener('click', (e) => {
+  const el = e.target.closest && e.target.closest('[data-sp]');
+  if (!el) return;
+  e.stopPropagation(); // klepnutí v prohlížeči nejdou do ovládání aplikace pod ním
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.hasAttribute('data-sp-zavrit')) { zavriProhlizec(); return; }
+  if (b.dataset.spKrok) { krokProhlizece(Number(b.dataset.spKrok)); return; }
+  if (b.hasAttribute('data-do-snimky-poslat')) poslatPoznamky();
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t && t.matches && t.matches('[data-sp] [data-sp-pole]')) pisePoznamku(t);
+});
+// v prohlížeči: Esc zavře jen prohlížeč (okno dílu zůstane), ← → listují (když se nepíše) – před ovládáním aplikace (capture)
+document.addEventListener('keydown', (e) => {
+  if (!prohlizec || !document.querySelector('[data-sp]') || document.querySelector('.okno-pozadi')) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); zavriProhlizec(); return; }
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    krokProhlizece(e.key === 'ArrowLeft' ? -1 : 1);
+  }
+}, true);
 
 // šipky v galerii (když se nepíše)
 document.addEventListener('keydown', (e) => {
-  if (!jeOtevreny(OKNO) || (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
+  if (!jeOtevreny(OKNO) || prohlizec || (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) return;
   const d = dil();
   const g = d && snimky[d.id];
   if (!g || !g.obrazky.length || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;

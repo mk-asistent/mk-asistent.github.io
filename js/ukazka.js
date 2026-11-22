@@ -767,7 +767,9 @@ const planPlan = RP.plan({
     { id: 'un3', nazev: 'Kdo to dá?', popis: 'Video se zastaví před střelou, odpověď do komentářů.' },
     { id: 'un4', nazev: 'Představení maskota', popis: 'Lehčí díl mezi zápasy.' }]
 });
+// karusel u7: poznámka ke snímku 1 odeslaná a vyřízená (odpověď v ukVyrizeno), ke snímku 2 uložená, ještě neodeslaná (vymyšlené)
 let planMoje = RP.moje({ dily: { u4: { poznamka: 'Dát hudbu ze hřiště' },
+  u7: { snimky: { 1: { text: 'Větší číslo gólů, ať je vidět i v náhledu', kdy: ted - 30 * H, odeslano: ted - 29 * H }, 2: { text: 'Jinou fotku – tahle je rozmazaná', kdy: ted - H } } },
   u2: { popisek: 'Dorost doma přejel Soupeře I! ⚽\n\nHráč 1 dvakrát, Hráč 3 jednou.\n\n#fkagrovnorovy #dorost' } } }, planPlan);
 // okno dílu v ukázce: 2 návrhy u béčka a u karuselu, 2 snímky karuselu (vymyšlené)
 const ukNavrhy = {
@@ -787,7 +789,8 @@ const ukKlip = (id, strelec, minuta) => ({ id, dil: 'reel_a-tym_souperf', datum:
   video: 'klipy/' + id + '.mp4', bajtu: 3786 });
 const ukKlipy = { klipy: [ukKlip('uk-klip-1', 'Hráč 1', '12. minuta'), ukKlip('uk-klip-2', 'Hráč 2', '67. minuta')] };
 const ukDrahyWeb = {};
-const zdrojePlanu = () => ({ navrhy: ukNavrhy, upravy: {}, snimky: { u7: ukSnimky.length }, klipy: RP.klipySDrahami(ukKlipy, ukDrahyWeb, ''), plan: planPlan, moje: planMoje, audit: planAudit, vyroba: planVyroba, fotbal: { zapasy: planZapasy, detaily: planDetaily },
+const ukVyrizeno = { u7: { 1: { kdy: new Date(ted - 20 * H).toISOString(), text: 'Číslo je o polovinu větší, fotka zůstala.' } } };
+const zdrojePlanu = () => ({ navrhy: ukNavrhy, upravy: {}, snimky: { u7: ukSnimky.length }, vyrizeno: ukVyrizeno, klipy: RP.klipySDrahami(ukKlipy, ukDrahyWeb, ''), plan: planPlan, moje: planMoje, audit: planAudit, vyroba: planVyroba, fotbal: { zapasy: planZapasy, detaily: planDetaily },
   reely: reelyUkazka.map(reelUkazky), zverejneno: reelyZverejneno, planIg: reelyPlan });
 const planUkazky = () => kopie(Object.assign(RP.vystup(zdrojePlanu()), { chybne: [], ted: Date.now() }));
 const stavyUkazky = () => { const s = {}; RP.vystup(zdrojePlanu()).dily.forEach((d) => { s[d.id] = d.stav; }); return s; };
@@ -800,6 +803,9 @@ const akce = {
   reelKlipy: (d) => kopie({ klipy: RP.klipySDrahami(ukKlipy, ukDrahyWeb, d.dil || ''), ted: Date.now() }),
   dilPopisekNavrhy: (d) => { planMoje = RP.moje(RP.zmen(planPlan, planMoje, { navrhy: { id: d.dil, poznamka: d.poznamka } }, Date.now()), planPlan); return planUkazky(); },
   dilObrazky: (d) => ({ obrazky: d.dil === 'u7' ? ukSnimky.map((data, i) => ({ nazev: '0' + (i + 1) + '.jpg', typ: 'image/jpeg', data })) : [] }),
+  // poznámky ke snímkům: uložení jako motor; poslání v ukázce jen označí odeslané (Claude nic neupraví)
+  dilSnimekPoznamka: (d) => { planMoje = RP.moje(RP.zmen(planPlan, planMoje, { snimek: { id: d.dil, cislo: d.snimek, text: d.text } }, Date.now()), planPlan); return planUkazky(); },
+  dilSnimkyPoslat: (d) => { planMoje = RP.moje(RP.zmen(planPlan, planMoje, { poslatSnimky: d.dil }, Date.now()), planPlan); return planUkazky(); },
   reelKlip: (d) => {
     if (!ukKlipy.klipy.some((k) => k.id === d.id)) throw new Error('Náhled klipu na Disku není.');
     return { typ: 'video/mp4', velikost: 3786, data: MINI_VIDEO };

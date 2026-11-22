@@ -5595,4 +5595,74 @@ test('Reely → Nachystat klipy: odkaz na Veo (čistá adresa i z #t=…), špat
   assert.ok(p.volej('info').data.akce.indexOf('reelNachystat') >= 0);
 });
 
+// Michal 22. 11.: „můžu na webu si ty fotky zvětšit a dát ti k tomu zpětnou vazbu vždy?“ (karusel, data vymyšlená)
+test('Reely → poznámky ke snímkům karuselu: uložit, změnit, smazat, odeslat (…_kar.md + odeslano), vyřízení z vyrizeno.json, špatné číslo, díl bez galerie, dilObrazky s poznámkami a zmenou', () => {
+  const p = prostredi();
+  const re = p.schranka.createFolder('REELY');
+  re.createFile('plan.json', JSON.stringify({ vlny: [{ id: 'v1', nazev: 'Vlna 1' }], dily: [
+    { id: 'kar', nazev: 'Podzim v číslech', vlna: 'v1', termin: '2030-12-01', format: 'karusel' },
+    { id: 'bez', nazev: 'Karusel bez snímků', vlna: 'v1', termin: '2030-12-08', format: 'karusel' }] }));
+  const ka = re.createFolder('karusely').createFolder('kar');
+  ka.createFile('01.jpg', 'JPEG1'); ka.createFile('02.jpg', 'JPEG2'); ka.createFile('03.jpg', 'JPEG3');
+  const dil = (x) => x.dily.find((y) => y.id === 'kar');
+  const moje = () => JSON.parse(re.soubory.find((f) => f.getName() === 'plan_moje.json').getBlob().getDataAsString()).dily.kar;
+  assert.ok(['dilSnimekPoznamka', 'dilSnimkyPoslat'].every((a) => p.volej('info').data.akce.indexOf(a) >= 0), 'aplikace pozná nové akce');
+  let d = p.volej('reelyPlan').data;
+  assert.deepStrictEqual([dil(d).snimku, dil(d).poznamkySnimku, typeof dil(d).snimkyZmena], [3, undefined, 'number']);
+  // uložit: jeden odstavec, bez „-“ na začátku a řídicích znaků; číslo i jako text
+  let r = p.volej('dilSnimekPoznamka', { dil: 'kar', snimek: 2, text: '--  Větší   číslo\n\nskóre ' });
+  assert.ok(r.ok, r.chyba);
+  r = p.volej('dilSnimekPoznamka', { dil: 'kar', snimek: '03', text: 'Jiná fotka' });
+  assert.deepStrictEqual(dil(r.data).poznamkySnimku.map((x) => [x.cislo, x.text, x.stav]), [[2, 'Větší číslo skóre', 'ceka'], [3, 'Jiná fotka', 'ceka']]);
+  assert.deepStrictEqual([dil(r.data).snimkyNeodeslano, dil(r.data).snimkyNevyrizeno], [2, 2]);
+  assert.deepStrictEqual(Object.keys(moje().snimky), ['2', '3']);
+  // meze: špatné číslo, dlouhý text, díl bez galerie, neznámý díl – nic se nezapíše
+  const pred = re.soubory.find((f) => f.getName() === 'plan_moje.json').getBlob().getDataAsString();
+  [0, 41, 'x', -1, 2.5].forEach((n) => assert.ok(/Neplatné číslo snímku/.test(p.volej('dilSnimekPoznamka', { dil: 'kar', snimek: n, text: 'a' }).chyba), String(n)));
+  assert.ok(/nejvýš 500/.test(p.volej('dilSnimekPoznamka', { dil: 'kar', snimek: 1, text: 'x'.repeat(501) }).chyba));
+  assert.ok(/nemá snímky/.test(p.volej('dilSnimekPoznamka', { dil: 'bez', snimek: 1, text: 'a' }).chyba), 'díl bez galerie');
+  assert.ok(/nemá snímky|není/.test(p.volej('dilSnimekPoznamka', { dil: 'neni', snimek: 1, text: 'a' }).chyba));
+  assert.strictEqual(re.soubory.find((f) => f.getName() === 'plan_moje.json').getBlob().getDataAsString(), pred, 'chyby nic nezapsaly');
+  // smazat prázdným textem
+  r = p.volej('dilSnimekPoznamka', { dil: 'kar', snimek: 3, text: '  ' });
+  assert.deepStrictEqual(dil(r.data).poznamkySnimku.map((x) => x.cislo), [2]);
+  r = p.volej('dilSnimekPoznamka', { dil: 'kar', snimek: 1, text: 'Logo vlevo nahoře' });
+  // odeslat: …_kar.md (skrytá, plny) s řádky snímků, poznámky odeslano
+  r = p.volej('dilSnimkyPoslat', { dil: 'kar' });
+  assert.ok(r.ok && r.data.poslano === 2, r.chyba);
+  assert.deepStrictEqual(dil(r.data).poznamkySnimku.map((x) => x.stav), ['odeslano', 'odeslano']);
+  assert.deepStrictEqual([dil(r.data).snimkyNeodeslano, dil(r.data).snimkyNevyrizeno], [0, 2]);
+  assert.ok(moje().snimky['1'].odeslano > 0 && moje().snimky['2'].odeslano > 0);
+  const kar = () => p.schranka.getFoldersByName('NOVE').next().soubory.filter((f) => /_kar\.md$/.test(f.getName()));
+  assert.strictEqual(kar().length, 1);
+  const text = kar()[0].getBlob().getDataAsString();
+  assert.ok(/typ: karusel-uprava/.test(text) && /plny: ano/.test(text) && /plny_proc: úprava snímků karuselu \(zdroj karusel\.html, vykreslení na PC\)/.test(text), text);
+  assert.ok(/Uprav snímky karuselu „Podzim v číslech“ \(díl `kar`, složka `REELY\/karusely\/kar`\)/.test(text) && /Úprava snímků karuselu/.test(text), text);
+  assert.ok(/\n- snímek 1: Logo vlevo nahoře\n- snímek 2: Větší číslo skóre\n/.test(text) && /vyrizeno\.json/.test(text), text);
+  assert.ok(vm.runInContext('SKRYTE_POZNAMKY', p.ctx).test(kar()[0].getName()), 'aplikace poznámku neukáže');
+  assert.ok(/Není co poslat/.test(p.volej('dilSnimkyPoslat', { dil: 'kar' }).chyba), 'bez neodeslaných chyba');
+  assert.strictEqual(kar().length, 1);
+  // vyřízení: vyrizeno.json novější než odeslání → hotovo s odpovědí; starší vyřízení se nepočítá; rozbitý soubor nevadí
+  ka.createFile('vyrizeno.json', JSON.stringify({ 1: { kdy: new Date(Date.now() + 60000).toISOString(), text: '  Logo   je vlevo nahoře. ' }, 2: { kdy: '2020-01-01T10:00:00Z', text: 'staré' }, x: {} }));
+  d = p.volej('reelyPlan').data;
+  assert.deepStrictEqual(dil(d).poznamkySnimku.map((x) => [x.cislo, x.stav, x.odpoved]), [[1, 'hotovo', 'Logo je vlevo nahoře.'], [2, 'odeslano', '']]);
+  assert.strictEqual(dil(d).snimkyNevyrizeno, 1);
+  // dilObrazky: obrázky + zmena + poznámky se stavem
+  const o = p.volej('dilObrazky', { dil: 'kar' }).data;
+  assert.deepStrictEqual([o.obrazky.length, typeof o.zmena, o.poznamky.map((x) => [x.cislo, x.stav])], [3, 'number', [[1, 'hotovo'], [2, 'odeslano']]]);
+  assert.deepStrictEqual(p.volej('dilObrazky', { dil: 'bez' }).data, { obrazky: [], zmena: 0, poznamky: [] });
+  // změna textu po odeslání = znovu neodeslaná; stejný text nic nemění
+  r = p.volej('dilSnimekPoznamka', { dil: 'kar', snimek: 2, text: 'Větší číslo skóre' });
+  assert.strictEqual(dil(r.data).poznamkySnimku[1].stav, 'odeslano', 'stejný text');
+  r = p.volej('dilSnimekPoznamka', { dil: 'kar', snimek: 1, text: 'Logo ještě menší' });
+  assert.deepStrictEqual(dil(r.data).poznamkySnimku.map((x) => x.stav), ['ceka', 'odeslano']);
+  ka.soubory.find((f) => f.getName() === 'vyrizeno.json').setContent('{ rozbity');
+  assert.strictEqual(p.volej('reelyPlan').ok, true, 'rozbitý vyrizeno.json nevadí');
+  // čisté funkce
+  const P = vm.runInContext('PLAN_DILU_', p.ctx);
+  assert.deepStrictEqual([P.cisloSnimku('07'), P.cisloSnimku(40), P.cisloSnimku('41'), P.cisloSnimku('1a')], [7, 40, 0, 0]);
+  assert.strictEqual(P.textSnimku('\u0007- a\tb'), 'a b');
+  assert.deepStrictEqual(json(P.vyrizenoSnimku({ 5: { kdy: 'nesmysl', text: 'x' }, 6: { kdy: '2030-01-01T00:00:00Z', text: 'y'.repeat(300) } })), { 6: { kdy: '2030-01-01T00:00:00Z', text: 'y'.repeat(200) } });
+});
+
 console.log(`\n${ok} testů prošlo` + (process.exitCode ? ', některé SELHALY' : ''));

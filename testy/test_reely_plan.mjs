@@ -246,4 +246,36 @@ test('nachystat klipy: odkaz na Veo, poznámka, akce a štítek', () => {
   assert.deepEqual([v.dily[0].chystaSe, v.dily[0].veo], [5000, 'https://app.veo.co/matches/test-zapas-1/']);
 });
 
+test('poznámky ke snímkům karuselu: uložit, změnit, smazat, poslat, vyřízení, vlastní díl, výstup se stavy', () => {
+  const p = RP.plan({ vlny: [{ id: 'v', nazev: 'V' }], dily: [{ id: 'k', nazev: 'Karusel', vlna: 'v', termin: '2030-01-01', format: 'karusel' }] });
+  let m = RP.moje(null, p);
+  m = RP.moje(RP.zmen(p, m, { snimek: { id: 'k', cislo: 2, text: ' - Větší\nčíslo ' } }, 1000), p);
+  m = RP.moje(RP.zmen(p, m, { snimek: { id: 'k', cislo: '5', text: 'Fotka' } }, 1100), p);
+  assert.deepEqual(m.dily.k.snimky, { 2: { text: 'Větší číslo', kdy: 1000 }, 5: { text: 'Fotka', kdy: 1100 } });
+  assert.throws(() => RP.zmen(p, m, { snimek: { id: 'k', cislo: 41, text: 'a' } }, 1), /Neplatné číslo/);
+  assert.throws(() => RP.zmen(p, m, { snimek: { id: 'k', cislo: 1, text: 'x'.repeat(501) } }, 1), /500/);
+  assert.throws(() => RP.zmen(p, m, { snimek: { id: 'zz', cislo: 1, text: 'a' } }, 1), /není/);
+  m = RP.moje(RP.zmen(p, m, { snimek: { id: 'k', cislo: 5, text: '' } }, 1200), p);
+  assert.deepEqual(Object.keys(m.dily.k.snimky), ['2']);
+  m = RP.moje(RP.zmen(p, m, { poslatSnimky: 'k' }, 2000), p);
+  assert.equal(m.dily.k.snimky['2'].odeslano, 2000);
+  assert.throws(() => RP.zmen(p, m, { poslatSnimky: 'k' }, 2100), /Není co poslat/);
+  // výstup: odesláno → hotovo po novějším vyřízení
+  let v = RP.vystup({ plan: p, moje: m, snimky: { k: 3 }, zmenaSnimku: { k: 777 } }).dily[0];
+  assert.deepEqual([v.snimku, v.snimkyZmena, v.poznamkySnimku[0].stav, v.snimkyNeodeslano, v.snimkyNevyrizeno, v.snimkyMoje], [3, 777, 'odeslano', 0, 1, undefined]);
+  v = RP.vystup({ plan: p, moje: m, vyrizeno: { k: { 2: { kdy: new Date(3000).toISOString(), text: 'Hotovo, číslo je větší.' } } } }).dily[0];
+  assert.deepEqual([v.poznamkySnimku[0].stav, v.poznamkySnimku[0].odpoved, v.snimkyNevyrizeno], ['hotovo', 'Hotovo, číslo je větší.', 0]);
+  v = RP.vystup({ plan: p, moje: m, vyrizeno: { k: { 2: { kdy: new Date(1500).toISOString(), text: 'staré' } } } }).dily[0];
+  assert.equal(v.poznamkySnimku[0].stav, 'odeslano', 'vyřízení starší než odeslání se nepočítá');
+  // smazání poslední poznámky smaže i prázdný záznam dílu
+  m = RP.moje(RP.zmen(p, m, { snimek: { id: 'k', cislo: 2, text: null } }, 4000), p);
+  assert.equal(m.dily.k, undefined);
+  // vlastní díl nese poznámky přímo v sobě
+  let m2 = RP.moje(RP.zmen(p, RP.moje(null, p), { novy: { nazev: 'Můj karusel', format: 'karusel' } }, 5000), p);
+  const id = m2.vlastni[0].id;
+  m2 = RP.moje(RP.zmen(p, m2, { snimek: { id, cislo: 1, text: 'Jiné barvy' } }, 5100), p);
+  assert.deepEqual(m2.vlastni[0].snimky, { 1: { text: 'Jiné barvy', kdy: 5100 } });
+  assert.equal(RP.vystup({ plan: p, moje: m2 }).dily.find((x) => x.id === id).poznamkySnimku[0].text, 'Jiné barvy');
+});
+
 console.log(`\n${n} testů prošlo`);

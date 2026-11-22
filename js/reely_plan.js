@@ -7,8 +7,10 @@
 //                               klipu?, reel?: id reelu (i budoucí), skupina?: skupina v editoru drah, poznamka? }
 //   zapasy_audit.json – píše jen Claude: { zapasy: { <id zápasu>: { veo, ig, stav: na_ig | chybi | bez_zaznamu | nedavat, poznamka? } }, mimo: [zápas] }
 //   vyroba.json       – píše jen domácí PC (export_reely.py): { dily: { <id reelu | skupina>: { datum?, klipu, drahRucne, deska, popisek, reel } } }
-//   plan_moje.json    – píše jen motor: Michalovy změny { dily: { <id>: { termin?, vlna?, cas?, poznamka?, drahyHotove?, hotovo?, zruseno?, pozadano? } },
-//                       vlastni: [díl], napady: [nápad], kdy }
+//   plan_moje.json    – píše jen motor: Michalovy změny { dily: { <id>: { termin?, vlna?, cas?, poznamka?, drahyHotove?, hotovo?, zruseno?, pozadano?,
+//                       snimky?: { "<číslo 1–40>": { text, kdy, odeslano? } } } }, vlastni: [díl], napady: [nápad], kdy }
+//                       snimky = Michalovy poznámky ke snímkům karuselu (22. 11.); odeslano = čas akce dilSnimkyPoslat (poznámka _kar.md)
+//   karusely/<díl>/vyrizeno.json – píše jen Claude po úpravě snímků: { "<číslo>": { kdy: ISO, text: krátká odpověď } }
 //
 // JÁDRO (od „JÁDRO“ po „KONEC JÁDRA“) má motor doslova stejné jako PLAN_DILU_ v apps-script/Kod.gs – změna tady = i tam.
 // Ukázka (js/ukazka.js) ho používá jako napodobený motor.
@@ -106,7 +108,62 @@ function cistaZmena(u, vlny) {
   if (popisekTextu(u.popisek)) r.popisek = popisekTextu(u.popisek);
   if (typeof u.navrhyPozadano === 'number' && u.navrhyPozadano > 0) r.navrhyPozadano = u.navrhyPozadano;
   if (odstavce(u.proClauda, 600)) r.proClauda = odstavce(u.proClauda, 600);
+  const sn = cisteSnimky(u.snimky);
+  if (Object.keys(sn).length) r.snimky = sn;
   return r;
+}
+
+// ---- poznámky ke snímkům karuselu (Michal 22. 11.: „můžu na webu si ty fotky zvětšit a dát ti k tomu zpětnou vazbu vždy?“)
+export const MAX_CISLO_SNIMKU = 40;
+export const POZNAMKA_SNIMKU_MAX = 500;
+/** Číslo snímku 1–40 (i jako text „03“) → 1–40, jinak 0. */
+export function cisloSnimku(x) {
+  const s = String(x == null ? '' : x).trim();
+  if (!/^\d{1,2}$/.test(s)) return 0;
+  const n = Number(s);
+  return n >= 1 && n <= MAX_CISLO_SNIMKU ? n : 0;
+}
+/** Poznámka ke snímku: jeden odstavec (bez řídicích znaků a odřádkování, bez „-“ na začátku) – bez zkrácení. */
+function textSnimkuCely(s) {
+  return typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').replace(/^[-\s]+/, '').trim() : '';
+}
+export function textSnimku(s) { return textSnimkuCely(s).slice(0, POZNAMKA_SNIMKU_MAX); }
+/** snimky z plan_moje.json → { "N": { text, kdy, odeslano? } } (neplatné pryč). */
+function cisteSnimky(x) {
+  const o = obj(x) || {};
+  const r = {};
+  Object.keys(o).forEach(function (k) {
+    const c = cisloSnimku(k), v = obj(o[k]);
+    const t = v ? textSnimku(v.text) : '';
+    if (!c || !t) return;
+    const p = { text: t, kdy: typeof v.kdy === 'number' && v.kdy > 0 ? v.kdy : 0 };
+    if (typeof v.odeslano === 'number' && v.odeslano > 0) p.odeslano = v.odeslano;
+    r[String(c)] = p;
+  });
+  return r;
+}
+/** karusely/<díl>/vyrizeno.json (píše Claude) → { "N": { kdy: ISO, text: do 200 znaků } }. */
+export function vyrizenoSnimku(x) {
+  const o = obj(x) || {};
+  const r = {};
+  Object.keys(o).forEach(function (k) {
+    const c = cisloSnimku(k), v = obj(o[k]);
+    if (!c || !v || !Date.parse(String(v.kdy || ''))) return;
+    r[String(c)] = { kdy: radek(v.kdy, 40), text: radek(v.text, 200) };
+  });
+  return r;
+}
+/** Poznámky dílu se stavem: [{ cislo, text, kdy, odeslano, stav: ceka | odeslano | hotovo, odpoved, vyrizeno }] podle čísla.
+ *  Hotovo = Claude zapsal vyřízení novější než odeslání. */
+export function poznamkySnimku(snimky, vyrizeno) {
+  const s = obj(snimky) || {}, v = obj(vyrizeno) || {};
+  return Object.keys(s).map(function (k) {
+    const p = s[k], c = Number(k);
+    const vy = obj(v[k]);
+    const r = { cislo: c, text: p.text, kdy: p.kdy || 0, odeslano: p.odeslano || null, stav: p.odeslano ? 'odeslano' : 'ceka', odpoved: '', vyrizeno: '' };
+    if (p.odeslano && vy && Date.parse(vy.kdy) > p.odeslano) { r.stav = 'hotovo'; r.odpoved = vy.text; r.vyrizeno = vy.kdy; }
+    return r;
+  }).sort(function (a, b) { return a.cislo - b.cislo; });
 }
 
 export const POPISEK_MAX = 2200;
@@ -159,10 +216,12 @@ export function spoj(p, m) {
     if (u.popisek) r.popisekMoje = u.popisek;
     if (u.navrhyPozadano) r.navrhyPozadano = u.navrhyPozadano;
     if (u.proClauda) r.proClauda = u.proClauda;
+    if (u.snimky) r.snimkyMoje = u.snimky;
     return r;
   }).concat(m.vlastni.map(function (d) {
     const r = Object.assign({}, d, { vlastni: true });
     if (r.poznamka) { r.poznamkaMoje = r.poznamka; delete r.poznamka; }
+    if (r.snimky) { r.snimkyMoje = r.snimky; delete r.snimky; }
     if (r.popisek) { r.popisekMoje = r.popisek; delete r.popisek; }
     return r;
   }));
@@ -247,6 +306,8 @@ function zkontrolujZmenu(k, v, vlny) {
  *   { pozadano: id }                                                             (motor) Michal klepl „Udělej reel“
  *   { chystat: id }                                                              (motor) Michal klepl „Nachystat klipy“ (chystaSe = čas)
  *   { navrhy: { id, poznamka? } }                                                (motor) Michal žádá 2 nové návrhy popisku (poznámka pro Clauda)
+ *   { snimek: { id, cislo, text } }                                              poznámka ke snímku karuselu (prázdná = smazat; jiný text = znovu neodeslaná)
+ *   { poslatSnimky: id }                                                         (motor) neodeslané poznámky dílu → odeslano = ted
  * ted = ms (id nového dílu / nápadu), stavy = { id dílu: stav } (pro posun).
  */
 export function zmen(p, m, d, ted, stavy) {
@@ -282,7 +343,7 @@ export function zmen(p, m, d, ted, stavy) {
       if (Object.keys(u).length) r.dily[id] = u; else delete r.dily[id];
     });
   };
-  const n = ['dil', 'novy', 'napad', 'posun', 'pozadano', 'navrhy', 'chystat'].filter(function (k) { return d[k] != null; });
+  const n = ['dil', 'novy', 'napad', 'posun', 'pozadano', 'navrhy', 'chystat', 'snimek', 'poslatSnimky'].filter(function (k) { return d[k] != null; });
   if (n.length !== 1) throw new Error('Není co uložit.');
   if (d.dil) {
     const x = obj(d.dil) || {};
@@ -346,6 +407,29 @@ export function zmen(p, m, d, ted, stavy) {
     cil.navrhyPozadano = ted;
     const pozn = odstavce(x.poznamka, 600);
     if (pozn) cil.proClauda = pozn; else delete cil.proClauda;
+  } else if (d.snimek) {
+    const x = obj(d.snimek) || {};
+    const id = String(x.id || '');
+    if (!zPlanu(id) && !vlastni(id)) throw new Error('Díl v plánu není – obnov stránku.');
+    const c = cisloSnimku(x.cislo);
+    if (!c) throw new Error('Neplatné číslo snímku (1–' + MAX_CISLO_SNIMKU + ').');
+    if (x.text != null && typeof x.text !== 'string') throw new Error('Poznámka musí být text.');
+    const t = textSnimkuCely(x.text || '');
+    if (t.length > POZNAMKA_SNIMKU_MAX) throw new Error('Poznámka ke snímku je nejvýš ' + POZNAMKA_SNIMKU_MAX + ' znaků.');
+    const cil = vlastni(id) || (r.dily[id] = r.dily[id] || {});
+    const sn = obj(cil.snimky) || {};
+    if (!t) delete sn[String(c)];
+    else if (!sn[String(c)] || sn[String(c)].text !== t) sn[String(c)] = { text: t, kdy: ted }; // jiný text = znovu neodeslaná
+    if (Object.keys(sn).length) cil.snimky = sn; else delete cil.snimky;
+    if (!vlastni(id) && !Object.keys(cil).length) delete r.dily[id];
+  } else if (d.poslatSnimky != null) {
+    const id = String(d.poslatSnimky);
+    if (!zPlanu(id) && !vlastni(id)) throw new Error('Díl v plánu není – obnov stránku.');
+    const cil = vlastni(id) || r.dily[id] || {};
+    const sn = obj(cil.snimky) || {};
+    const ne = Object.keys(sn).filter(function (k) { return !sn[k].odeslano; });
+    if (!ne.length) throw new Error('Není co poslat.');
+    ne.forEach(function (k) { sn[k].odeslano = ted; });
   } else {
     const id = String(d.pozadano);
     if (!zPlanu(id) && !vlastni(id)) throw new Error('Díl v plánu není – obnov stránku.');
@@ -402,6 +486,7 @@ export function vystup(z) {
   });
   // popisek: díl s reelem v reely.json = popisek reelu (Michalova úprava > vybraný v plánu > z PC), jinak vybraný v plánu
   const navrhy = obj(z.navrhy) || {}, upravy = obj(z.upravy) || {}, snimky = obj(z.snimky) || {};
+  const vyrizeno = obj(z.vyrizeno) || {}, zmenaSnimku = obj(z.zmenaSnimku) || {};
   const dily = s.dily.map(function (d) {
     const r = Object.assign(d, stavDilu(d, ctx));
     const n = (d.skupina && klipuDilu[d.skupina]) || (d.reel && klipuDilu[d.reel]) || 0;
@@ -417,6 +502,17 @@ export function vystup(z) {
     r.popisekReel = !!reelD;
     r.popisek = reelD ? String((uprava && uprava.text) || d.popisekMoje || reelD.popisek || '') : String(d.popisekMoje || '');
     if (typeof snimky[d.id] === 'number' && snimky[d.id] > 0) r.snimku = snimky[d.id];
+    // poznámky ke snímkům karuselu se stavem (vyřízení z karusely/<díl>/vyrizeno.json); změna snímků = jiný klíč mezipaměti v aplikaci
+    if (typeof zmenaSnimku[d.id] === 'number' && zmenaSnimku[d.id] > 0) r.snimkyZmena = zmenaSnimku[d.id];
+    if (d.snimkyMoje) {
+      const pz = poznamkySnimku(d.snimkyMoje, vyrizenoSnimku(vyrizeno[d.id]));
+      if (pz.length) {
+        r.poznamkySnimku = pz;
+        r.snimkyNeodeslano = pz.filter(function (x) { return x.stav === 'ceka'; }).length;
+        r.snimkyNevyrizeno = pz.filter(function (x) { return x.stav !== 'hotovo'; }).length;
+      }
+      delete r.snimkyMoje;
+    }
     r.chystaSe = d.chystaSe || null;
     const veo = (d.zapasy || []).map(function (zid) {
       const a = obj(auditZ[zid]) || mimo.filter(function (x) { return x.id === zid; })[0] || {};

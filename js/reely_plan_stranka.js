@@ -195,7 +195,11 @@ function kartaDilu(d, seStavem) {
     '<div class="rp-dil__meta">' + tymTag(d.tym) + (d.format !== 'reel' ? '<span class="tag tag--seda">' + RP.NAZVY_FORMATU[d.format] + '</span>' : '') +
       (drahy ? '<span class="rp-dil__drahy cisla">' + esc(drahy) + '</span>' : '') +
       (d.vyroba && d.vyroba.deska ? '<span class="rp-dil__drahy">deska</span>' : '') + (d.vyroba && d.vyroba.popisek ? '<span class="rp-dil__drahy">popisek</span>' : '') +
-      (v ? '<span class="rp-dil__vlna">' + esc(v.nazev) + '</span>' : '') + '</div>' +
+      (v ? '<span class="rp-dil__vlna">' + esc(v.nazev) + '</span>' : '') +
+      // poznámky ke snímkům karuselu, dokud je Claude nevyřídí (22. 11.)
+      (d.snimkyNevyrizeno ? '<span class="rp-dil__snimky' + (d.snimkyNeodeslano ? ' rp-dil__snimky--ceka' : '') + '" data-rp-snimky-pozn title="' +
+        (d.snimkyNeodeslano ? d.snimkyNeodeslano + ' ještě neodeslaných Claudovi' : 'Odesláno Claudovi – čeká na úpravu') + '">' +
+        esc(d.snimkyNevyrizeno + ' ' + tvar(d.snimkyNevyrizeno, 'poznámka', 'poznámky', 'poznámek') + ' ke snímkům') + '</span>' : '') + '</div>' +
     (d.stav === 'naplanovano' && d.planKdy ? '<div class="rp-dil__info">' + (d.chybaIg ? 'Zveřejnění se nepovedlo – otevři reel' : 'Vyjde ' + esc(new Date(d.planKdy).toLocaleString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }))) + '</div>' : '') +
     (d.stav === 'vyveseno' && d.naIg ? '<div class="rp-dil__info">Na IG ' + esc(RP.denADatum(d.naIg)) + '</div>' : '') +
     popisekKartyHtml(d) +

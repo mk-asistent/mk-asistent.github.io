@@ -44,7 +44,7 @@
  * Postup nasazení: README.md v kořeni repozitáře.
  */
 
-const VERZE = '2026-11-22.1';
+const VERZE = '2026-11-22.2';
 const NAZEV_SLOZKY = 'CLAUDE_SCHRANKA';
 const CASOVE_PASMO = 'Europe/Prague';
 const DNI_POSTY = 30;  // Doručená pošta za 30 dní (oznámení starší 14 dní aplikace schová)
@@ -247,6 +247,9 @@ const AKCE = {
   // okno dílu: 2 návrhy popisku od Clauda (poznámka …_reel.md), snímky karuselu z REELY/karusely/<díl>
   dilPopisekNavrhy: function (d) { return dilPopisekNavrhy_(d); },
   dilObrazky: function (d) { return dilObrazky_(d); },
+  // poznámky ke snímkům karuselu (plan_moje.json → snimky) a jejich odeslání Claudovi (poznámka …_kar.md, 22. 11.)
+  dilSnimekPoznamka: function (d) { return dilSnimekPoznamka_(d); },
+  dilSnimkyPoslat: function (d) { return dilSnimkyPoslat_(d); },
   // příběh z fotky z telefonu: nahrát a naplánovat (i Teď), zrušit / odebrat ze seznamu
   pribehNaplanovat: function (d) { return pribehNaplanovat_(d); },
   pribehZrusit: function (d) { return pribehZrusit_(d); },
@@ -7690,7 +7693,7 @@ function presunDoplnky_(slozka, ids, odkud, kam) {
 // ji zpracuje jako ostatní poznámky podle skillu asistent-schranka – prompt úlohy se kvůli tomu nemění. Aplikace tyhle
 // poznámky neukazuje (SKRYTE_POZNAMKY). Michal 9. 10.: „napíšu, co jsem měl, bez bílkovin, pošle se to Claudovi a zapíše“.
 // _tyden = týdenní shrnutí zdraví pro e-mail (tydenniShrnutiNaPozadi_); _knih = požadavek z Knihovny (pokynKnihovny_).
-const SKRYTE_POZNAMKY = /_(jidl|hodn|plak|tyden|knih|reel|vyr|pri)\.md$/;
+const SKRYTE_POZNAMKY = /_(jidl|hodn|plak|tyden|knih|reel|vyr|pri|kar)\.md$/;
 
 /** Jídlo s místním odhadem → řádek do poznámky „jídlo k odhadu“ v NOVE (jedna, dokud ji Claude nezpracuje, pak další). */
 function jidloKOdhadu_(den, zapis) {
@@ -10275,7 +10278,62 @@ const PLAN_DILU_ = (function () {
     if (popisekTextu(u.popisek)) r.popisek = popisekTextu(u.popisek);
     if (typeof u.navrhyPozadano === 'number' && u.navrhyPozadano > 0) r.navrhyPozadano = u.navrhyPozadano;
     if (odstavce(u.proClauda, 600)) r.proClauda = odstavce(u.proClauda, 600);
+    const sn = cisteSnimky(u.snimky);
+    if (Object.keys(sn).length) r.snimky = sn;
     return r;
+  }
+
+  // ---- poznámky ke snímkům karuselu (Michal 22. 11.: „můžu na webu si ty fotky zvětšit a dát ti k tomu zpětnou vazbu vždy?“)
+  const MAX_CISLO_SNIMKU = 40;
+  const POZNAMKA_SNIMKU_MAX = 500;
+  /** Číslo snímku 1–40 (i jako text „03“) → 1–40, jinak 0. */
+  function cisloSnimku(x) {
+    const s = String(x == null ? '' : x).trim();
+    if (!/^\d{1,2}$/.test(s)) return 0;
+    const n = Number(s);
+    return n >= 1 && n <= MAX_CISLO_SNIMKU ? n : 0;
+  }
+  /** Poznámka ke snímku: jeden odstavec (bez řídicích znaků a odřádkování, bez „-“ na začátku) – bez zkrácení. */
+  function textSnimkuCely(s) {
+    return typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').replace(/^[-\s]+/, '').trim() : '';
+  }
+  function textSnimku(s) { return textSnimkuCely(s).slice(0, POZNAMKA_SNIMKU_MAX); }
+  /** snimky z plan_moje.json → { "N": { text, kdy, odeslano? } } (neplatné pryč). */
+  function cisteSnimky(x) {
+    const o = obj(x) || {};
+    const r = {};
+    Object.keys(o).forEach(function (k) {
+      const c = cisloSnimku(k), v = obj(o[k]);
+      const t = v ? textSnimku(v.text) : '';
+      if (!c || !t) return;
+      const p = { text: t, kdy: typeof v.kdy === 'number' && v.kdy > 0 ? v.kdy : 0 };
+      if (typeof v.odeslano === 'number' && v.odeslano > 0) p.odeslano = v.odeslano;
+      r[String(c)] = p;
+    });
+    return r;
+  }
+  /** karusely/<díl>/vyrizeno.json (píše Claude) → { "N": { kdy: ISO, text: do 200 znaků } }. */
+  function vyrizenoSnimku(x) {
+    const o = obj(x) || {};
+    const r = {};
+    Object.keys(o).forEach(function (k) {
+      const c = cisloSnimku(k), v = obj(o[k]);
+      if (!c || !v || !Date.parse(String(v.kdy || ''))) return;
+      r[String(c)] = { kdy: radek(v.kdy, 40), text: radek(v.text, 200) };
+    });
+    return r;
+  }
+  /** Poznámky dílu se stavem: [{ cislo, text, kdy, odeslano, stav: ceka | odeslano | hotovo, odpoved, vyrizeno }] podle čísla.
+   *  Hotovo = Claude zapsal vyřízení novější než odeslání. */
+  function poznamkySnimku(snimky, vyrizeno) {
+    const s = obj(snimky) || {}, v = obj(vyrizeno) || {};
+    return Object.keys(s).map(function (k) {
+      const p = s[k], c = Number(k);
+      const vy = obj(v[k]);
+      const r = { cislo: c, text: p.text, kdy: p.kdy || 0, odeslano: p.odeslano || null, stav: p.odeslano ? 'odeslano' : 'ceka', odpoved: '', vyrizeno: '' };
+      if (p.odeslano && vy && Date.parse(vy.kdy) > p.odeslano) { r.stav = 'hotovo'; r.odpoved = vy.text; r.vyrizeno = vy.kdy; }
+      return r;
+    }).sort(function (a, b) { return a.cislo - b.cislo; });
   }
 
   const POPISEK_MAX = 2200;
@@ -10328,10 +10386,12 @@ const PLAN_DILU_ = (function () {
       if (u.popisek) r.popisekMoje = u.popisek;
       if (u.navrhyPozadano) r.navrhyPozadano = u.navrhyPozadano;
       if (u.proClauda) r.proClauda = u.proClauda;
+      if (u.snimky) r.snimkyMoje = u.snimky;
       return r;
     }).concat(m.vlastni.map(function (d) {
       const r = Object.assign({}, d, { vlastni: true });
       if (r.poznamka) { r.poznamkaMoje = r.poznamka; delete r.poznamka; }
+      if (r.snimky) { r.snimkyMoje = r.snimky; delete r.snimky; }
       if (r.popisek) { r.popisekMoje = r.popisek; delete r.popisek; }
       return r;
     }));
@@ -10416,6 +10476,8 @@ const PLAN_DILU_ = (function () {
    *   { pozadano: id }                                                             (motor) Michal klepl „Udělej reel“
    *   { chystat: id }                                                              (motor) Michal klepl „Nachystat klipy“ (chystaSe = čas)
    *   { navrhy: { id, poznamka? } }                                                (motor) Michal žádá 2 nové návrhy popisku (poznámka pro Clauda)
+   *   { snimek: { id, cislo, text } }                                              poznámka ke snímku karuselu (prázdná = smazat; jiný text = znovu neodeslaná)
+   *   { poslatSnimky: id }                                                         (motor) neodeslané poznámky dílu → odeslano = ted
    * ted = ms (id nového dílu / nápadu), stavy = { id dílu: stav } (pro posun).
    */
   function zmen(p, m, d, ted, stavy) {
@@ -10451,7 +10513,7 @@ const PLAN_DILU_ = (function () {
         if (Object.keys(u).length) r.dily[id] = u; else delete r.dily[id];
       });
     };
-    const n = ['dil', 'novy', 'napad', 'posun', 'pozadano', 'navrhy', 'chystat'].filter(function (k) { return d[k] != null; });
+    const n = ['dil', 'novy', 'napad', 'posun', 'pozadano', 'navrhy', 'chystat', 'snimek', 'poslatSnimky'].filter(function (k) { return d[k] != null; });
     if (n.length !== 1) throw new Error('Není co uložit.');
     if (d.dil) {
       const x = obj(d.dil) || {};
@@ -10515,6 +10577,29 @@ const PLAN_DILU_ = (function () {
       cil.navrhyPozadano = ted;
       const pozn = odstavce(x.poznamka, 600);
       if (pozn) cil.proClauda = pozn; else delete cil.proClauda;
+    } else if (d.snimek) {
+      const x = obj(d.snimek) || {};
+      const id = String(x.id || '');
+      if (!zPlanu(id) && !vlastni(id)) throw new Error('Díl v plánu není – obnov stránku.');
+      const c = cisloSnimku(x.cislo);
+      if (!c) throw new Error('Neplatné číslo snímku (1–' + MAX_CISLO_SNIMKU + ').');
+      if (x.text != null && typeof x.text !== 'string') throw new Error('Poznámka musí být text.');
+      const t = textSnimkuCely(x.text || '');
+      if (t.length > POZNAMKA_SNIMKU_MAX) throw new Error('Poznámka ke snímku je nejvýš ' + POZNAMKA_SNIMKU_MAX + ' znaků.');
+      const cil = vlastni(id) || (r.dily[id] = r.dily[id] || {});
+      const sn = obj(cil.snimky) || {};
+      if (!t) delete sn[String(c)];
+      else if (!sn[String(c)] || sn[String(c)].text !== t) sn[String(c)] = { text: t, kdy: ted }; // jiný text = znovu neodeslaná
+      if (Object.keys(sn).length) cil.snimky = sn; else delete cil.snimky;
+      if (!vlastni(id) && !Object.keys(cil).length) delete r.dily[id];
+    } else if (d.poslatSnimky != null) {
+      const id = String(d.poslatSnimky);
+      if (!zPlanu(id) && !vlastni(id)) throw new Error('Díl v plánu není – obnov stránku.');
+      const cil = vlastni(id) || r.dily[id] || {};
+      const sn = obj(cil.snimky) || {};
+      const ne = Object.keys(sn).filter(function (k) { return !sn[k].odeslano; });
+      if (!ne.length) throw new Error('Není co poslat.');
+      ne.forEach(function (k) { sn[k].odeslano = ted; });
     } else {
       const id = String(d.pozadano);
       if (!zPlanu(id) && !vlastni(id)) throw new Error('Díl v plánu není – obnov stránku.');
@@ -10571,6 +10656,7 @@ const PLAN_DILU_ = (function () {
     });
     // popisek: díl s reelem v reely.json = popisek reelu (Michalova úprava > vybraný v plánu > z PC), jinak vybraný v plánu
     const navrhy = obj(z.navrhy) || {}, upravy = obj(z.upravy) || {}, snimky = obj(z.snimky) || {};
+    const vyrizeno = obj(z.vyrizeno) || {}, zmenaSnimku = obj(z.zmenaSnimku) || {};
     const dily = s.dily.map(function (d) {
       const r = Object.assign(d, stavDilu(d, ctx));
       const n = (d.skupina && klipuDilu[d.skupina]) || (d.reel && klipuDilu[d.reel]) || 0;
@@ -10586,6 +10672,17 @@ const PLAN_DILU_ = (function () {
       r.popisekReel = !!reelD;
       r.popisek = reelD ? String((uprava && uprava.text) || d.popisekMoje || reelD.popisek || '') : String(d.popisekMoje || '');
       if (typeof snimky[d.id] === 'number' && snimky[d.id] > 0) r.snimku = snimky[d.id];
+      // poznámky ke snímkům karuselu se stavem (vyřízení z karusely/<díl>/vyrizeno.json); změna snímků = jiný klíč mezipaměti v aplikaci
+      if (typeof zmenaSnimku[d.id] === 'number' && zmenaSnimku[d.id] > 0) r.snimkyZmena = zmenaSnimku[d.id];
+      if (d.snimkyMoje) {
+        const pz = poznamkySnimku(d.snimkyMoje, vyrizenoSnimku(vyrizeno[d.id]));
+        if (pz.length) {
+          r.poznamkySnimku = pz;
+          r.snimkyNeodeslano = pz.filter(function (x) { return x.stav === 'ceka'; }).length;
+          r.snimkyNevyrizeno = pz.filter(function (x) { return x.stav !== 'hotovo'; }).length;
+        }
+        delete r.snimkyMoje;
+      }
       r.chystaSe = d.chystaSe || null;
       const veo = (d.zapasy || []).map(function (zid) {
         const a = obj(auditZ[zid]) || mimo.filter(function (x) { return x.id === zid; })[0] || {};
@@ -10693,7 +10790,7 @@ const PLAN_DILU_ = (function () {
       return c ? Object.assign(k, c, { drahaZWebu: true, kdyWeb: radek(x.kdy, 40) }) : Object.assign(k, { drahaZWebu: false });
     });
   }
-  return { STAVY: STAVY, FORMATY: FORMATY, TYMY: TYMY, MAX_VLASTNICH: MAX_VLASTNICH, MAX_NAPADU: MAX_NAPADU, platneDatum: platneDatum, pridejDny: pridejDny, plan: plan, POPISEK_MAX: POPISEK_MAX, veoOdkaz: veoOdkaz, poznamkaKlipu: poznamkaKlipu, klicNavrhu: klicNavrhu, moje: moje, spoj: spoj, vyrobaDilu: vyrobaDilu, stavDilu: stavDilu, zmen: zmen, kratkyKlub: kratkyKlub, vystup: vystup, bilance: bilance, VYREZ_POMER: VYREZ_POMER, MAX_BODU: MAX_BODU, sirkaVyrezu: sirkaVyrezu, platneIdKlipu: platneIdKlipu, zkontrolujDrahu: zkontrolujDrahu, klipySDrahami: klipySDrahami };
+  return { STAVY: STAVY, FORMATY: FORMATY, TYMY: TYMY, MAX_VLASTNICH: MAX_VLASTNICH, MAX_NAPADU: MAX_NAPADU, platneDatum: platneDatum, pridejDny: pridejDny, plan: plan, MAX_CISLO_SNIMKU: MAX_CISLO_SNIMKU, POZNAMKA_SNIMKU_MAX: POZNAMKA_SNIMKU_MAX, cisloSnimku: cisloSnimku, textSnimku: textSnimku, vyrizenoSnimku: vyrizenoSnimku, poznamkySnimku: poznamkySnimku, POPISEK_MAX: POPISEK_MAX, veoOdkaz: veoOdkaz, poznamkaKlipu: poznamkaKlipu, klicNavrhu: klicNavrhu, moje: moje, spoj: spoj, vyrobaDilu: vyrobaDilu, stavDilu: stavDilu, zmen: zmen, kratkyKlub: kratkyKlub, vystup: vystup, bilance: bilance, VYREZ_POMER: VYREZ_POMER, MAX_BODU: MAX_BODU, sirkaVyrezu: sirkaVyrezu, platneIdKlipu: platneIdKlipu, zkontrolujDrahu: zkontrolujDrahu, klipySDrahami: klipySDrahami };
 })();
 
 /** Soubory plánu z REELY: { slozka, plan, moje (+ soubor), audit, vyroba } – plan.json chybí / rozbitý = chyba. */
@@ -10720,8 +10817,9 @@ function zdrojePlanuReelu_(s) {
   try { const c = nactiZCache_('reely:seznam'); reely = c && Array.isArray(c.reely) ? c.reely : nactiReely_().reely; } catch (chyba) { /* bez reelů */ }
   let klipy = [];
   try { klipy = klipyReelu_(s.slozka, null); } catch (chyba) { /* bez klipů pro web */ }
+  const ka = karusely_(s.slozka); // snímky karuselů, čas jejich změny a vyřízení poznámek od Clauda
   return { plan: s.plan, moje: s.moje.data, audit: s.audit, vyroba: s.vyroba, fotbal: fotbal, reely: reely,
-    zverejneno: stavReelu_(), planIg: planReelu_(), klipy: klipy, navrhy: navrhyReelu_(), upravy: upravyReelu_(), snimky: snimkyKaruselu_(s.slozka) };
+    zverejneno: stavReelu_(), planIg: planReelu_(), klipy: klipy, navrhy: navrhyReelu_(), upravy: upravyReelu_(), snimky: ka.snimky, zmenaSnimku: ka.zmena, vyrizeno: ka.vyrizeno };
 }
 
 /** Akce reelyPlan (čtení): vlny, díly se stavem, zápasy se střelci a auditem, nápady, editor drah, bilance. */
@@ -10886,39 +10984,110 @@ const MAX_SNIMKU_KARUSELU = 12;
 const MAX_SNIMEK_KARUSELU = 600 * 1024;
 const SNIMEK_KARUSELU = /^\d{2}\.jpg$/i;
 
-/** Počet snímků karuselů { id dílu: n } ze složek REELY/karusely/<id>/NN.jpg. */
-function snimkyKaruselu_(slozka) {
-  const r = {};
+/** vyrizeno.json ze složky karuselu (píše Claude) – rozbitý nebo chybějící = {}. */
+function vyrizenoKaruselu_(f) {
+  const s = souborVeSlozce_(f, 'vyrizeno.json');
+  if (!s) return {};
+  try { return JSON.parse(s.getBlob().getDataAsString('UTF-8')); } catch (chyba) { return {}; }
+}
+
+/** Karusely ze složek REELY/karusely/<id>/: { snimky: { id: počet NN.jpg }, zmena: { id: čas poslední změny snímku (ms) },
+ *  vyrizeno: { id: obsah vyrizeno.json } } – zmena je klíč mezipaměti snímků v aplikaci (Claude snímky přegeneruje → jiný). */
+function karusely_(slozka) {
+  const r = { snimky: {}, zmena: {}, vyrizeno: {} };
   if (!slozka) return r;
   const it = slozka.getFoldersByName('karusely');
   if (!it.hasNext()) return r;
   const sl = it.next().getFolders();
   while (sl.hasNext()) {
     const f = sl.next();
-    if (!/^[a-z0-9-]{1,60}$/.test(f.getName())) continue;
-    let n = 0;
+    const id = f.getName();
+    if (!/^[a-z0-9-]{1,60}$/.test(id)) continue;
+    let n = 0, zm = 0, vyr = null;
     const fi = f.getFiles();
-    while (fi.hasNext()) { const x = fi.next(); if (!x.isTrashed() && SNIMEK_KARUSELU.test(x.getName())) n++; }
-    if (n) r[f.getName()] = Math.min(n, MAX_SNIMKU_KARUSELU);
+    while (fi.hasNext()) {
+      const x = fi.next();
+      if (x.isTrashed()) continue;
+      if (SNIMEK_KARUSELU.test(x.getName())) { n++; zm = Math.max(zm, x.getLastUpdated().getTime()); }
+      else if (x.getName() === 'vyrizeno.json') { try { vyr = JSON.parse(x.getBlob().getDataAsString('UTF-8')); } catch (chyba) { vyr = null; } }
+    }
+    if (n) { r.snimky[id] = Math.min(n, MAX_SNIMKU_KARUSELU); r.zmena[id] = zm; }
+    if (vyr) r.vyrizeno[id] = vyr;
   }
   return r;
 }
 
-/** Akce dilObrazky { dil } (čtení): snímky karuselu dílu v base64 (REELY/karusely/<dil>/NN.jpg, nejvýš 12, každý < 600 kB). */
-function dilObrazky_(d) {
-  const id = String((d && d.dil) || '');
-  if (!/^[a-z0-9-]{1,60}$/.test(id)) throw new Error('Neplatný díl.');
+/** Složka karuselu dílu REELY/karusely/<id>, nebo null. */
+function slozkaKaruselu_(id) {
   const it = koren_().getFoldersByName('REELY');
   const re = it.hasNext() ? it.next() : null;
   const ka = re ? re.getFoldersByName('karusely') : null;
   const sl = ka && ka.hasNext() ? ka.next().getFoldersByName(id) : null;
-  if (!sl || !sl.hasNext()) return { obrazky: [] };
+  return sl && sl.hasNext() ? sl.next() : null;
+}
+
+/**
+ * Akce dilObrazky { dil } (čtení): snímky karuselu dílu v base64 (REELY/karusely/<dil>/NN.jpg, nejvýš 12, každý < 600 kB),
+ * zmena (čas poslední změny snímku – klíč mezipaměti v aplikaci) a poznamky (Michalovy poznámky ke snímkům se stavem a odpovědí).
+ */
+function dilObrazky_(d) {
+  const id = String((d && d.dil) || '');
+  if (!/^[a-z0-9-]{1,60}$/.test(id)) throw new Error('Neplatný díl.');
+  const f = slozkaKaruselu_(id);
+  if (!f) return { obrazky: [], zmena: 0, poznamky: [] };
   const soubory = [];
-  const fi = sl.next().getFiles();
+  const fi = f.getFiles();
   while (fi.hasNext()) { const x = fi.next(); if (!x.isTrashed() && SNIMEK_KARUSELU.test(x.getName())) soubory.push(x); }
   soubory.sort(function (a, b) { return a.getName() < b.getName() ? -1 : 1; });
+  let poznamky = [];
+  try {
+    const s = souboryPlanuReelu_(false);
+    const dil = PLAN_DILU_.spoj(s.plan, s.moje.data).dily.filter(function (x) { return x.id === id; })[0];
+    if (dil && dil.snimkyMoje) poznamky = PLAN_DILU_.poznamkySnimku(dil.snimkyMoje, PLAN_DILU_.vyrizenoSnimku(vyrizenoKaruselu_(f)));
+  } catch (chyba) { /* bez plánu jen obrázky */ }
   return { obrazky: soubory.slice(0, MAX_SNIMKU_KARUSELU).filter(function (x) { return x.getSize() < MAX_SNIMEK_KARUSELU; })
-    .map(function (x) { return { nazev: x.getName(), typ: 'image/jpeg', data: Utilities.base64Encode(x.getBlob().getBytes()) }; }) };
+      .map(function (x) { return { nazev: x.getName(), typ: 'image/jpeg', data: Utilities.base64Encode(x.getBlob().getBytes()) }; }),
+    zmena: soubory.reduce(function (m, x) { return Math.max(m, x.getLastUpdated().getTime()); }, 0), poznamky: poznamky };
+}
+
+/** Akce dilSnimekPoznamka { dil, snimek, text } → celé reelyPlan (prázdný text = poznámku smazat; jiný text = znovu neodeslaná). */
+function dilSnimekPoznamka_(d) {
+  const id = String((d && d.dil) || '');
+  return upravPlanReelu_(function (s, z) {
+    if (!(z.snimky && z.snimky[id] > 0)) throw new Error('Díl nemá snímky karuselu.');
+    return PLAN_DILU_.zmen(s.plan, s.moje.data, { snimek: { id: id, cislo: d && d.snimek, text: d && d.text != null ? d.text : '' } }, Date.now());
+  });
+}
+
+/**
+ * Akce dilSnimkyPoslat { dil }: neodeslané poznámky ke snímkům → poznámka pro Clauda …_kar.md v NOVE (v aplikaci skrytá –
+ * SKRYTE_POZNAMKY; `plny: ano` – karusel se vykresluje na PC ze zdroje karusel.html) a poznámky dostanou odeslano.
+ * Claude po úpravě zapíše karusely/<díl>/vyrizeno.json. Vrací celé reelyPlan + poslano (počet).
+ */
+function dilSnimkyPoslat_(d) {
+  const id = String((d && d.dil) || '');
+  let poslano = 0;
+  const v = upravPlanReelu_(function (s, z) {
+    const dil = PLAN_DILU_.vystup(z).dily.filter(function (x) { return x.id === id; })[0];
+    if (!dil) throw new Error('Díl v plánu není – obnov stránku.');
+    const ne = (dil.poznamkySnimku || []).filter(function (x) { return x.stav === 'ceka'; });
+    if (!ne.length) throw new Error('Není co poslat.');
+    const ted = Date.now();
+    const t = new Date(ted);
+    podslozka_(koren_(), 'NOVE').createFile(Utilities.formatDate(t, CASOVE_PASMO, 'yyyy-MM-dd_HHmmss') + '_kar.md', ['---',
+      'kdy: ' + Utilities.formatDate(t, CASOVE_PASMO, "yyyy-MM-dd'T'HH:mm:ssXXX"),
+      'odkud: aplikace (reely – plán)', 'typ: karusel-uprava', 'plny: ano',
+      'plny_proc: úprava snímků karuselu (zdroj karusel.html, vykreslení na PC)', '---', '',
+      'Uprav snímky karuselu „' + dil.nazev + '“ (díl `' + dil.id + '`, složka `REELY/karusely/' + dil.id + '`) podle Michalových poznámek, ' +
+        'skill osobni-veo-reely / asistent-schranka (oddíl Úprava snímků karuselu):', '',
+      ne.map(function (x) { return '- snímek ' + x.cislo + ': ' + x.text; }).join('\n'), '',
+      'Po úpravě zapiš REELY/karusely/' + dil.id + '/vyrizeno.json → { "<číslo>": { "kdy": "<ISO teď>", "text": "<krátká odpověď do 200 znaků>" } } ' +
+        '(ke každému upravenému snímku; ostatní čísla nech).', ''].join('\n'), MimeType.PLAIN_TEXT);
+    poslano = ne.length;
+    return PLAN_DILU_.zmen(s.plan, s.moje.data, { poslatSnimky: id }, ted);
+  });
+  v.poslano = poslano;
+  return v;
 }
 
 /** Popisky vybrané v plánu u dílů s reelem { id reelu: text } – reel bez vlastní úpravy je převezme (reely_). */
