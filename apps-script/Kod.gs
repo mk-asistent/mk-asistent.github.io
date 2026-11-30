@@ -44,7 +44,7 @@
  * Postup nasazení: README.md v kořeni repozitáře.
  */
 
-const VERZE = '2026-11-30.2';
+const VERZE = '2026-11-30.3';
 const NAZEV_SLOZKY = 'CLAUDE_SCHRANKA';
 const CASOVE_PASMO = 'Europe/Prague';
 const DNI_POSTY = 30;  // Doručená pošta za 30 dní (oznámení starší 14 dní aplikace schová)
@@ -3192,11 +3192,15 @@ const REELY_ = (function () {
           skore: txt(z.skore) || vysledky[txt(z.id)] || '', soutez: txt(z.soutez) };
       });
       const idVidea = r.video ? videa[txt(r.video)] : '';
+      // krátká ukázka do příběhu (PC: pribeh_ukazka.py → videa/pribeh_<id>.mp4) – Instagram bere do příběhu 3–60 s
+      const delkaUkazky = Number(r.pribeh_delka_s) || 0;
+      const idUkazky = r.pribeh_video && delkaUkazky >= 3 && delkaUkazky <= 60.5 ? videa[txt(r.pribeh_video)] : '';
       return {
         id: r.id, nazev: zapasy.length ? zapasy.map(popis).join(' + ') : txt(r.nazev || r.id), varianta: txt(r.varianta),
         tymy: (Array.isArray(r.tymy) ? r.tymy : r.tym ? [r.tym] : []).map(txt), tymNazev: txt(r.tymNazev),
         datum: txt(r.datum_zapasu), vyrobeno: txt(r.vyrobeno), delka: Number(r.delka_s) || 0, velikost: Number(r.velikost_mb) || 0,
         video: !!r.video, odkaz: idVidea ? 'https://drive.google.com/file/d/' + idVidea + '/view' : '',
+        pribehOdkaz: idUkazky ? 'https://drive.google.com/file/d/' + idUkazky + '/view' : '', pribehDelka: idUkazky ? delkaUkazky : 0,
         popisek: txt(r.popisek), nahled: NAHLED.test(txt(r.nahled)) ? r.nahled : '', zapasy: zapasy
       };
     });
@@ -3956,9 +3960,11 @@ function igZverejni_(id, volby) {
       if (!m) throw new Error('Video reelu na Disku není.');
       // příběh ke reelu: video delší než 60 s Instagram do příběhu nevezme (30. 11.: kontejner přijal a spadl až při
       // zveřejnění s „Create media fail“) – motor ho proto vůbec nezakládá a řekne proč
+      // Je-li k reelu krátká ukázka (pribehOdkaz – „celý sestřih v reelu“, Michal 30. 11.), jde do příběhu ona.
       const delka = Number(r.delka) || 0;
-      const dlouhe = delka > IG_PRIBEH_VIDEO_S + 0.5;
-      return { souborId: m[1], pribehId: m[1],
+      const mu = /\/file\/d\/([^/?#]+)/.exec(r.pribehOdkaz || '');
+      const dlouhe = !mu && delka > IG_PRIBEH_VIDEO_S + 0.5;
+      return { souborId: m[1], pribehId: mu ? mu[1] : m[1],
         pribehNejde: dlouhe ? 'Video má ' + Math.floor(delka / 60) + ':' + ('0' + Math.round(delka % 60)).slice(-2) + ' – do příběhu jde nejvýš ' + IG_PRIBEH_VIDEO_S + ' s.' : '',
         kontejner: function (z, url, sPribehem) {
           // jen příběh (bez příspěvku): kontejner STORIES se zmínkami, bez popisku

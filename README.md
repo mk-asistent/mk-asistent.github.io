@@ -378,6 +378,11 @@ Dráhy hotové, Vyšlo, vlastní díly a nápady). Motor: `reelyPlan`, `reelyPla
   (zmínky), příspěvek je bez označení. Reel bez příběhu se označí na příspěvku jako dřív. Video delší než 60 s do příběhu
   nejde (Instagram kontejner přijme a spadne až při zveřejnění s „Create media fail“) – motor příběh nezakládá, důvod dá
   do `pribehChyba` a účty označí na reelu; okno to říká předem. Plakáty beze změny (označení na obrázku i v příběhu).
+- **Krátká ukázka do příběhu** (od 30. 11., motor 2026-11-30.3; Michal: „na příběhu jen část videa a něco přes něj“): PC
+  vyrobí `pribeh_<id>.mp4` (`veo-reel\pribeh_ukazka.py`, 15 s s nápisem „Celý sestřih v reelu“), exportér ji dá do
+  `REELY/videa` a do `reely.json` (`pribeh_video`, `pribeh_delka_s`). Motor ji u „Reel + příběh“ pošle do příběhu místo
+  celého videa (reel má `pribehOdkaz`, `pribehDelka`; platí jen 3–60 s a soubor na Disku) – tím jde do příběhu i reel
+  delší než 60 s. Okno plánu napíše „Do příběhu půjde krátká ukázka (0:15)…“. „Jen příběh“ dál posílá celé video.
 - **Účty, které označit nejdou** (od 30. 11.; 26. a 29. 11. kvůli nim nevyšly dva naplánované reely): když Instagram
   kontejner odmítne s „The following user(s) cannot be accessed: a, b“ (soukromý nebo neznámý účet), motor ho založí znovu
   bez vyjmenovaných účtů – příspěvek i příběh vyjdou včas se zbylými. Vynechané účty jsou v položce plánu `neoznaceni`;

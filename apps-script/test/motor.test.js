@@ -3850,6 +3850,38 @@ test('Instagram: reel + příběh – účty se zmíní jen v příběhu, přís
   const z4 = planReelu(p4);
   assert.deepStrictEqual([z4.stav, z4.media, z4.mediaPribeh, z4.pribehChyba], ['hotovo', 'media-1', '', 'Video má 1:13 – do příběhu jde nejvýš 60 s.']);
   assert.strictEqual(p4.ig.zverejneno, 1, 'jen reel');
+  // krátká ukázka z PC (reely.json pribeh_video + pribeh_delka_s, soubor ve videa/): do příběhu jde ona – i u reelu nad
+  // 60 s; zmínky jsou v příběhu, příspěvek bez označení; odkaz na oba soubory jen po dobu stahování
+  const p6 = prostredi();
+  igPripravit(p6);
+  p6.nastavCas(T);
+  const f6 = p6.schranka.deti.REELY.soubory.find((x) => x.getName() === 'reely.json');
+  const d6 = JSON.parse(f6.getBlob().getDataAsString());
+  Object.assign(d6.reely[0], { delka_s: 73.1, pribeh_video: 'pribeh_reel_dorost_tesany.mp4', pribeh_delka_s: 15 });
+  f6.setContent(JSON.stringify(d6));
+  p6.schranka.deti.REELY.deti.videa.createFile('pribeh_reel_dorost_tesany.mp4', 'ukazka');
+  const r6 = p6.volej('reely', { znovu: true }).data.reely.find((x) => x.id === 'reel_dorost_tesany');
+  assert.deepStrictEqual([r6.delka, r6.pribehDelka, r6.pribehOdkaz], [73.1, 15, 'https://drive.google.com/file/d/soubor-videa-pribeh_reel_dorost_tesany.mp4/view']);
+  p6.volej('reelNaplanovat', { id: 'reel_dorost_tesany', kdy: T, pribeh: true, oznacit: 'dorost_agro' });
+  p6.ig.stavy = ['FINISHED'];
+  p6.volej('igKrok', { typ: 'reel', id: 'reel_dorost_tesany' });
+  k = p6.ig.volani.filter((v) => v.cesta === '17841400000/media' && v.metoda === 'post');
+  assert.deepStrictEqual(k.map((x) => [x.telo.media_type, /id=soubor-videa-([^&]+)/.exec(x.telo.video_url)[1], x.telo.user_tags ? JSON.parse(x.telo.user_tags).map((u) => u.username).join() : '']),
+    [['REELS', 'reel_dorost_tesany.mp4', ''], ['STORIES', 'pribeh_reel_dorost_tesany.mp4', 'dorost_agro']]);
+  const z6 = planReelu(p6);
+  assert.deepStrictEqual([z6.stav, z6.media, z6.mediaPribeh, z6.pribehChyba], ['hotovo', 'media-1', 'media-2', '']);
+  assert.deepStrictEqual(p6.schranka.deti.REELY.deti.videa.soubory.map((x) => (x.sdileni || []).join('>')), ['ANYONE_WITH_LINK:VIEW>PRIVATE:NONE', '', 'ANYONE_WITH_LINK:VIEW>PRIVATE:NONE'],
+    'reel i ukázka sdílené jen po dobu stahování');
+  // ukázka delší než 60 s (nebo bez souboru na Disku) se nepoužije – platí pravidlo pro dlouhé video
+  const p7 = prostredi();
+  igPripravit(p7);
+  const f7 = p7.schranka.deti.REELY.soubory.find((x) => x.getName() === 'reely.json');
+  const d7 = JSON.parse(f7.getBlob().getDataAsString());
+  Object.assign(d7.reely[0], { delka_s: 73.1, pribeh_video: 'pribeh_reel_dorost_tesany.mp4', pribeh_delka_s: 61 });
+  f7.setContent(JSON.stringify(d7));
+  p7.schranka.deti.REELY.deti.videa.createFile('pribeh_reel_dorost_tesany.mp4', 'ukazka');
+  const r7 = p7.volej('reely', { znovu: true }).data.reely.find((x) => x.id === 'reel_dorost_tesany');
+  assert.deepStrictEqual([r7.pribehDelka, r7.pribehOdkaz], [0, '']);
   // bez příběhu se účty označí na reelu jako dřív
   const p5 = prostredi();
   igPripravit(p5);

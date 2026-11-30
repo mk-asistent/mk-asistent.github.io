@@ -333,10 +333,13 @@ function instagramHtml(r) {
     segment([['reel', 'Reel'], ['oba', 'Reel + příběh'], ['pribeh', 'Jen příběh']], fm.kam, 'data-rd-kam', 'Kam zveřejnit') + '</div>'
     : '<label class="prepinac-radek"><span><b>I do příběhu</b><small>stejné video rovnou i do příběhu (story)</small></span>' +
       '<span class="prepinac"><input type="checkbox" data-rd-pribeh' + (fm.kam === 'oba' ? ' checked' : '') + '><span></span></span></label>';
-  const dlouheVideo = r.delka > PRIBEH_VIDEO_S + 0.5;
+  // krátká ukázka do příběhu z PC (r.pribehDelka; „celý sestřih v reelu“) – s ní jde do příběhu i reel delší než 60 s
+  const ukazka = fm.kam === 'oba' && r.pribehDelka > 0;
+  const dlouheVideo = r.delka > PRIBEH_VIDEO_S + 0.5 && !ukazka;
   const dlouhe = dlouheVideo && fm.kam !== 'reel'
     ? '<p class="pruh pruh-varovani">Video má ' + delkaText(r.delka) + ' – do příběhu jde nejvýš ' + PRIBEH_VIDEO_S + ' s. ' +
-      (jen ? 'Instagram by ho nevzal, zveřejni ho jako reel.' : 'Reel vyjde, příběh ne – účty se proto označí na reelu.') + '</p>' : '';
+      (jen ? 'Instagram by ho nevzal, zveřejni ho jako reel.' : 'Reel vyjde, příběh ne – účty se proto označí na reelu.') + '</p>'
+    : ukazka ? '<p class="napoveda" data-rd-ukazka>Do příběhu půjde krátká ukázka (' + delkaText(r.pribehDelka) + ') s nápisem, že celý sestřih je v reelu.</p>' : '';
   // účty: s příběhem se zmíní jen v něm, příspěvek zůstane bez označení (Michal 30. 11.); bez příběhu (nebo když
   // příběh kvůli délce nevyjde) se označí na reelu – stejně rozhoduje motor (igZverejni_)
   const vPribehu = jen || (fm.kam === 'oba' && !dlouheVideo);
