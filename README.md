@@ -373,6 +373,10 @@ Dráhy hotové, Vyšlo, vlastní díly a nápady). Motor: `reelyPlan`, `reelyPla
   uvádí u přihlášení přes Facebook; přihlášení přes Instagram (náš motor, graph.instagram.com) je výslovně nemá a vývojáři
   hlásí chybu „An unknown error has occurred“ – motor proto příběh se zmínkami, který Instagram odmítne, zkusí znovu bez
   nich (příběh vyjde, aplikace ukáže „bez zmínek“). Jen veřejné účty, které Michal sám zadá.
+- **Účty, které označit nejdou** (od 30. 11.; 26. a 29. 11. kvůli nim nevyšly dva naplánované reely): když Instagram
+  kontejner odmítne s „The following user(s) cannot be accessed: a, b“ (soukromý nebo neznámý účet), motor ho založí znovu
+  bez vyjmenovaných účtů – příspěvek i příběh vyjdou včas se zbylými. Vynechané účty jsou v položce plánu `neoznaceni`;
+  aplikace ukáže „N neoznačeno“ a u kroku Na Instagramu jména, upozornění do iPhonu to zmíní. Doznačit jdou ručně.
 - **Příběh z fotky z telefonu** (tlačítko Nový příběh na stránce Reely nebo „+“ → Příběh z fotky): fotka z Fotek /
   Fotoaparátu / Souborů (HEIC přečte Safari sám), aplikace ji převede na JPEG 1080 × 1920 – fotka jiného poměru než 9:16
   je celá uprostřed na rozmazaném a ztmaveném pozadí (`js/pribeh_obrazek.js`, `js/pribehy.js`); zmínky, Teď / Naplánovat →

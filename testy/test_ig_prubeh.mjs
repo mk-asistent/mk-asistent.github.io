@@ -134,6 +134,16 @@ test('jen příběh: kroky bez příspěvku a bez druhého příběhu, hotovo = 
   assert.strictEqual(P.hotovoText({ stav: 'hotovo', kdy: T, pribeh: true, pribehChyba: 'x', kroky: { hotovo: T } }, T), 'vyšlo 20:15 · příběh nevyšel');
 });
 
+// 30. 11.: dva naplánované reely nevyšly, protože Instagram nedovolil označit některé účty – motor je teď vynechá
+test('účty, které Instagram označit nedovolil (neoznaceni): vyšlo bez nich – počet v textu, jména u kroku Na Instagramu', () => {
+  const z = { stav: 'hotovo', kdy: T, mediaPribeh: 'm2', neoznaceni: ['soukromy_hrac', 'smazany.ucet'], kroky: { priprava: T, zpracovani: T, zverejnuji: T, pribeh: T, hotovo: T } };
+  assert.strictEqual(P.hotovoText(z, T), 'vyšlo 20:15 · i v příběhu · 2 neoznačeno');
+  const h = P.kroky(Object.assign({ pribeh: true }, z), { ted: T + MIN, video: true });
+  assert.strictEqual(h[h.length - 1].popis, 'Instagram nedovolil označit @soukromy_hrac, @smazany.ucet');
+  assert.strictEqual(P.neoznaceniText({ stav: 'hotovo' }), '');
+  assert.ok(!/neoznačeno/.test(P.hotovoText({ stav: 'hotovo', kdy: T, kroky: { hotovo: T } }, T)));
+});
+
 test('účty k označení / zmínky: bez @, malými písmeny, bez opakování; neplatné jméno a víc než 20 = chyba (jako motor)', () => {
   assert.deepStrictEqual(P.uctyKOznaceni('@Dorost_Agro, fk.vnorovy;dorost_agro  klub'), { ucty: ['dorost_agro', 'fk.vnorovy', 'klub'], chyba: '' });
   assert.deepStrictEqual(P.uctyKOznaceni(''), { ucty: [], chyba: '' });

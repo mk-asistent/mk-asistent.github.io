@@ -3,7 +3,8 @@
 // plakaty): { kdy, stav: ceka | nahrava | zverejnuji | hotovo | chyba, kroky: { priprava, zpracovani, zverejnuji, pribeh,
 // hotovo, chyba } (ms), kontrola (ms poslední kontroly na Instagramu), stavIg / stavIgPribeh (IN_PROGRESS, FINISHED…),
 // pokusy + vypadek (výpadek spojení), bezi (zámek běhu motoru do ms), kontejner, pribeh, pribehChyba, mediaPribeh, odkaz,
-// chyba, zverejneno, jenPribeh (jen příběh bez příspěvku – od 15. 10.), zminkyChyba (zmínky v příběhu Instagram odmítl) }.
+// chyba, zverejneno, jenPribeh (jen příběh bez příspěvku – od 15. 10.), zminkyChyba (zmínky v příběhu Instagram odmítl),
+// neoznaceni (účty, které Instagram označit nedovolil – příspěvek vyšel bez nich; od 30. 11.) }.
 // Starší položky (motor před 11. 10.) kroky nemají – ukáže se jen stav. Druh 'pribeh' = příběh z fotky (PRIBEHY_PLAN).
 
 import { esc, dm, hhmm, DNY_KR, pulnoc } from './pomocne.js';
@@ -156,6 +157,8 @@ export function kroky(z, o) {
     }
     // zmínky v příběhu Instagram odmítl – příběh vyšel bez nich (motor to zkusil znovu bez user_tags)
     if (x.klic === 'hotovo' && z.stav === 'hotovo' && z.zminkyChyba) krok.popis = 'příběh bez zmínek – Instagram je odmítl';
+    // účty, které Instagram označit nedovolil (soukromé, neznámé) – vyšlo bez nich, doznačit jdou ručně na Instagramu
+    if (x.klic === 'hotovo' && z.stav === 'hotovo' && neoznaceni(z).length) krok.popis = (krok.popis ? krok.popis + ' · ' : '') + neoznaceniText(z);
     if (x.klic === 'hotovo' && jen && z.stav === 'hotovo') krok.popis = (krok.popis ? krok.popis + ' · ' : '') + 'po 24 h z Instagramu zmizí';
     return krok;
   });
@@ -165,8 +168,13 @@ export function kroky(z, o) {
 export function hotovoText(z, ted) {
   const kdy = casKratce(Number((z.kroky || {}).hotovo) || konec(z), ted);
   return (z.jenPribeh ? 'příběh vyšel ' + kdy : 'vyšlo ' + kdy + (z.pribehChyba ? ' · příběh nevyšel' : z.mediaPribeh ? ' · i v příběhu' : '')) +
-    (z.zminkyChyba ? ' · bez zmínek' : '');
+    (z.zminkyChyba ? ' · bez zmínek' : '') + (neoznaceni(z).length ? ' · ' + neoznaceni(z).length + ' neoznačeno' : '');
 }
+
+/** Účty, které Instagram při zveřejnění označit nedovolil (motor je vynechal, aby příspěvek vyšel). */
+export const neoznaceni = (z) => (z && Array.isArray(z.neoznaceni) ? z.neoznaceni : []);
+/** „Instagram nedovolil označit @a, @b“ – do kroku Hotovo a k chybě. */
+export const neoznaceniText = (z) => (neoznaceni(z).length ? 'Instagram nedovolil označit ' + neoznaceni(z).map((u) => '@' + u).join(', ') : '');
 
 // ---------------------------------------------------------------- účty k označení / zmínky (kontrola v aplikaci před odesláním)
 export const MAX_OZNACENI = 20; // jako motor (IG_MAX_OZNACENI) – Instagram označí nejvýš 20 lidí

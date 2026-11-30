@@ -44,7 +44,7 @@
  * Postup nasazení: README.md v kořeni repozitáře.
  */
 
-const VERZE = '2026-11-22.3';
+const VERZE = '2026-11-30.1';
 const NAZEV_SLOZKY = 'CLAUDE_SCHRANKA';
 const CASOVE_PASMO = 'Europe/Prague';
 const DNI_POSTY = 30;  // Doručená pošta za 30 dní (oznámení starší 14 dní aplikace schová)
@@ -3588,17 +3588,43 @@ function igPribehParametry_(media, oznacit) {
  * Založí kontejner na Instagramu → { id, zminkyChyba }. Zmínky v příběhu (user_tags u STORIES) má v dokumentaci jen Instagram
  * API s přihlášením přes Facebook; u přihlášení přes Instagram (graph.instagram.com, náš motor) je v dokumentaci výslovně
  * nemá a vývojáři hlásí „An unknown error has occurred“ (ověřeno 15. 10. 2026). Proto: příběh se zmínkami, který Instagram
- * odmítne, se zkusí ještě jednou bez nich – příběh vyjde a důvod je v zminkyChyba (aplikace ho ukáže). Příspěvky beze změny.
+ * odmítne, se zkusí ještě jednou bez nich – příběh vyjde a důvod je v zminkyChyba (aplikace ho ukáže).
+ * Účty, které Instagram označit nedovolí („The following user(s) cannot be accessed: a, b“ – 26. a 29. 11. 2026 kvůli tomu
+ * nevyšly dva naplánované reely): příspěvek i příběh se zkusí znovu bez nich, ať vyjde včas; vynechané účty jsou
+ * v neoznaceni (aplikace je ukáže, Michal je doznačí ručně na Instagramu).
  */
 function igKontejner_(ucet, parametry) {
   try {
-    return { id: String(igVolej_(ucet.id + '/media', 'post', parametry).id), zminkyChyba: '' };
+    return { id: String(igVolej_(ucet.id + '/media', 'post', parametry).id), zminkyChyba: '', neoznaceni: [] };
   } catch (e) {
-    if (parametry.media_type !== 'STORIES' || !parametry.user_tags) throw e;
+    if (!parametry.user_tags) throw e;
+    const text = String((e && e.message) || e);
+    const odmitnute = igOdmitnuteUcty_(text);
+    if (odmitnute.length) {
+      const tagy = JSON.parse(parametry.user_tags);
+      const odmitnuty = function (t) { return odmitnute.indexOf(String((t && t.username) || '').toLowerCase()) >= 0; };
+      const vynechane = tagy.filter(odmitnuty).map(function (t) { return String(t.username).toLowerCase(); });
+      if (vynechane.length) { // vždy o někoho míň → skončí
+        const dalsi = Object.assign({}, parametry);
+        if (vynechane.length < tagy.length) dalsi.user_tags = JSON.stringify(tagy.filter(function (t) { return !odmitnuty(t); }));
+        else delete dalsi.user_tags;
+        const r = igKontejner_(ucet, dalsi);
+        return { id: r.id, zminkyChyba: r.zminkyChyba, neoznaceni: vynechane.concat(r.neoznaceni) };
+      }
+    }
+    if (parametry.media_type !== 'STORIES') throw e;
     const bez = Object.assign({}, parametry);
     delete bez.user_tags;
-    return { id: String(igVolej_(ucet.id + '/media', 'post', bez).id), zminkyChyba: String((e && e.message) || e).slice(0, 150) };
+    return { id: String(igVolej_(ucet.id + '/media', 'post', bez).id), zminkyChyba: text.slice(0, 150), neoznaceni: [] };
   }
+}
+
+/** Účty, které Instagram v označení odmítl: „… The following user(s) cannot be accessed: a, b“ → ['a', 'b'] (jinak []). */
+function igOdmitnuteUcty_(text) {
+  const m = /cannot be accessed:\s*([^\n]+)/i.exec(String(text || ''));
+  if (!m) return [];
+  return m[1].split(/[\s,;]+/).map(function (u) { return u.replace(/^@/, '').replace(/\.+$/, '').toLowerCase(); })
+    .filter(function (u) { return IG_UCET_JMENO.test(u); });
 }
 
 function igPopisek_(id) { return vlastnosti_().getProperty(IG_POPISEK + id) || ''; }
@@ -3687,7 +3713,7 @@ function zkratPlan_(plan) {
   const stare = poradi.filter(function (k) { return plan[k] && !igRozpracovana_(plan[k]); }).reverse(); // nejstarší první
   const dlouhy = function () { return JSON.stringify(plan).length > IG_PLAN_ZNAKU; };
   for (let i = 0; i < stare.length && dlouhy(); i++) {
-    ['kroky', 'stavIg', 'stavIgPribeh', 'kontrola', 'vypadek', 'pokusy', 'zacatek'].forEach(function (k) { delete plan[stare[i]][k]; });
+    ['kroky', 'stavIg', 'stavIgPribeh', 'kontrola', 'vypadek', 'pokusy', 'zacatek', 'neoznaceni'].forEach(function (k) { delete plan[stare[i]][k]; });
   }
   for (let i = 0; i < stare.length && dlouhy(); i++) delete plan[stare[i]];
 }
@@ -4065,14 +4091,17 @@ function igKroky_(o) {
       // jen příběh: hlavní kontejner je příběh (zmínky, které Instagram odmítne, vypadnou – igKontejner_)
       const k = igKontejner_(ucet, p.kontejner(z, url(hlavni)));
       let kp = '', pribehChyba = '', zminkyChyba = k.zminkyChyba;
+      const neoznaceni = k.neoznaceni.slice(); // účty, které Instagram označit nedovolil – příspěvek vyjde bez nich
       if (z.pribeh && pribehSoubor) {
         try {
           const x = igKontejner_(ucet, p.pribeh(url(pribehSoubor), z));
           kp = x.id;
           zminkyChyba = zminkyChyba || x.zminkyChyba;
+          x.neoznaceni.forEach(function (u) { if (neoznaceni.indexOf(u) < 0) neoznaceni.push(u); });
         } catch (e) { pribehChyba = String((e && e.message) || e).slice(0, 150); }
       } else if (z.pribeh) pribehChyba = 'Obrázek pro příběh chybí.';
-      krok('zpracovani', { kontejner: k.id, kontejnerPribeh: kp, pribehChyba: pribehChyba, zminkyChyba: zminkyChyba || null });
+      krok('zpracovani', { kontejner: k.id, kontejnerPribeh: kp, pribehChyba: pribehChyba, zminkyChyba: zminkyChyba || null,
+        neoznaceni: neoznaceni.length ? neoznaceni : null });
     } catch (e) {
       skryj();
       return chyba(String((e && e.message) || e));
@@ -4134,8 +4163,11 @@ function igKroky_(o) {
   krok('hotovo', { stav: 'hotovo', media: media, odkaz: odkaz, zverejneno: Date.now(), kontejner: '', kontejnerPribeh: '', chyba: '',
     mediaPribeh: mediaPribeh, pribehChyba: pribehChyba, stavIg: null, stavIgPribeh: null, vypadek: null, pokusy: null, sdileno: null });
   if (o.poZverejneni) o.poZverejneni(z);
-  upozorni(function () { const u = o.hotovo(z); return { titulek: u.titulek, text: u.text + (pribehChyba ? ' (příběh nevyšel)' : mediaPribeh ? ' + příběh' : '') }; },
-    ['white_check_mark'], 3, odkaz);
+  upozorni(function () {
+    const u = o.hotovo(z);
+    return { titulek: u.titulek, text: u.text + (pribehChyba ? ' (příběh nevyšel)' : mediaPribeh ? ' + příběh' : '') +
+      (z.neoznaceni && z.neoznaceni.length ? ' · ' + z.neoznaceni.length + ' účtů Instagram označit nedovolil' : '') };
+  }, ['white_check_mark'], 3, odkaz);
   return 'hotovo';
 }
 
