@@ -333,18 +333,22 @@ function instagramHtml(r) {
     segment([['reel', 'Reel'], ['oba', 'Reel + příběh'], ['pribeh', 'Jen příběh']], fm.kam, 'data-rd-kam', 'Kam zveřejnit') + '</div>'
     : '<label class="prepinac-radek"><span><b>I do příběhu</b><small>stejné video rovnou i do příběhu (story)</small></span>' +
       '<span class="prepinac"><input type="checkbox" data-rd-pribeh' + (fm.kam === 'oba' ? ' checked' : '') + '><span></span></span></label>';
-  const dlouhe = r.delka > PRIBEH_VIDEO_S + 0.5 && fm.kam !== 'reel'
+  const dlouheVideo = r.delka > PRIBEH_VIDEO_S + 0.5;
+  const dlouhe = dlouheVideo && fm.kam !== 'reel'
     ? '<p class="pruh pruh-varovani">Video má ' + delkaText(r.delka) + ' – do příběhu jde nejvýš ' + PRIBEH_VIDEO_S + ' s. ' +
-      (jen ? 'Instagram by ho nevzal, zveřejni ho jako reel.' : 'Reel vyjde, příběh nejspíš ne.') + '</p>' : '';
+      (jen ? 'Instagram by ho nevzal, zveřejni ho jako reel.' : 'Reel vyjde, příběh ne – účty se proto označí na reelu.') + '</p>' : '';
+  // účty: s příběhem se zmíní jen v něm, příspěvek zůstane bez označení (Michal 30. 11.); bez příběhu (nebo když
+  // příběh kvůli délce nevyjde) se označí na reelu – stejně rozhoduje motor (igZverejni_)
+  const vPribehu = jen || (fm.kam === 'oba' && !dlouheVideo);
   return '<section class="reel-detail__cast reel-ig"><div class="reel-ig__hlava"><span class="label">' + IKONY.instagram + 'Instagram ' + esc(ucetIg()) + '</span>' +
       (p && p.stav === 'ceka' ? '<span class="tag tag--plan">naplánováno</span>' : '') + '</div>' +
     kam + dlouhe +
     // účty k označení se skupinami (Michal 16. 10.) – klepnutí na skupinu přidá / ubere její lidi přímo v poli
-    skupiny.oznaceniHtml({ popisek: jen ? 'Zmínit účty v příběhu' : 'Označit účty', atribut: 'data-rd="oznacit" data-pole="oznacit"', hodnota: fm.oznacit }) +
+    skupiny.oznaceniHtml({ popisek: vPribehu ? 'Zmínit účty v příběhu' : 'Označit účty', atribut: 'data-rd="oznacit" data-pole="oznacit"', hodnota: fm.oznacit }) +
     '<label><span class="label">' + (p && p.stav === 'ceka' ? 'Vyjde' : 'Naplánovat na') + '</span><input class="field" type="datetime-local" data-rd="kdy" data-pole="kdy" value="' + esc(fm.kdy) + '"></label>' +
     '<p class="napoveda">' + (jen ? 'Jen příběh – bez příspěvku a bez popisku, po 24 h zmizí.' : fm.kam === 'oba' ? 'Reel s popiskem a stejné video i do příběhu.' : 'Reel s popiskem.') +
-      ' Účty bez @ nebo s ním, oddělené čárkou (nejvýš 20) – ' + (jen ? 'v příběhu se zmíní' : 'na reelu se označí' + (fm.kam === 'oba' ? ', v příběhu zmíní' : '')) +
-      '. Jen veřejné účty, které znáš.</p>' +
+      ' Účty bez @ nebo s ním, oddělené čárkou (nejvýš 20) – ' + (jen ? 'v příběhu se zmíní' : vPribehu ? 'zmíní se v příběhu, reel zůstane bez označení' : 'na reelu se označí') +
+      '. Jen veřejné účty – soukromý účet Instagram označit nedovolí a vynechá se.</p>' +
     '<p class="pruh pruh-varovani" data-rd-chyba' + (fm.chyba ? '' : ' hidden') + '>' + esc(fm.chyba) + '</p></section>';
 }
 

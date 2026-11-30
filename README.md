@@ -373,6 +373,11 @@ Dráhy hotové, Vyšlo, vlastní díly a nápady). Motor: `reelyPlan`, `reelyPla
   uvádí u přihlášení přes Facebook; přihlášení přes Instagram (náš motor, graph.instagram.com) je výslovně nemá a vývojáři
   hlásí chybu „An unknown error has occurred“ – motor proto příběh se zmínkami, který Instagram odmítne, zkusí znovu bez
   nich (příběh vyjde, aplikace ukáže „bez zmínek“). Jen veřejné účty, které Michal sám zadá.
+- **Reel + příběh: účty jen v příběhu** (od 30. 11., motor 2026-11-30.2; Michal: „chtěl bych to dávat na příběh s těmi
+  označeními, příspěvek nepotřebujeme mít označen“): jde-li reel i do příběhu, `user_tags` dostane jen kontejner příběhu
+  (zmínky), příspěvek je bez označení. Reel bez příběhu se označí na příspěvku jako dřív. Video delší než 60 s do příběhu
+  nejde (Instagram kontejner přijme a spadne až při zveřejnění s „Create media fail“) – motor příběh nezakládá, důvod dá
+  do `pribehChyba` a účty označí na reelu; okno to říká předem. Plakáty beze změny (označení na obrázku i v příběhu).
 - **Účty, které označit nejdou** (od 30. 11.; 26. a 29. 11. kvůli nim nevyšly dva naplánované reely): když Instagram
   kontejner odmítne s „The following user(s) cannot be accessed: a, b“ (soukromý nebo neznámý účet), motor ho založí znovu
   bez vyjmenovaných účtů – příspěvek i příběh vyjdou včas se zbylými. Vynechané účty jsou v položce plánu `neoznaceni`;

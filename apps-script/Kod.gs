@@ -44,7 +44,7 @@
  * Postup nasazení: README.md v kořeni repozitáře.
  */
 
-const VERZE = '2026-11-30.1';
+const VERZE = '2026-11-30.2';
 const NAZEV_SLOZKY = 'CLAUDE_SCHRANKA';
 const CASOVE_PASMO = 'Europe/Prague';
 const DNI_POSTY = 30;  // Doručená pošta za 30 dní (oznámení starší 14 dní aplikace schová)
@@ -3954,13 +3954,20 @@ function igZverejni_(id, volby) {
       const r = reel(true);
       const m = r && /\/file\/d\/([^/?#]+)/.exec(r.odkaz || '');
       if (!m) throw new Error('Video reelu na Disku není.');
+      // příběh ke reelu: video delší než 60 s Instagram do příběhu nevezme (30. 11.: kontejner přijal a spadl až při
+      // zveřejnění s „Create media fail“) – motor ho proto vůbec nezakládá a řekne proč
+      const delka = Number(r.delka) || 0;
+      const dlouhe = delka > IG_PRIBEH_VIDEO_S + 0.5;
       return { souborId: m[1], pribehId: m[1],
-        kontejner: function (z, url) {
+        pribehNejde: dlouhe ? 'Video má ' + Math.floor(delka / 60) + ':' + ('0' + Math.round(delka % 60)).slice(-2) + ' – do příběhu jde nejvýš ' + IG_PRIBEH_VIDEO_S + ' s.' : '',
+        kontejner: function (z, url, sPribehem) {
           // jen příběh (bez příspěvku): kontejner STORIES se zmínkami, bez popisku
           if (z.jenPribeh) return igPribehParametry_({ video_url: url }, z.oznacit);
           // popisek: z okna plánu, jinak Michalova úprava z aplikace, jinak ten z PC
           const parametry = { media_type: 'REELS', share_to_feed: 'true', caption: igPopisek_(id) || popisekReelu_(r), video_url: url };
-          if (z.oznacit && z.oznacit.length) parametry.user_tags = JSON.stringify(z.oznacit.map(function (u) { return { username: u }; }));
+          // označení: jde-li reel i do příběhu, účty se zmíní jen v něm a příspěvek zůstane bez označení (Michal 30. 11.:
+          // „chtěl bych to dávat na příběh s těmi označeními, příspěvek nepotřebujeme mít označen“); bez příběhu na reelu
+          if (!sPribehem && z.oznacit && z.oznacit.length) parametry.user_tags = JSON.stringify(z.oznacit.map(function (u) { return { username: u }; }));
           return parametry;
         },
         // příběh ke reelu: stejné video, zmínky stejných účtů (bez popisku – příběh ho nemá)
@@ -3978,7 +3985,8 @@ function igZverejni_(id, volby) {
  * Zveřejnění jedné položky plánu (reel nebo plakát) – stavový automat přes víc běhů (spouštěč každých 10 min i akce igKrok
  * z aplikace). Na položce pracuje vždy jen jeden běh: zámek `bezi` (do kdy) v položce – druhý běh ji nechá být, takže se
  * nic nezdvojí ani při Zveřejnit teď ze dvou zařízení naráz se spouštěčem.
- * o = { vlastnost, id, video, cekani, priprav(z) → { souborId, pribehId?, kontejner(z, url), pribeh(url, z) },
+ * o = { vlastnost, id, video, cekani, priprav(z) → { souborId, pribehId?, pribehNejde? (důvod, proč příběh založit nejde),
+ *       kontejner(z, url, sPribehem), pribeh(url, z) },
  *       chyba(z) / hotovo(z) → { titulek, text } (upozornění do iPhonu), poZverejneni() }
  * Položka s jenPribeh = jen příběh: hlavní kontejner je STORIES (priprav ho tak vrátí), druhý kontejner se nezakládá.
  * Vrací 'obsazeno' (pracuje jiný běh), 'nic', 'pracuje' (pokračuje se příště), 'hotovo' nebo 'chyba'.
@@ -4078,7 +4086,7 @@ function igKroky_(o) {
     try {
       p = o.priprav(z);
       hlavni = DriveApp.getFileById(p.souborId);
-      pribehSoubor = !z.pribeh ? null : p.pribehId === '' ? null : p.pribehId && p.pribehId !== p.souborId ? DriveApp.getFileById(p.pribehId) : hlavni;
+      pribehSoubor = !z.pribeh || p.pribehNejde ? null : p.pribehId === '' ? null : p.pribehId && p.pribehId !== p.souborId ? DriveApp.getFileById(p.pribehId) : hlavni;
     } catch (e) {
       return chyba(String((e && e.message) || e));
     }
@@ -4089,7 +4097,7 @@ function igKroky_(o) {
         stavIg: null, stavIgPribeh: null, kontrola: null, vypadek: null, chyba: null, znovu: null });
       soubory.forEach(function (f) { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); });
       // jen příběh: hlavní kontejner je příběh (zmínky, které Instagram odmítne, vypadnou – igKontejner_)
-      const k = igKontejner_(ucet, p.kontejner(z, url(hlavni)));
+      const k = igKontejner_(ucet, p.kontejner(z, url(hlavni), !!(z.pribeh && pribehSoubor)));
       let kp = '', pribehChyba = '', zminkyChyba = k.zminkyChyba;
       const neoznaceni = k.neoznaceni.slice(); // účty, které Instagram označit nedovolil – příspěvek vyjde bez nich
       if (z.pribeh && pribehSoubor) {
@@ -4099,7 +4107,7 @@ function igKroky_(o) {
           zminkyChyba = zminkyChyba || x.zminkyChyba;
           x.neoznaceni.forEach(function (u) { if (neoznaceni.indexOf(u) < 0) neoznaceni.push(u); });
         } catch (e) { pribehChyba = String((e && e.message) || e).slice(0, 150); }
-      } else if (z.pribeh) pribehChyba = 'Obrázek pro příběh chybí.';
+      } else if (z.pribeh) pribehChyba = p.pribehNejde || 'Obrázek pro příběh chybí.';
       krok('zpracovani', { kontejner: k.id, kontejnerPribeh: kp, pribehChyba: pribehChyba, zminkyChyba: zminkyChyba || null,
         neoznaceni: neoznaceni.length ? neoznaceni : null });
     } catch (e) {
