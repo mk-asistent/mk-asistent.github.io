@@ -34,7 +34,7 @@ import * as pripravenost from './pripravenost.js';
 // Hlavní stránka se od 10. 10. jmenuje Přehled (Michal: „hlavní stránku pojmenuj jinak než Dnes“) – klíč „dnes“ zůstal
 // (odkazy data-cil, uložená stránka asistent.pohled, snímek, testy); ikona dlaždic, slunce zůstalo znakem aplikace.
 const SEKCE = [['dnes', 'Přehled'], ['schranka', 'Schránka'], ['posta', 'Pošta'], ['kalendar', 'Kalendář'], ['zdravi', 'Zdraví'], ['fotbal', 'Fotbal'], ['treninky', 'Tréninky'], ['vzdelavani', 'Vzdělávání'],
-  ['reely', 'Reely'], ['plakaty', 'Plakáty'], ['cestaky', 'Cesťáky'], ['auto', 'Auto'], ['knihovna', 'Knihovna']];
+  ['reely', 'Reely'], ['plakaty', 'Plakáty'], ['cestaky', 'Cesťáky'], ['auto', 'Auto'], ['knihovna', 'Knihovna'], ['archero', 'Archero']];
 const ikonaSekce = (id) => IKONY[id === 'dnes' ? 'prehled' : id];
 // sekce, které ukáže jen motor, který je umí (starší verze motoru je schová)
 const viditelna = (s) => ['fotbal', 'treninky', 'vzdelavani', 'reely', 'plakaty', 'cestaky', 'auto', 'knihovna'].indexOf(s[0]) < 0 || umiMotor(s[0]);
@@ -502,6 +502,7 @@ function vykresliStranku(el, p) {
   else if (stav.pohled === 'treninky') vykresliTreninky(el);
   else if (stav.pohled === 'cestaky') vykresliCestaky(el);
   else if (stav.pohled === 'vzdelavani') vykresliVzdelavani(el);
+  else if (stav.pohled === 'archero') vykresliArchero(el);
   else kal.vykresliKalendar(el);
 }
 
@@ -697,6 +698,8 @@ function vykresliHlavu(p) {
     pod = esc(cestakyModul ? cestakyModul.podnadpis() : 'Cestovné na venkovní zápasy');
   } else if (stav.pohled === 'vzdelavani') {
     pod = esc(vzdelavaniModul ? vzdelavaniModul.podnadpis() : 'Trenérské kurzy přehledově');
+  } else if (stav.pohled === 'archero') {
+    pod = esc(archeroModul ? archeroModul.podnadpis() : 'Herní účet přehledově');
   } else if (stav.pohled === 'zdravi') {
     const z = stav.zdravi;
     pod = 'WHOOP a Apple Watch' + (z && z.whoop && z.whoop.sync && z.whoop.sync.kdy ? ' · aktualizováno ' + esc(kdyKratce(z.whoop.sync.kdy)) : '');
@@ -1402,6 +1405,18 @@ function vykresliCestaky(el) {
     cestakySlib = import('./cestaky.js')
       .then((m) => { cestakyModul = m; zmeneno(); return m; })
       .catch(() => { cestakySlib = null; nastavHtml(el, '<section class="card">' + chybaHtml({ message: 'Cesťáky se nenačetly – zkontroluj připojení.' }) + '</section>'); });
+  }
+  if (!el.firstChild) nastavHtml(el, '<section class="card">' + kostra(5) + '</section>');
+}
+
+// ---------------------------------------------------------------- Archero (js/archero.js – herní účet z videí, statická data, načte se až na své stránce)
+let archeroModul = null, archeroSlib = null;
+function vykresliArchero(el) {
+  if (archeroModul) { archeroModul.vykresliArchero(el); return; }
+  if (!archeroSlib) {
+    archeroSlib = import('./archero.js')
+      .then((m) => { archeroModul = m; zmeneno(); return m; })
+      .catch(() => { archeroSlib = null; nastavHtml(el, '<section class="card">' + chybaHtml({ message: 'Archero se nenačetlo – zkontroluj připojení.' }) + '</section>'); });
   }
   if (!el.firstChild) nastavHtml(el, '<section class="card">' + kostra(5) + '</section>');
 }

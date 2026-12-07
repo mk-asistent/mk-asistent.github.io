@@ -89,6 +89,7 @@ export const IKONY = {
   // Vzdělávání: absolventská čepice
   vzdelavani: s('<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.1c1.5 1.4 3.4 2.1 5.5 2.1s4-.7 5.5-2.1v-4.1"/><path d="M21.5 9.5v5"/>'),
   treninky: s('<path d="M12 3.5l5.6 15H6.4z"/><path d="M8.6 12.6h6.8"/><path d="M3.5 20.5h17"/>'),
+  archero: s('<path d="M5 19C5 10 10 5 19 5"/><path d="M5 19c4.5 0 9-2 11.5-5.5"/><path d="M8 16L19 5"/><path d="M15 5h4v4"/>'),
   hvezda: s('<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>')
 };
 // ikona počasí podle klíče z motoru (slunce, polojasno, oblacno, dest, bourka, snih, mlha)
