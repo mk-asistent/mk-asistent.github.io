@@ -25,7 +25,8 @@ export const DATA = {
 
   vybaveni: [
     { nazev: 'Celestial Might', obr: 'i_might', kratce: 'Zbraň · S Mythic M+2 · Lv.98', verdikt: 'nechat',
-      detail: ['Nejlepší zbraň, kterou teď můžeš mít. Trident by ji nahradil, ale potřebuje 2× S Mythic zbraň: tohle kladivo (pokud ho recept přijme – ověř v náhledu Divine Arms) + další S Mythic = 8 S Epic zbraní.',
+      detail: ['Nejlepší zbraň, kterou teď můžeš mít. Trident by ji nahradil, ale potřebuje 2× S Mythic zbraň přesně v kvalitě M: tohle kladivo + další S Mythic = 8 S Epic zbraní.',
+        'Recept bere jen čisté M (ověřeno v Gemini Notebooku archero.wiki 7. 12.): kladivo M+2 bys musel vrátit přes Reset → Downgrade (500 gemů za M+2 i M+1). Sežrané ALE se vrátí jako ALE merge tokeny, scrolly a zlato taky.',
         'Zlato do levelu kladiva klidně dávej – i kdyby jednou šlo do Tridentu, levely se při kování vrací v materiálu jen částečně, takže drž rozumnou míru: vždy jen tolik, aby byla zbraň na úrovni ostatních kusů.'] },
     { nazev: 'Celestial Warplate', obr: 'i_warplate', kratce: 'Zbroj · S Mythic · Lv.97', verdikt: 'cil',
       detail: ['Jediný kus bez +. M+1 zvedne strop levelu a staty sady. Materiál máš: dvě S Warplate v kolekci (Lv.11 a Lv.13).',
@@ -313,7 +314,7 @@ export const DATA = {
     zaver: ['Zdroj čísel: japonská archero.wiki, stránka Outfity (upraveno 30. 11. 2026, k verzi 8.4.1). Vietnamskou ani čínskou tabulku s čísly jsem nenašel.']
   },
 
-  knihaUvod: 'Kniha znalostí o Archero 1 k verzi 8.4.1. Klepni na kapitolu. Na cokoli dalšího se ptej Clauda – má celou knihu i se zdroji.',
+  knihaUvod: 'Kniha znalostí o Archero 1 k verzi 8.4.1. Klepni na kapitolu. Na cokoli dalšího se ptej Clauda (má celou knihu i se zdroji) nebo chatu Gemini Notebook v záložce Zdroje.',
   kniha: [
     { nazev: 'Priority pro tvůj účet', kratce: 'Pořadí investic na úrovni ~108',
       body: ['Podle archero.wiki pro hráče kolem levelu 108 bez velkých plateb, upraveno na tvůj stav:',
@@ -429,6 +430,7 @@ export const DATA = {
       { nazev: 'archero.wiki – Obchod a nákupy', url: 'https://www.archero.wiki/施設/ショップ', jazyk: 'JP', co: 'Šance truhel, předplatné, Habby Store.' },
       { nazev: 'archero.wiki – S výbava a Trident', url: 'https://archero.wiki/装備/S級装備', jazyk: 'JP', co: 'Fúze S, Divine Arms, šance.' },
       { nazev: 'archero.wiki – Odkazy (tabulky)', url: 'https://archero.wiki/基本/リンク集', jazyk: 'JP', co: 'Google tabulky outfitů a skinů.' },
+      { nazev: 'Gemini Notebook – Archero wiki (chat)', url: 'https://notebook.google.com/notebook/a983e193-3515-4b12-9fbc-37a6a53b54fe', jazyk: 'JP/EN', co: 'Chatbot nad celou archero.wiki (45 zdrojů, stav 15. 2. 2026). Ptej se česky nebo s „Answer in English“, odpovídá se zdroji. Novější věci (8.x) neumí – ty jsou tady v Knize.' },
       { nazev: 'Habby Store', url: 'https://store.habby.com/game/2', jazyk: 'EN', co: 'Levnější nákupy, body do 28. 2. 2027, gift kódy.' }
     ] },
     { skupina: 'Komunita', polozky: [
