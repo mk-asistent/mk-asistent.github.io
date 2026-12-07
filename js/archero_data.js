@@ -118,6 +118,35 @@ export const DATA = {
       'Prismastone: 400 gemů / 3 500 za 10, S zbraň padá asi s 0,5 % na otevření i s rate-upem → ~70 000 gemů na jednu S zbraň, ~560 000 gemů na Trident. Za 5 000 Kč vypadne průměrně 0,3–0,5 S zbraně. Japonská wiki: Trident je „hračka pro ty, kdo hru dohráli“.',
       'Za 5 000 Kč dostaneš mnohem víc z balíčků s velkým násobkem, které ti teď hra nabízí – a gemy pak dáš do eventů.'
     ],
+    varianty: [
+      { nazev: 'Zdarma (0 Kč)', znamka: 'ok', cena: '0 Kč', body: [
+        'Denně: Supply Pack zdarma, Patrol, modlitba u oltáře, Maze 2× (druhý vstup za gemy), Up-Close Dangers, Expedition, Hero Duel 1×.',
+        'Týdně: Soulstone, Honor a Clan Shop (VC, SS Empyrium úlomek, Sunfire Crystal), Obsidian a Celestite truhla zdarma.',
+        'Gemy jen na energii 60/80/100 a extra vstupy; zbytek do rezervy 5–10 tisíc na eventy.',
+        'Habby Store: denní dárky zdarma a body; gift kódy na h5-archero.habby.com.',
+        'Value Sub má 3 dny zdarma – vyzkoušet, případně zrušit v App Store.'] },
+      { nazev: 'Minimum měsíčně (~79 Kč)', znamka: 'ano', cena: '79 Kč / měsíc', body: [
+        'Jen Value Sub: 50 gemů denně = ~1 500 gemů měsíčně, +3 Quick Raid, +30 % líhnutí, +50 % Wish.',
+        'Nejlepší poměr ze všeho – wiki „skoro 5× lepší než nákup gemů“, Reddit shodně „subscriptions first“.',
+        'Kupovat přes Habby Store (levnější + body).'] },
+      { nazev: 'Low pay (~340–600 Kč měsíčně)', znamka: 'ano', cena: '79 + 2× 129 Kč (+ Advanced)', body: [
+        'Value Sub 79 Kč + BattlePass 129 Kč každou sezónu (13 dní ≈ 2× za měsíc).',
+        'Kdo chce víc: Advanced BattlePass 499 Kč místo běžného – jen na začátku sezóny, bonusy platí jen v ní.',
+        'Volitelně Elite Week Pack 49 Kč (200 gemů + truhly + klíč) – nejlevnější rozumný týdenní balík.',
+        'Japonská wiki: předplatné brát cíleně v měsíci, kdy běží Charge Campaign (útrata se započítá do odměn).'] },
+      { nazev: 'Jednorázově – na co čekat', znamka: 'mozna', cena: 'když se objeví', body: [
+        'Growth Fund (záleží jen na levelu – kupovat dřív, než levely nasbíráš): ~15–20x.',
+        'Value Explorer packy (10x, gemy + SS předmět + zlato) – každý jen jednou.',
+        'Hrdinské „1300 %“ balíčky odměn za kapitoly (Melinda, Wukong Wings) – pro tebe hned celé, protože máš 83.',
+        'Return / Returnee Pass se 100 % návratem.',
+        'Ne: samotné gemy, Daily Pack, Chapter packy (6x), kupony.'] },
+      { nazev: 'Gemy – na které eventy šetřit', znamka: 'ok', cena: 'rezerva 5–10 tis.', body: [
+        'Gem spending event (bývá kolem Vánoc a výročí) – velké nákupy (Permanent Privilege Card 9 999) a milníky 2 000 / 3 500.',
+        'Prismastone Chest Rebate – jediný čas na Prismastone klíče.',
+        'Dragon rate-up – 180–200 otevření = jistý vybraný drak.',
+        'Výročí v červnu – největší akce roku, šetřit na ni.',
+        'Mimo eventy gemy jen na energii a vstupy (viz záložka Gemy a eventy).'] }
+    ],
     plan: [
       { co: 'Favored Growth Fund 699 Kč', cena: '699 Kč', proc: 'Hned 14 500 gemů + 20 klíčů + 25 krystalů, s levely 109–111 další. ~20 gemů/Kč – 4× lepší než obchod s gemy.' },
       { co: 'Favored Growth Fund 249 Kč', cena: '249 Kč', proc: 'Hned 5 900 gemů + 25 krystalů. Jdou koupit oba fondy naráz.' },

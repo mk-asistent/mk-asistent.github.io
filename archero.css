@@ -41,8 +41,9 @@
 .ar-mrizka--kol { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 @media (max-width: 520px) { .ar-mrizka--kol { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); } }
 .ar-mrizka--nab { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.ar-mrizka--var { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
 .ar-mrizka--kniha { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); align-items: start; }
-@media (max-width: 520px) { .ar-mrizka--itemy, .ar-mrizka--sys, .ar-mrizka--nab, .ar-mrizka--kniha { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .ar-mrizka--itemy, .ar-mrizka--sys, .ar-mrizka--nab, .ar-mrizka--kniha, .ar-mrizka--var { grid-template-columns: minmax(0, 1fr); } }
 .ar-dva { display: grid; gap: 16px; align-items: start; }
 @media (min-width: 1100px) { .ar-dva { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 

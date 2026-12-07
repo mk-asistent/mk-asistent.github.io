@@ -58,8 +58,11 @@ function utraceniHtml() {
   const u = DATA.utraceni;
   const plan = u.plan.map((p) => '<tr><th scope="row">' + esc(p.co) + '</th><td class="cisla">' + esc(p.cena) + '</td><td>' + esc(p.proc) + '</td></tr>').join('');
   const otazky = u.otazky.map((o) => '<section class="card"><h3 class="ar-h">' + esc(o.otazka) + ' ' + znamka(o.znamka) + '</h3>' + odstavce(o.odpoved) + nazoryHtml(o.nazory) + '</section>').join('');
+  const varianty = (u.varianty || []).map((v) => '<section class="card"><h3 class="ar-h">' + esc(v.nazev) + ' ' + znamka(v.znamka) + '</h3>' +
+    '<p class="ar-nab__cena cisla">' + esc(v.cena) + '</p>' + seznam(v.body) + '</section>').join('');
   return '<section class="card ar-tmava"><h3 class="ar-h">' + esc(u.titul) + '</h3>' + odstavce(u.shrnuti) + '</section>' +
-    '<section class="card"><h3 class="ar-h">Můj návrh na 5 000 Kč</h3><div class="tabulka-obal"><table class="ar-tab"><thead><tr><th>Co</th><th>Cena</th><th>Proč</th></tr></thead><tbody>' +
+    (varianty ? '<h3 class="ar-h">Varianty podle rozpočtu</h3><div class="ar-mrizka ar-mrizka--var">' + varianty + '</div>' : '') +
+    '<section class="card"><h3 class="ar-h">Můj návrh na 5 000 Kč teď (jednorázově)</h3><div class="tabulka-obal"><table class="ar-tab"><thead><tr><th>Co</th><th>Cena</th><th>Proč</th></tr></thead><tbody>' +
     plan + '</tbody></table></div>' + odstavce(u.poznamka) + '</section><div class="ar-dva">' + otazky + '</div>';
 }
 
