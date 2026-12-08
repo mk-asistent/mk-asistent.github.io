@@ -708,8 +708,8 @@ export const DATA = {
         'Mimo eventy gemy jen na energii a vstupy (viz záložka Gemy a eventy).'] }
     ],
     plan: [
-      { co: 'Favored Growth Fund 699 Kč', cena: '699 Kč', proc: 'Hned 14 500 gemů + 20 Prismastone klíčů + 25 fialovozlatých krystalů (název neověřen), s levely 109–111 další. ~20 gemů/Kč – 4× lepší než obchod s gemy.' },
-      { co: 'Favored Growth Fund 249 Kč', cena: '249 Kč', proc: 'Hned 5 900 gemů + 25 fialovozlatých krystalů. Jdou koupit oba fondy naráz.' },
+      { co: 'Favored Growth Fund 699 Kč', cena: '699 Kč', proc: 'Hned 14 500 gemů + 20 Prismastone klíčů + 25 Void Crystal (VC), s levely 109–111 další. ~20 gemů/Kč – 4× lepší než obchod s gemy.' },
+      { co: 'Favored Growth Fund 249 Kč', cena: '249 Kč', proc: 'Hned 5 900 gemů + 25 Void Crystal (VC). Jdou koupit oba fondy naráz.' },
       { co: 'Return Pass + Return Supreme Pass', cena: '129 + 499 Kč', proc: '„100 % Return“ – cenu dostaneš zpět ve Stellarite (platidlo na placený obsah) + odměny passu. Končí ~10. 12.' },
       { co: "Melinda's Empyrium Power", cena: '499 Kč', proc: '20 S + 30 A úlomků Empyria, 4 000 gemů, 8 000 krystalů. Kapitoly 39–47 máš → vybereš hned. Končí ~9. 12.' },
       { co: "Wukong's Winged Blessing", cena: '999 Kč', proc: '~40 S a ~80 A úlomků křídel, 7 000 gemů, 7 000 peří, 1 mil. zlata. Kapitoly 42–50 máš. Končí ~12. 12.' },
@@ -756,7 +756,7 @@ export const DATA = {
   nabidky: [
     { skupina: 'Vyplatí se', polozky: [
       { id: 'n_fund', nazev: 'Favored Growth Fund', cena: '699 Kč + 249 Kč', obr: 's_fund699', znamka: 'ano', kratce: 'Hned 14 500 (+5 900) gemů',
-        detail: ['699 Kč: hned 14 500 gemů, 20 Prismastone klíčů, 25 fialovozlatých krystalů (název neověřen); s levely dál až 27 500 gemů. 249 Kč: hned 5 900 gemů, celkem 10 400.', 'Free řadu máš vybranou do 108. Jde koupit oba naráz. Nejlepší poměr gemů za Kč, co máš v obchodě.'] },
+        detail: ['699 Kč: hned 14 500 gemů, 20 Prismastone klíčů, 25 Void Crystal (VC); s levely dál až 27 500 gemů. 249 Kč: hned 5 900 gemů, celkem 10 400.', 'Free řadu máš vybranou do 108. Jde koupit oba naráz. Nejlepší poměr gemů za Kč, co máš v obchodě.'] },
       { id: 'n_return', nazev: 'Return Pass / Return Supreme Pass', cena: '129 / 499 Kč', obr: 's_return_supreme', znamka: 'ano', kratce: '30x, 100 % zpět ve Stellarite',
         detail: ['Cena se vrací ve Stellarite (platidlo na placený obsah). XP passu máš 305/100, takže odměny vybereš hned.', 'Končí za 3D 11H od natáčení (~10. 12.).'] },
       { id: 'n_melinda', nazev: "Melinda's Empyrium Power", cena: '499 Kč', obr: 's_melinda', znamka: 'ano', kratce: '1300 %, Empyrium úlomky',
@@ -778,9 +778,9 @@ export const DATA = {
       { id: 'n_login', nazev: 'Login Gifts packy', cena: '129 / 249 Kč', obr: 's_login', znamka: 'mozna', kratce: '14x · Pet / Prismastone klíče + gemy',
         detail: ['129 Kč: 2× 10 Pet Chest klíčů (modrobílý s křidélky) + 500 gemů. 249 Kč: 2× 20 Prismastone klíčů + 1 000 gemů. Třetí balík: 40 Pet Chest + 40 Dragon Chest klíčů + 2 000 gemů. Jen pokud chceš ty klíče.'] },
       { id: 'n_week', nazev: 'Week Pack', cena: '49–1 290 Kč', obr: 's_week', znamka: 'mozna', kratce: 'Elite 49 Kč je nejlepší',
-        detail: ['Elite 49 Kč: 200 gemů, 2 fialové krabice úlomků, 1 Dragon Chest klíč, 50 dračích magických kamenů. Rare 129 Kč: 2 Relic Chest klíče. Epic 249 Kč: 4 Relic nebo 4 Prismastone klíče. Legendary 1 290 Kč: 5 000 gemů, 35 Sigil Chest klíčů, oranžový drahokam v šestiúhelníku, zlato (číslo useknuté, asi 5 mil.).'] },
+        detail: ['Elite 49 Kč: 200 gemů, 2 fialové krabice úlomků, 1 Dragon Chest klíč, 50 dračích magických kamenů. Rare 129 Kč: 2 Relic Chest klíče. Epic 249 Kč: 4 Relic nebo 4 Prismastone klíče. Legendary 1 290 Kč: 5 000 gemů, 35 Sigil Chest klíčů, drahokam Lv6 (Amber nebo Topaz), zlato (číslo useknuté, asi 5 mil.).'] },
       { id: 'n_chapter', nazev: "Chapter 83's Pack (a 61–64)", cena: '2 790 Kč', obr: 's_chapter61', znamka: 'mozna', kratce: '6x · 20 000 gemů + 80 klíčů',
-        detail: ['83: 20 000 gemů, 10 krabic úlomků S hrdiny na výběr, 80 Dragon Chest klíčů, 80 oranžových krystalů (název neověřen). 61: Manor Key ×80; 62: Pet Chest klíč ×80 + 3 Pet Awakening Core; 64: Prismastone klíč ×80. Jednorázový, nikam neuteče – koupit až po všem lepším.'] }
+        detail: ['83: 20 000 gemů, 10 krabic úlomků S hrdiny na výběr, 80 Dragon Chest klíčů, 80 oranžových krystalů (asi dračí krystaly). 61: Manor Key ×80; 62: Pet Chest klíč ×80 + 3 Pet Awakening Core; 64: Prismastone klíč ×80. Jednorázový, nikam neuteče – koupit až po všem lepším.'] }
     ] },
     { skupina: 'Nekupovat', polozky: [
       { id: 'n_gemy', nazev: 'Gemy samotné', cena: '29–2 790 Kč', obr: 's_gemy', znamka: 'ne', kratce: '14 000 za 2 790 Kč',
