@@ -89,10 +89,14 @@ export const DATA = {
       tip: 'Power: ATK +514, Crit Dmg +10,6 %, Rare All Damage +5,1 %, ASPD +4,69 %. Viz Kniha → Runy.' },
     { nazev: 'Talenty', obr: 's_talenty', znamka: 'pozor', stav: '187 upgradů · stop do 109',
       tip: 'Po levelu 109 nejdřív talenty (levné), pak hrdiny (2,9 mil. zlata za level).' },
-    { nazev: 'Hrdinové', obr: 's_hero_wukong', znamka: 'ok', stav: 'Wukong ★★★ 108 · Zeus ★★ 108',
-      tip: 'Wukong 60/80 úlomků na 4★ (+5 % ATK všem na 2★ už máš). Zůstaň u Wukonga.' },
+    { nazev: 'Hrdinové', obr: 's_hero_wukong', znamka: 'ok', stav: 'Wukong ★★★ 108 · Zeus ★★ 108 · dva na 90 · čtyři na 60',
+      tip: 'Wukong 60/80 úlomků na 4★ (+5 % ATK všem na 2★ už máš). Zůstaň u Wukonga.',
+      detail: ['Ve videu ze 7. 12. byly jen 2 řady seznamu hrdinů bez jmen (další řada pod nimi nebyla vidět). Jména jsou odhad podle ikony:',
+        ['Wukong (S) ★3 – 108/108, aktivní', 'Zeus (S) ★2 – 108/108', 'Meowgik (kočičí čaroděj) – 90/108', 'blonďatá hrdinka s lví hřívou (zlatý rámeček) – 90/108, jméno neověřeno',
+          'Phoren (rusovlasý kluk) – 60/108; Phorena i jeho outfit máš (8. 12.)', 'rytíř v tmavé helmě – 60/108, jméno neověřeno', 'hrdinka v kapuci – 60/108, jméno neověřeno', 'fialový ninja (Shade?) – 60/108'],
+        'Příště natoč celý seznam hrdinů (dorolovat dolů) a šatník se všemi 13 outfity – doplním jména, hvězdy a které outfity máš.'] },
     { nazev: 'Outfity', obr: 's_outfit', znamka: 'ted', stav: 'Šatník 13/128 · lístky 151 / 28 / 12',
-      tip: '151 fialových lístků leží ladem – viz záložka Outfity.' }
+      tip: '151 fialových lístků leží ladem. Phorenův outfit už máš – další Shari a Urasil (Poradna → Kupóny a draci).' }
   ],
 
   kroky: [
@@ -100,7 +104,7 @@ export const DATA = {
     { co: 'Drahokamy na součet Lv.28', proc: 'Zbroj, náramek, kniha, medailon – skoro zdarma, velký bonus (zbroj po zásahu +20 % ATK, kniha Max HP +10 %).', kde: 'Výbava → kus → Embed', znamka: 'ted' },
     { co: 'Verdafrost Bear → Evolution', proc: 'Úlomky 69/30.', kde: 'Pet → Verdafrost Bear', znamka: 'ted' },
     { co: 'Nocturne Wings → Star Up', proc: 'Úlomky 15/5. Na 4★ strop 200 + Support Slot.', kde: 'Wings → Star Up', znamka: 'ted' },
-    { co: 'Šatník: utratit fialové lístky', proc: '151 fialových: Phoren Flame Student (ATK +40 všem za 20), Phoren Boxer (HP +1 % na lv.40), Shari Tribe Chief (lv.80 projectile resist +2 %).', kde: 'Hero → Outfits', znamka: 'ted' },
+    { co: 'Šatník: utratit fialové lístky', proc: 'Phorenův outfit už máš. Fialové (151): Shari (40, HP +150 všem), Urasil (55/60, HP +150), Ayana (145, ATK +60). Zlaté: Bonnie hned (20, HP +250). Před nákupem ověř, že outfit ještě nemáš – víc v Poradně → Kupóny a draci.', kde: 'Hero → Outfits', znamka: 'ted' },
     { co: 'Temple Gift Tower obchod', proc: 'Za pochodně (12 440): S zbraň 32 000 → 15× Wukong 20 000 → Random S-Grade Empyrium Shard 8 400. Za Apple Coin: Hook (35).', kde: 'Events → Temple Gift Tower (do ~10. 12.)', znamka: 'ted' },
     { co: 'Klanový obchod každý týden', proc: 'Stardust Scepter Shard ×5 a Random SS-Grade Empyrium Shard (po 5 000) každý týden; měsíčně Goldwish Cudgel Shard (10 000).', kde: 'Clan → Clan Shop', znamka: 'ted' },
     { co: 'Equipment Altar – zjistit level', proc: 'Na snímcích byl jen Hero Altar. Equipment Altar dotahuj na 60 přebytečnými spirity (+18 % drop výbavy).', kde: 'Talent → Altar → Equipment Altar' },
@@ -434,6 +438,72 @@ export const DATA = {
       ],
       zdroj: 'Zdroj: tvůj Gemini Notebook (archero.wiki – křídla, mazlíčci, draci, relikvie, hrdinové) + tvoje snímky, 8. 12. 2026.' },
 
+    { id: 'kupony', nazev: 'Kupóny a draci', znamka: 'ted', plna: true,
+      plnaPozn: 'Phorenův outfit už máš (napsal jsi 8. 12.) – notebook to nevěděl, v dokumentu o účtu to chybělo. Stejně si před nákupem ověř Shari, Urasil a Bonnie. Zeus King of Gods: wiki uvádí 60 i 80 červených, cenu ověř v obchodě.',
+      otazka: 'Koho dalšího vzít za kupóny na outfity, aby to dalo nejvíc statů – a jak pokračovat v dracích?',
+      kratce: 'Fialové (151): Phorenův outfit už máš → Shari (40), Urasil (55/60), pak Ayana (145, ATK +60). Zlaté (28): Bonnie hned (20), pak šetřit na Rolla (70, ATK +100). Červené (12): šetřit na Zeus King of Gods. Draky nevyměňuj – první Shadex na LE, pak Magmar na PE.',
+      obrazky: [
+        { obr: 's_outfit', popis: 'Šatník 13/128, kupóny 151 fialových / 28 zlatých / 12 červených.', kde: 'Hero → Outfits' },
+        { obr: 's_drak', popis: 'Magmar (SS) chce útočné kameny 280/400, Geogon (S) a Shadex (A) obranné.', kde: 'Dragon Magic (draci)' }
+      ],
+      bloky: [
+        { nadpis: 'Outfity za kupóny – pořadí' },
+        { tab: [['Kupóny', 'Outfit (hrdina)', 'Cena', 'Všem hrdinům'],
+          ['Fialové', 'Phoren – Flame Student', '20', 'ATK +40 – Phorena už máš'],
+          ['Fialové', 'Shari (název outfitu neověřen)', '40', 'Max HP +150'],
+          ['Fialové', 'Urasil – 2 outfity (názvy neověřeny)', '55 / 60', 'Max HP +150 za každý'],
+          ['Fialové', 'Ayana – Charming Lady', '145', 'ATK +60 (lv.80 Crit +2 %)'],
+          ['Zlaté', 'Bonnie – Pirate Captain', '20', 'Max HP +250 – jde hned'],
+          ['Zlaté', 'Rolla (název outfitu neověřen)', '70', 'ATK +100'],
+          ['Zlaté', 'Ryan – Christmas Elf', '100', 'Weapon drop +8 %'],
+          ['Zlaté', 'Taiga – Asura (název neověřen)', '200', 'ATK +1 %'],
+          ['Červené', 'Zeus – King of Gods', '60 nebo 80', 'Chain Lightning +3 %'],
+          ['Honor (bez kupónů)', 'Shade – Crimson Blade', '3 000 Honor', 'ATK +120']] },
+        ['Před nákupem zkontroluj, že outfit ještě nemáš a že toho hrdinu vlastníš.',
+          'Zlaté a červené teď nedávej do Level Up – nové outfity dají víc (Outfit Collection).',
+          'Až fialové přebývají: Phoren Boxer na lv.40 (Max HP +1 % všem) nebo Shari Tribe Chief na lv.80 (Projectile Resistance +2 %).'],
+        { nadpis: 'Draci' },
+        ['Nikoho nevyměňuj: Magmar (SS) + Geogon (S) + Shadex (A) mají tři různé ranky, takže se nepřetahují o Dragonite.',
+          '1. Shadex na LE – potřebuješ 3× stejného Shadexe na PE. Na LE odemkne Shadow Form (odolnost proti nárazu, Crit, Dodge).',
+          '2. Magmar na PE – 1× Magmar Epic + 2× libovolný SS Epic. Skill má Lv.7, za zlato ho teď nezvedej.',
+          '3. Geogona drž na PE. Později ho za 100 gemů resetuj (vrátí vše) a nahraď silnějším S drakem, až ho budeš mít výš.'],
+        { nadpis: 'Koho „sežrat“ při Promote' },
+        { tab: [['Rank', 'Klidně sežrat', 'Nechat si'],
+          ['A', 'Dominus, Glacion, Noxion (až na LE → ALE)', 'Shadex, Infernox, Stormra, Jadeon'],
+          ['S', 'Ferron', 'Geogon, Swordian, Necrogon'],
+          ['SS', 'Starrite, Viridax', 'Magmar, Voideon']] },
+        { pozor: 'Starrite nikdy nepovyšuj na PE – pak už ho Magmarovi nedáš. Názvy draků mimo tvoje tři jsou z wiki, ve hře je ověř.' }
+      ],
+      zdroj: 'Zdroj: tvůj Gemini Notebook (archero.wiki – outfity k 29. 11. 2026, draci), tvoje otázka 8. 12. 2026.' },
+
+    { id: 'obchody', nazev: 'Obchody teď', znamka: 'ted', plna: true,
+      plnaPozn: 'Bod 4 je sporný: Bloodthirst Stone patří na Hero Altar (Ascension chce 2 000), Equipment Altar se platí scrolly. „Void Fragment (VC)“ notebook plete s Void Crystal – ve hře neověřeno. Outfit Phorena už máš.',
+      otazka: 'Jaké obchody a zdroje teď řešit?',
+      kratce: 'Do 10.–13. 12.: Temple Gift Tower (S zbraň 32 000 pochodní, jinak Random S-Grade Empyrium Shard 8 400) a Hunt Shop (klíče). Týdně: Clan Shop (Stardust Scepter ×5), Honor Shop (vajíčko zdarma, Shade outfit 3 000), Soulstone Shop (shard zdarma, Random Hero Shards). Zlato šetři na Wukonga na 109.',
+      obrazky: [
+        { obr: 's_torch_shop', popis: 'Temple Torch shop: S zbraň za 32 000 pochodní (máš 12 440, do ~10. 12.).', kde: 'Events → Temple Gift Tower → obchod' },
+        { obr: 's_hunt_shop', popis: 'Hunt Shop: klíče 4 000, SS úlomek 20 000.', kde: 'Events → Hunt Bounty → Hunt Shop' },
+        { obr: 's_clan_shop', popis: 'Clan Shop týdně: Random SS-Grade Empyrium Shard 5 000, Stardust Scepter Shard ×5 5 000.', kde: 'Clan → Clan Shop' }
+      ],
+      bloky: [
+        { nadpis: 'Končí tento týden' },
+        { tab: [['Obchod (konec)', 'Máš', 'Co vzít'],
+          ['Temple Gift Tower (~10. 12.)', '12 440 Temple Torch, 969 Apple Coin', 'S zbraň 32 000 nebo Wukong ×15 za 20 000; když nedosáhneš, Random S-Grade Empyrium Shard 8 400. Za Apple Coin Hook.'],
+          ['Hunt Bounty (~13. 12.)', '45 510 Hunt coin', 'Klíče (Prismastone), případně SS úlomek ×5 za 20 000. Huntsoul Stones utrácej v talentech eventu.'],
+          ['Balíčky za Kč (9.–12. 12.)', '–', 'Jen když chceš: Melinda\'s Empyrium Power 499 Kč, Return Pass 129 Kč. Growth Fund až při Purchase Rewards.']] },
+        { nadpis: 'Každý týden' },
+        ['Clan Shop: Stardust Scepter Shard ×5 (5 000), Random SS-Grade Empyrium Shard (5 000), pak klíče; měsíčně Random Perfect Epic Equipment (20 000).',
+          'Honor Shop: vajíčko zdarma, jednou Shade – Crimson Blade (3 000, ATK +120 všem), kupóny na outfity.',
+          'Soulstone Shop: shard zdarma a 30× Random Hero Shards; materiály tu nekupuj.',
+          'Pet Shop: shard zdarma, šetři na Pet Awakening Core. Cargo Ship: denně položka za reklamu.'],
+        { nadpis: 'Zdroje' },
+        ['Zlato (10,5 mil.) šetři na Wukonga na 109 (2,9 mil.); prsteny a spirity už nelevluj.',
+          'Gemy: rezerva 5–10 tisíc, z toho 1 000 na Downgrade kladiva před Tridentem.',
+          'Void Crystal a Soulsmith Essence jen na Trident.',
+          'Nocturne Wings: Star Up (15/5 úlomků) jde hned a nic nestojí.']
+      ],
+      zdroj: 'Zdroj: tvůj Gemini Notebook (archero.wiki – obchody, eventy), 8. 12. 2026. Stav měn z tvého videa 7. 12.' },
+
     { id: 'nazvy', nazev: 'Názvy ve hře', znamka: 'ok',
       otazka: 'Jak se věci jmenují v anglické hře – a jak jinde?',
       kratce: 'Wiki je japonská a starší přehledy tady překládaly názvy po svém. Tabulka ukazuje, jak se to jmenuje v anglické hře (ověřeno z tvých snímků a videa), a co se ve hře zatím neukázalo.',
@@ -652,7 +722,7 @@ export const DATA = {
     ],
     tvoje: [
       'Šatník 13/128, úroveň 3. Lístky: fialové 151, zlaté 28, červené 12. Wukong nosí Golden Eyes (HP +2 % všem) – správně.',
-      'Fialové (151): Phoren Flame Student (ATK +40, 20 ks), Phoren Boxer (jediný s HP +1 % za fialové), Shari Tribe Chief (lv.80 projectile resist +2 %), Ayana Charming Lady (lv.80 crit +2 %).',
+      'Fialové (151): Phorenův outfit už máš (napsal jsi 8. 12.). Dál Shari (40, HP +150), Urasil (55 / 60, HP +150), Ayana Charming Lady (145, ATK +60; lv.80 crit +2 %). S přebytkem lístků Phoren Boxer na lv.40 (HP +1 %) nebo Shari Tribe Chief na lv.80 (projectile resist +2 %).',
       'Zlaté (28): Bonnie Pirate Captain (HP +250 za 20). Šetřit na Tiger Asura (ATK +1 % všem za 200).',
       'Červené (12): šetři na Zeus King of Gods (80 červených) – Golden Eyes už máš.'
     ],
@@ -669,7 +739,7 @@ export const DATA = {
       ['Lv.40: Phoren Boxer', 'Max HP +1 %', 'fialové'],
       ['Lv.80: Shari Tribe Chief, Bonnie', 'Projectile resist +2 %', 'fialové / zlaté'],
       ['Shade – Crimson Blade', 'ATK +120 (zůstane)', 'Honor shop, 3 000'],
-      ['Phoren – Flame Student', 'ATK +40', '20 fialových']
+      ['Phoren – Flame Student', 'ATK +40', '20 fialových (Phorena už máš)']
     ],
     zaver: ['Zdroj čísel: japonská archero.wiki, stránka Outfity (upraveno 30. 11. 2026, k verzi 8.4.1). Vietnamskou ani čínskou tabulku s čísly jsem nenašel.']
   },
