@@ -257,7 +257,7 @@ function detailHtml() {
   const media = (d.obr ? '<img class="' + (d.maly ? 'ar-det__ikona' : 'ar-det__snimek') + '" src="' + obr(d.obr) + '" alt="">' : '') +
     (d.snimek ? '<img class="ar-det__snimek" src="' + obr(d.snimek) + '" alt="" loading="lazy">' : '');
   return '<div class="ar-det"><div class="ar-det__media">' + media + '</div><div class="ar-det__text"><p class="ar-det__pod">' + znamka(d.znamka) + ' ' + esc(d.podnadpis || '') + '</p>' +
-    (d.text || []).map((t) => Array.isArray(t) ? seznam(t) : '<p>' + esc(t) + '</p>').join('') + '</div></div>';
+    (d.text || []).map(blokHtml).join('') + '</div></div>';
 }
 
 function otevriDetail(id) {
