@@ -147,3 +147,21 @@
 .ar-obr img { width: 100%; max-height: 360px; object-fit: cover; object-position: top; border-radius: 10px; }
 .ar-obr span { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 .ar-obr small { font-size: 11.5px; line-height: 1.3; font-weight: 600; color: var(--o); }
+
+/* Poradna – přepínač Stručně / Celá odpověď a celá odpověď notebooku (markdown → .ar-md, 8. 12. 2026) */
+.ar-por__verze { margin: 0 0 10px; }
+.ar-md__uvod { margin: 0 0 10px; }
+.ar-md { line-height: 1.55; }
+.ar-md > :first-child { margin-top: 0; }
+.ar-md h3, .ar-md h4, .ar-md h5, .ar-md h6 { margin: 20px 0 8px; font-size: 15.5px; line-height: 1.35; color: var(--o); }
+.ar-md p, .ar-md li { overflow-wrap: break-word; }
+.ar-md p { margin: 0 0 10px; }
+.ar-md ul, .ar-md ol { margin: 0 0 12px; padding-left: 22px; }
+.ar-md li { margin: 4px 0; }
+.ar-md li > ul, .ar-md li > ol { margin: 4px 0 6px; }
+.ar-md code { font-size: .9em; word-break: normal; overflow-wrap: break-word; }
+.ar-md hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+.ar-md .ar-por__pozor { margin: 0 0 12px; }
+.ar-md .ar-por__pozor > :last-child { margin-bottom: 0; }
+.ar-md .tabulka-obal { margin: 4px 0 14px; }
+.ar-md .ar-tab { min-width: 560px; }

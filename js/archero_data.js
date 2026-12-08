@@ -119,10 +119,10 @@ export const DATA = {
     'Kupuj přes Habby Store (web) – o 7–18 % levněji, teď tam běží bodová akce do 28. 2. 2027.'
   ],
 
-  poradnaUvod: 'Tvoje otázky a odpovědi z tvého Gemini Notebooku (celá archero.wiki + dokument o tvém účtu), 8. 12. 2026 – zkrácené a zkontrolované proti tvým snímkům. ' +
+  poradnaUvod: 'Tvoje otázky a odpovědi z tvého Gemini Notebooku (celá archero.wiki + dokument o tvém účtu), 8. 12. 2026. U každé otázky přepínáš Stručně (zkrácené a zkontrolované proti tvým snímkům) a Celá odpověď (celý text notebooku). ' +
     'Anglické názvy jsou tak, jak je máš ve hře; co se ve hře zatím neukázalo, má poznámku „neověřeno“. U každé odpovědi jsou snímky z tvé hry s cestou, kde to najdeš – klepni pro zvětšení.',
   poradna: [
-    { id: 'rutina', nazev: 'Denní rutina', znamka: 'ted',
+    { id: 'rutina', nazev: 'Denní rutina', znamka: 'ted', plna: true, plnaPozn: '„World → …“ znamená hlavní obrazovku s kapitolou. „Hero Patrol Lv. 14“ z dokumentu je talent Patrol.',
       otazka: 'Co dělat každý den, týden a měsíc – a co, když mám jen 5 minut?',
       kratce: 'Každý den: odměny zdarma → modlitba u oltáře a Hero Patrol → denní eventy (Up-close Dangers ručně, Ancient Maze 2×, Flying Bullets) → Quick Raid kapitol → zbytek energie ručně v Inferno 7. Týdně obchody (Honor, Clan, Soulstone). Velké útraty gemů jen při eventech.',
       obrazky: [
@@ -166,7 +166,7 @@ export const DATA = {
       ],
       zdroj: 'Zdroj: tvůj Gemini Notebook (archero.wiki + dokument o účtu), 8. 12. 2026. Dny eventů a ceny podle wiki – ve hře se můžou lišit.' },
 
-    { id: 'farmeni', nazev: 'Farmení', znamka: 'ted',
+    { id: 'farmeni', nazev: 'Farmení', znamka: 'ted', plna: true,
       otazka: 'Kam dávat energii a Quick Raid, když mám N83, H58 a i10?',
       kratce: 'Quick Raid jde jen na dokončené kapitoly – u tebe Inferno 9, Hero 57 a Normal 82. Základ: Quick Raid Inferno 9, ručně Inferno 7. Normal jen kvůli žlutým totemům. Velký cíl: projít Inferno 10 a odemknout tam Quick Raid.',
       obrazky: [
@@ -194,7 +194,7 @@ export const DATA = {
       ],
       zdroj: 'Zdroj: tvůj Gemini Notebook (tabulky dropů archero.wiki), 8. 12. 2026.' },
 
-    { id: 'trident', nazev: 'Trident', znamka: 'cil',
+    { id: 'trident', nazev: 'Trident', znamka: 'cil', plna: true,
       otazka: 'Jak se dostat k Divine Insight: Trident a jak dlouho to potrvá?',
       kratce: 'Recept: 2× S Mythic zbraň (přesně M) + 2 500 Soulsmith Essence (máš 1 692). První S Mythic je tvoje Celestial Might (na konci Downgrade M+2 → M). Na druhou chybí 4 S Epic zbraně (2× Celestial Might, 2× S kopí) a 1 běžná LE zbraň. Bez placení odhadem 6–12 měsíců.',
       obrazky: [
@@ -224,7 +224,7 @@ export const DATA = {
       ],
       zdroj: 'Zdroj: tvůj Gemini Notebook (archero.wiki – S výbava a Trident; šance truhel z let 2024–2025), 8. 12. 2026.' },
 
-    { id: 'vybava', nazev: 'Výbava', znamka: 'ted',
+    { id: 'vybava', nazev: 'Výbava', znamka: 'ted', plna: true, plnaPozn: 'Tady se notebook plete. Laser Bat máš Titan Tales +1 (TT+1, ověřeno ve hře), ne M+1, takže rada „rozklikni a ověř“ odpadá. „Equipment Altar 55/60“ byl ve skutečnosti Hero Altar a ten už máš na 60/60. Level Equipment Altaru zatím neznáme.',
       otazka: 'Co dál s výbavou – drahokamy, M+2, glyfy, Void Crystal?',
       kratce: 'Nejlevnější síla: drahokamy na součet Lv.28 u zbroje, náramku, knihy a medailonu (skoro zdarma). Pak Warplate a Enlightenment na M+2 (stačí běžný ALE kus stejného slotu). Void Crystal šetři na Trident. Prsteny a spirity už nelevluj.',
       obrazky: [
@@ -257,7 +257,7 @@ export const DATA = {
       ],
       zdroj: 'Zdroj: tvůj Gemini Notebook (archero.wiki – výbava, drahokamy, refinement; tabulky 2023–2025), 8. 12. 2026.' },
 
-    { id: 'kladivo', nazev: 'Celestial Might', znamka: 'ok',
+    { id: 'kladivo', nazev: 'Celestial Might', znamka: 'ok', plna: true,
       otazka: 'Jak hrát s Celestial Might a Wukongem – formy, blesky, skilly?',
       kratce: 'Kladivo má dvě formy: Hammer (zdálky hod přes zeď, zblízka plošný úder) a Lightning (kopí přes všechny zdi). Dělej stutter step, nabij Thundering Glory, přepni do Lightning, vyčisti cíle za zdí a vrať se. Celestial kusy se navzájem podporují přes Chain Lightning a momentum.',
       obrazky: [
@@ -294,7 +294,7 @@ export const DATA = {
       ],
       zdroj: 'Zdroj: tvůj Gemini Notebook (archero.wiki – Celestial Might, Wukong, skilly; data 2024–2025), 8. 12. 2026.' },
 
-    { id: 'oltare', nazev: 'Oltáře a totemy', znamka: 'ted',
+    { id: 'oltare', nazev: 'Oltáře a totemy', znamka: 'ted', plna: true, plnaPozn: 'Tady má notebook pravdu: snímek 55/60 byl Hero Altar, ve videu ho máš už na 60/60 a zbylo 850 Bloodthirst Stone.',
       otazka: 'Proč nejde Ascension a který totem dát do Hero slotu?',
       kratce: 'Oba snímky jsou Hero Altar (hrdina na sloupu, platí se safíry): nejdřív 55/60, po 5 vylepšeních 60/60 – proto ti z 2 600 Bloodthirst Stone zbylo 850. Ascension chce 4 000 bodů z obětovaných úlomků hrdinů + 2 000 Bloodthirst Stone. Wiki radí Hero Altar teď na 60 nechat. Totem: žlutý Hero Awakening je mnohem lepší než modrý Attack %. Spodní slot Relic máš odemčený a prázdný.',
       obrazky: [
@@ -328,7 +328,7 @@ export const DATA = {
       ],
       zdroj: 'Zdroj: tvůj Gemini Notebook (archero.wiki – oltáře a totemy) + kontrola tvých snímků, 8. 12. 2026.' },
 
-    { id: 'empyrium', nazev: 'Empyrium a obchody', znamka: 'ted',
+    { id: 'empyrium', nazev: 'Empyrium a obchody', znamka: 'ted', plna: true, plnaPozn: 'Void Fragment a Void Crystal: ve hře zatím neověřeno, jestli jsou to dvě různé věci. Ber ty názvy s rezervou.',
       otazka: 'Jak začít s Empyriem z nuly a co kupovat v obchodech?',
       kratce: 'První Empyrium: A Stardust Scepter (30 úlomků) – Clan Shop 5 úlomků týdně (5 000 bodů) + podle wiki Honor Shop 5 týdně (2 000 Honor) = za ~3 týdny. Druhé: S Die of Destiny nebo SS Evernight Lamp (dlouhá cesta). Na ★0 nemá Empyrium trvalý bonus, ten je od ★1.',
       obrazky: [
@@ -361,7 +361,7 @@ export const DATA = {
       ],
       zdroj: 'Zdroj: tvůj Gemini Notebook (archero.wiki – Empyrium, obchody; data 2024–2026), 8. 12. 2026.' },
 
-    { id: 'nakupy', nazev: 'Peníze a gemy', znamka: 'ano',
+    { id: 'nakupy', nazev: 'Peníze a gemy', znamka: 'ano', plna: true, plnaPozn: 'Lifetime Privilege Card máš (Quick Raid, +5 energie). Permanent Privilege Card za 9 999 gemů je jiná karta – jestli ji máš, se ve videu neukázalo.',
       otazka: 'Co koupit za peníze, kdy, a co s 10 685 gemy?',
       kratce: 'Za peníze nejvíc: Favored Growth Fund 699 Kč (a 249 Kč), Value Sub 79 Kč, BattlePass na začátku sezóny. Kupuj při Purchase Rewards, ne v jeho poslední den. Gemy: nejdřív ověř, jestli máš Permanent Privilege Card (9 999) – pokud ne, je to nákup č. 1. Rezerva 7–10 tisíc na utrácecí event, 1 000 na Downgrade kladiva.',
       obrazky: [
@@ -393,7 +393,7 @@ export const DATA = {
       ],
       zdroj: 'Zdroj: tvůj Gemini Notebook (archero.wiki – obchod, eventy, FAQ), 8. 12. 2026. Ceny z tvého videa 7. 12.' },
 
-    { id: 'systemy', nazev: 'Mazlíčci, draci, křídla…', znamka: 'ted',
+    { id: 'systemy', nazev: 'Mazlíčci, draci, křídla…', znamka: 'ted', plna: true,
       otazka: 'Co v mazlíčcích, dracích, křídlech, relikviích a hrdinech dá nejvíc síly?',
       kratce: 'Zdarma hned: Star Up křídel Nocturne Wings (úlomky 15/5), Evolution Verdafrost Bear (69/30), outfity za fialové kupony. Pak relikvie Somersault Cloud (55/60) a Demon King Trove (26/30), Polar Penguin King na Lv.80, Shadex k LE. Zlato po levelu 109 jen do Wukonga.',
       obrazky: [

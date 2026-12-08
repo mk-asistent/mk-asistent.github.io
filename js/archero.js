@@ -14,8 +14,9 @@ const OKNO = 'ar-detail';
 const ZALOZKY = [['ucet', 'Účet'], ['poradna', 'Poradna'], ['ted', 'Co teď'], ['utraceni', 'Utrácení'], ['nabidky', 'Nabídky z videa'], ['gemy', 'Gemy a eventy'],
   ['outfity', 'Outfity'], ['kniha', 'Kniha znalostí'], ['zdroje', 'Zdroje']];
 const ulozene = uloziste.cti(VOLBY) || {};
-const c = { zalozka: ulozene.zalozka || 'ucet', otazka: ulozene.otazka || null, detail: null };
+const c = { zalozka: ulozene.zalozka || 'ucet', otazka: ulozene.otazka || null, verze: ulozene.verze === 'plne' ? 'plne' : 'kratce', detail: null };
 if (!ZALOZKY.some((z) => z[0] === c.zalozka)) c.zalozka = 'ucet';
+const ulozVolby = () => uloziste.pis(VOLBY, { zalozka: c.zalozka, otazka: c.otazka, verze: c.verze });
 
 const obr = (n) => 'archero/' + n + '.jpg';
 const ZNAMKY = { ano: ['Ano', 'ar-zn--ano'], mozna: ['Možná', 'ar-zn--mozna'], ne: ['Ne', 'ar-zn--ne'], ted: ['Teď', 'ar-zn--ano'],
@@ -110,10 +111,98 @@ function blokHtml(b) {
   return '<p>' + esc(b) + '</p>';
 }
 
+// Celá odpověď (Michal 8. 12.: „rád si to někdy přečtu“): markdown notebooku z js/archero_poradna_plne.js, načte se
+// až po přepnutí. Převod jen toho, co notebook píše: nadpisy, odstavce, seznamy i vnořené, tabulky, citace, čára,
+// **tučně**, *kurzíva*, `kód`, <br> v buňce. Nejdřív esc, pak značky – text notebooku nikdy nejde do HTML syrový.
+function mdRadek(s) {
+  const kody = [];
+  let t = esc(s).replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+    .replace(/`([^`]+)`/g, (m, k) => { kody.push('<code>' + k + '</code>'); return '\u0000' + (kody.length - 1) + '\u0000'; });
+  t = t.replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*\p{L}\p{N}])\*([^*\s][^*]*?)\*(?!\*)/gu, '$1<i>$2</i>');
+  return t.replace(/\u0000(\d+)\u0000/g, (m, i) => kody[Number(i)]);
+}
+const MD_POLOZKA = /^(\s*)([*+-]|(\d+)[.)])\s+(.*)$/;
+const MD_BLOK = /^\s*(#{1,6}\s|>|\||(-{3,}|\*{3,}|_{3,})\s*$)/;
+function mdHtml(md) {
+  const r = String(md || '').replace(/\r/g, '').replace(/\t/g, '    ').split('\n');
+  let html = ''; let i = 0; const odst = [];
+  const zavri = () => { if (odst.length) { html += '<p>' + mdRadek(odst.join(' ')) + '</p>'; odst.length = 0; } };
+  while (i < r.length) {
+    const l = r[i]; let m;
+    if (!l.trim()) { zavri(); i++; continue; }
+    if ((m = l.match(/^\s*(#{1,6})\s+(.*)$/))) { zavri(); const u = Math.max(3, Math.min(6, m[1].length)); html += '<h' + u + '>' + mdRadek(m[2].replace(/\s#+\s*$/, '')) + '</h' + u + '>'; i++; continue; }
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l)) { zavri(); html += '<hr>'; i++; continue; }
+    if (/^\s*>/.test(l)) {
+      zavri(); const c2 = [];
+      while (i < r.length && /^\s*>/.test(r[i])) c2.push(r[i++].replace(/^\s*>\s?/, ''));
+      html += '<div class="ar-por__pozor">' + mdHtml(c2.join('\n')) + '</div>'; continue;
+    }
+    if (/^\s*\|/.test(l)) {
+      zavri(); const radky = [];
+      while (i < r.length && /^\s*\|/.test(r[i])) radky.push(r[i++]);
+      const bunky = (x) => x.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((s) => s.trim());
+      const telo = radky.filter((x, j) => !(j === 1 && /^[\s|:-]+$/.test(x)));
+      const [hl, ...zb] = telo.map(bunky);
+      html += '<div class="tabulka-obal"><table class="ar-tab"><thead><tr>' + hl.map((s) => '<th>' + mdRadek(s) + '</th>').join('') + '</tr></thead><tbody>' +
+        zb.map((rr) => '<tr>' + rr.map((s) => '<td>' + mdRadek(s) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+      continue;
+    }
+    if (MD_POLOZKA.test(l)) {
+      zavri(); const zas = []; // zásobník otevřených seznamů {odsazeni, typ}
+      while (i < r.length) {
+        const x = r[i];
+        if (!x.trim()) { // prázdný řádek: seznam pokračuje jen položkou nebo odsazeným pokračováním
+          const dal = r.slice(i + 1).find((y) => y.trim());
+          if (dal && (MD_POLOZKA.test(dal) || /^\s{2,}\S/.test(dal))) { i++; continue; }
+          break;
+        }
+        const p = x.match(MD_POLOZKA);
+        if (!p) {
+          if (/^\s+\S/.test(x) || !MD_BLOK.test(x)) { html += '<br>' + mdRadek(x.trim()); i++; continue; } // pokračování položky
+          break;
+        }
+        const od = p[1].length; const typ = p[3] ? 'ol' : 'ul';
+        while (zas.length && od < zas[zas.length - 1].od) html += '</li></' + zas.pop().typ + '>';
+        const vrch = zas[zas.length - 1];
+        if (vrch && od === vrch.od && typ === vrch.typ) html += '</li>';
+        else {
+          if (vrch && od === vrch.od) html += '</li></' + zas.pop().typ + '>';
+          html += '<' + typ + (typ === 'ol' && p[3] !== '1' ? ' start="' + Number(p[3]) + '"' : '') + '>';
+          zas.push({ od, typ });
+        }
+        html += '<li>' + mdRadek(p[4]); i++;
+      }
+      while (zas.length) html += '</li></' + zas.pop().typ + '>';
+      continue;
+    }
+    odst.push(l.trim()); i++;
+  }
+  zavri();
+  return html;
+}
+
+let PLNE = null; let plneStav = ''; // '' | 'nacita' | 'chyba'
+function nactiPlne() {
+  if (PLNE || plneStav) return; // po chybě znovu až klepnutím na přepínač (jinak by se překreslování točilo dokola)
+  plneStav = 'nacita';
+  import('./archero_poradna_plne.js').then((m) => { PLNE = m.PLNE; plneStav = ''; }, () => { plneStav = 'chyba'; }).finally(zmeneno);
+}
+
+function plnaHtml(o) {
+  if (!PLNE) {
+    nactiPlne();
+    return plneStav === 'chyba' ? '<p class="ar-por__pozor">Celou odpověď se nepodařilo načíst. Zkus to znovu, až budeš připojený (klepni na „Celá odpověď“).</p>'
+      : '<p class="napoveda">Načítám celou odpověď…</p>';
+  }
+  return '<p class="ar-por__zdroj ar-md__uvod">Celá odpověď notebooku beze zkrácení, jen názvy jsou sjednocené podle hry.</p>' +
+    (o.plnaPozn ? '<p class="ar-por__pozor"><b>Moje poznámka:</b> ' + esc(o.plnaPozn) + '</p>' : '') + '<div class="ar-md">' + mdHtml(PLNE[o.id]) + '</div>';
+}
+
 function poradnaHtml() {
   const P = DATA.poradna || [];
   const o = P.find((x) => x.id === c.otazka) || P[0];
   if (!o) return '';
+  const plna = o.plna && c.verze === 'plne';
   const seznamOtazek = P.map((x) => '<button type="button" class="ar-por__q' + (x === o ? ' je-vybrana' : '') + '" data-ar-otazka="' + esc(x.id) + '"' + (x === o ? ' aria-current="true"' : '') + '>' +
     '<b>' + esc(x.nazev) + '</b><small>' + esc(x.otazka) + '</small></button>').join('');
   const obrazky = (o.obrazky || []).map((f, i) => '<button type="button" class="ar-obr" data-ar-detail="o:' + esc(o.id) + ':' + i + '">' +
@@ -121,8 +210,9 @@ function poradnaHtml() {
   return '<p class="napoveda">' + esc(DATA.poradnaUvod) + '</p><div class="ar-por">' +
     '<nav class="card ar-por__seznam" aria-label="Otázky">' + seznamOtazek + '</nav>' +
     '<article class="card ar-por__odp"><header class="ar-por__hlava"><h2>' + esc(o.otazka) + '</h2>' + znamka(o.znamka) + '</header>' +
+    (o.plna ? '<div class="ar-por__verze">' + segment([['kratce', 'Stručně'], ['plne', 'Celá odpověď']], c.verze, 'data-ar-verze', 'Verze odpovědi') + '</div>' : '') +
     (o.kratce ? '<p class="ar-por__kratce">' + esc(o.kratce) + '</p>' : '') +
-    '<div class="ar-por__telo' + (obrazky ? '' : ' ar-por__telo--bez') + '"><div class="ar-por__text">' + (o.bloky || []).map(blokHtml).join('') +
+    '<div class="ar-por__telo' + (obrazky ? '' : ' ar-por__telo--bez') + '"><div class="ar-por__text">' + (plna ? plnaHtml(o) : (o.bloky || []).map(blokHtml).join('')) +
     (o.zdroj ? '<p class="ar-por__zdroj">' + esc(o.zdroj) + '</p>' : '') + '</div>' +
     (obrazky ? '<aside class="ar-por__obrazky" aria-label="Snímky ze hry">' + obrazky + '</aside>' : '') + '</div></article></div>';
 }
@@ -182,12 +272,13 @@ function otevriDetail(id) {
 }
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail], [data-ar-otazka]');
+  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail], [data-ar-otazka], [data-ar-verze]');
   if (!el || !el.closest('#p-archero, [data-panel^="ar-"]')) return;
   const d = el.dataset;
-  if (d.arZalozka) { c.zalozka = d.arZalozka; uloziste.pis(VOLBY, { zalozka: c.zalozka, otazka: c.otazka }); zmeneno(); window.scrollTo(0, 0); return; }
+  if (d.arZalozka) { c.zalozka = d.arZalozka; ulozVolby(); zmeneno(); window.scrollTo(0, 0); return; }
+  if (d.arVerze) { c.verze = d.arVerze === 'plne' ? 'plne' : 'kratce'; if (plneStav === 'chyba') plneStav = ''; ulozVolby(); zmeneno(); return; }
   if (d.arOtazka) {
-    c.otazka = d.arOtazka; uloziste.pis(VOLBY, { zalozka: c.zalozka, otazka: c.otazka }); zmeneno();
+    c.otazka = d.arOtazka; ulozVolby(); zmeneno();
     requestAnimationFrame(() => { // po překreslení (zmeneno = mikroúloha): na telefonu je odpověď pod seznamem otázek
       const odp = document.querySelector('#p-archero .ar-por__odp');
       if (odp && (odp.getBoundingClientRect().top < 0 || odp.getBoundingClientRect().top > window.innerHeight * 0.6)) odp.scrollIntoView({ block: 'start', behavior: 'smooth' });

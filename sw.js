@@ -11,7 +11,7 @@
 //
 // VERZE = otisk obsahu souborů aplikace: po každé změně `node testy/sw_verze.js --zapsat` (testy jinak selžou).
 
-const VERZE = 'asistent-c3b95cf1745f';
+const VERZE = 'asistent-48f46a2eafe0';
 const SOUBORY = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
   'js/start.js', 'js/app.js', 'js/krouzky.js', 'js/api.js', 'js/pomocne.js', 'js/stav.js', 'js/ui.js', 'js/ikony.js', 'js/panely.js',
@@ -26,7 +26,7 @@ const SOUBORY = [
   'js/knihovna.js', 'js/knihovna_stranka.js', 'js/knihovna_data.js', 'js/tipy_pamet.js', 'knihovna.css', 'js/treninky.js', 'treninky.css', 'js/planek.js', 'js/planek_editor.js', 'planek.css', // Knihovna a Tréninky (filmy, knihy, rešerše) – knihovna.js a knihovna_stranka.js se načtou až na své stránce
   'js/cestaky.js', 'js/cestaky_vypocet.js', 'cestaky.css', // Cesťáky (cestaky.js se načte až na své stránce)
   'js/vzdelavani.js', 'vzdelavani.css', // Vzdělávání (vzdelavani.js se načte až na své stránce)
-  'js/archero.js', 'js/archero_data.js', 'archero.css', // Archero – herní účet (načte se až na své stránce, obrázky archero/*.jpg ze sítě)
+  'js/archero.js', 'js/archero_data.js', 'js/archero_poradna_plne.js', 'archero.css', // Archero – herní účet (načte se až na své stránce, obrázky archero/*.jpg ze sítě)
   'js/reely_plan.js', 'js/reely_plan_stranka.js', 'reely_plan.css', 'js/drahy_editor.js', 'drahy_editor.css', 'js/dil_okno.js', // Reely → Plán, Zápasy, Nápady (načtou se až na záložce)
   'js/krev.js', // krevní testy – zašifrované heslem, rozšifruje až zařízení
   'js/pripravenost.js', // přednačtení a obnova pomalých oblastí na pozadí, „aktualizuji…“
