@@ -11,9 +11,10 @@ import { DATA } from './archero_data.js';
 
 const VOLBY = 'asistent.volby.archero';
 const OKNO = 'ar-detail';
-const ZALOZKY = [['ucet', 'Účet'], ['ted', 'Co teď'], ['utraceni', 'Utrácení'], ['nabidky', 'Nabídky z videa'], ['gemy', 'Gemy a eventy'],
+const ZALOZKY = [['ucet', 'Účet'], ['poradna', 'Poradna'], ['ted', 'Co teď'], ['utraceni', 'Utrácení'], ['nabidky', 'Nabídky z videa'], ['gemy', 'Gemy a eventy'],
   ['outfity', 'Outfity'], ['kniha', 'Kniha znalostí'], ['zdroje', 'Zdroje']];
-const c = { zalozka: (uloziste.cti(VOLBY) || {}).zalozka || 'ucet', detail: null };
+const ulozene = uloziste.cti(VOLBY) || {};
+const c = { zalozka: ulozene.zalozka || 'ucet', otazka: ulozene.otazka || null, detail: null };
 if (!ZALOZKY.some((z) => z[0] === c.zalozka)) c.zalozka = 'ucet';
 
 const obr = (n) => 'archero/' + n + '.jpg';
@@ -98,13 +99,41 @@ function knihaHtml() {
     (k.body || []).map((b) => Array.isArray(b) ? seznam(b) : '<p>' + esc(b) + '</p>').join('') + '</details>').join('') + '</div>';
 }
 
+// Poradna (8. 12. 2026): otázky k účtu, odpovědi z Gemini Notebooku nad celou archero.wiki + dokumentem o účtu,
+// u každé snímky z Michalovy hry s popiskem (kde to ve hře je). Blok odpovědi: text | [seznam] | {nadpis} | {tab: [hlavička, …řádky]}.
+function blokHtml(b) {
+  if (Array.isArray(b)) return seznam(b);
+  if (b && b.nadpis) return '<h4 class="ar-por__nadpis">' + esc(b.nadpis) + '</h4>';
+  if (b && b.tab) return '<div class="tabulka-obal"><table class="ar-tab"><thead><tr>' + b.tab[0].map((s) => '<th>' + esc(s) + '</th>').join('') + '</tr></thead><tbody>' +
+    b.tab.slice(1).map((r) => '<tr>' + r.map((x, i) => i ? '<td>' + esc(x) + '</td>' : '<th scope="row">' + esc(x) + '</th>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  if (b && b.pozor) return '<p class="ar-por__pozor">' + esc(b.pozor) + '</p>';
+  return '<p>' + esc(b) + '</p>';
+}
+
+function poradnaHtml() {
+  const P = DATA.poradna || [];
+  const o = P.find((x) => x.id === c.otazka) || P[0];
+  if (!o) return '';
+  const seznamOtazek = P.map((x) => '<button type="button" class="ar-por__q' + (x === o ? ' je-vybrana' : '') + '" data-ar-otazka="' + esc(x.id) + '"' + (x === o ? ' aria-current="true"' : '') + '>' +
+    '<b>' + esc(x.nazev) + '</b><small>' + esc(x.otazka) + '</small></button>').join('');
+  const obrazky = (o.obrazky || []).map((f, i) => '<button type="button" class="ar-obr" data-ar-detail="o:' + esc(o.id) + ':' + i + '">' +
+    '<img src="' + obr(f.obr) + '" alt="" loading="lazy"><span>' + esc(f.popis) + '</span>' + (f.kde ? '<small>' + esc(f.kde) + '</small>' : '') + '</button>').join('');
+  return '<p class="napoveda">' + esc(DATA.poradnaUvod) + '</p><div class="ar-por">' +
+    '<nav class="card ar-por__seznam" aria-label="Otázky">' + seznamOtazek + '</nav>' +
+    '<article class="card ar-por__odp"><header class="ar-por__hlava"><h2>' + esc(o.otazka) + '</h2>' + znamka(o.znamka) + '</header>' +
+    (o.kratce ? '<p class="ar-por__kratce">' + esc(o.kratce) + '</p>' : '') +
+    '<div class="ar-por__telo' + (obrazky ? '' : ' ar-por__telo--bez') + '"><div class="ar-por__text">' + (o.bloky || []).map(blokHtml).join('') +
+    (o.zdroj ? '<p class="ar-por__zdroj">' + esc(o.zdroj) + '</p>' : '') + '</div>' +
+    (obrazky ? '<aside class="ar-por__obrazky" aria-label="Snímky ze hry">' + obrazky + '</aside>' : '') + '</div></article></div>';
+}
+
 function zdrojeHtml() {
   return DATA.zdroje.map((s) => '<section class="card"><h3 class="ar-h">' + esc(s.skupina) + '</h3><ul class="ar-zdroje">' +
     s.polozky.map((z) => '<li>' + odkaz(z.url, z.nazev) + (z.jazyk ? ' <span class="ar-jazyk">' + esc(z.jazyk) + '</span>' : '') + '<small>' + esc(z.co) + '</small></li>').join('') +
     '</ul></section>').join('');
 }
 
-const OBSAH = { ucet: ucetHtml, ted: tedHtml, utraceni: utraceniHtml, nabidky: nabidkyHtml, gemy: gemyHtml, outfity: outfityHtml, kniha: knihaHtml, zdroje: zdrojeHtml };
+const OBSAH = { ucet: ucetHtml, poradna: poradnaHtml, ted: tedHtml, utraceni: utraceniHtml, nabidky: nabidkyHtml, gemy: gemyHtml, outfity: outfityHtml, kniha: knihaHtml, zdroje: zdrojeHtml };
 
 const posledni = new WeakMap();
 export function vykresliArchero(el) {
@@ -121,6 +150,10 @@ export function podnadpis() { return DATA.stav.podnadpis; }
 function najdiDetail(id) {
   if (/^v\d+$/.test(id)) { const v = DATA.vybaveni[Number(id.slice(1))]; return v && { nazev: v.nazev, obr: v.obr, maly: true, znamka: v.verdikt, podnadpis: v.kratce, text: v.detail, snimek: v.snimek }; }
   if (/^s\d+$/.test(id)) { const x = DATA.systemy[Number(id.slice(1))]; return x && { nazev: x.nazev, obr: x.obr, znamka: x.znamka, podnadpis: x.stav, text: [x.tip].concat(x.detail || []) }; }
+  if (/^o:/.test(id)) {
+    const [, q, i] = id.split(':'); const o = (DATA.poradna || []).find((x) => x.id === q); const f = o && o.obrazky && o.obrazky[Number(i)];
+    return f && { nazev: o.nazev, obr: f.obr, podnadpis: o.otazka, text: [f.popis].concat(f.kde ? ['Kde ve hře: ' + f.kde] : [], f.detail || []) };
+  }
   for (const s of DATA.nabidky) {
     const n = s.polozky.find((p) => p.id === id);
     if (n) return { nazev: n.nazev, obr: n.obr, znamka: n.znamka, podnadpis: n.cena + ' · ' + n.kratce, text: n.detail };
@@ -149,9 +182,17 @@ function otevriDetail(id) {
 }
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail]');
+  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail], [data-ar-otazka]');
   if (!el || !el.closest('#p-archero, [data-panel^="ar-"]')) return;
   const d = el.dataset;
-  if (d.arZalozka) { c.zalozka = d.arZalozka; uloziste.pis(VOLBY, { zalozka: c.zalozka }); zmeneno(); window.scrollTo(0, 0); return; }
+  if (d.arZalozka) { c.zalozka = d.arZalozka; uloziste.pis(VOLBY, { zalozka: c.zalozka, otazka: c.otazka }); zmeneno(); window.scrollTo(0, 0); return; }
+  if (d.arOtazka) {
+    c.otazka = d.arOtazka; uloziste.pis(VOLBY, { zalozka: c.zalozka, otazka: c.otazka }); zmeneno();
+    requestAnimationFrame(() => { // po překreslení (zmeneno = mikroúloha): na telefonu je odpověď pod seznamem otázek
+      const odp = document.querySelector('#p-archero .ar-por__odp');
+      if (odp && (odp.getBoundingClientRect().top < 0 || odp.getBoundingClientRect().top > window.innerHeight * 0.6)) odp.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    return;
+  }
   if (d.arDetail) otevriDetail(d.arDetail);
 });
