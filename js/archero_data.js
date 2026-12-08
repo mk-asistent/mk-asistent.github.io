@@ -160,7 +160,7 @@ export const DATA = {
       otazka: 'Co dělat každý den, týden a měsíc – a co, když mám jen 5 minut?',
       kratce: 'Každý den: odměny zdarma → modlitba u oltáře a Hero Patrol → denní eventy (Up-close Dangers ručně, Ancient Maze 2×, Flying Bullets) → Quick Raid kapitol → zbytek energie ručně v Inferno 7. Týdně obchody (Honor, Clan, Soulstone). Velké útraty gemů jen při eventech.',
       obrazky: [
-        { obr: 's_daily', popis: 'Daily Pack – Supply Pack je zdarma (30 gemů + sušenky), vybírej ho denně.', kde: 'Shop (truhla vlevo dole) → Daily Pack' },
+        { obr: 's_daily', popis: 'Daily Pack – Supply Pack je zdarma (30 gemů + Evolution Chip – ikona sušenky), vybírej ho denně.', kde: 'Shop (truhla vlevo dole) → Daily Pack' },
         { obr: 's_talenty', popis: 'Modlitba (Pray) je v záložce Altar. Talenty stojí, dokud nemáš level 109.', kde: 'Talent (šipka na spodní liště) → Altar' },
         { obr: 's_eventy', popis: 'Denní eventy: Hero Duo, Mystery Mine, Empyrium Trial…', kde: 'Events (terč vpravo dole)' },
         { obr: 's_lifetime', popis: 'Lifetime Privilege Card: Quick Raid i na denní eventy, Skill Lock.', kde: 'Shop → Subscription Privileges' }
@@ -168,7 +168,7 @@ export const DATA = {
       bloky: [
         { nadpis: 'Každý den – v tomhle pořadí' },
         { tab: [['Krok', 'Kde ve hře', 'Cena', 'Co přinese'],
-          ['1. Odměny zdarma', 'Shop → Daily Pack → Supply Pack; truhly s doběhlým odpočtem; Cargo Ship (reklama)', '0', '30 gemů, sušenky; běží odpočty dalších truhel'],
+          ['1. Odměny zdarma', 'Shop → Daily Pack → Supply Pack; truhly s doběhlým odpočtem; Cargo Ship (reklama)', '0', '30 gemů, Evolution Chip (sušenky); běží odpočty dalších truhel'],
           ['2. Modlitba + Hero Patrol', 'Talent → Altar → Pray, pak Hero Patrol na hlavní obrazovce', '0 (reklama = dalších 6 h odměn)', 'dočasný buff; modli se před vybráním Patrolu'],
           ['3. Up-close Dangers (Ne, Po, St, Pá)', 'Events → Up-close Dangers', '2× 10 energie', '1,5–1,7 mil. zlata za běh + XP. Hraj ručně – v Quick Raid nefunguje ruleta ani bonusy ke zlatu'],
           ['4. Ancient Maze (Ne, Po, St, Pá)', 'Events → Ancient Maze', '20 energie, 2. vstup 100 gemů (vždy)', 'Soulstones a úlomky hrdinů; s Lifetime kartou přes Quick Raid'],
@@ -254,7 +254,7 @@ export const DATA = {
         { nadpis: 'Nikdy nerozebírat' },
         ['Žádnou S zbraň – ani do oltáře, ani na glyfy.', 'Běžné zbraně, dokud není druhá S Mythic – jsou palivo na fúze.', 'Jednu běžnou LE zbraň – je v posledním kroku receptu.'],
         { pozor: 'Downgrade až úplně na konci – jinak přijdeš na měsíce o bonusy M+1 a M+2. Kladivo je navíc v Hero Duel špička; Trident na čistém M tam podle wiki prohrává, dorovná se až na M+1 (300 Void Crystal).' },
-        'Jak dlouho: bez placení ~1 konkrétní S zbraň za 2–3 měsíce z velkých eventů → 6–12 měsíců. S Favored Growth Fundem (gemy + 20 klíčů) a gemy do eventů s výběrem odhadem 2–5 měsíců.'
+        'Jak dlouho: bez placení ~1 konkrétní S zbraň za 2–3 měsíce z velkých eventů → 6–12 měsíců. S Favored Growth Fundem (gemy + 20 Prismastone klíčů) a gemy do eventů s výběrem odhadem 2–5 měsíců.'
       ],
       zdroj: 'Zdroj: tvůj Gemini Notebook (archero.wiki – S výbava a Trident; šance truhel z let 2024–2025), 8. 12. 2026.' },
 
@@ -407,12 +407,12 @@ export const DATA = {
       ],
       bloky: [
         { tab: [['#', 'Co (cena)', 'Kdy', 'Proč'],
-          ['1', 'Favored Growth Fund (699 Kč)', 'při Purchase Rewards, před levelem 112', 'hned 14 500 gemů + 20 klíčů, do Lv.111 až 27 500 gemů – nejlepší poměr ve hře'],
+          ['1', 'Favored Growth Fund (699 Kč)', 'při Purchase Rewards, před levelem 112', 'hned 14 500 gemů + 20 Prismastone klíčů, do Lv.111 až 27 500 gemů – nejlepší poměr ve hře'],
           ['2', 'Growth Fund (249 Kč)', 'spolu s ním', 'hned 5 900 gemů'],
           ['3', 'Value Sub (79 Kč / měsíc)', 'při Purchase Rewards', '~50 gemů denně, +3 Quick Raid, rychlejší líhnutí; 3 dny zdarma; nejde platit Stellaritem'],
           ['4', 'BattlePass 129 Kč / Advanced 499 Kč', 'hned na začátku 13denní sezóny', 'bonusy platí jen v sezóně'],
           ['5', 'Return Pass / Return Supreme Pass (129 / 499 Kč)', 'do ~10. 12.', 'cena zpět ve Stellarite – jen když ho pak utratíš'],
-          ['6', 'Chapter 5 Value Explorer Pack (799 Kč)', 'volitelně', '6 000 gemů, SS předmět, 60 klíčů, 6 mil. zlata'],
+          ['6', 'Chapter 5 Value Explorer Pack (799 Kč)', 'volitelně', '6 000 gemů, náhodný SS předmět, 60 Relic Chest klíčů, 6 mil. zlata'],
           ['–', "Chapter 83's Pack (2 790 Kč)", 'ne', 'na malé utrácení moc drahý']] },
         { pozor: 'Dokud máš na účtu Stellarite, hra chce platit jím místo peněz. Stellarite dokupuj přes Habby Store (web, bonus navíc), ne v aplikaci.' },
         { nadpis: 'Kdy kupovat' },
@@ -692,7 +692,7 @@ export const DATA = {
       { nazev: 'Low pay (~340–600 Kč měsíčně)', znamka: 'ano', cena: '79 + 2× 129 Kč (+ Advanced)', body: [
         'Value Sub 79 Kč + BattlePass 129 Kč každou sezónu (13 dní ≈ 2× za měsíc).',
         'Kdo chce víc: Advanced BattlePass 499 Kč místo běžného – jen na začátku sezóny, bonusy platí jen v ní.',
-        'Volitelně Week Pack → Elite Pack 49 Kč (200 gemů + truhly + klíč) – nejlevnější rozumný týdenní balík.',
+        'Volitelně Week Pack → Elite Pack 49 Kč (200 gemů, 2 fialové krabice úlomků, Dragon Chest klíč, 50 dračích magických kamenů) – nejlevnější rozumný týdenní balík.',
         'Japonská wiki: předplatné brát cíleně v měsíci, kdy běží Charge Campaign (útrata se započítá do odměn).'] },
       { nazev: 'Jednorázově – na co čekat', znamka: 'mozna', cena: 'když se objeví', body: [
         'Growth Fund (záleží jen na levelu – kupovat dřív, než levely nasbíráš): ~15–20x.',
@@ -708,14 +708,14 @@ export const DATA = {
         'Mimo eventy gemy jen na energii a vstupy (viz záložka Gemy a eventy).'] }
     ],
     plan: [
-      { co: 'Favored Growth Fund 699 Kč', cena: '699 Kč', proc: 'Hned 14 500 gemů + 20 klíčů + 25 krystalů, s levely 109–111 další. ~20 gemů/Kč – 4× lepší než obchod s gemy.' },
-      { co: 'Favored Growth Fund 249 Kč', cena: '249 Kč', proc: 'Hned 5 900 gemů + 25 krystalů. Jdou koupit oba fondy naráz.' },
+      { co: 'Favored Growth Fund 699 Kč', cena: '699 Kč', proc: 'Hned 14 500 gemů + 20 Prismastone klíčů + 25 fialovozlatých krystalů (název neověřen), s levely 109–111 další. ~20 gemů/Kč – 4× lepší než obchod s gemy.' },
+      { co: 'Favored Growth Fund 249 Kč', cena: '249 Kč', proc: 'Hned 5 900 gemů + 25 fialovozlatých krystalů. Jdou koupit oba fondy naráz.' },
       { co: 'Return Pass + Return Supreme Pass', cena: '129 + 499 Kč', proc: '„100 % Return“ – cenu dostaneš zpět ve Stellarite (platidlo na placený obsah) + odměny passu. Končí ~10. 12.' },
       { co: "Melinda's Empyrium Power", cena: '499 Kč', proc: '20 S + 30 A úlomků Empyria, 4 000 gemů, 8 000 krystalů. Kapitoly 39–47 máš → vybereš hned. Končí ~9. 12.' },
       { co: "Wukong's Winged Blessing", cena: '999 Kč', proc: '~40 S a ~80 A úlomků křídel, 7 000 gemů, 7 000 peří, 1 mil. zlata. Kapitoly 42–50 máš. Končí ~12. 12.' },
       { co: 'Value Sub 3 měsíce', cena: '3 × 79 Kč', proc: '50 gemů denně, +3 Quick Raid, +30 % líhnutí. Nejlepší poměr podle wiki i Redditu.' },
       { co: 'Advanced BattlePass na začátku sezóny', cena: '499 Kč', proc: 'Bonusy platí jen během 13denní sezóny – kupuj hned na začátku.' },
-      { co: 'Chapter 5 Value Explorer Pack (Inferno)', cena: '799 Kč', proc: '6 000 gemů + 1 SS předmět + 60 klíčů + 6 mil. zlata, 10x Value. Zlato je tvoje brzda.' },
+      { co: 'Chapter 5 Value Explorer Pack (Inferno)', cena: '799 Kč', proc: '6 000 gemů + 1 náhodný SS předmět + 60 Relic Chest klíčů + 6 mil. zlata, 10x Value. Zlato je tvoje brzda.' },
       { co: 'Rezerva', cena: '~390 Kč', proc: 'Hook pack 129 Kč (Temple Gift Tower → skin s ATK +285 všem zbraním) nebo počkat na vánoční akci.' }
     ],
     poznamka: [
@@ -739,7 +739,7 @@ export const DATA = {
           { kdo: 'r/Archero (~3/2025)', text: 'Just buying straight up gems does not seem worth it.', url: 'https://www.reddit.com/r/Archero/comments/1j4vqxj/if_i_want_to_dump_money_into_this_game_what/' }
         ] },
       { otazka: 'Chapter Pack za 2 790 Kč?', znamka: 'mozna',
-        odpoved: ['6x Value – horší než fondy (15–20x) a passy (20–30x). Má smysl až po všem ostatním, a jen pokud těch 80 klíčů jsou Prismastone klíče (pak ~28 000 gemů hodnoty).'],
+        odpoved: ['6x Value – horší než fondy (15–20x) a passy (20–30x). Má smysl až po všem ostatním, a záleží na klíčích: 83 a 63 mají Dragon Chest klíče, 64 Prismastone klíče (~28 000 gemů hodnoty), 62 Pet Chest klíče, 61 Manor Key.'],
         nazory: [
           { kdo: 'r/Archero (~2023)', text: 'Chapter packs are still the best deal (pro gemy oproti sáčkům).', url: 'https://www.reddit.com/r/Archero/comments/10vdgyi/what_is_best_things_to_buy_for_money_and_is_the/' },
           { kdo: 'r/Archero (2020)', text: "If you just want to buy ONE chapter pack and expect to become much stronger because of it, you'll be disappointed.", url: 'https://www.reddit.com/r/Archero/comments/ggbsft/have_you_bought_chapter_packs_if_so_did_they_seem/' }
@@ -756,7 +756,7 @@ export const DATA = {
   nabidky: [
     { skupina: 'Vyplatí se', polozky: [
       { id: 'n_fund', nazev: 'Favored Growth Fund', cena: '699 Kč + 249 Kč', obr: 's_fund699', znamka: 'ano', kratce: 'Hned 14 500 (+5 900) gemů',
-        detail: ['699 Kč: hned 14 500 gemů, 20 klíčů, 25 krystalů; s levely dál až 27 500 gemů. 249 Kč: hned 5 900 gemů, celkem 10 400.', 'Free řadu máš vybranou do 108. Jde koupit oba naráz. Nejlepší poměr gemů za Kč, co máš v obchodě.'] },
+        detail: ['699 Kč: hned 14 500 gemů, 20 Prismastone klíčů, 25 fialovozlatých krystalů (název neověřen); s levely dál až 27 500 gemů. 249 Kč: hned 5 900 gemů, celkem 10 400.', 'Free řadu máš vybranou do 108. Jde koupit oba naráz. Nejlepší poměr gemů za Kč, co máš v obchodě.'] },
       { id: 'n_return', nazev: 'Return Pass / Return Supreme Pass', cena: '129 / 499 Kč', obr: 's_return_supreme', znamka: 'ano', kratce: '30x, 100 % zpět ve Stellarite',
         detail: ['Cena se vrací ve Stellarite (platidlo na placený obsah). XP passu máš 305/100, takže odměny vybereš hned.', 'Končí za 3D 11H od natáčení (~10. 12.).'] },
       { id: 'n_melinda', nazev: "Melinda's Empyrium Power", cena: '499 Kč', obr: 's_melinda', znamka: 'ano', kratce: '1300 %, Empyrium úlomky',
@@ -768,19 +768,19 @@ export const DATA = {
       { id: 'n_bp', nazev: 'Advanced BattlePass', cena: '499 Kč', znamka: 'ano', kratce: '20x · kupovat na začátku sezóny',
         detail: ['Běžný BattlePass 129 Kč (15x). Bonusy platí jen v sezóně, kupuj hned na jejím začátku.'] },
       { id: 'n_explorer', nazev: 'Chapter 5 Value Explorer Pack (Inferno)', cena: '799 Kč (z 7 990)', obr: 's_explorer', znamka: 'ano', kratce: '10x · 6 000 gemů, SS, 6 mil. zlata',
-        detail: ['6 000 gemů, 1× SS předmět (náhodný), 60 klíčů, 6 000 000 zlata. Jednorázový. Zlato řeší tvoji brzdu.'] }
+        detail: ['6 000 gemů, 1× SS předmět (náhodný), 60 Relic Chest klíčů, 6 000 000 zlata. Jednorázový. Zlato řeší tvoji brzdu.'] }
     ] },
     { skupina: 'Možná – až po těch nahoře', polozky: [
       { id: 'n_hook', nazev: 'Temple Gift Tower – Hook packy', cena: '29–2 790 Kč', obr: 's_hook_packs', znamka: 'mozna', kratce: 'Za ~700 oken skin s ATK +285 všem zbraním',
         detail: ['Máš 418 oken. 129 Kč (12x): 12 háčků, 1 000 gemů, 400 000 zlata – nejrozumnější. Dražší (8–9x) ne.', 'Skin zbraně jde i do Weapon Skin Collection (trvalé staty).'] },
       { id: 'n_returnee', nazev: 'Returnee Pack 1–7', cena: '29–2 790 Kč', obr: 's_returnee', znamka: 'mozna', kratce: '10x · gemy + zlato',
         detail: ['Pack 2 (129 Kč): 1 000 gemů, 10× Manor Key (Estate Hiring), 150× Dew, 600 000 zlata. Pack 3 (249 Kč): 2 000 gemů, 20× Dragon Chest klíč, 300 dračích magických kamenů. Pack 4 (799 Kč): 6 000 gemů, 5 krabic úlomků hrdinů na výběr, 500 Evolution Chip (sušenky). Pack 5 (1 290 Kč): 10 000 gemů, 50 klíčů na Prismastone Chest (klíč s hvězdou), úlomek S hrdiny. Pack 6: 20 krabic úlomků S hrdiny na výběr + 70 Prismastone klíčů. Pack 7: truhla S výbavy na výběr + 100 Prismastone klíčů.', 'Lepší než sáčky gemů, horší než fondy a passy.'] },
-      { id: 'n_login', nazev: 'Login Gifts packy', cena: '129 / 249 Kč', obr: 's_login', znamka: 'mozna', kratce: '14x · klíče + gemy',
-        detail: ['129 Kč: 2× 10 klíčů + 500 gemů. 249 Kč: 2× 20 klíčů s hvězdou + 1 000 gemů. Jen pokud chceš ty klíče.'] },
+      { id: 'n_login', nazev: 'Login Gifts packy', cena: '129 / 249 Kč', obr: 's_login', znamka: 'mozna', kratce: '14x · Pet / Prismastone klíče + gemy',
+        detail: ['129 Kč: 2× 10 Pet Chest klíčů (modrobílý s křidélky) + 500 gemů. 249 Kč: 2× 20 Prismastone klíčů + 1 000 gemů. Třetí balík: 40 Pet Chest + 40 Dragon Chest klíčů + 2 000 gemů. Jen pokud chceš ty klíče.'] },
       { id: 'n_week', nazev: 'Week Pack', cena: '49–1 290 Kč', obr: 's_week', znamka: 'mozna', kratce: 'Elite 49 Kč je nejlepší',
-        detail: ['Elite 49 Kč: 200 gemů, 2 truhly, klíč. Legendary 1 290 Kč: 5 000 gemů, 35 klíčů, 5 mil. zlata.'] },
-      { id: 'n_chapter', nazev: "Chapter 83's Pack (a 61–64)", cena: '2 790 Kč', obr: 's_chapter61', znamka: 'mozna', kratce: '6x · 20 000 gemů + klíče',
-        detail: ['20 000 gemů, 10 S truhel, 80 klíčů, 80 krystalů. Jednorázový, nikam neuteče – koupit až po všem lepším.'] }
+        detail: ['Elite 49 Kč: 200 gemů, 2 fialové krabice úlomků, 1 Dragon Chest klíč, 50 dračích magických kamenů. Rare 129 Kč: 2 Relic Chest klíče. Epic 249 Kč: 4 Relic nebo 4 Prismastone klíče. Legendary 1 290 Kč: 5 000 gemů, 35 Sigil Chest klíčů, oranžový drahokam v šestiúhelníku, zlato (číslo useknuté, asi 5 mil.).'] },
+      { id: 'n_chapter', nazev: "Chapter 83's Pack (a 61–64)", cena: '2 790 Kč', obr: 's_chapter61', znamka: 'mozna', kratce: '6x · 20 000 gemů + 80 klíčů',
+        detail: ['83: 20 000 gemů, 10 krabic úlomků S hrdiny na výběr, 80 Dragon Chest klíčů, 80 oranžových krystalů (název neověřen). 61: Manor Key ×80; 62: Pet Chest klíč ×80 + 3 Pet Awakening Core; 64: Prismastone klíč ×80. Jednorázový, nikam neuteče – koupit až po všem lepším.'] }
     ] },
     { skupina: 'Nekupovat', polozky: [
       { id: 'n_gemy', nazev: 'Gemy samotné', cena: '29–2 790 Kč', obr: 's_gemy', znamka: 'ne', kratce: '14 000 za 2 790 Kč',
@@ -796,7 +796,7 @@ export const DATA = {
     ] },
     { skupina: 'Obchody za herní měnu', polozky: [
       { id: 'n_torch', nazev: 'Temple Torch shop', cena: '12 440 pochodní', obr: 's_torch_shop', znamka: 'ano', kratce: 'Random S-Grade Empyrium Shard 8 400',
-        detail: ['S zbraň za 32 000 pochodní = jediná levná cesta k S zbraním. S truhly 18 000. Teď: Empyrium úlomek.'] },
+        detail: ['S zbraň za 32 000 pochodní = jediná levná cesta k S zbraním. Celestial Equipment Choice (S výbava na výběr) 18 000. Teď: Empyrium úlomek.'] },
       { id: 'n_clan', nazev: 'Clan Shop', cena: '20 613 bodů', obr: 's_clan_shop', znamka: 'ano', kratce: 'SS Empyrium týdně, Goldwish Cudgel měsíčně',
         detail: ['Týdně: Random SS-Grade Empyrium Shard 5 000, Stardust Scepter Shard ×5 5 000, Obsidian Chest Key 1 500. Měsíčně: Goldwish Cudgel Shard 10 000, Sunfire Crystal 30 000.'] },
       { id: 'n_hunt', nazev: 'Hunt Shop', cena: '45 510 mincí', obr: 's_hunt_shop', znamka: 'ano', kratce: 'SS úlomek 20 000, S 8 000',
