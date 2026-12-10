@@ -91,7 +91,7 @@ export const DATA = {
     { nazev: 'Talenty', obr: 's_talenty', znamka: 'pozor', stav: '187 upgradů · stop do 109',
       tip: 'Po levelu 109 nejdřív talenty (levné), pak hrdiny (2,9 mil. zlata za level).' },
     { nazev: 'Hrdinové', obr: 's_hero_wukong', znamka: 'ok', stav: '29 z 32 · chybí Stella, King Arthur, Athena · všichni na Lv60+',
-      tip: 'Zůstaň u Wukonga (60/80 úlomků na ★4). Ostatní hrdiny zlatem nelevluj – Lv60 buffy máš všechny. Staty teď dá: ★2 u všech, Hero Assist Ryan + Shade + Gugu, Bravery. Plán: Poradna → Hrdinové – jak dál.',
+      tip: 'Zůstaň u Wukonga (★4 od 10. 12., na ★5 16/120 úlomků). Ostatní hrdiny zlatem nelevluj – Lv60 buffy máš všechny. Staty teď dá: ★2 u všech, Hero Assist Ryan + Shade + Gugu, Bravery. Plán: Poradna → Hrdinové – jak dál.',
       detail: ['Celý seznam ze 4 snímků 8. 12. 2026, jména podle ikon na archero.wiki. Hvězdy ★ ostatních hrdinů seznam neukazuje.',
         { tab: [['Hrdina', 'Lv', 'K čemu je (wiki)'],
           ['Wukong (S) ★3', '108', 'aktivní, outfit Golden Eyes'],
@@ -211,7 +211,7 @@ export const DATA = {
       ],
       bloky: [
         { tab: [['Kde', 'Co padá', 'Na co to máš'],
-          ['Up-close Dangers (Ne, Po, St, Pá)', '1,5–1,7 mil. zlata za běh, XP', 'zlato = tvoje hlavní brzda (Wukong Lv.109 stojí 2,9 mil.)'],
+          ['Up-close Dangers (Ne, Po, St, Pá)', '1,5–1,7 mil. zlata za běh, XP', 'zlato už nebrzdí (76 mil., 10. 12.), ale Wukong Lv.109 stojí 2,9 mil. a talenty desítky milionů'],
           ['Flying Bullets (Ne, Út, Čt, So)', 'běžná výbava, scrolly, XP', 'rozebrat na Soulsmith Essence (chybí 808)'],
           ['Inferno 9', 'zbroj + medailon, Bloodthirst Stone, obranné Magic Stones, peří', 'oltáře, křídla, Geogon a Shadex'],
           ['Inferno 8', 'zbraně + náramky, Bloodthirst Stone, peří', 'zbraně na fúze a rozebrání kvůli Tridentu'],
@@ -298,7 +298,7 @@ export const DATA = {
       kratce: 'Kladivo má dvě formy: Hammer (zdálky hod přes zeď, zblízka plošný úder) a Lightning (kopí přes všechny zdi). Dělej stutter step, nabij Thundering Glory, přepni do Lightning, vyčisti cíle za zdí a vrať se. Celestial kusy se navzájem podporují přes Chain Lightning a momentum.',
       obrazky: [
         { obr: 'i_might', popis: 'Celestial Might M+2 Lv.98 – tvoje zbraň.', kde: 'Výbava → zbraň (rozklikni pro popis forem)' },
-        { obr: 's_hero_wukong', popis: 'Wukong ★3 v Golden Eyes, 60/80 úlomků na ★4.', kde: 'Hero → Wukong' },
+        { obr: 's_hero_wukong', popis: 'Wukong ★3 v Golden Eyes, 60/80 úlomků na ★4 (stav 7. 12.; 10. 12. už ★4, 16/120 na ★5).', kde: 'Hero → Wukong' },
         { obr: 'i_kolaz_vybava', popis: 'Celestial kusy na sobě – podporují se přes Chain Lightning.', kde: 'Výbava' }
       ],
       bloky: [
@@ -466,7 +466,7 @@ export const DATA = {
         { nadpis: 'Hrdinové' },
         ['Zeuse na 109 nezvedej – mezi Lv.80 a 120 nedává nic všem. Ostatní hrdiny nad Lv.60 ne.',
           'Hero Assist: Zeus na úrovni 20 dává bleskový dmg +10 % všem – přímo pro Celestial set. Wukong po ★4 na úrovni 40 = Boss dmg +15 % všem.',
-          'Posledních 20 úlomků Wukonga na ★4: Temple Torch shop 15× za 20 000 (do ~10. 12.), eventy s výběrem S úlomků, Random S-Grade Hero Shards (50 % Wukong), Permanent Privilege Card (úlomek denně). V Soulstone Shopu ani v Clan Aid nejsou.']
+          '(10. 12.: ★4 hotová, teď 16/120 na ★5.) Úlomky Wukonga: Temple Torch shop 15× za 20 000 (do ~10. 12.), eventy s výběrem S úlomků, Random S-Grade Hero Shards (50 % Wukong), Permanent Privilege Card (úlomek denně). V Soulstone Shopu ani v Clan Aid nejsou.']
       ],
       zdroj: 'Zdroj: tvůj Gemini Notebook (archero.wiki – křídla, mazlíčci, draci, relikvie, hrdinové) + tvoje snímky, 8. 12. 2026.' },
 
@@ -627,7 +627,7 @@ export const DATA = {
         ['1. Ve hře zkontroluj: hvězdy ★ u všech 29 hrdinů a v Hero Assist u Wukonga, koho tam máš a na jakém Bravery Levelu. Pošli snímky – doplním.',
           '2. Do Hero Assist dej Ryana, Shadea a Gugu (pokud tam nejsou).',
           '3. Každého hrdinu, který je pod ★2, dotáhni na ★2 – nejlevnější buff všem.',
-          '4. Wukong ★4: chybí 20 úlomků (60/80) + 150 000 zlata. Úlomky Wukonga z eventů (Temple Gift Tower ×15 za 20 000 pochodní, S výběrové truhly).',
+          '4. Wukong ★4 hotový (10. 12.), na ★5 chybí 104 úlomků (16/120) + 300 000 zlata. Úlomky Wukonga z eventů (Temple Gift Tower ×15 za 20 000 pochodní, S výběrové truhly).',
           '5. Pak Bravery Lv20/40 u hrdinů s procentními buffy všem: Helix (Boss Damage +5 %), Meowgik (Mob Damage +5 %), Ayana (Elite Damage +5 %), Aquea a Bonnie (Attack +5 % / +4 %), Rolla a Sylvan (Max HP +4 % / +5 %), Gugu (Max HP +8 % až na Lv100).',
           '6. Zlato jen do Wukonga na 109 (2,9 mil.) a do talentů. Ostatní hrdiny nelevluj.'],
         { pozor: 'Moje poznámka: základní ATK hrdiny je malá (Wukong 5 918 z tvých 228 549), takže i pomocník předá jen pár set ATK. Víc dají procentní buffy všem (★2, Bravery Lv40) a helper efekty než samotné staty pomocníků.' }
@@ -716,7 +716,7 @@ export const DATA = {
       { co: "Wukong's Winged Blessing", cena: '999 Kč', proc: '~40 S a ~80 A úlomků křídel, 7 000 gemů, 7 000 peří, 1 mil. zlata. Kapitoly 42–50 máš. Končí ~12. 12.' },
       { co: 'Value Sub 3 měsíce', cena: '3 × 79 Kč', proc: '50 gemů denně, +3 Quick Raid, +30 % líhnutí. Nejlepší poměr podle wiki i Redditu.' },
       { co: 'Advanced BattlePass na začátku sezóny', cena: '499 Kč', proc: 'Bonusy platí jen během 13denní sezóny – kupuj hned na začátku.' },
-      { co: 'Chapter 5 Value Explorer Pack (Inferno)', cena: '799 Kč', proc: '6 000 gemů + 1 náhodný SS předmět + 60 Relic Chest klíčů + 6 mil. zlata, 10x Value. Zlato je tvoje brzda.' },
+      { co: 'Chapter 5 Value Explorer Pack (Inferno)', cena: '799 Kč', proc: '6 000 gemů + 1 náhodný SS předmět + 60 Relic Chest klíčů + 6 mil. zlata, 10x Value. Zlato už nebrzdí (76 mil.) – dnes slabší koupě.' },
       { co: 'Rezerva', cena: '~390 Kč', proc: 'Hook pack 129 Kč (Temple Gift Tower → skin s ATK +285 všem zbraním) nebo počkat na vánoční akci.' }
     ],
     poznamka: [
@@ -769,7 +769,7 @@ export const DATA = {
       { id: 'n_bp', nazev: 'Advanced BattlePass', cena: '499 Kč', znamka: 'ano', kratce: '20x · kupovat na začátku sezóny',
         detail: ['Běžný BattlePass 129 Kč (15x). Bonusy platí jen v sezóně, kupuj hned na jejím začátku.'] },
       { id: 'n_explorer', nazev: 'Chapter 5 Value Explorer Pack (Inferno)', cena: '799 Kč (z 7 990)', obr: 's_explorer', znamka: 'ano', kratce: '10x · 6 000 gemů, SS, 6 mil. zlata',
-        detail: ['6 000 gemů, 1× SS předmět (náhodný), 60 Relic Chest klíčů, 6 000 000 zlata. Jednorázový. Zlato řeší tvoji brzdu.'] }
+        detail: ['6 000 gemů, 1× SS předmět (náhodný), 60 Relic Chest klíčů, 6 000 000 zlata. Jednorázový. Zlata máš od 10. 12. dost (76 mil.).'] }
     ] },
     { skupina: 'Možná – až po těch nahoře', polozky: [
       { id: 'n_hook', nazev: 'Temple Gift Tower – Hook packy', cena: '29–2 790 Kč', obr: 's_hook_packs', znamka: 'mozna', kratce: 'Za ~700 oken skin s ATK +285 všem zbraním',
