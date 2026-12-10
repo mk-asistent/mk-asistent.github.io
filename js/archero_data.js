@@ -1,30 +1,31 @@
-// Archero – data stránky (píše Claude; zdroj: 2 záznamy obrazovky účtu 7. 12. 2026 + rešerše archero.wiki, Reddit, PocketGamer).
+// Archero – data stránky (píše Claude; zdroj: záznamy obrazovky účtu 7. 12. a 10. 12. 2026 + rešerše archero.wiki, Reddit, PocketGamer).
 // Obrázky: archero/i_*.jpg = výřezy vybavení, s_*.jpg = snímky obrazovky (442×960), k_*.jpg = kusy z kolekce.
 // Herní data, žádné osobní údaje.
 
 export const DATA = {
   stav: {
-    kdy: 'Stav ze 7. 12. 2026 · verze hry 8.4.1',
-    titul: 'Wukong ★★★ v Golden Eyes',
-    podnadpis: 'Účet 108 · ATK 228 549 · HP 1 007 245',
-    shrnuti: 'Silný Celestial set (všechno S Mythic), Lifetime Privilege Card máš. Brzdí tě zlato a úroveň 109 (66 %), ' +
-      'prázdné Empyrium a nevyužité zdroje (oltář, šatník, úlomky hrdinů). Trident je běh na roky, ne na 5 000 Kč.',
+    kdy: 'Stav z 10. 12. 2026 (3 nová videa) · verze hry 8.4.1',
+    titul: 'Wukong ★★★★ v Golden Eyes',
+    podnadpis: 'Účet 108 (88 %) · ATK 238 830 · HP 1 069 545',
+    shrnuti: 'Od 7. 12.: Wukong ★4, zlato 76 mil. (už nebrzdí), 25 593 gemů, 156 Prismastone klíčů; koupen Returnee Pack 5 a oba Return Passy. ' +
+      'Brzdí tě úroveň 109 (88 %) a prázdné Empyrium. Nevyužité: Hero Shard Choice Giftbox ×14, Dragon Girl Advance, Shadex upgrade. Trident je běh na roky.',
     cisla: [
-      ['Úroveň účtu', '108', '66 % do 109 – odemkne talenty a hrdiny'],
-      ['ATK', '228 549', 'z 212 555 (2. 12.)'],
-      ['HP', '1 007 245', 'z 934 066 (2. 12.)'],
-      ['Gemy', '12 699', 'z 10 685 (7. 12.) – rezerva na event'],
-      ['Zlato', '14,2 mil.', 'z 10,5 mil. (7. 12.) – hlavní brzda'],
+      ['Úroveň účtu', '108', '88 % do 109 (z 66 %) – odemkne talenty a hrdiny'],
+      ['ATK', '238 830', 'z 228 549 (7. 12.)'],
+      ['HP', '1 069 545', 'z 1 007 245 (7. 12.)'],
+      ['Gemy', '25 593', 'z 12 699 – rezerva na event'],
+      ['Zlato', '76 mil.', 'z 14,2 mil. – už není brzda'],
+      ['Prismastone klíče', '156', 'z 0 – šetřit na Rebate / rate-up'],
       ['Kapitola', '83 · 6/10', 'Hero 58, Inferno 10 0/20'],
       ['Faith (Sigil)', '34', 'ATK +6 382, HP +44 660'],
-      ['Mazlíčci', 'ATK 13 230', 'HP 59 485'],
+      ['Mazlíčci', 'ATK 13 308', 'HP 59 876'],
       ['Relikvie', 'Supreme 1/7', 'Holy 11/43 · Radiant 39/51 · Rare 23/23'],
       ['Divine Arms ruda', '1 692 / 2 500', 'na Trident chybí 808 rudy + 2. S Mythic zbraň']
     ]
   },
 
   vybaveni: [
-    { nazev: 'Celestial Might', obr: 'i_might', kratce: 'Zbraň · S Mythic M+2 · Lv.98', verdikt: 'nechat',
+    { nazev: 'Celestial Might', obr: 'i_might', kratce: 'Zbraň · S Mythic M+2 · Lv.99', verdikt: 'nechat',
       detail: ['Nejlepší zbraň, kterou teď můžeš mít. Trident by ji nahradil, ale potřebuje 2× S Mythic zbraň přesně v kvalitě M: tohle kladivo (po Downgrade) + druhou S Mythic. Na tu máš v batohu S Might a S kopí v LE – chybí 4 S Epic zbraně (2× Might, 2× kopí) a 1 běžná LE zbraň. Víc v Poradně → Trident.',
         'Recept bere jen čisté M (ověřeno v Gemini Notebooku archero.wiki 7. 12.): kladivo M+2 bys musel vrátit přes Reset → Downgrade (500 gemů za M+2 i M+1). Sežrané ALE se vrátí jako ALE merge tokeny, scrolly a zlato taky.',
         'Zlato do levelu kladiva klidně dávej – i kdyby jednou šlo do Tridentu, levely se při kování vrací v materiálu jen částečně, takže drž rozumnou míru: vždy jen tolik, aby byla zbraň na úrovni ostatních kusů.'] },
@@ -36,7 +37,7 @@ export const DATA = {
       detail: ['V pořádku. SS náramek z Divine Arms (Warlord state, ATK +20 %) chce 2× S Mythic náramek – stejně dlouhá cesta jako Trident.'] },
     { nazev: 'Celestial Talisman', obr: 'i_talisman', kratce: 'S Mythic M+2 · Lv.105', verdikt: 'nechat',
       detail: ['Verze 8.2.0 posílila Talisman v kvalitě Titan Tales. S Talisman ALE už v batohu máš – TT ale stojí i Void Crystal, ty teď šetři na Trident. S talisman nerozebírat.'] },
-    { nazev: "Dragon's Ring", obr: 'i_dring', kratce: 'Prsten · M+2 · Lv.95', verdikt: 'nechat',
+    { nazev: "Dragon's Ring", obr: 'i_dring', kratce: 'Prsten · M+2 · Lv.96', verdikt: 'nechat',
       detail: ['Tier A (PocketGamer 12/2026). Prsten má z levelu malý přínos – zlato teď radši do Wukonga a talentů.'] },
     { nazev: 'Laser Bat', obr: 'i_bat', kratce: 'Spirit · TT+1 · Lv.103', verdikt: 'nechat',
       detail: ['Titan Tales +1 (potvrdil jsi 8. 12.). Červená ikona s jedničkou – z malé ikony se TT od M+1 poznat nedá.', 'Nech nasazený, dál nelevluj a nedávej do něj další Void Crystal – spirity mají na boj malý vliv.'] },
