@@ -245,6 +245,168 @@ export const DATA = {
   },
   poradna: [
 {
+ "id": "denni",
+ "ikona": "ev_i",
+ "nazev": "Denní eventy",
+ "znamka": "ted",
+ "otazka": "Které denní eventy dnes běží a co v nich dělat?",
+ "kratce": "Nejdůležitější jsou Ancient Maze (i 2. vstup za 100 gemů) a 3 hry Hero Duo zdarma. Ostatní hraj za energii bez dokupů.",
+ "obrazky": [],
+ "bloky": [
+  {
+   "eventy": [
+    {
+     "o": "ev_maze",
+     "n": "Ancient Maze",
+     "d": "lichy",
+     "z": "ano",
+     "v": "Vždy, i 2. vstup",
+     "en": "20 energie",
+     "vst": "1×",
+     "dok": "2. vstup za 100 gemů: ano",
+     "pada": "Soulstones, Evolution Chip, Sapphire",
+     "jak": "Skoro jediný zdroj Soulstones. Obtížnost Misery, jde Quick Raid. Ručně ber červené dveře, jsou bezpečnější."
+    },
+    {
+     "o": "ev_duo",
+     "n": "Hero Duo",
+     "d": "sudy",
+     "z": "ano",
+     "v": "Vždy 3 hry",
+     "en": "zdarma",
+     "vst": "10×, odměna jen za první 3",
+     "dok": "nejsou",
+     "pada": "gemy (až ~30 za hru), Honor Stones, zlato, XP",
+     "jak": "Hraje se na levelu 1 jen se zbraní. Vezmi hrdinu s vysokým základním HP: Iris, Blazo nebo Melinda."
+    },
+    {
+     "o": "ev_upclose",
+     "n": "Up-close Dangers",
+     "d": "lichy",
+     "z": "ano",
+     "v": "Vždy",
+     "en": "10 energie",
+     "vst": "2×",
+     "dok": "100 a 150 gemů: ne",
+     "pada": "zlato, hodně XP, Brave Emblem, Dew, Gold Leaf, Pet Coins, Outfit Essence",
+     "jak": "Odklikni přes Quick Raid. Dokup měl smysl jen kvůli levelu 109."
+    },
+    {
+     "o": "ev_bullets",
+     "n": "Flying Bullets",
+     "d": "sudy",
+     "z": "ano",
+     "v": "Vždy",
+     "en": "5 energie",
+     "vst": "2×",
+     "dok": "50 a 100 gemů: ne",
+     "pada": "scrolly po stovkách, výbava, XP, Outfit Essence, Pet Coins",
+     "jak": "Nejlevnější event na energii. Odklikni přes Quick Raid."
+    },
+    {
+     "o": "ev_mine",
+     "n": "Mystery Mine",
+     "d": "sudy",
+     "z": "mozna",
+     "v": "Když máš energii",
+     "en": "10 energie",
+     "vst": "2×",
+     "dok": "100 gemů: ne",
+     "pada": "drahokamy, výbava, lupy (nejvýš 4 za hru)",
+     "jak": "Quick Raid tu není, jen 2× rychlost. Lupy si šetři na Mineral, kde za gemy vyjde velký drahokam levně."
+    },
+    {
+     "o": "ev_dungeon",
+     "n": "Evil Dungeon",
+     "d": "lichy",
+     "z": "mozna",
+     "v": "Když máš energii",
+     "en": "10 energie",
+     "vst": "1×",
+     "dok": "150 gemů: ne",
+     "pada": "Bloodthirst Stone, runy, Sapphire",
+     "jak": "Odklikni přes Quick Raid. Vyšší obtížnost nezvyšuje šanci na kámen, jen strop odměny."
+    },
+    {
+     "o": "ev_infinite",
+     "n": "Infinite Challenge",
+     "d": "lichy",
+     "z": "mozna",
+     "v": "Pár her za sezónu",
+     "en": "5 energie",
+     "vst": "2×",
+     "dok": "100 gemů: ne",
+     "pada": "Sapphire, scrolly, výbava; hlavní odměna na konci sezóny",
+     "jak": "Máš obtížnost 120, víc podle wiki není. Sezóna trvá 2 týdny a počítá se jen nejlepší výsledek. Potom už hrát nemusíš."
+    },
+    {
+     "o": "ev_duel",
+     "n": "Hero Duel",
+     "d": "denne",
+     "z": "mozna",
+     "v": "Jen kvůli úkolům",
+     "en": "3 energie (Energy Match)",
+     "vst": "10×",
+     "dok": "10 gemů: jen když tě baví; 30 a 60: ne",
+     "pada": "Honor Stones i za prohru, trofeje do sezóny",
+     "jak": "Do denního úkolu stačí 1 zápas. Platí jiná pravidla než jinde, projdi si je pod ikonou i."
+    }
+   ]
+  },
+  {
+   "nadpis": "Každý den mimo záložku Events"
+  },
+  {
+   "eventyMimo": [
+    {
+     "o": "ev_treasure",
+     "n": "Monster Treasure",
+     "d": "denne",
+     "z": "ano",
+     "v": "Vždy",
+     "en": "2 energie",
+     "vst": "1×",
+     "dok": "50 gemů: ne",
+     "pada": "XP, zlato, kosti a maso pro klan",
+     "jak": "World → Clan → Events. Levá brána dává víc kostí, pravá víc masa. Dej submit hned, do dalšího týdne se nepřenáší. Někdy místo něj běží Gold Pillage."
+    },
+    {
+     "o": "ev_arena",
+     "n": "Monster Arena",
+     "d": "denne",
+     "z": "ano",
+     "v": "Vždy 3 zápasy",
+     "en": "zdarma",
+     "vst": "3×",
+     "dok": "50 a víc gemů: ne",
+     "pada": "truhly za počet zápasů, sezónní odměny",
+     "jak": "World → Estate → Pet Park → Arena. Bojují monstra sama. Klepni i na truhlu vpravo, když na ní je Free."
+    },
+    {
+     "o": "ev_expedition",
+     "n": "Expedition",
+     "d": "denne",
+     "z": "ano",
+     "v": "Vždy",
+     "en": "zdarma",
+     "vst": "dokud vyhráváš",
+     "dok": "nejsou",
+     "pada": "Normal gemy, Hero úlomky hrdinů a dragon klíče",
+     "jak": "Vpravo od Play. Lahvičku stojí jen prohra. Před 17:00 jich měj pod 10, jinak přijdeš o denní doplnění."
+    }
+   ]
+  },
+  {
+   "nadpis": "Celý týden"
+  },
+  {
+   "tyden": true
+  },
+  "Dočasné eventy (Empyrium Trial, Gourmet Feast, Hunt Bounty…) mají vlastní otázky: „Eventy a gemy“ a „Gourmet Feast“."
+ ],
+ "zdroj": "Dny, vstupy a ceny: archero.wiki (stránka denních eventů z 11. 12. 2026). Výstřižky: tvoje video ze 7. 12. Zavřené eventy jsou ve hře ztmavené, proto jsem je zesvětlil."
+},
+{
  "id": "skilly", "ikona": "sk_multishot",
  "nazev": "Skilly – tier list",
  "plna": true,
@@ -1408,7 +1570,7 @@ export const DATA = {
           ['Po, St, Pá (+ Ne)', 'Up-close Dangers', '2× 10 energie; dokup 100 gemů vynech', 'nejvíc XP na level 109, zlato, Brave Emblem, Dew, Gold Leaf'],
           ['Po, St, Pá (+ Ne)', 'Ancient Maze', '20 energie + 2. vstup 100 gemů – NIKDY nevynechat', 'Soulstones, úlomky hrdinů, Evolution Chip'],
           ['Po, St, Pá (+ Ne)', 'Evil Dungeon', '10 energie; dokup 150 gemů ne', 'Bloodthirst Stone na Equipment Altar 53 → 60 (máš 176/300), runy'],
-          ['Po, St, Pá', 'Infinite Challenge (1–3× týdně)', '15 energie', 'sezónní odměny podle patra'],
+          ['Po, St, Pá (+ Ne)', 'Infinite Challenge (pár her za sezónu)', '2× 5 energie', 'sezónní odměny podle nejlepšího výsledku'],
           ['Út, Čt, So (+ Ne)', 'Flying Bullets', '2× 5 energie; dokup 50 gemů vynech', 'XP, scrolly, výbava na Soulsmith Essence'],
           ['Út, Čt, So (+ Ne)', 'Mystery Mine', '2× 10 energie', 'drahokamy (jewely) a lupy'],
           ['Út, Čt, So (+ Ne)', 'Hero Duo (3×)', '0 energie', 'gemy, XP, Honor Stones']] },

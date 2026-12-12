@@ -111,7 +111,39 @@ function skillIkona(id) {
 }
 const skillRada = (ids, znak) => '<div class="ar-rada">' + ids.map(skillIkona).join(znak ? '<span class="ar-rada__z" aria-hidden="true">' + znak + '</span>' : '') + '</div>';
 
+// Denní eventy (12. 12. 2026): hra mění den v 1:00 japonského času = 16:00 UTC (u nás 17:00, v létě 18:00), takže herní den = UTC + 8 h.
+const DNY = ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'];
+const herniDen = (ms) => new Date(ms + 8 * 3600e3).getUTCDay();
+const bezi = (d, den) => d === 'denne' || den === 0 || (d === 'lichy' ? den % 2 === 1 : den % 2 === 0);
+const KDY = { denne: 'každý den', lichy: 'Po · St · Pá · Ne', sudy: 'Út · Čt · So · Ne' };
+function eventKarta(e, zavreny) {
+  const r = (n, t) => '<dt>' + n + '</dt><dd>' + esc(t) + '</dd>';
+  return '<section class="ar-ev ar-ev--' + e.z + (zavreny ? ' ar-ev--zavreny' : '') + '"><img src="' + obr(e.o) + '" alt="' + esc(e.n) + ' ve hře" loading="lazy" width="640" height="370">' +
+    '<div class="ar-ev__t"><header><b>' + esc(e.n) + '</b><span class="ar-ev__v">' + esc(e.v) + '</span></header>' +
+    '<p class="ar-ev__p"><span>⚡ ' + esc(e.en) + '</span><span>' + esc(KDY[e.d]) + '</span></p>' +
+    '<dl>' + r('Vstupy', e.vst) + r('Dokup', e.dok) + r('Padá', e.pada) + '</dl><p>' + esc(e.jak) + '</p></div></section>';
+}
+function eventyHtml(pole) {
+  const ted = Date.now(); const den = herniDen(ted);
+  const reset = new Date((Math.floor((ted + 8 * 3600e3) / 864e5) + 1) * 864e5 - 8 * 3600e3);
+  const cas = reset.toLocaleTimeString('cs-CZ', { hour: 'numeric', minute: '2-digit' });
+  const dnes = pole.filter((e) => bezi(e.d, den)); const ne = pole.filter((e) => !bezi(e.d, den));
+  return '<p class="ar-ev__den">Ve hře je teď <b>' + DNY[den] + '</b>. Další herní den začne v <b class="cisla">' + cas + '</b>. Odpočty přímo na výstřižcích jsou staré, ze 7. 12.</p>' +
+    '<h4 class="ar-por__nadpis">Teď otevřené</h4><div class="ar-evy">' + dnes.map((e) => eventKarta(e)).join('') + '</div>' +
+    (ne.length ? '<h4 class="ar-por__nadpis">Otevřou se v ' + cas + '</h4><div class="ar-evy">' + ne.map((e) => eventKarta(e, true)).join('') + '</div>' : '');
+}
+function tydenHtml() {
+  const ev = (DATA.poradna || []).flatMap((o) => o.bloky || []).find((b) => b.eventy).eventy; const den = herniDen(Date.now());
+  const radek = (n, d, energie) => '<div class="ar-tyd' + (d === den || (d && den && d % 2 === den % 2) ? ' je-dnes' : '') + '"><header><b>' + n + '</b><small>' + energie + '</small></header><div>' +
+    ev.filter((e) => bezi(e.d, d)).map((e) => '<span><img src="' + obr(e.o) + '" alt="" loading="lazy" width="96" height="56">' + esc(e.n) + '</span>').join('') + '</div></div>';
+  return radek('Pondělí, středa, pátek', 1, 'asi 80 energie na všechno i s 2. vstupem do Maze') + radek('Úterý, čtvrtek, sobota', 2, 'asi 30 energie') + radek('Neděle', 0, 'všechno, asi 110 energie') +
+    '<p>Den ve hře začíná už předchozí den v 17:00 (v létě v 18:00). Pondělní eventy tedy hraješ od nedělního večera. Hero Duel v energii započítaný není.</p>';
+}
+
 function blokHtml(b) {
+  if (b && b.eventy) return eventyHtml(b.eventy);
+  if (b && b.eventyMimo) return '<div class="ar-evy">' + b.eventyMimo.map((e) => eventKarta(e)).join('') + '</div>';
+  if (b && b.tyden) return tydenHtml();
   if (b && b.karty) return '<div class="ar-karty">' + b.karty.map((k, i) => '<div class="ar-karta' + (k.z ? ' ar-karta--' + k.z : '') + '"><img src="' + obr(k.o) + '" alt="" loading="lazy" width="64" height="64">' +
     '<div class="ar-karta__t"><b>' + (b.cislovat ? '<span class="ar-karta__c cisla">' + (i + 1) + '</span>' : '') + esc(k.n) + '</b>' + (k.s ? '<span class="ar-karta__s cisla">' + esc(k.s) + '</span>' : '') +
     '<small>' + esc(k.t) + '</small></div>' + znamka(k.z) + '</div>').join('') + '</div>';
