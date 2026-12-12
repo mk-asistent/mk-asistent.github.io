@@ -7,6 +7,7 @@ import { zmeneno } from './stav.js';
 import { esc, uloziste } from './pomocne.js';
 import { segment } from './ui.js';
 import { otevriPanel, obnovPanel, jeOtevreny } from './panely.js';
+import { IKONY } from './ikony.js';
 import { DATA } from './archero_data.js';
 
 const VOLBY = 'asistent.volby.archero';
@@ -14,9 +15,9 @@ const OKNO = 'ar-detail';
 const ZALOZKY = [['ucet', 'Účet'], ['poradna', 'Poradna'], ['ted', 'Co teď'], ['utraceni', 'Utrácení'], ['nabidky', 'Nabídky z videa'], ['gemy', 'Gemy a eventy'],
   ['outfity', 'Outfity'], ['kniha', 'Kniha znalostí'], ['zdroje', 'Zdroje']];
 const ulozene = uloziste.cti(VOLBY) || {};
-const c = { zalozka: ulozene.zalozka || 'ucet', otazka: ulozene.otazka || null, verze: ulozene.verze === 'plne' ? 'plne' : 'kratce', detail: null };
+const c = { zalozka: ulozene.zalozka || 'ucet', otazka: ulozene.otazka || null, verze: ulozene.verze === 'plne' ? 'plne' : 'kratce', obl: Array.isArray(ulozene.obl) ? ulozene.obl : [], detail: null };
 if (!ZALOZKY.some((z) => z[0] === c.zalozka)) c.zalozka = 'ucet';
-const ulozVolby = () => uloziste.pis(VOLBY, { zalozka: c.zalozka, otazka: c.otazka, verze: c.verze });
+const ulozVolby = () => uloziste.pis(VOLBY, { zalozka: c.zalozka, otazka: c.otazka, verze: c.verze, obl: c.obl });
 
 const obr = (n) => 'archero/' + n + '.jpg';
 const ZNAMKY = { ano: ['Ano', 'ar-zn--ano'], mozna: ['Možná', 'ar-zn--mozna'], ne: ['Ne', 'ar-zn--ne'], ted: ['Teď', 'ar-zn--ano'],
@@ -265,13 +266,18 @@ function poradnaHtml() {
   const o = P.find((x) => x.id === c.otazka) || P[0];
   if (!o) return '';
   const plna = o.plna && c.verze === 'plne';
-  const seznamOtazek = P.map((x) => '<button type="button" class="ar-por__q' + (x === o ? ' je-vybrana' : '') + '" data-ar-otazka="' + esc(x.id) + '"' + (x === o ? ' aria-current="true"' : '') + '>' +
-    (x.ikona ? '<img src="' + obr(x.ikona) + '" alt="" loading="lazy" width="38" height="38">' : '') + '<span class="ar-por__qt"><b>' + esc(x.nazev) + '</b><small>' + esc(x.otazka) + '</small></span></button>').join('');
+  const jeObl = (x) => c.obl.includes(x.id);
+  const hvezda = (x) => '<button type="button" class="ar-por__hv' + (jeObl(x) ? ' je-obl' : '') + '" data-ar-obl="' + esc(x.id) + '" aria-pressed="' + jeObl(x) + '" aria-label="Oblíbená: ' + esc(x.nazev) + '" title="' +
+    (jeObl(x) ? 'Odebrat z oblíbených' : 'Přidat k oblíbeným') + '">' + IKONY.hvezda + '</button>';
+  const polozka = (x) => '<div class="ar-por__pol"><button type="button" class="ar-por__q' + (x === o ? ' je-vybrana' : '') + '" data-ar-otazka="' + esc(x.id) + '"' + (x === o ? ' aria-current="true"' : '') + '>' +
+    (x.ikona ? '<img src="' + obr(x.ikona) + '" alt="" loading="lazy" width="38" height="38">' : '') + '<span class="ar-por__qt"><b>' + esc(x.nazev) + '</b><small>' + esc(x.otazka) + '</small></span></button>' + hvezda(x) + '</div>';
+  const obl = P.filter(jeObl);
+  const seznamOtazek = (obl.length ? '<p class="ar-por__sk">Oblíbené</p>' + obl.map(polozka).join('') + '<p class="ar-por__sk">Ostatní</p>' : '') + P.filter((x) => !jeObl(x)).map(polozka).join('');
   const obrazky = (o.obrazky || []).map((f, i) => '<button type="button" class="ar-obr" data-ar-detail="o:' + esc(o.id) + ':' + i + '">' +
     '<img src="' + obr(f.obr) + '" alt="" loading="lazy"><span>' + esc(f.popis) + '</span>' + (f.kde ? '<small>' + esc(f.kde) + '</small>' : '') + '</button>').join('');
   return '<p class="napoveda">' + esc(DATA.poradnaUvod) + '</p><div class="ar-por">' +
     '<nav class="card ar-por__seznam" aria-label="Otázky">' + seznamOtazek + '</nav>' +
-    '<article class="card ar-por__odp"><header class="ar-por__hlava"><h2>' + esc(o.otazka) + '</h2>' + znamka(o.znamka) + '</header>' +
+    '<article class="card ar-por__odp"><header class="ar-por__hlava"><h2>' + esc(o.otazka) + '</h2>' + znamka(o.znamka) + hvezda(o) + '</header>' +
     (o.plna ? '<div class="ar-por__verze">' + segment([['kratce', 'Stručně'], ['plne', 'Celá odpověď']], c.verze, 'data-ar-verze', 'Verze odpovědi') + '</div>' : '') +
     (o.kratce ? '<p class="ar-por__kratce">' + esc(o.kratce) + '</p>' : '') +
     '<div class="ar-por__telo' + (obrazky ? '' : ' ar-por__telo--bez') + '"><div class="ar-por__text">' + (plna ? plnaHtml(o) : (o.bloky || []).map(blokHtml).join('')) +
@@ -288,12 +294,38 @@ function zdrojeHtml() {
 const OBSAH = { ucet: ucetHtml, poradna: poradnaHtml, ted: tedHtml, utraceni: utraceniHtml, nabidky: nabidkyHtml, gemy: gemyHtml, outfity: outfityHtml, kniha: knihaHtml, zdroje: zdrojeHtml };
 
 const posledni = new WeakMap();
+let hlidac = null;
 export function vykresliArchero(el) {
   const html = '<div class="ar-stranka"><div class="ar-zalozky">' + segment(ZALOZKY, c.zalozka, 'data-ar-zalozka', 'Část') + '</div>' + OBSAH[c.zalozka]() + '</div>';
   if (!el || posledni.get(el) === html) return;
   posledni.set(el, html);
+  const pred = el.querySelector('.ar-por__seznam');
+  const posun = pred && [pred.scrollTop, pred.scrollLeft];
   el.innerHTML = html;
+  srovnejSeznam(posun);
+  if (!hlidac) { // první zobrazení stránky (skrytá stránka nemá rozměry)
+    let ukazano = false;
+    hlidac = new ResizeObserver(() => { srovnejSeznam(); if (!ukazano && el.offsetHeight) { ukazano = true; ukazVybranou(); } });
+    hlidac.observe(el);
+  }
 }
+
+/** Levý pás Poradny: vlastní rolování do výšky okna; po překreslení zůstane, kde byl. Poprvé ukáže vybranou otázku. */
+function srovnejSeznam(posun) {
+  const s = document.querySelector('#p-archero .ar-por__seznam');
+  if (!s) return;
+  s.style.setProperty('--vyska', Math.max(260, window.innerHeight - Math.max(12, s.getBoundingClientRect().top) - 12) + 'px');
+  if (!posun) return;
+  if (posun[0] || posun[1]) { s.scrollTop = posun[0]; s.scrollLeft = posun[1]; }
+}
+function ukazVybranou() {
+  const s = document.querySelector('#p-archero .ar-por__seznam'); const v = s && s.querySelector('.je-vybrana');
+  if (!v) return;
+  const a = s.getBoundingClientRect(); const b = v.parentNode.getBoundingClientRect();
+  if (b.top < a.top || b.bottom > a.bottom) s.scrollTop += b.top - a.top - a.height / 3;
+  if (b.left < a.left || b.right > a.right) s.scrollLeft += b.left - a.left - 12;
+}
+['scroll', 'resize'].forEach((u) => window.addEventListener(u, () => srovnejSeznam(), { passive: true }));
 
 export function podnadpis() { return DATA.stav.podnadpis; }
 
@@ -340,10 +372,11 @@ function otevriDetail(id) {
 }
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail], [data-ar-otazka], [data-ar-verze]');
+  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail], [data-ar-otazka], [data-ar-verze], [data-ar-obl]');
   if (!el || !el.closest('#p-archero, [data-panel^="ar-"]')) return;
   const d = el.dataset;
-  if (d.arZalozka) { c.zalozka = d.arZalozka; ulozVolby(); zmeneno(); window.scrollTo(0, 0); return; }
+  if (d.arZalozka) { c.zalozka = d.arZalozka; ulozVolby(); zmeneno(); window.scrollTo(0, 0); requestAnimationFrame(ukazVybranou); return; }
+  if (d.arObl) { c.obl = c.obl.includes(d.arObl) ? c.obl.filter((x) => x !== d.arObl) : c.obl.concat(d.arObl); ulozVolby(); zmeneno(); return; }
   if (d.arVerze) { c.verze = d.arVerze === 'plne' ? 'plne' : 'kratce'; if (plneStav === 'chyba') plneStav = ''; ulozVolby(); zmeneno(); return; }
   if (d.arOtazka) {
     c.otazka = d.arOtazka; ulozVolby(); zmeneno();

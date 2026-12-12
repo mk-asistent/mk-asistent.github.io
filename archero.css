@@ -110,7 +110,7 @@
 .ar-por { display: grid; gap: 16px; align-items: start; }
 @media (min-width: 1000px) { .ar-por { grid-template-columns: minmax(250px, 320px) minmax(0, 1fr); } }
 .ar-por__seznam { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
-@media (min-width: 1000px) { .ar-por__seznam { position: sticky; top: 12px; } }
+@media (min-width: 1000px) { .ar-por__seznam { position: sticky; top: 12px; gap: 2px; max-height: var(--vyska, calc(100vh - 24px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; } }
 .ar-por__q { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 9px 12px; border: 1px solid transparent; border-radius: 12px;
     background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ar-por__q small { font-size: 12px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -262,3 +262,20 @@
 .ar-tyd img { display: block; width: 96px; height: 56px; margin-bottom: 3px; border-radius: 8px; object-fit: cover; object-position: top; }
 @media (max-width: 759px) { .ar-evy { grid-template-columns: minmax(0, 1fr); } }
 .ar-foto { max-width: 460px; margin: 0 0 12px; } .ar-foto img { display: block; width: 100%; height: auto; border-radius: 12px; } .ar-foto figcaption { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+
+/* Poradna: levý pás s vlastním rolováním a oblíbenými (12. 12. 2026). */
+.ar-por__pol { position: relative; flex: none; }
+.ar-por__pol .ar-por__q { padding: 7px 40px 7px 10px; }
+.ar-por__pol .ar-por__q small { -webkit-line-clamp: 1; }
+.ar-por__hv { display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--muted); opacity: .55; cursor: pointer; }
+.ar-por__hv svg { width: 18px; height: 18px; }
+.ar-por__hv:hover { opacity: 1; background: var(--bg-soft); }
+.ar-por__hv.je-obl { opacity: 1; color: #d99a1c; } .ar-por__hv.je-obl svg path { fill: currentColor; }
+.ar-por__pol .ar-por__hv { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); }
+.ar-por__sk { flex: none; margin: 8px 10px 2px; font-size: 12px; font-weight: 650; color: var(--muted); } .ar-por__sk:first-child { margin-top: 0; }
+@media (max-width: 999px) {
+  .ar-por__seznam { scrollbar-width: none; } .ar-por__sk { display: none; }
+  .ar-por__pol .ar-por__q { padding: 8px 12px 8px 8px; } .ar-por__pol .ar-por__hv { display: none; }
+  .ar-por__pol:has(.je-obl) .ar-por__q { border-color: #d99a1c; }
+  .ar-por__hlava .ar-por__hv { width: 44px; height: 44px; } .ar-por__hlava .ar-por__hv svg { width: 22px; height: 22px; }
+}
