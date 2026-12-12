@@ -102,7 +102,20 @@ function knihaHtml() {
 
 // Poradna (8. 12. 2026): otázky k účtu, odpovědi z Gemini Notebooku nad celou archero.wiki + dokumentem o účtu,
 // u každé snímky z Michalovy hry s popiskem (kde to ve hře je). Blok odpovědi: text | [seznam] | {nadpis} | {tab: [hlavička, …řádky]}.
+// Skilly v běhu (12. 12. 2026): tier list z dlaždic s ikonami {tiery}, pořadí / sady {rada} a dvojice {kombo}; klepnutí = okno skillu.
+const skill = (id) => (DATA.skilly || {})[id];
+function skillIkona(id) {
+  const s = skill(id); if (!s) return '';
+  return '<button type="button" class="ar-sk' + (s[1] ? ' ar-sk--' + s[1] : '') + '" data-ar-detail="k:' + esc(id) + '" title="' + esc(s[2]) + '"><img src="' + obr('sk_' + id) + '" alt="" loading="lazy" width="56" height="56">' +
+    '<span class="ar-sk__t"><b>' + esc(s[0]) + '</b><small>' + esc(s[2]) + '</small></span></button>';
+}
+const skillRada = (ids, znak) => '<div class="ar-rada">' + ids.map(skillIkona).join(znak ? '<span class="ar-rada__z" aria-hidden="true">' + znak + '</span>' : '') + '</div>';
+
 function blokHtml(b) {
+  if (b && b.tiery) return b.tiery.map((x, i) => '<section class="ar-tier ar-tier--' + (i + 1) + '"><header><b>' + esc(x.t) + '</b><span>' + esc(x.popis) + '</span></header><div class="ar-tier__m">' +
+    x.s.map(skillIkona).join('') + '</div></section>').join('');
+  if (b && b.rada) return '<div class="ar-kombo"><p>' + esc(b.text) + '</p>' + skillRada(b.rada, b.volne ? '' : '›') + '</div>';
+  if (b && b.kombo) return '<div class="ar-komba">' + b.kombo.map((x) => '<div class="ar-kombo' + (x.ne ? ' ar-kombo--ne' : '') + '">' + skillRada(x.s, x.ne ? '×' : '+') + '<p>' + esc(x.text) + '</p></div>').join('') + '</div>';
   if (Array.isArray(b)) return seznam(b);
   if (b && b.nadpis) return '<h4 class="ar-por__nadpis">' + esc(b.nadpis) + '</h4>';
   if (b && b.tab) return '<div class="tabulka-obal"><table class="ar-tab"><thead><tr>' + b.tab[0].map((s) => '<th>' + esc(s) + '</th>').join('') + '</tr></thead><tbody>' +
@@ -240,6 +253,12 @@ export function podnadpis() { return DATA.stav.podnadpis; }
 function najdiDetail(id) {
   if (/^v\d+$/.test(id)) { const v = DATA.vybaveni[Number(id.slice(1))]; return v && { nazev: v.nazev, obr: v.obr, maly: true, znamka: v.verdikt, podnadpis: v.kratce, text: v.detail, snimek: v.snimek }; }
   if (/^s\d+$/.test(id)) { const x = DATA.systemy[Number(id.slice(1))]; return x && { nazev: x.nazev, obr: x.obr, znamka: x.znamka, podnadpis: x.stav, text: [x.tip].concat(x.detail || []) }; }
+  if (/^k:/.test(id)) {
+    const k = id.slice(2); const s = skill(k); if (!s) return null;
+    const tier = (DATA.poradna || []).flatMap((o) => o.bloky || []).flatMap((b) => b.tiery || []).find((x) => x.s.includes(k));
+    return { nazev: s[0], obr: 'sk_' + k, maly: true, podnadpis: (tier ? 'Tier ' + tier.t + ' · ' : '') + s[2],
+      text: [s[3]].concat(s[1] === 'o' ? ['Anglický název je z roku 2023, ve hře ještě neověřený.'] : s[1] === 'p' ? ['Anglický název jsem nenašel. Poznáš ho podle ikony; pošli snímek a název doplním.'] : []) };
+  }
   if (/^o:/.test(id)) {
     const [, q, i] = id.split(':'); const o = (DATA.poradna || []).find((x) => x.id === q); const f = o && o.obrazky && o.obrazky[Number(i)];
     return f && { nazev: o.nazev, obr: f.obr, podnadpis: o.otazka, text: [f.popis].concat(f.kde ? ['Kde ve hře: ' + f.kde] : [], f.detail || []) };

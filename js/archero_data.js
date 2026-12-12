@@ -156,7 +156,367 @@ export const DATA = {
 
   poradnaUvod: 'Tvoje otázky a odpovědi z tvého Gemini Notebooku (celá archero.wiki + dokument o tvém účtu), 8. 12. 2026. U každé otázky přepínáš Stručně (zkrácené a zkontrolované proti tvým snímkům) a Celá odpověď (celý text notebooku). ' +
     'Anglické názvy jsou tak, jak je máš ve hře; co se ve hře zatím neukázalo, má poznámku „neověřeno“. U každé odpovědi jsou snímky z tvé hry s cestou, kde to najdeš – klepni pro zvětšení.',
+  // Skilly v běhu (12. 12. 2026): id → [název, jistota názvu ('' potvrzený | 'o' ověřit | 'p' jen český popis), efekt, proč]; ikona archero/sk_<id>.jpg
+  skilly: {
+    multishot: ["Multishot", "", "+1 výstřel do všech směrů", "Nejlepší skill. Zblízka bere jen −5 % ATK (na dálku −10 %) a 15 % rychlosti útoku. Ber vždy, i podruhé od ďábla."],
+    ricochet: ["Ricochet", "", "střela se odrazí až na 3 další nepřátele", "Každý odraz má o 30 % menší poškození. V pozdních kapitolách chodí bossové po dvou, takže funguje i na ně."],
+    life: ["Extra Life", "", "po smrti ožiješ se 100 % HP", "Jen od ďábla, stojí 30 % Max HP (ostatní jeho nabídky 20 %). V N83+ tě zachrání, když umíráš na 1–2 rány."],
+    critmaster: ["Crit Master", "", "Crit Chance +10 %, Crit Damage +40 %", "Násobí se s Attack Boost. Padá vzácněji, proto má při volbě přednost."],
+    attack: ["Attack Boost", "", "útok +30 %", "Drž ho zhruba 1 : 1 s Crit Master: 1 + 1 = +61,5 % DPS, 2 + 2 = +144 %, 3 + 3 = +252 %."],
+    diagonal: ["Diagonal Arrows", "", "2 šikmé střely navíc", "Na dálku bez postihu. Zblízka kladivem −20 % ATK a za každý další kus se to sčítá, proto vezmi nejvýš jeden. Notebook ho po kontrole snížil z S+ na S."],
+    rage: ["Rage", "", "+1 % útoku za každé 1 % ztraceného HP", "Nejsilnější, když hraješ s málo HP. Nepůsobí na Strike, Star a Meteor."],
+    invincible: ["Invincibility Star", "", "2 s nesmrtelnosti každých 10 s", "Kryje výpady kladivem zblízka. Nekombinuj s aurami, mají jiné časovače."],
+    wukong_hul: ["Wukong: točení holí", "p", "aktivní skill, hůl se točí 4–5 s a roste", "Odemyká se na Wukongovi od Lv. 70. Při točení tě podle notebooku nezasáhnou střely."],
+    lightning: ["Posílení blesku (Celestial Might)", "p", "blesková forma postupně zvyšuje poškození", "Jen s Celestial Might. Popis ve hře slibuje rostoucí poškození; podle wiki ve skutečnosti s určitou šancí spustí hod hromem nebo řetězový blesk."],
+    aspd: ["Attack Speed Boost", "", "rychlost útoku +25 %", "Padá nejčastěji. Stačí 1–2, potom dej přednost útoku a critu."],
+    inspire: ["Inspire", "", "rychlost útoku +25 %, po zabití +50 %", "Lepší verze Attack Speed Boost – bonus platí do konce místnosti."],
+    overdraft: ["Overdraft", "", "rychlost útoku +45 %, zkušenosti −20 %", "Silné, ale zpomalí další levely. Ber ho až později v běhu, na farmení ne."],
+    front: ["Front Arrow", "", "+1 střela dopředu", "Bere −25 % ATK všem střelám, i šikmým a bočním. Když už máš Diagonal Arrows, spíš přeskoč."],
+    shield: ["Shield Guard", "", "2 štíty krouží a chytají střely", "Pomáhá při boji zblízka. Podruhé přidá třetí štít."],
+    bloodthirst: ["Bloodthirst", "", "+1,5 % HP za každé zabití", "Hodí se, když umíráš cestou k bossovi."],
+    halo: ["Léčivá aura", "p", "6 s léčí 5 % HP za zabití, každých 14 s", "Silnější, ale dočasná obdoba Bloodthirst."],
+    pain: ["Pain Suppression", "o", "−30 % obdrženého poškození při útoku", "Platí jen ve chvíli útoku, ne při běhu. Dobré proti bossovi."],
+    fury: ["Fury", "", "+0,4 % rychlosti útoku za 1 % ztraceného HP", "Doplňuje Rage při hře s málo HP."],
+    sated: ["Sated", "o", "+60 % poškození při plném HP", "Sedí k tvému prstenu s Max State – Crit. Potřebuje léčení (Bloodthirst, léčivá aura), abys držel plné HP."],
+    hammer: ["Létající kladiva (Celestial Might)", "p", "každých 9 s 6 bleskových kladiv", "Jen s Celestial Might. Kladiva prolétají nepřáteli a mají crit."],
+    slow: ["Slow Projectile", "", "střely nepřátel o 50 % pomalejší", "V N83+ usnadní uhýbání i výpady kladivem."],
+    side: ["Side Arrows", "", "2 střely do stran", "Na dálku bez postihu, zblízka −20 % ATK. V runě Recovery na ně máš +24 % šanci. Notebook je po kontrole snížil z A na B."],
+    headshot: ["Headshot", "", "12,5 % šance zabít moba hned", "Na davy výborné, na bosse nefunguje."],
+    bouncy: ["Bouncy Wall", "", "střely se 2× odrazí od stěn", "Po odrazu −50 % poškození. Dobré s bočními a šikmými střelami."],
+    piercing: ["Piercing Shot", "", "střela projde nepřítelem", "Za každý průlet −33 %. Neber k Ricochet."],
+    dodge: ["Dodge Master", "", "úhyb +20 %", "Stálá obrana bez podmínek."],
+    boots: ["Boty (rychlost a úhyb)", "p", "rychlost pohybu +12 %, úhyb +15 %", "Na wiki Hermovy boty. Rychleji utečeš střelám."],
+    giant: ["Giant", "", "útok +35 %, HP +5 %, postava +20 %", "Jsi větší cíl. S Dwarf se velikost vyrovná a bonusy zůstanou."],
+    dwarf: ["Dwarf", "", "Crit Chance +10 %, postava −20 %", "Menší cíl. Ideální spolu s Giant."],
+    axe_death: ["Sekery po zabití", "p", "zabitý nepřítel vystřelí 6 seker", "Čistí davy; u zdí nefungují."],
+    axe_whirl: ["Točící se sekery", "p", "občas přivolá 2–5 točících se seker", "Silné na bosse."],
+    axe_hurl: ["Házené sekery", "p", "útok má šanci hodit sekery", "Čím víc střel máš, tím víc seker. Silné na bosse."],
+    absolute: ["Absolute Strike", "o", "po kousku běhu další útok 2×", "Stačí přeběhnout zhruba šířku obrazovky."],
+    freeze: ["Freeze", "", "zmrazí nepřítele na 2 s", "Jediná elementální střela, která má v pozdní hře smysl. Na některé bosse nepůsobí."],
+    chilling: ["Chilling Blast", "", "zabití zmrazí okolní nepřátele", "S Headshot výbuch mrazu i zabíjí."],
+    smart: ["Smart", "", "zkušenosti +30 %, strop levelu +2", "V běhu z něj máš o 1 skill víc. Ber na začátku, v Mystery Mine (efekt 5×) a při farmení."],
+    clone: ["Shadow Clone", "", "15 % šance přivolat klona na 8 s", "Dává smysl hlavně se sadou přivolávačů."],
+    bat: ["Summon One-Eyed Bat", "", "15 % šance přivolat netopýra na 8 s", "Jen do sestavy s přivolávači."],
+    wall: ["Through The Wall", "", "chodíš skrz zdi, útok +15 %", "Jen od ďábla. Chrání i před pastmi – Ancient Maze a poslední kapitoly."],
+    wingman: ["Wingman", "", "spirit zachytává střely", "V N83+ dobré krytí; v místnostech plných střel až A. Notebook ho po kontrole zvedl z C na B."],
+    critaura: ["Crit Aura", "", "Crit Chance +47,5 % na 2 s z 8 s", "Méně spolehlivé než Crit Master."],
+    promena: ["Wukong: proměna", "p", "občas tě promění v monstrum", "Až od Wukonga ★5 (máš ★4). Nepřátelé na tebe chvíli neútočí, ty jen chodíš."],
+    opicky: ["Wukong: opičky", "p", "při útoku vyšle opičky", "Až od Wukonga ★5 (máš ★4), zatím se ti nenabízí."],
+    hp: ["HP Boost", "", "Max HP +20 %", "Jen když potřebuješ přežít o ránu víc nebo mít čím platit ďáblovi."],
+    strongheart: ["Strong Heart", "", "léčení srdíčky +40 %, padají častěji", "V těžkých kapitolách slabé."],
+    rear: ["Rear Arrow", "", "1 střela dozadu", "Zblízka sice +15 %, ale míří za tebe."],
+    thunder: ["Přepínání forem (Celestial Might)", "p", "kladivo ↔ blesk kdykoli", "Zbytečný slot."],
+    strike: ["Strike (4 elementy)", "", "meč spadne na nepřítele", "Nejlepší z elementálních: Strike, Star, Circle, Sword, Meteor. Mimo blesk neber stejný element dvakrát."],
+    star: ["Star (4 elementy)", "", "hvězda spadne na nepřítele", "Druhá volba mezi elementálními."],
+    circle: ["Circle (5 elementů)", "", "2 koule krouží kolem tebe", "Třetí volba, jen z nouze."],
+    sword: ["Sword (4 elementy)", "", "2 meče krouží kolem tebe", "Čtvrtá volba, jen z nouze."],
+    meteor: ["Meteor (4 elementy)", "", "meteor spadne na nepřítele", "Poslední z elementálních."],
+    bomb: ["Death Bomb", "", "zabitý nepřítel vybuchne", "Na farmení davů ano, na bosse nic."],
+    nova: ["Death Nova", "", "zabitý nepřítel vystřelí do 8 směrů", "Na farmení davů ano, na bosse nic."],
+    explo: ["Výbušné šípy", "p", "po 5 s běhu nebo stání výbušné střely", "Dlouhé nabíjení."],
+    price: ["Price of Power", "o", "10 s síly, potom oslabení", "Na začátku místnosti útok +40 %, potom jsi slabší a dostáváš o 20 % víc. Jen na rychlé místnosti."],
+    sp_freeze: ["Spirit - Freeze", "", "tvoje rychlost útoku +18 %", "Jediný spirit skill, který za něco stojí."],
+    spdaura: ["Speed Aura", "", "rychlost útoku +62,5 % na 2 s z 8 s", "V průměru jen asi +12,5 %."],
+    water: ["Water Walker", "", "chodíš po vodě a lávě, útok +15 %", "Jen od ďábla; smysl má na mapách s vodou."],
+    agility: ["Agility", "", "+0,3 % úhybu za 1 % ztraceného HP", "Slabší než Dodge Master, dokud nemáš hodně málo HP. Zařadil jsem ho já, notebook k němu neměl čísla."],
+    grace: ["Grace", "", "+0,6 % léčení srdíčky za 1 % ztraceného HP", "Bloodthirst je jistější."],
+    wolf: ["Summon Wolfhound", "o", "15 % šance přivolat vlka na 8 s", "Od března 2024 už neblokuje střely. Jen do sestavy s přivolávači."],
+    bone: ["Summon Bone Warrior", "o", "15 % šance přivolat kostlivce na 8 s", "Stejné jako vlk."],
+    elup: ["Element Upgrade", "", "elementy +100 až +250 %", "Bez elementálních skillů ti nic nepřidá."],
+    greed: ["Greed", "", "zlato +20 %, dostáváš o 20 % víc", "V N83 jen škodí. Ber ho pouze při farmení zlata v lehkých kapitolách."],
+    atkplus: ["Attack Plus", "", "útok +2,25 % za místnost bez zásahu", "V těžkých kapitolách tě něco trefí skoro vždy."],
+    critplus: ["Crit Plus", "", "crit +1,42 % za místnost bez zásahu", "V těžkých kapitolách tě něco trefí skoro vždy."],
+    hpplus: ["HP Plus", "", "HP +2,2 % za místnost bez zásahu", "V těžkých kapitolách tě něco trefí skoro vždy."],
+    spdplus: ["Speed Plus", "", "rychlost útoku +1,87 % za místnost bez zásahu", "V těžkých kapitolách tě něco trefí skoro vždy."],
+    bolt: ["Bolt", "", "střela s bleskem", "Poškození v pozdní hře nestačí na HP nepřátel."],
+    blaze: ["Blaze", "", "střela zapálí na 2 s", "Poškození v pozdní hře nestačí na HP nepřátel."],
+    poison: ["Poison Touch", "", "střela otráví do smrti", "Poškození v pozdní hře nestačí na HP nepřátel."],
+    dark: ["Dark Touch", "", "za 1 s po zásahu výbuch", "Slabé a navíc budí spící houby."],
+    holy: ["Holy Touch", "", "střely do stran ze zásahu", "Poškození v pozdní hře nestačí na HP nepřátel."],
+    radiant: ["Radiant Star", "o", "zásah hvězdou spustí Holy Touch", "Podle wiki nejslabší elementální skill."],
+    burst: ["Element Burst", "", "elementy mohou dát crit", "Podle wiki pravděpodobně vůbec nefunguje."],
+    angelic: ["Angelic Blessing", "o", "léčení nad plné HP zvedá Max HP", "Zisk 0,35 % a rychle klesá."],
+    sp_multi: ["Spirit Multi-shot", "", "spirit střílí 2×", "Poškození spiritů je zanedbatelné."],
+    sp_front: ["Spirit Front Arrow", "", "spirit +1 střela", "Poškození spiritů je zanedbatelné."],
+    sp_bolt: ["Spirit - Bolt", "", "Crit +3 %, Crit Damage +15 %", "Zanedbatelný přínos."],
+    sstrong: ["Strong Strong Heart", "", "rychlost útoku +2 % za srdíčko", "Funguje až s dalším Strong Heart mimo anděla, v praxi nic."]
+  },
   poradna: [
+{
+ "id": "skilly",
+ "nazev": "Skilly – tier list",
+ "plna": true,
+ "plnaPozn": "Text obsahuje dvě odpovědi: tier list a jeho doplnění. V doplnění notebook po mém upozornění opravil pořadí (Diagonal Arrows z S+ na S, Side Arrows z A na B, Wingman z C na B). Ve stručné verzi už je opravené pořadí.",
+ "otazka": "Které skilly v běhu jsou nejlepší a jak vybírat?",
+ "kratce": "Nejdřív víc zásahů (Multishot, Ricochet), potom Crit Master a Attack Boost zhruba 1 : 1, rychlost útoku stačí 1–2×. Seřazeno pro Wukonga s Celestial Might, postup N83 / H58 / i10.",
+ "bloky": [
+  {
+   "nadpis": "Když máš na výběr ze tří"
+  },
+  {
+   "rada": [
+    "multishot",
+    "ricochet",
+    "critmaster",
+    "attack",
+    "diagonal",
+    "inspire",
+    "aspd"
+   ],
+   "text": "Ber ten, který je v řadě nejvíc vlevo."
+  },
+  {
+   "nadpis": "Tier list (klepni na skill)"
+  },
+  {
+   "tiery": [
+    {
+     "t": "S+",
+     "popis": "Ber vždy",
+     "s": [
+      "multishot",
+      "ricochet",
+      "life"
+     ]
+    },
+    {
+     "t": "S",
+     "popis": "Základ každého běhu",
+     "s": [
+      "critmaster",
+      "attack",
+      "diagonal",
+      "rage",
+      "invincible",
+      "wukong_hul",
+      "lightning",
+      "opicky"
+     ]
+    },
+    {
+     "t": "A",
+     "popis": "Dobrá volba, když nic z S není",
+     "s": [
+      "inspire",
+      "aspd",
+      "overdraft",
+      "shield",
+      "slow",
+      "sated",
+      "pain",
+      "bloodthirst",
+      "halo",
+      "fury",
+      "hammer",
+      "front"
+     ]
+    },
+    {
+     "t": "B",
+     "popis": "Podle situace",
+     "s": [
+      "wingman",
+      "giant",
+      "dwarf",
+      "dodge",
+      "side",
+      "headshot",
+      "bouncy",
+      "piercing",
+      "boots",
+      "axe_whirl",
+      "axe_hurl",
+      "axe_death",
+      "absolute",
+      "freeze",
+      "chilling",
+      "smart",
+      "clone",
+      "bat",
+      "wall",
+      "critaura",
+      "promena"
+     ]
+    },
+    {
+     "t": "C",
+     "popis": "Jen z nouze",
+     "s": [
+      "hp",
+      "strongheart",
+      "rear",
+      "sp_freeze",
+      "strike",
+      "star",
+      "circle",
+      "sword",
+      "meteor",
+      "bomb",
+      "nova",
+      "price",
+      "explo",
+      "spdaura",
+      "water",
+      "agility",
+      "grace",
+      "wolf",
+      "bone",
+      "elup",
+      "thunder"
+     ]
+    },
+    {
+     "t": "F",
+     "popis": "Nebrat",
+     "s": [
+      "greed",
+      "atkplus",
+      "critplus",
+      "hpplus",
+      "spdplus",
+      "bolt",
+      "blaze",
+      "poison",
+      "dark",
+      "holy",
+      "radiant",
+      "burst",
+      "angelic",
+      "sp_multi",
+      "sp_front",
+      "sp_bolt",
+      "sstrong"
+     ]
+    }
+   ]
+  },
+  "Hvězdička u názvu = anglický název z roku 2023, ve hře ještě neověřený. Kurzíva = anglický název jsem nenašel, je tam český popis.",
+  {
+   "nadpis": "Co k sobě sedí"
+  },
+  {
+   "kombo": [
+    {
+     "s": [
+      "multishot",
+      "ricochet"
+     ],
+     "text": "Víc střel a každá se ještě odrazí."
+    },
+    {
+     "s": [
+      "critmaster",
+      "attack"
+     ],
+     "text": "Násobí se: drž je zhruba 1 : 1."
+    },
+    {
+     "s": [
+      "sated",
+      "bloodthirst",
+      "halo"
+     ],
+     "text": "Držíš plné HP, takže platí +60 % poškození i crit z prstenu."
+    },
+    {
+     "s": [
+      "giant",
+      "dwarf"
+     ],
+     "text": "Velikost zůstane normální, bonusy se sečtou (+35 % útok, +5 % HP, +10 % crit)."
+    },
+    {
+     "s": [
+      "bouncy",
+      "diagonal",
+      "side"
+     ],
+     "text": "Střely se odrážejí od stěn a trefují opakovaně."
+    },
+    {
+     "s": [
+      "headshot",
+      "ricochet",
+      "chilling"
+     ],
+     "text": "Odrazy i výbuch mrazu můžou moby rovnou zabít."
+    }
+   ]
+  },
+  {
+   "nadpis": "Co k sobě nebrat"
+  },
+  {
+   "kombo": [
+    {
+     "ne": true,
+     "s": [
+      "ricochet",
+      "piercing"
+     ],
+     "text": "Funkce se kryjí a na všechny zásahy platí horší postih −33 %."
+    },
+    {
+     "ne": true,
+     "s": [
+      "front",
+      "diagonal"
+     ],
+     "text": "Front Arrow sníží o 25 % i šikmé a boční střely."
+    },
+    {
+     "ne": true,
+     "s": [
+      "invincible",
+      "critaura",
+      "halo"
+     ],
+     "text": "Každá má jiný časovač (10, 8 a 14 s), nesladíš je."
+    }
+   ]
+  },
+  {
+   "nadpis": "Podle toho, kde umíráš"
+  },
+  {
+   "rada": [
+    "ricochet",
+    "headshot",
+    "axe_death",
+    "bloodthirst",
+    "halo"
+   ],
+   "volne": true,
+   "text": "Umíráš cestou k bossovi: ber skilly na davy a léčení."
+  },
+  {
+   "rada": [
+    "axe_whirl",
+    "axe_hurl",
+    "shield",
+    "pain",
+    "strike"
+   ],
+   "volne": true,
+   "text": "K bossovi dojdeš zdravý, ale nezabiješ ho. Headshot, Death Bomb a Death Nova přeskoč."
+  },
+  {
+   "rada": [
+    "attack",
+    "aspd",
+    "smart",
+    "greed",
+    "bomb"
+   ],
+   "volne": true,
+   "text": "Farmíš lehkou kapitolu: jen útok, zkušenosti a výbuchy. Overdraft ne."
+  },
+  {
+   "pozor": "Wiki zná skilly do verze 6.12, ty hraješ 8.4.1. Když ti hra nabídne skill, který tu není, pošli snímek a doplním ho."
+  }
+ ],
+ "zdroj": "Notebook 12. 12. 2026 (tier list a doplnění), zkontrolováno podle archero.wiki (popisy a ikony), názvy z Archero Wiki Fandom a allclash.com."
+},
     { id: 'rutina', nazev: 'Denní rutina', znamka: 'ted', plna: true, plnaPozn: 'Odpověď z 10. 12. 2026 (dvě otázky: denní plán + doplnění o reset, gemy, Quick Raid a top 5). Cenu dokupu energie ověř ve hře – dřívější odpověď psala 60/80/100 gemů za nákup, tahle 60. Quick Raid H27 je nová rada; 8. 12. radil Inferno 9.',
       otazka: 'Co mám každý den odjet a udělat? (stav 10. 12.)',
       kratce: 'Ráno: klan → odměny a karty → oltář → Hero Patrol → Estate a Monster Farm. Pak denní eventy podle dne, Quick Raidy a Expedition. Před resetem (asi 17:00, ověř v Daily Quests) truhly úkolů. Gemy: denně ~230–330, příjem ~200–250 – máš 25 593, rezerva 10 000 drží.',
