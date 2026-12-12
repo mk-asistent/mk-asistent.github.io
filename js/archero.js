@@ -112,6 +112,12 @@ function skillIkona(id) {
 const skillRada = (ids, znak) => '<div class="ar-rada">' + ids.map(skillIkona).join(znak ? '<span class="ar-rada__z" aria-hidden="true">' + znak + '</span>' : '') + '</div>';
 
 function blokHtml(b) {
+  if (b && b.karty) return '<div class="ar-karty">' + b.karty.map((k, i) => '<div class="ar-karta' + (k.z ? ' ar-karta--' + k.z : '') + '"><img src="' + obr(k.o) + '" alt="" loading="lazy" width="64" height="64">' +
+    '<div class="ar-karta__t"><b>' + (b.cislovat ? '<span class="ar-karta__c cisla">' + (i + 1) + '</span>' : '') + esc(k.n) + '</b>' + (k.s ? '<span class="ar-karta__s cisla">' + esc(k.s) + '</span>' : '') +
+    '<small>' + esc(k.t) + '</small></div>' + znamka(k.z) + '</div>').join('') + '</div>';
+  if (b && b.runy) return '<div class="ar-runy">' + b.runy.map((x) => '<section class="ar-runa"><header><b>' + esc(x.n) + '</b><span>' + esc(x.co) + '</span></header>' +
+    x.r.map((r) => '<div class="ar-runa__r ar-runa__r--' + r[2] + '"><img src="' + obr(r[0]) + '" alt="" loading="lazy" width="34" height="34"><span>' + esc(r[1]) + (r[3] ? '<small>→ ' + esc(r[3]) + '</small>' : '') + '</span></div>').join('') + '</section>').join('') + '</div>';
+  if (b && b.schody) return '<div class="ar-schody">' + b.schody.map((s) => '<span class="ar-schod ar-schod--' + s[1] + ' cisla"><img src="' + obr('x_g11') + '" alt="" width="28" height="28">' + esc(String(s[0])) + '</span>').join('') + '</div><p>' + esc(b.text) + '</p>';
   if (b && b.tiery) return b.tiery.map((x, i) => '<section class="ar-tier ar-tier--' + (i + 1) + '"><header><b>' + esc(x.t) + '</b><span>' + esc(x.popis) + '</span></header><div class="ar-tier__m">' +
     x.s.map(skillIkona).join('') + '</div></section>').join('');
   if (b && b.rada) return '<div class="ar-kombo"><p>' + esc(b.text) + '</p>' + skillRada(b.rada, b.volne ? '' : '›') + '</div>';
@@ -127,10 +133,20 @@ function blokHtml(b) {
 // Celá odpověď (Michal 8. 12.: „rád si to někdy přečtu“): markdown notebooku z js/archero_poradna_plne.js, načte se
 // až po přepnutí. Převod jen toho, co notebook píše: nadpisy, odstavce, seznamy i vnořené, tabulky, citace, čára,
 // **tučně**, *kurzíva*, `kód`, <br> v buňce. Nejdřív esc, pak značky – text notebooku nikdy nejde do HTML syrový.
+// Ke jménu skillu, draka, klíče nebo předmětu přidá jeho obrázek (Michal 12. 12.: „nechci jen názvy, chci je s obrázkem“).
+let nazvyObr = null;
+function obrKNazvu(html) {
+  if (!nazvyObr) {
+    nazvyObr = new Map(Object.entries(DATA.ikony || {}).map(([n, o]) => [esc(n), o]));
+    for (const [id, s] of Object.entries(DATA.skilly || {})) nazvyObr.set(esc(s[0]), 'sk_' + id);
+  }
+  const o = nazvyObr.get(html);
+  return o ? '<span class="ar-ik"><img src="' + obr(o) + '" alt="" loading="lazy" width="28" height="28"><b>' + html + '</b></span>' : '<code>' + html + '</code>';
+}
 function mdRadek(s) {
   const kody = [];
   let t = esc(s).replace(/&lt;br\s*\/?&gt;/gi, '<br>')
-    .replace(/`([^`]+)`/g, (m, k) => { kody.push('<code>' + k + '</code>'); return '\u0000' + (kody.length - 1) + '\u0000'; });
+    .replace(/`([^`]+)`/g, (m, k) => { kody.push(obrKNazvu(k)); return '\u0000' + (kody.length - 1) + '\u0000'; });
   t = t.replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*\p{L}\p{N}])\*([^*\s][^*]*?)\*(?!\*)/gu, '$1<i>$2</i>');
   return t.replace(/\u0000(\d+)\u0000/g, (m, i) => kody[Number(i)]);
 }
@@ -217,7 +233,7 @@ function poradnaHtml() {
   if (!o) return '';
   const plna = o.plna && c.verze === 'plne';
   const seznamOtazek = P.map((x) => '<button type="button" class="ar-por__q' + (x === o ? ' je-vybrana' : '') + '" data-ar-otazka="' + esc(x.id) + '"' + (x === o ? ' aria-current="true"' : '') + '>' +
-    '<b>' + esc(x.nazev) + '</b><small>' + esc(x.otazka) + '</small></button>').join('');
+    (x.ikona ? '<img src="' + obr(x.ikona) + '" alt="" loading="lazy" width="38" height="38">' : '') + '<span class="ar-por__qt"><b>' + esc(x.nazev) + '</b><small>' + esc(x.otazka) + '</small></span></button>').join('');
   const obrazky = (o.obrazky || []).map((f, i) => '<button type="button" class="ar-obr" data-ar-detail="o:' + esc(o.id) + ':' + i + '">' +
     '<img src="' + obr(f.obr) + '" alt="" loading="lazy"><span>' + esc(f.popis) + '</span>' + (f.kde ? '<small>' + esc(f.kde) + '</small>' : '') + '</button>').join('');
   return '<p class="napoveda">' + esc(DATA.poradnaUvod) + '</p><div class="ar-por">' +
