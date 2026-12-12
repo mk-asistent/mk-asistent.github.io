@@ -173,7 +173,7 @@ export const DATA = {
     aspd: ["Attack Speed Boost", "", "rychlost útoku +25 %", "Padá nejčastěji. Stačí 1–2, potom dej přednost útoku a critu."],
     inspire: ["Inspire", "", "rychlost útoku +25 %, po zabití +50 %", "Lepší verze Attack Speed Boost – bonus platí do konce místnosti."],
     overdraft: ["Overdraft", "", "rychlost útoku +45 %, zkušenosti −20 %", "Silné, ale zpomalí další levely. Ber ho až později v běhu, na farmení ne."],
-    front: ["Front Arrow", "", "+1 střela dopředu", "Bere −25 % ATK všem střelám, i šikmým a bočním. Když už máš Diagonal Arrows, spíš přeskoč."],
+    front: ["Front Arrow", "", "+1 střela dopředu", "Sám přidá na dálku asi +50 % poškození, ale všem střelám i úderům kladiva bere 25 % útoku. Vezmi nejvýš jeden. Když už máš Diagonal Arrows, přeskoč ho."],
     shield: ["Shield Guard", "", "2 štíty krouží a chytají střely", "Pomáhá při boji zblízka. Podruhé přidá třetí štít."],
     bloodthirst: ["Bloodthirst", "", "+1,5 % HP za každé zabití", "Hodí se, když umíráš cestou k bossovi."],
     halo: ["Léčivá aura", "p", "6 s léčí 5 % HP za zabití, každých 14 s", "Silnější, ale dočasná obdoba Bloodthirst."],
@@ -190,13 +190,13 @@ export const DATA = {
     boots: ["Boty (rychlost a úhyb)", "p", "rychlost pohybu +12 %, úhyb +15 %", "Na wiki Hermovy boty. Rychleji utečeš střelám."],
     giant: ["Giant", "", "útok +35 %, HP +5 %, postava +20 %", "Jsi větší cíl. S Dwarf se velikost vyrovná a bonusy zůstanou."],
     dwarf: ["Dwarf", "", "Crit Chance +10 %, postava −20 %", "Menší cíl. Ideální spolu s Giant."],
-    axe_death: ["Sekery po zabití", "p", "zabitý nepřítel vystřelí 6 seker", "Čistí davy; u zdí nefungují."],
-    axe_whirl: ["Točící se sekery", "p", "občas přivolá 2–5 točících se seker", "Silné na bosse."],
-    axe_hurl: ["Házené sekery", "p", "útok má šanci hodit sekery", "Čím víc střel máš, tím víc seker. Silné na bosse."],
+    axe_death: ["Death Axe", "w", "zabitý nepřítel vystřelí 6 seker", "Čistí davy; u zdí nefungují."],
+    axe_whirl: ["Whirlwind Axe", "w", "občas přivolá 2–5 točících se seker", "Silné na bosse."],
+    axe_hurl: ["Hurling Axe", "", "útok má šanci hodit sekery", "Čím víc střel máš, tím víc seker. Silné na bosse."],
     absolute: ["Absolute Strike", "o", "po kousku běhu další útok 2×", "Stačí přeběhnout zhruba šířku obrazovky."],
     freeze: ["Freeze", "", "zmrazí nepřítele na 2 s", "Jediná elementální střela, která má v pozdní hře smysl. Na některé bosse nepůsobí."],
     chilling: ["Chilling Blast", "", "zabití zmrazí okolní nepřátele", "S Headshot výbuch mrazu i zabíjí."],
-    smart: ["Smart", "", "zkušenosti +30 %, strop levelu +2", "V běhu z něj máš o 1 skill víc. Ber na začátku, v Mystery Mine (efekt 5×) a při farmení."],
+    smart: ["Smart", "", "zkušenosti +30 %, strop levelu +2", "Obětuješ jednu volbu teď a dostaneš dvě až na konci běhu. V těžkých kapitolách ho přeskoč. Hodí se na farmení a do Mystery Mine (efekt 5×). Nezrychluje level účtu. Notebook ho 12. 12. snížil z B na C."],
     clone: ["Shadow Clone", "", "15 % šance přivolat klona na 8 s", "Dává smysl hlavně se sadou přivolávačů."],
     bat: ["Summon One-Eyed Bat", "", "15 % šance přivolat netopýra na 8 s", "Jen do sestavy s přivolávači."],
     wall: ["Through The Wall", "", "chodíš skrz zdi, útok +15 %", "Jen od ďábla. Chrání i před pastmi – Ancient Maze a poslední kapitoly."],
@@ -215,7 +215,7 @@ export const DATA = {
     meteor: ["Meteor (4 elementy)", "", "meteor spadne na nepřítele", "Poslední z elementálních."],
     bomb: ["Death Bomb", "", "zabitý nepřítel vybuchne", "Na farmení davů ano, na bosse nic."],
     nova: ["Death Nova", "", "zabitý nepřítel vystřelí do 8 směrů", "Na farmení davů ano, na bosse nic."],
-    explo: ["Výbušné šípy", "p", "po 5 s běhu nebo stání výbušné střely", "Dlouhé nabíjení."],
+    explo: ["Explosive Arrow", "w", "po 5 s běhu nebo stání výbušné střely", "Dlouhé nabíjení."],
     price: ["Price of Power", "o", "10 s síly, potom oslabení", "Na začátku místnosti útok +40 %, potom jsi slabší a dostáváš o 20 % víc. Jen na rychlé místnosti."],
     sp_freeze: ["Spirit - Freeze", "", "tvoje rychlost útoku +18 %", "Jediný spirit skill, který za něco stojí."],
     spdaura: ["Speed Aura", "", "rychlost útoku +62,5 % na 2 s z 8 s", "V průměru jen asi +12,5 %."],
@@ -235,12 +235,23 @@ export const DATA = {
     poison: ["Poison Touch", "", "střela otráví do smrti", "Poškození v pozdní hře nestačí na HP nepřátel."],
     dark: ["Dark Touch", "", "za 1 s po zásahu výbuch", "Slabé a navíc budí spící houby."],
     holy: ["Holy Touch", "", "střely do stran ze zásahu", "Poškození v pozdní hře nestačí na HP nepřátel."],
-    radiant: ["Radiant Star", "o", "zásah hvězdou spustí Holy Touch", "Podle wiki nejslabší elementální skill."],
+    radiant: ["Radiant Star", "", "zásah hvězdou spustí Holy Touch", "Podle wiki nejslabší elementální skill."],
     burst: ["Element Burst", "", "elementy mohou dát crit", "Podle wiki pravděpodobně vůbec nefunguje."],
     angelic: ["Angelic Blessing", "o", "léčení nad plné HP zvedá Max HP", "Zisk 0,35 % a rychle klesá."],
     sp_multi: ["Spirit Multi-shot", "", "spirit střílí 2×", "Poškození spiritů je zanedbatelné."],
     sp_front: ["Spirit Front Arrow", "", "spirit +1 střela", "Poškození spiritů je zanedbatelné."],
     sp_bolt: ["Spirit - Bolt", "", "Crit +3 %, Crit Damage +15 %", "Zanedbatelný přínos."],
+    // Arcana skilly (ze sigilů), 12. 12. 2026
+    a_war: ["War Frenzy", "w", "útok, crit a léčení výš, úhyb −20 %", "Crit Damage +50 % (na měsíci +80 %), léčení +30 %. Sigil odemkneš, až budeš mít na měsíci sigily Rage, Crit Master a Bloodthirst. Rage ti ještě chybí, na Crit Master máš 3/30 úlomků."],
+    a_aura: ["Destruction Aura", "w", "nepřátelé v auře dostávají o 18 % víc", "Sigil odemkneš, až budeš mít na měsíci sigily Crit Aura, Speed Aura, úhybnou auru a léčivou auru."],
+    a_cryo: ["Cryocharge", "w", "ledová vlna zmrazí nepřátele kolem tebe", "Nepotřebuje k tomu žádný další skill. Máš 20/30 úlomků, takže ji odemkneš nejdřív."],
+    a_sword: ["Infinite Sword Light", "w", "3 meče zaútočí samy každých 5 s", "Sigil odemkneš, až budeš mít na měsíci všechny čtyři sigily Strike. Frost Strike už tam máš, Blazing a Toxic mají 5 hvězd, Bolt 3."],
+    a_summon: ["Master Summoner", "w", "2 klony při vstupu do místnosti", "Když přivolaný pomocník zanikne, vybuchne. Plně se vyplatí jen s dalšími přivolávači."],
+    a_frigid: ["Frigid Frost", "w", "štíty zraňují a střílejí mrazivý paprsek", "Potřebuje Shield Guard. Začátkem roku 2026 ho hra oslabila."],
+    a_shower: ["Arrow Shower", "w", "zásah občas spustí déšť šípů", "Plošné poškození. Sigil potřebuje 30 úlomků, máš 0."],
+    a_swift: ["Protiúder po úhybu", "p", "úhyb +15 %, po úhybu 5 mečů", "Desátý Arcana skill z verze 8.3. Notebook k němu neměl název ani hodnocení, popis je z wiki."],
+    a_rim: ["Spinning Rim", "w", "2 kotouče, Circle se změní na kotouče", "Smysl má jen tehdy, když bereš skilly Circle. Ty ti notebook radí vynechat."],
+    a_fel: ["Felflare Descent", "", "ohnivý démon, klony +20 % poškození", "Bez sestavy s přivolávači podle notebooku spíš překáží."],
     sstrong: ["Strong Strong Heart", "", "rychlost útoku +2 % za srdíčko", "Funguje až s dalším Strong Heart mimo anděla, v praxi nic."]
   },
   poradna: [
@@ -410,7 +421,7 @@ export const DATA = {
  "id": "skilly", "ikona": "sk_multishot",
  "nazev": "Skilly – tier list",
  "plna": true,
- "plnaPozn": "Text obsahuje dvě odpovědi: tier list a jeho doplnění. V doplnění notebook po mém upozornění opravil pořadí (Diagonal Arrows z S+ na S, Side Arrows z A na B, Wingman z C na B). Ve stručné verzi už je opravené pořadí.",
+ "plnaPozn": "Text obsahuje čtyři odpovědi: tier list, jeho doplnění, Smart a skilly ze sigilů a kladiva. V doplnění notebook po mém upozornění opravil pořadí (Diagonal Arrows z S+ na S, Side Arrows z A na B, Wingman z C na B). Ve stručné verzi už je opravené pořadí.",
  "otazka": "Které skilly v běhu jsou nejlepší a jak vybírat?",
  "kratce": "Nejdřív víc zásahů (Multishot, Ricochet), potom Crit Master a Attack Boost zhruba 1 : 1, rychlost útoku stačí 1–2×. Seřazeno pro Wukonga s Celestial Might, postup N83 / H58 / i10.",
  "bloky": [
@@ -494,7 +505,6 @@ export const DATA = {
       "absolute",
       "freeze",
       "chilling",
-      "smart",
       "clone",
       "bat",
       "wall",
@@ -526,7 +536,8 @@ export const DATA = {
       "wolf",
       "bone",
       "elup",
-      "thunder"
+      "thunder",
+      "smart"
      ]
     },
     {
@@ -554,7 +565,16 @@ export const DATA = {
     }
    ]
   },
-  "Hvězdička u názvu = anglický název z roku 2023, ve hře ještě neověřený. Kurzíva = anglický název jsem nenašel, je tam český popis.",
+  "Hvězdička u názvu = anglický název, který jsem ve hře ještě neověřil. Kurzíva = anglický název jsem nenašel, je tam český popis.",
+  {"nadpis": "Skilly z tvého kladiva Celestial Might"},
+  {"karty": [{"o": "sk_lightning", "n": "Posílení blesku", "s": "Tier S", "t": "V bleskové formě zvyšuje poškození s každým dalším zásahem. Ber vždy.", "z": "ano"}, {"o": "sk_hammer", "n": "Létající kladiva", "s": "Tier A", "t": "Každých 9 s hodí 6 bleskových kladiv, která prolétnou nepřáteli a mají crit.", "z": "ano"}, {"o": "sk_thunder", "n": "Přepínání forem", "s": "Tier C", "t": "Kladivo pak neumí střílet na dálku a zabere místo lepšímu skillu.", "z": "ne"}]},
+  {"nadpis": "Arcana skilly (ze sigilů)"},
+  "V běhu se ti nabídnou jen ty, které máš vložené v Battle Arcana (Equipment → Sigil). Ve videu ze 7. 12. máš vložené tyhle tři:",
+  {"foto": "s_arcana", "popis": "Nahoře vložené sigily, pod nimi všech 10 Arcana sigilů. Tvoje tři svítí."},
+  {"karty": [{"o": "sk_a_summon", "n": "Master Summoner *", "s": "Tier B · máš ★★★", "t": "2 klony při vstupu do místnosti. Když přivolaný pomocník zanikne, vybuchne. Plně se vyplatí jen s dalšími přivolávači.", "z": "mozna"}, {"o": "sk_a_rim", "n": "Spinning Rim *", "s": "Tier C · máš ★★★", "t": "2 kotouče, Circle se změní na kotouče. Smysl má jen tehdy, když bereš skilly Circle. Ty ti notebook radí vynechat.", "z": "ne"}, {"o": "sk_a_fel", "n": "Felflare Descent", "s": "Tier C až F · máš ★★★", "t": "Ohnivý démon, klony +20 % poškození. Bez sestavy s přivolávači podle notebooku spíš překáží.", "z": "ne"}]},
+  {"pozor": "Doporučení: Felflare Descent a Spinning Rim z Battle Arcana vyndej, pokud nehraješ na přivolávače nebo Circle. Jejich stálé bonusy ti zůstanou i bez vložení a v běhu ti nebudou brát místo lepším skillům."},
+  {"nadpis": "Arcana, které ještě nemáš"},
+  {"karty": [{"o": "sk_a_war", "n": "War Frenzy *", "s": "Tier S · daleko", "t": "Útok, crit a léčení výš, úhyb −20 %. Crit Damage +50 % (na měsíci +80 %), léčení +30 %. Sigil odemkneš, až budeš mít na měsíci sigily Rage, Crit Master a Bloodthirst. Rage ti ještě chybí, na Crit Master máš 3/30 úlomků.", "z": "nechat"}, {"o": "sk_a_aura", "n": "Destruction Aura *", "s": "Tier S · daleko", "t": "Nepřátelé v auře dostávají o 18 % víc. Sigil odemkneš, až budeš mít na měsíci sigily Crit Aura, Speed Aura, úhybnou auru a léčivou auru.", "z": "nechat"}, {"o": "sk_a_cryo", "n": "Cryocharge *", "s": "Tier B · máš 20/30", "t": "Ledová vlna zmrazí nepřátele kolem tebe. Nepotřebuje k tomu žádný další skill. Máš 20/30 úlomků, takže ji odemkneš nejdřív.", "z": "ted"}, {"o": "sk_a_sword", "n": "Infinite Sword Light *", "s": "Tier B · máš 1 ze 4 podmínek", "t": "3 meče zaútočí samy každých 5 s. Sigil odemkneš, až budeš mít na měsíci všechny čtyři sigily Strike. Frost Strike už tam máš, Blazing a Toxic mají 5 hvězd, Bolt 3.", "z": "mozna"}, {"o": "sk_a_frigid", "n": "Frigid Frost *", "s": "Tier B", "t": "Štíty zraňují a střílejí mrazivý paprsek. Potřebuje Shield Guard. Začátkem roku 2026 ho hra oslabila.", "z": "nechat"}, {"o": "sk_a_shower", "n": "Arrow Shower *", "s": "Tier B · máš 0/30", "t": "Zásah občas spustí déšť šípů. Plošné poškození. Sigil potřebuje 30 úlomků, máš 0.", "z": "nechat"}, {"o": "sk_a_swift", "n": "Protiúder po úhybu", "s": "bez hodnocení · máš 0/30", "t": "Úhyb +15 %, po úhybu 5 mečů. Desátý Arcana skill z verze 8.3. Notebook k němu neměl název ani hodnocení, popis je z wiki.", "z": "nechat"}]},
   {
    "nadpis": "Co k sobě sedí"
   },
@@ -679,7 +699,7 @@ export const DATA = {
    "pozor": "Wiki zná skilly do verze 6.12, ty hraješ 8.4.1. Když ti hra nabídne skill, který tu není, pošli snímek a doplním ho."
   }
  ],
- "zdroj": "Notebook 12. 12. 2026 (tier list a doplnění), zkontrolováno podle archero.wiki (popisy a ikony), názvy z Archero Wiki Fandom a allclash.com."
+ "zdroj": "Notebook 12. 12. 2026 (čtyři odpovědi), zkontrolováno podle archero.wiki (popisy a ikony), názvy z Archero Wiki Fandom a allclash.com."
 },
 {
  "id": "gourmet",

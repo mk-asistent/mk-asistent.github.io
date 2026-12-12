@@ -144,6 +144,7 @@ function blokHtml(b) {
   if (b && b.eventy) return eventyHtml(b.eventy);
   if (b && b.eventyMimo) return '<div class="ar-evy">' + b.eventyMimo.map((e) => eventKarta(e)).join('') + '</div>';
   if (b && b.tyden) return tydenHtml();
+  if (b && b.foto) return '<figure class="ar-foto"><img src="' + obr(b.foto) + '" alt="" loading="lazy" width="640" height="452"><figcaption>' + esc(b.popis) + '</figcaption></figure>';
   if (b && b.karty) return '<div class="ar-karty">' + b.karty.map((k, i) => '<div class="ar-karta' + (k.z ? ' ar-karta--' + k.z : '') + '"><img src="' + obr(k.o) + '" alt="" loading="lazy" width="64" height="64">' +
     '<div class="ar-karta__t"><b>' + (b.cislovat ? '<span class="ar-karta__c cisla">' + (i + 1) + '</span>' : '') + esc(k.n) + '</b>' + (k.s ? '<span class="ar-karta__s cisla">' + esc(k.s) + '</span>' : '') +
     '<small>' + esc(k.t) + '</small></div>' + znamka(k.z) + '</div>').join('') + '</div>';
@@ -305,7 +306,7 @@ function najdiDetail(id) {
     const k = id.slice(2); const s = skill(k); if (!s) return null;
     const tier = (DATA.poradna || []).flatMap((o) => o.bloky || []).flatMap((b) => b.tiery || []).find((x) => x.s.includes(k));
     return { nazev: s[0], obr: 'sk_' + k, maly: true, podnadpis: (tier ? 'Tier ' + tier.t + ' · ' : '') + s[2],
-      text: [s[3]].concat(s[1] === 'o' ? ['Anglický název je z roku 2023, ve hře ještě neověřený.'] : s[1] === 'p' ? ['Anglický název jsem nenašel. Poznáš ho podle ikony; pošli snímek a název doplním.'] : []) };
+      text: [s[3]].concat(s[1] === 'o' ? ['Anglický název je z roku 2023, ve hře ještě neověřený.'] : s[1] === 'w' ? ['Anglický název je podle názvu obrázku na wiki, ve hře ještě neověřený.'] : s[1] === 'p' ? ['Anglický název jsem nenašel. Poznáš ho podle ikony; pošli snímek a název doplním.'] : []) };
   }
   if (/^o:/.test(id)) {
     const [, q, i] = id.split(':'); const o = (DATA.poradna || []).find((x) => x.id === q); const f = o && o.obrazky && o.obrazky[Number(i)];
