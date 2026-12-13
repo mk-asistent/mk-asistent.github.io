@@ -6,7 +6,7 @@
 import { zmeneno } from './stav.js';
 import { esc, uloziste } from './pomocne.js';
 import { segment } from './ui.js';
-import { otevriPanel, obnovPanel, jeOtevreny } from './panely.js';
+import { otevriPanel, obnovPanel, jeOtevreny, zavriAPak } from './panely.js';
 import { IKONY } from './ikony.js';
 import { DATA } from './archero_data.js';
 import { STAGE } from './archero_stage.js';
@@ -36,22 +36,23 @@ function ucetHtml() {
   const cisla = s.cisla.map((x) => '<div class="ar-cislo"><small>' + esc(x[0]) + '</small><b class="cisla">' + esc(x[1]) + '</b>' + (x[2] ? '<span>' + esc(x[2]) + '</span>' : '') + '</div>').join('');
   const vyb = DATA.vybaveni.map((v, i) => '<button type="button" class="ar-item" data-ar-detail="v' + i + '"><img src="' + obr(v.obr) + '" alt="" loading="lazy">' +
     '<span class="ar-item__t"><b>' + esc(v.nazev) + '</b><small>' + esc(v.kratce) + '</small></span>' + znamka(v.verdikt) + '</button>').join('');
-  const kol = DATA.kolekce.map((k) => '<div class="ar-kol"><img src="' + obr(k.obr) + '" alt="" loading="lazy"><b>' + esc(k.nazev) + '</b><small>' + esc(k.co) + '</small></div>').join('');
+  const kol = (pole) => pole.map((k) => '<div class="ar-kol"><img src="' + obr(k.obr) + '" alt="" loading="lazy"><b>' + esc(k.nazev) + '</b><small>' + esc(k.co) + '</small></div>').join('');
   const sys = DATA.systemy.map((x, i) => '<button type="button" class="ar-sys" data-ar-detail="s' + i + '">' +
-    '<span class="ar-sys__hlava"><b>' + esc(x.nazev) + '</b>' + znamka(x.znamka) + '</span><span class="ar-sys__stav">' + esc(x.stav) + '</span>' +
+    '<span class="ar-sys__hlava"><img src="' + obr(x.ikona) + '" alt="" loading="lazy" width="36" height="36"><b>' + esc(x.nazev) + '</b>' + znamka(x.znamka) + '</span><span class="ar-sys__stav">' + esc(x.stav) + '</span>' +
     '<span class="ar-sys__tip">' + esc(x.tip) + '</span></button>').join('');
   return '<div class="ar-horni"><section class="ar-hrdina"><img src="' + obr('hrdina') + '" alt="Hrdina Wukong v outfitu Golden Eyes">' +
       '<div class="ar-hrdina__t"><span class="ar-stitek">' + esc(s.kdy) + '</span><h2>' + esc(s.titul) + '</h2><p>' + esc(s.shrnuti) + '</p></div></section>' +
     '<section class="card ar-cisla">' + cisla + '</section></div>' +
     '<section class="card"><h3 class="ar-h">Vybavení na sobě <small>klepni pro detail</small></h3><div class="ar-mrizka ar-mrizka--itemy">' + vyb + '</div></section>' +
     '<section class="card"><h3 class="ar-h">Systémy účtu</h3><div class="ar-mrizka ar-mrizka--sys">' + sys + '</div></section>' +
-    '<section class="card"><h3 class="ar-h">S kusy v kolekci <small>materiál, nerozebírat</small></h3><div class="ar-mrizka ar-mrizka--kol">' + kol + '</div></section>';
+    '<section class="card"><h3 class="ar-h">S kusy v kolekci <small>materiál, nerozebírat</small></h3><div class="ar-mrizka ar-mrizka--kol">' + kol(DATA.kolekce) + '</div></section>' +
+    '<section class="card"><h3 class="ar-h">Zásoby materiálu <small>kolik máš a kam patří</small></h3><div class="ar-mrizka ar-mrizka--kol">' + kol(DATA.zasoby) + '</div></section>';
 }
 
 function tedHtml() {
-  const kroky = DATA.kroky.map((k, i) => '<li class="ar-krok"><span class="ar-krok__c cisla">' + (i + 1) + '</span><div><b>' + esc(k.co) + '</b>' +
-    '<p>' + esc(k.proc) + '</p>' + (k.kde ? '<small>' + esc(k.kde) + '</small>' : '') + '</div>' + znamka(k.znamka) + '</li>').join('');
-  return '<div class="ar-dva"><section class="card"><h3 class="ar-h">Co udělat hned (zdarma)</h3><ol class="ar-kroky">' + kroky + '</ol></section>' +
+  const kroky = DATA.kroky.map((k, i) => '<li class="ar-krok"><span class="ar-krok__c cisla">' + (i + 1) + '</span><img src="' + obr(k.o) + '" alt="" loading="lazy" width="48" height="48"><div><b>' + esc(k.co) + '</b>' +
+    '<p>' + esc(k.proc) + '</p>' + (k.kde ? '<small>' + esc(k.kde) + '</small>' : '') + '<button type="button" class="ar-krok__vic" data-ar-otazka="' + esc(k.otazka) + '">Podrobně v Poradně</button></div>' + znamka(k.znamka) + '</li>').join('');
+  return '<div class="ar-dva"><section class="card"><h3 class="ar-h">Co udělat hned, v tomhle pořadí</h3><ol class="ar-kroky">' + kroky + '</ol></section>' +
     '<section class="card ar-tmava"><h3 class="ar-h">Směr – jednoduše</h3>' + seznam(DATA.smer, 'ar-seznam--velky') + '</section></div>';
 }
 
@@ -417,7 +418,7 @@ export function podnadpis() { return DATA.stav.podnadpis; }
 
 function najdiDetail(id) {
   if (/^v\d+$/.test(id)) { const v = DATA.vybaveni[Number(id.slice(1))]; return v && { nazev: v.nazev, obr: v.obr, maly: true, znamka: v.verdikt, podnadpis: v.kratce, text: v.detail, snimek: v.snimek }; }
-  if (/^s\d+$/.test(id)) { const x = DATA.systemy[Number(id.slice(1))]; return x && { nazev: x.nazev, obr: x.obr, znamka: x.znamka, podnadpis: x.stav, text: [x.tip].concat(x.detail || []) }; }
+  if (/^s\d+$/.test(id)) { const x = DATA.systemy[Number(id.slice(1))]; return x && { nazev: x.nazev, obr: x.obr, znamka: x.znamka, podnadpis: x.stav, text: [x.tip].concat(x.detail || [], x.otazka ? [{ odkaz: [[x.otazka, 'Co s tím dál (Poradna)']] }] : []) }; }
   if (/^k:/.test(id)) {
     const k = id.slice(2); const s = skill(k); if (!s) return null;
     const tier = (DATA.poradna || []).flatMap((o) => o.bloky || []).flatMap((b) => b.tiery || []).find((x) => x.s.includes(k));
@@ -467,6 +468,7 @@ document.addEventListener('click', (e) => {
   if (d.arObl) { c.obl = c.obl.includes(d.arObl) ? c.obl.filter((x) => x !== d.arObl) : c.obl.concat(d.arObl); ulozVolby(); zmeneno(); return; }
   if (d.arVerze) { c.verze = d.arVerze === 'plne' ? 'plne' : 'kratce'; if (plneStav === 'chyba') plneStav = ''; ulozVolby(); zmeneno(); return; }
   if (d.arOtazka) {
+    if (jeOtevreny(OKNO)) { zavriAPak(() => otevriVysledek({ zalozka: 'poradna', otazka: d.arOtazka, slova: [] })); return; }
     c.zalozka = 'poradna'; c.otazka = d.arOtazka; ulozVolby(); zmeneno();
     requestAnimationFrame(() => { // po překreslení (zmeneno = mikroúloha): na telefonu je odpověď pod seznamem otázek
       const odp = document.querySelector('#p-archero .ar-por__odp');

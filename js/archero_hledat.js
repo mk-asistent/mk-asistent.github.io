@@ -30,11 +30,11 @@ function zaznamy() {
   const pridej = (skupina, nazev, kusy, cil, obr) => { const text = kusy.join(' · '); r.push({ skupina, nazev, text, cil, obr, nn: norm(nazev), nt: norm(text) }); };
   for (const o of DATA.poradna) pridej('Poradna', o.nazev, [o.otazka, o.kratce || ''].concat(texty(o.bloky), (o.obrazky || []).map((f) => f.popis)), { zalozka: 'poradna', otazka: o.id, verze: 'kratce' }, o.ikona);
   Object.entries(DATA.skilly).forEach(([id, s]) => pridej('Skilly', s[0], [s[2], s[3]], { zalozka: 'poradna', otazka: 'skilly', verze: 'kratce', detail: 'k:' + id }, 'sk_' + id));
-  DATA.kroky.forEach((k) => pridej('Co teď', k.co, [k.proc, k.kde || ''], { zalozka: 'ted' }));
+  DATA.kroky.forEach((k) => pridej('Co teď', k.co, [k.proc, k.kde || ''], { zalozka: 'ted' }, k.o));
   DATA.vybaveni.forEach((v, i) => pridej('Účet', v.nazev, [v.kratce].concat(texty(v.detail)), { zalozka: 'ucet', detail: 'v' + i }, v.obr));
-  DATA.systemy.forEach((s, i) => pridej('Účet', s.nazev, [s.stav, s.tip].concat(texty(s.detail)), { zalozka: 'ucet', detail: 's' + i }, s.obr));
+  DATA.systemy.forEach((s, i) => pridej('Účet', s.nazev, [s.stav, s.tip].concat(texty(s.detail)), { zalozka: 'ucet', detail: 's' + i }, s.ikona));
   DATA.stav.cisla.forEach((x) => pridej('Účet', x[0], [x[1], x[2] || ''], { zalozka: 'ucet' }));
-  DATA.kolekce.forEach((k) => pridej('Účet', k.nazev, [k.co], { zalozka: 'ucet' }, k.obr));
+  DATA.kolekce.concat(DATA.zasoby).forEach((k) => pridej('Účet', k.nazev, [k.co], { zalozka: 'ucet' }, k.obr));
   DATA.nabidky.forEach((s) => s.polozky.forEach((n) => pridej('Peníze', n.nazev, [n.cena, n.kratce].concat(texty(n.detail)), { zalozka: 'penize', detail: n.id }, n.obr)));
   DATA.utraceni.otazky.forEach((o) => pridej('Peníze', o.otazka, texty(o.odpoved), { zalozka: 'penize' }));
   DATA.utraceni.varianty.forEach((v) => pridej('Peníze', v.nazev, texty(v.body), { zalozka: 'penize' }));
