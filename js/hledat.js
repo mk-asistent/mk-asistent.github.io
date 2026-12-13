@@ -1,5 +1,6 @@
 // Hledání (Ctrl K / ⌘ K, na telefonu lupa): při psaní hned v načtené poště, schránce a kalendáři (diakritika nevadí),
 // Enter nebo „Hledat v celé poště“ přes motor v celém Gmailu. Rozumí i českým filtrům:
+// Archero (js/archero_hledat.js) se načte až s otevřením hledání a ukáže se pod kalendářem.
 // od: komu: předmět: má:přílohu příloha: je:nepřečtené je:označené ve:odeslané po:1.10.2026 před:31.12.2026
 
 import { stav, prejdi, umiMotor } from './stav.js';
@@ -36,6 +37,13 @@ function dataKnihovny() {
   if (stav.knihovna) return stav.knihovna;
   if (knihovnaHledani === undefined) { const v = uloziste.cti('asistent.data.knihovna'); knihovnaHledani = (v && v.data) || null; }
   return knihovnaHledani;
+}
+
+// Archero: data stránky jsou velká, proto až při otevření hledání
+let hledejVArcheru = null; let nalezyArchero = [];
+function pripravArchero() {
+  if (hledejVArcheru) return;
+  import('./archero_hledat.js').then((m) => { hledejVArcheru = m.hledejArchero; prekresliVysledky(); }, () => { /* bez připojení jen bez Archera */ });
 }
 
 // ---------------------------------------------------------------- český filtr → Gmail
@@ -125,6 +133,9 @@ function vysledkyHtml(dotaz) {
   // knihovna (karty a rešerše)
   const knihovna = q && umiMotor('knihovna') ? hledejVKnihovne(dataKnihovny(), q, MAX_SKUPINA) : [];
   h += skupinaHtml('Knihovna', knihovna.map((x) => polozkaVysledku('data-h-knihovna="' + esc(x.id) + '"', IKONY.knihovna, esc(x.nazev), esc(prvniRadek(x.pod, 90)))));
+  // Archero
+  nalezyArchero = q.length > 1 && slova.length && hledejVArcheru ? hledejVArcheru(q).slice(0, MAX_SKUPINA) : [];
+  h += skupinaHtml('Archero', nalezyArchero.map((x, i) => polozkaVysledku('data-h-archero="' + i + '"', IKONY.archero || IKONY.hledat, esc(x.nazev), x.ukazka)));
   // sekce a příkazy
   const prikazy = PRIKAZY.map((p, i) => [p, i]).filter((x) => (!x[0][4] || x[0][4]()) && (!q || odpovida(slova, x[0][0], x[0][1])));
   h += skupinaHtml(q ? 'Přejít' : 'Přejít a vytvořit', prikazy.map((x) => polozkaVysledku('data-h-prikaz="' + x[1] + '"', IKONY[x[0][2]], esc(x[0][0]), esc(x[0][1]))));
@@ -138,6 +149,7 @@ export function otevriHledani() {
   if (jeOtevreny('hledat')) { const el = elementPanelu('hledat'); const i = el && el.querySelector('[data-hledat-pole]'); if (i) i.focus(); return; }
   stav.hledani = null;
   knihovnaHledani = undefined;
+  pripravArchero();
   otevriPanel({
     id: 'hledat', trida: 'panel-okno panel-hledat', titul: 'Hledat',
     vykresli: () => '<label class="hledat-pole">' + IKONY.hledat +
@@ -186,6 +198,9 @@ export function klikHledat(el) {
   } else if (el.dataset.hKnihovna) {
     const id = el.dataset.hKnihovna;
     akce = () => { import('./knihovna.js').then((m) => m.otevriPolozku(id)); }; // podstránka #knihovna/<id>, Zpět vrátí sem
+  } else if (el.dataset.hArchero) {
+    const cil = nalezyArchero[Number(el.dataset.hArchero)].cil;
+    akce = () => { prejdi('archero'); import('./archero.js').then((m) => m.otevriVysledek(cil)); };
   } else if (el.dataset.hPrikaz) {
     akce = PRIKAZY[Number(el.dataset.hPrikaz)][3];
   }

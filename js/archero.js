@@ -9,15 +9,17 @@ import { segment } from './ui.js';
 import { otevriPanel, obnovPanel, jeOtevreny } from './panely.js';
 import { IKONY } from './ikony.js';
 import { DATA } from './archero_data.js';
+import { STAGE } from './archero_stage.js';
+import { hledejArchero, norm } from './archero_hledat.js';
 
 const VOLBY = 'asistent.volby.archero';
 const OKNO = 'ar-detail';
-const ZALOZKY = [['ucet', 'Účet'], ['poradna', 'Poradna'], ['ted', 'Co teď'], ['utraceni', 'Utrácení'], ['nabidky', 'Nabídky z videa'], ['gemy', 'Gemy a eventy'],
-  ['outfity', 'Outfity'], ['kniha', 'Kniha znalostí'], ['zdroje', 'Zdroje']];
+const ZALOZKY = [['ucet', 'Účet'], ['poradna', 'Poradna'], ['ted', 'Co teď'], ['penize', 'Peníze'], ['kniha', 'Kniha znalostí'], ['zdroje', 'Zdroje']];
 const ulozene = uloziste.cti(VOLBY) || {};
-const c = { zalozka: ulozene.zalozka || 'ucet', otazka: ulozene.otazka || null, verze: ulozene.verze === 'plne' ? 'plne' : 'kratce', obl: Array.isArray(ulozene.obl) ? ulozene.obl : [], detail: null };
+const c = { zalozka: ulozene.zalozka || 'ucet', otazka: ulozene.otazka || null, verze: ulozene.verze === 'plne' ? 'plne' : 'kratce', obl: Array.isArray(ulozene.obl) ? ulozene.obl : [],
+  mod: STAGE[ulozene.mod] ? ulozene.mod : 'H', kus: '', hledat: '', detail: null };
 if (!ZALOZKY.some((z) => z[0] === c.zalozka)) c.zalozka = 'ucet';
-const ulozVolby = () => uloziste.pis(VOLBY, { zalozka: c.zalozka, otazka: c.otazka, verze: c.verze, obl: c.obl });
+const ulozVolby = () => uloziste.pis(VOLBY, { zalozka: c.zalozka, otazka: c.otazka, verze: c.verze, obl: c.obl, mod: c.mod });
 
 const obr = (n) => 'archero/' + n + '.jpg';
 const ZNAMKY = { ano: ['Ano', 'ar-zn--ano'], mozna: ['Možná', 'ar-zn--mozna'], ne: ['Ne', 'ar-zn--ne'], ted: ['Teď', 'ar-zn--ano'],
@@ -57,42 +59,68 @@ function nazoryHtml(n) {
   return (n || []).map((x) => '<blockquote class="ar-nazor"><p>' + esc(x.text) + '</p><cite>' + esc(x.kdo) + (x.url ? ' · ' + odkaz(x.url) : '') + '</cite></blockquote>').join('');
 }
 
-function utraceniHtml() {
+const planHtml = () => '<div class="tabulka-obal"><table class="ar-tab"><thead><tr><th>Co</th><th>Cena</th><th>Proč</th></tr></thead><tbody>' +
+  DATA.utraceni.plan.map((p) => '<tr><th scope="row">' + esc(p.co) + '</th><td class="cisla">' + esc(p.cena) + '</td><td>' + esc(p.proc) + '</td></tr>').join('') + '</tbody></table></div>';
+
+function penizeHtml() {
   const u = DATA.utraceni;
-  const plan = u.plan.map((p) => '<tr><th scope="row">' + esc(p.co) + '</th><td class="cisla">' + esc(p.cena) + '</td><td>' + esc(p.proc) + '</td></tr>').join('');
   const otazky = u.otazky.map((o) => '<section class="card"><h3 class="ar-h">' + esc(o.otazka) + ' ' + znamka(o.znamka) + '</h3>' + odstavce(o.odpoved) + nazoryHtml(o.nazory) + '</section>').join('');
   const varianty = (u.varianty || []).map((v) => '<section class="card"><h3 class="ar-h">' + esc(v.nazev) + ' ' + znamka(v.znamka) + '</h3>' +
     '<p class="ar-nab__cena cisla">' + esc(v.cena) + '</p>' + seznam(v.body) + '</section>').join('');
-  return '<section class="card ar-tmava"><h3 class="ar-h">' + esc(u.titul) + '</h3>' + odstavce(u.shrnuti) + '</section>' +
+  return '<section class="card"><h3 class="ar-h">Co koupit v tomhle pořadí</h3>' + planHtml() + '</section>' +
+    '<section class="card ar-tmava"><h3 class="ar-h">' + esc(u.titul) + '</h3>' + odstavce(u.shrnuti) + '</section>' +
     (varianty ? '<h3 class="ar-h">Varianty podle rozpočtu</h3><div class="ar-mrizka ar-mrizka--var">' + varianty + '</div>' : '') +
-    '<section class="card"><h3 class="ar-h">Můj návrh na 5 000 Kč teď (jednorázově)</h3><div class="tabulka-obal"><table class="ar-tab"><thead><tr><th>Co</th><th>Cena</th><th>Proč</th></tr></thead><tbody>' +
-    plan + '</tbody></table></div>' + odstavce(u.poznamka) + '</section><div class="ar-dva">' + otazky + '</div>';
+    '<div class="ar-dva">' + otazky + '</div>' + nabidkyHtml();
 }
 
 function nabidkyHtml() {
-  const skup = DATA.nabidky.map((s) => '<section class="card"><h3 class="ar-h">' + esc(s.skupina) + '</h3><div class="ar-mrizka ar-mrizka--nab">' +
-    s.polozky.map((n) => '<button type="button" class="ar-nab" data-ar-detail="' + esc(n.id) + '">' + (n.obr ? '<img src="' + obr(n.obr) + '" alt="" loading="lazy">' : '') +
+  const dnes = new Date().toLocaleDateString('sv-SE'); const konec = (n) => n.konec && n.konec < dnes; // skončené nabídky samy dolů
+  const mrizka = (pole) => '<div class="ar-mrizka ar-mrizka--nab">' + pole.map((n) => '<button type="button" class="ar-nab" data-ar-detail="' + esc(n.id) + '">' + (n.obr ? '<img src="' + obr(n.obr) + '" alt="" loading="lazy">' : '') +
       '<span class="ar-nab__t"><span class="ar-nab__hlava"><b>' + esc(n.nazev) + '</b>' + znamka(n.znamka) + '</span><span class="ar-nab__cena cisla">' + esc(n.cena) + '</span>' +
-      '<small>' + esc(n.kratce) + '</small></span></button>').join('') + '</div></section>').join('');
-  return '<p class="napoveda">' + esc(DATA.nabidkyUvod) + '</p>' + skup;
+      '<small>' + esc(n.kratce) + '</small></span></button>').join('') + '</div>';
+  const skup = DATA.nabidky.map((s) => [s.skupina, s.polozky.filter((n) => !konec(n))]).filter((s) => s[1].length)
+    .map((s) => '<section class="card"><h3 class="ar-h">' + esc(s[0]) + '</h3>' + mrizka(s[1]) + '</section>').join('');
+  const pryc = DATA.nabidky.flatMap((s) => s.polozky.filter(konec));
+  return '<h3 class="ar-h">Nabídky ve hře</h3><p class="napoveda">' + esc(DATA.nabidkyUvod) + '</p>' + skup +
+    (pryc.length ? '<details class="card ar-kap"><summary><b>Skončené nabídky a obchody (' + pryc.length + ')</b><small>Pro srovnání, až se event vrátí</small></summary>' + mrizka(pryc) + '</details>' : '');
 }
 
-function gemyHtml() {
-  const g = DATA.gemy;
-  const blok = (nadpis, pole, z) => '<section class="card"><h3 class="ar-h">' + esc(nadpis) + ' ' + znamka(z) + '</h3><ul class="ar-seznam">' +
-    pole.map((x) => '<li><b>' + esc(x[0]) + '</b> – ' + esc(x[1]) + '</li>').join('') + '</ul></section>';
-  return '<section class="card ar-tmava"><h3 class="ar-h">Gemy – pravidlo</h3>' + odstavce(g.pravidlo) + '</section>' +
-    '<div class="ar-dva">' + blok('Na co gemy ano', g.ano, 'ano') + blok('Na co gemy ne', g.ne, 'ne') + '</div>' +
-    blok('Eventy a co v nich', g.eventy) + (g.nazory ? '<section class="card"><h3 class="ar-h">Co radí komunita</h3>' + nazoryHtml(g.nazory) + '</section>' : '');
+// Kapitoly kolem rozdělané (Michal 13. 12. 2026): co padá v Quick Raidu a co čeká dál. Data js/archero_stage.js, postup DATA.stav.postup.
+const MODY = { N: 'Normal', H: 'Hero', I: 'Inferno' };
+const KUSY = { w: 'zbraň', n: 'náramek', a: 'zbroj', m: 'medailon', k: 'kniha', p: 'prsten', s: 'spirit' };
+const TYPY = { b: '', v: 'Wave', o: 'Boss', ov: 'Boss-Wave', 1: 'všechny vlny v jedné místnosti' };
+const KAMENY = { A: 'Attack Dragonite', D: 'Defense Dragonite', B: 'Balance Dragonite' };
+const TOTEMY = { G: 'Great', R: 'Rare', E: 'Epic', L: 'Legendary' };
+const stIk = (o, popis) => '<img src="' + obr('st_' + o) + '" alt="' + esc(popis) + '" title="' + esc(popis) + '" loading="lazy" width="30" height="30">';
+const nejisty = (m, r) => m === 'H' && r[0] >= 62 && r[4] !== 'A'; // tabulka a pravidlo wiki si tu odporují
+function stageRadek(m, r, stav) {
+  const cis = (ik, popis, v) => '<span class="cisla" title="' + popis + '">' + stIk(ik, popis) + esc(v) + '</span>';
+  return '<li class="ar-st' + (stav ? ' ar-st--' + stav : '') + '" data-st="' + m + r[0] + '"><div class="ar-st__k"><b class="cisla">' + m + r[0] + '</b><small>' + r[1] + ' místností' + (TYPY[r[2]] ? ' · ' + TYPY[r[2]] : '') + '</small>' +
+      (stav === 'ted' ? '<span class="ar-zn ar-zn--ano">Jsi tady · ' + esc(DATA.stav.postup[m][1]) + '</span>' : '') + '</div>' +
+    '<div class="ar-st__v">' + r[3].split('').map((k) => '<span>' + stIk(k, KUSY[k]) + KUSY[k] + '</span>').join('') + '</div>' +
+    '<div class="ar-st__v">' + (r[4] ? '<span>' + stIk('d' + r[4], KAMENY[r[4]]) + KAMENY[r[4]].split(' ')[0] + (nejisty(m, r) ? ' ?' : '') + '</span>' : '') +
+      (r[5] ? '<span>' + r[5].split('').map((x) => stIk('t' + x, TOTEMY[x] + ' totem')).join('') + r[5].split('').map((x) => TOTEMY[x]).join(' + ') + '</span>' : '') + '</div>' +
+    '<div class="ar-st__v">' + (r[6] ? '<span class="cisla">' + esc(r[6]) + ' tis. XP</span>' + cis('pero', 'Winged Breath', r[7]) + cis('pisek', 'Crystal Sand', r[8]) : '<span class="ar-st__nic">množství wiki nemá</span>') + '</div>' +
+    (m === 'I' ? '<p>Síla ' + esc(r[9]) + ' · požehnání ' + esc(r[10]) + ' · brání ' + esc(r[11]) + '. První průchod: ' + r[12] + ' gemů' + (r[13] ? ', ' + esc(r[13]) : '') + ', na konci ' + esc(r[14]) + '.</p>' : '') + '</li>';
 }
-
-function outfityHtml() {
-  const o = DATA.outfity;
-  const tab = o.tabulka.length ? '<div class="tabulka-obal"><table class="ar-tab"><thead><tr>' + o.sloupce.map((s) => '<th>' + esc(s) + '</th>').join('') + '</tr></thead><tbody>' +
-    o.tabulka.map((r) => '<tr>' + r.map((b, i) => i ? '<td>' + esc(b) + '</td>' : '<th scope="row">' + esc(b) + '</th>').join('') + '</tr>').join('') + '</tbody></table></div>' : '';
-  return '<div class="ar-dva"><section class="card ar-tmava"><h3 class="ar-h">Outfity – jak to funguje</h3>' + odstavce(o.uvod) + '</section>' +
-    '<section class="card"><h3 class="ar-h">Tvůj šatník</h3><img class="ar-snimek-mini" src="' + obr('s_outfit') + '" alt="" loading="lazy">' + odstavce(o.tvoje) + '</section></div>' +
-    '<section class="card"><h3 class="ar-h">Které outfity dávají nejvíc</h3>' + tab + odstavce(o.zaver) + '</section>';
+function stageHtml() {
+  const m = c.mod; const ja = DATA.stav.postup[m][0];
+  const radky = STAGE[m].filter((r) => !c.kus || r[3].includes(c.kus));
+  const dal = radky.filter((r) => r[0] >= ja); const hotove = radky.filter((r) => r[0] < ja).reverse();
+  const filtr = '<div class="ar-st__f" role="group" aria-label="Jen kapitoly s výbavou">' + Object.entries(KUSY).map(([k, n]) =>
+    '<button type="button" data-ar-kus="' + k + '" aria-pressed="' + (c.kus === k) + '">' + stIk(k, n) + n + '</button>').join('') + '</div>';
+  return '<div class="ar-st__h">' + segment(Object.entries(MODY), m, 'data-ar-mod', 'Režim') + filtr + '</div>' +
+    (dal.length ? '<p class="ar-st__n">Před tebou</p><ul class="ar-sty">' + dal.map((r) => stageRadek(m, r, r[0] === ja ? 'ted' : '')).join('') + '</ul>' : '') +
+    (hotove.length ? '<p class="ar-st__n">Hotové – jde v nich Quick Raid</p><ul class="ar-sty">' + hotove.map((r) => stageRadek(m, r, 'ok')).join('') + '</ul>' : '') +
+    (m === 'H' ? '<p class="ar-por__zdroj">? = u Defense a Balance si wiki odporuje, podívej se před Quick Raidem do náhledu odměn.</p>' : '');
+}
+/** Nejvyšší hotová kapitola pro každý druh výbavy a kamene – počítá se z postupu. */
+function farmaHtml() {
+  const nej = (m, jde) => { const r = STAGE[m].filter((x) => x[0] < DATA.stav.postup[m][0] && jde(x)).pop(); return r ? m + r[0] : '–'; };
+  const radek = (ik, n, jde, kde) => '<tr><th scope="row"><span class="ar-ik">' + stIk(ik, n) + n + '</span></th>' + ['N', 'H', 'I'].map((m) => '<td class="cisla">' + (kde.includes(m) ? nej(m, jde) : '–') + '</td>').join('') + '</tr>';
+  return '<div class="tabulka-obal"><table class="ar-tab ar-farma"><thead><tr><th>Chci</th><th>Normal</th><th>Hero</th><th>Inferno</th></tr></thead><tbody>' +
+    Object.entries(KUSY).map(([k, n]) => radek(k, n, (r) => r[3].includes(k), 'NHI')).join('') +
+    Object.entries(KAMENY).map(([k, n]) => radek('d' + k, n, (r) => r[4] === k, 'HI')).join('') + '</tbody></table></div>';
 }
 
 function knihaHtml() {
@@ -142,6 +170,10 @@ function tydenHtml() {
 }
 
 function blokHtml(b) {
+  if (b && b.stage) return stageHtml();
+  if (b && b.farma) return farmaHtml();
+  if (b && b.plan) return planHtml();
+  if (b && b.odkaz) return '<p class="ar-odkazy">' + b.odkaz.map(([id, t]) => '<button type="button" class="btn btn--ghost btn--sm" ' + (id.startsWith('tab:') ? 'data-ar-zalozka="' + esc(id.slice(4)) : 'data-ar-otazka="' + esc(id)) + '">' + esc(t) + '</button>').join('') + '</p>';
   if (b && b.eventy) return eventyHtml(b.eventy);
   if (b && b.eventyMimo) return '<div class="ar-evy">' + b.eventyMimo.map((e) => eventKarta(e)).join('') + '</div>';
   if (b && b.tyden) return tydenHtml();
@@ -258,7 +290,7 @@ function plnaHtml(o) {
       : '<p class="napoveda">Načítám celou odpověď…</p>';
   }
   return '<p class="ar-por__zdroj ar-md__uvod">Celá odpověď notebooku beze zkrácení, jen názvy jsou sjednocené podle hry.</p>' +
-    (o.plnaPozn ? '<p class="ar-por__pozor"><b>Moje poznámka:</b> ' + esc(o.plnaPozn) + '</p>' : '') + '<div class="ar-md">' + mdHtml(PLNE[o.id]) + '</div>';
+    (o.plnaPozn ? '<p class="ar-por__pozor"><b>Moje poznámka:</b> ' + esc(o.plnaPozn) + '</p>' : '') + '<div class="ar-md">' + (Array.isArray(o.plna) ? o.plna : [o.id]).map((k) => mdHtml(PLNE[k])).join('<hr>') + '</div>';
 }
 
 function poradnaHtml() {
@@ -272,7 +304,8 @@ function poradnaHtml() {
   const polozka = (x) => '<div class="ar-por__pol"><button type="button" class="ar-por__q' + (x === o ? ' je-vybrana' : '') + '" data-ar-otazka="' + esc(x.id) + '"' + (x === o ? ' aria-current="true"' : '') + '>' +
     (x.ikona ? '<img src="' + obr(x.ikona) + '" alt="" loading="lazy" width="38" height="38">' : '') + '<span class="ar-por__qt"><b>' + esc(x.nazev) + '</b><small>' + esc(x.otazka) + '</small></span></button>' + hvezda(x) + '</div>';
   const obl = P.filter(jeObl);
-  const seznamOtazek = (obl.length ? '<p class="ar-por__sk">Oblíbené</p>' + obl.map(polozka).join('') + '<p class="ar-por__sk">Ostatní</p>' : '') + P.filter((x) => !jeObl(x)).map(polozka).join('');
+  const skupina = (n, pole) => pole.length ? '<p class="ar-por__sk">' + esc(n) + '</p>' + pole.map(polozka).join('') : '';
+  const seznamOtazek = skupina('Oblíbené', obl) + [...new Set(P.map((x) => x.skupina))].map((s) => skupina(s, P.filter((x) => x.skupina === s && !jeObl(x)))).join('');
   const obrazky = (o.obrazky || []).map((f, i) => '<button type="button" class="ar-obr" data-ar-detail="o:' + esc(o.id) + ':' + i + '">' +
     '<img src="' + obr(f.obr) + '" alt="" loading="lazy"><span>' + esc(f.popis) + '</span>' + (f.kde ? '<small>' + esc(f.kde) + '</small>' : '') + '</button>').join('');
   return '<p class="napoveda">' + esc(DATA.poradnaUvod) + '</p><div class="ar-por">' +
@@ -291,17 +324,66 @@ function zdrojeHtml() {
     '</ul></section>').join('');
 }
 
-const OBSAH = { ucet: ucetHtml, poradna: poradnaHtml, ted: tedHtml, utraceni: utraceniHtml, nabidky: nabidkyHtml, gemy: gemyHtml, outfity: outfityHtml, kniha: knihaHtml, zdroje: zdrojeHtml };
+const OBSAH = { ucet: ucetHtml, poradna: poradnaHtml, ted: tedHtml, penize: penizeHtml, kniha: knihaHtml, zdroje: zdrojeHtml };
+
+// Hledání na stránce: výsledky nahradí obsah záložky, dokud je v poli text. Pole leží v hlavičce, která se při psaní nepřekresluje.
+let vysledky = [];
+const vVysledcich = {}; // skupina → rozbalené všechny
+function hledaniHtml() {
+  nactiPlne();
+  vysledky = hledejArchero(c.hledat, PLNE);
+  const skup = [...new Set(vysledky.map((v) => v.skupina))];
+  if (!skup.length) return '<section class="card"><p>' + (PLNE || plneStav === 'chyba' ? 'Nic nenalezeno. Zkus kratší slovo, anglický název ze hry nebo kapitolu (třeba H62).' : 'Hledám…') + '</p></section>';
+  return skup.map((s) => {
+    const pole = vysledky.map((v, i) => [v, i]).filter((x) => x[0].skupina === s); const n = vVysledcich[s] ? pole.length : 6;
+    return '<section class="card ar-nal"><h3 class="ar-h">' + esc(s) + ' <small>' + pole.length + '</small></h3><ul>' + pole.slice(0, n).map(([v, i]) =>
+      '<li><button type="button" data-ar-vysledek="' + i + '">' + (v.obr ? '<img src="' + obr(v.obr) + '" alt="" loading="lazy" width="38" height="38">' : '<i></i>') +
+      '<span><b>' + esc(v.nazev) + '</b><small>' + v.ukazka + '</small></span></button></li>').join('') + '</ul>' +
+      (pole.length > n ? '<button type="button" class="btn btn--ghost btn--sm" data-ar-vic="' + esc(s) + '">Ukázat všech ' + pole.length + '</button>' : '') + '</section>';
+  }).join('');
+}
+
+/** Otevře výsledek hledání (i ze společného Ctrl K): záložka, otázka, okno detailu, a v textu najde hledané místo. */
+export function otevriVysledek(cil) {
+  c.zalozka = cil.zalozka; c.hledat = ''; c.kus = '';
+  if (cil.otazka) c.otazka = cil.otazka;
+  if (cil.verze) c.verze = cil.verze;
+  if (cil.mod) c.mod = cil.mod;
+  ulozVolby(); zmeneno(); window.scrollTo(0, 0);
+  if (cil.detail) { requestAnimationFrame(() => otevriDetail(cil.detail)); return; }
+  let pokus = 0;
+  const ukaz = () => { // celá odpověď se může teprve načítat
+    ukazVybranou();
+    const koren = document.querySelector('#p-archero .ar-por__odp') || document.querySelector('#p-archero .ar-obsah');
+    const cile = koren ? [...koren.querySelectorAll(cil.radek ? '[data-st="' + cil.radek + '"]' : 'h2, h3, h4, p, li, tr, .ar-karta, .ar-ev, .ar-sys, .ar-item, .ar-kol, .ar-cislo, summary')] : [];
+    const sedi = cil.radek ? cile : cile.filter((x) => { const t = norm(x.textContent); return cil.slova.every((s) => t.includes(s)); });
+    const uzke = sedi.find((x) => !sedi.some((y) => y !== x && x.contains(y)));
+    if (!uzke) { if (cil.verze === 'plne' && !PLNE && pokus++ < 40) setTimeout(ukaz, 100); return; }
+    const kap = uzke.closest('details'); if (kap) kap.open = true;
+    uzke.scrollIntoView({ block: 'center' });
+    uzke.classList.add('ar-nalez'); setTimeout(() => uzke.classList.remove('ar-nalez'), 2600);
+  };
+  setTimeout(ukaz, 60);
+}
 
 const posledni = new WeakMap();
 let hlidac = null;
 export function vykresliArchero(el) {
-  const html = '<div class="ar-stranka"><div class="ar-zalozky">' + segment(ZALOZKY, c.zalozka, 'data-ar-zalozka', 'Část') + '</div>' + OBSAH[c.zalozka]() + '</div>';
-  if (!el || posledni.get(el) === html) return;
-  posledni.set(el, html);
+  if (!el) return;
+  const hlava = segment(ZALOZKY, c.zalozka, 'data-ar-zalozka', 'Část');
+  const html = c.hledat.trim().length > 1 ? hledaniHtml() : OBSAH[c.zalozka]();
+  const byl = posledni.get(el) || {};
+  if (byl.hlava === hlava && byl.html === html) { srovnejPole(el); return; }
+  posledni.set(el, { hlava, html });
   const pred = el.querySelector('.ar-por__seznam');
   const posun = pred && [pred.scrollTop, pred.scrollLeft];
-  el.innerHTML = html;
+  if (!el.querySelector('.ar-stranka')) {
+    el.innerHTML = '<div class="ar-stranka"><div class="ar-hlava"><div class="ar-zalozky"></div><label class="ar-hledat">' + IKONY.hledat +
+      '<input type="search" data-ar-hledat placeholder="Hledat v Archeru" aria-label="Hledat v Archeru" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label></div><div class="ar-obsah"></div></div>';
+  }
+  if (byl.hlava !== hlava) el.querySelector('.ar-zalozky').innerHTML = hlava;
+  el.querySelector('.ar-obsah').innerHTML = html;
+  srovnejPole(el);
   srovnejSeznam(posun);
   if (!hlidac) { // první zobrazení stránky (skrytá stránka nemá rozměry)
     let ukazano = false;
@@ -309,6 +391,8 @@ export function vykresliArchero(el) {
     hlidac.observe(el);
   }
 }
+
+function srovnejPole(el) { const p = el.querySelector('[data-ar-hledat]'); if (p && p.value !== c.hledat) p.value = c.hledat; }
 
 /** Levý pás Poradny: vlastní rolování do výšky okna; po překreslení zůstane, kde byl. Poprvé ukáže vybranou otázku. */
 function srovnejSeznam(posun) {
@@ -372,14 +456,18 @@ function otevriDetail(id) {
 }
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail], [data-ar-otazka], [data-ar-verze], [data-ar-obl]');
+  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail], [data-ar-otazka], [data-ar-verze], [data-ar-obl], [data-ar-mod], [data-ar-kus], [data-ar-vysledek], [data-ar-vic]');
   if (!el || !el.closest('#p-archero, [data-panel^="ar-"]')) return;
   const d = el.dataset;
-  if (d.arZalozka) { c.zalozka = d.arZalozka; ulozVolby(); zmeneno(); window.scrollTo(0, 0); requestAnimationFrame(ukazVybranou); return; }
+  if (d.arVysledek) { otevriVysledek(vysledky[Number(d.arVysledek)].cil); return; }
+  if (d.arVic) { vVysledcich[d.arVic] = true; zmeneno(); return; }
+  if (d.arMod) { c.mod = d.arMod; ulozVolby(); zmeneno(); return; }
+  if (d.arKus) { c.kus = c.kus === d.arKus ? '' : d.arKus; zmeneno(); return; }
+  if (d.arZalozka) { c.zalozka = d.arZalozka; c.hledat = ''; ulozVolby(); zmeneno(); window.scrollTo(0, 0); requestAnimationFrame(ukazVybranou); return; }
   if (d.arObl) { c.obl = c.obl.includes(d.arObl) ? c.obl.filter((x) => x !== d.arObl) : c.obl.concat(d.arObl); ulozVolby(); zmeneno(); return; }
   if (d.arVerze) { c.verze = d.arVerze === 'plne' ? 'plne' : 'kratce'; if (plneStav === 'chyba') plneStav = ''; ulozVolby(); zmeneno(); return; }
   if (d.arOtazka) {
-    c.otazka = d.arOtazka; ulozVolby(); zmeneno();
+    c.zalozka = 'poradna'; c.otazka = d.arOtazka; ulozVolby(); zmeneno();
     requestAnimationFrame(() => { // po překreslení (zmeneno = mikroúloha): na telefonu je odpověď pod seznamem otázek
       const odp = document.querySelector('#p-archero .ar-por__odp');
       if (odp && (odp.getBoundingClientRect().top < 0 || odp.getBoundingClientRect().top > window.innerHeight * 0.6)) odp.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -387,4 +475,13 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (d.arDetail) otevriDetail(d.arDetail);
+});
+document.addEventListener('input', (e) => {
+  if (!e.target.matches || !e.target.matches('#p-archero [data-ar-hledat]')) return;
+  c.hledat = e.target.value; Object.keys(vVysledcich).forEach((k) => delete vVysledcich[k]);
+  zmeneno();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !c.hledat || !e.target.matches || !e.target.matches('#p-archero [data-ar-hledat]')) return;
+  e.preventDefault(); c.hledat = ''; zmeneno();
 });
