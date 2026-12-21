@@ -98,8 +98,8 @@ export const DATA = {
 
   smer: [
     "Nejdřív SS zbroj Divine Insight: Warplate, potom Trident.",
-    "Gemy ber z Growth Fundů za Stellarite. Další koruny teď nedávej.",
-    "Kup všechno v jednom velkém nákupu do 29. 12., ať se utracené gemy počítají do Spend Gifts i Lucky Ball. Skonči na 10 000 gemech.",
+    "Growth Fund už máš. Ze Stellarite kup jen Inferno 5 za 3 000 a zbytek nech na příští fond. Další koruny teď nedávej.",
+    "V Discount Gem Pack kup jen řádky 1 a 6 hned a řádek 9 do 28. 12. Ve Spend Gifts skonči na prahu 50 000.",
     "Prismastone klíče drž na Prismastone Chest Rebate, nejspíš kolem poloviny února.",
     "Dragon klíče: nejvýš 100 do 29. 12., přestaň u prvního použitelného SS draka.",
     "Kapitoly v pořadí i12, N93, H63. Každý den 160 energie a 5 až 10 pater Expedition.",
@@ -217,7 +217,7 @@ export const DATA = {
    ],
    "plnaPozn": "Notebook s plánem souhlasí s úpravou. Pet Shop: mincí má vyjít na Fiery Frog, Verdafrost Bear i Pet Awakening Core, i když těsně. Dragon klíče: oba draci ve zvýšené šanci se ti hodí hned, proto zůstává nejvýš 100. Anglická wiki u SS zbroje píše dva kusy Mythic +2, okno ve hře ale chtělo jen Mythic.",
    "otazka": "Co dělat v jakém pořadí do 4. ledna?",
-   "kratce": "Nejdřív zkontroluj Growth Fund a krabici v řádku 6, potom jeden velký nákup do 29. 12. Dnes večer vyber všechno, co ti leží na účtu zdarma.",
+   "kratce": "Dnes zkouška za 300 gemů, krabice zbroje a SS zbroj. 28. 12. krabice zbraně. Mezitím vybírej všechno, co ti na účtu leží zdarma.",
    "zdroj": "Zdroj: tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
    "obrazky": [],
    "bloky": [
@@ -249,12 +249,12 @@ export const DATA = {
       [
        "po 28. 12.",
        "Soulstone Shop, první týden Champions' Christmas",
-       "900 XP; spočítat, kolik chybí do prahů 50 000 a 70 000"
+       "900 XP; koupit Inferno 5 a krabici zbraně"
       ],
       [
        "út 29. 12.",
        "Discount Gem Pack, Lucky Ball",
-       "velký nákup, Dragon klíče, hodit všechny míčky"
+       "poslední možnost na krabici zbraně, Dragon klíče, hodit všechny míčky"
       ],
       [
        "so 2. 1.",
@@ -346,7 +346,7 @@ export const DATA = {
       [
        "Práh 70 000",
        "Astra ano, notebook spíš ne",
-       "ano, ale jen s gemy z fondů"
+       "ne, gemy z Growth Fundu už jsou započítané v zásobě"
       ],
       [
        "Hledání sad run",
@@ -368,7 +368,7 @@ export const DATA = {
     {
      "nadpis": "Co mi poslat jako snímek"
     },
-    "Growth Fund s cenou, obsah krabice v řádku 6, World → Medal → Equipment, skiny zbraní (Equipment → zbraň → tričko), Refine u všech kusů, Estate Shop, Assist List až dolů a počty pokusů u run (Talent → Rune → Forge). Celý seznam je v záložce Co teď.",
+    "World → Medal → Equipment, skiny zbraní (Equipment → zbraň → tričko), Refine u všech kusů, Estate Shop, Assist List až dolů a počty pokusů u run (Talent → Rune → Forge). Celý seznam je v záložce Co teď.",
     {
      "odkaz": [
       [
@@ -1655,7 +1655,7 @@ export const DATA = {
     "eventy",
     "co_gemy"
    ],
-   "plnaPozn": "První text je nový (21. 12.), vznikl ale dřív, než jsme objevili fondy za Stellarite. Platí nákup z otázky Gemy a velký nákup.",
+   "plnaPozn": "První text je nový (21. 12.), platí ale nákup z otázky Gemy a velký nákup.",
    "otazka": "Kolik gemů dávat do kterého eventu a co se vyplatí?",
    "kratce": "Do 2. 1. běží akce, které vracejí odměny za utracené gemy: Spend Gifts a Lucky Ball. Velký nákup proto udělej do 29. 12. Mimo to dávej gemy jen do 2. vstupu Ancient Maze a do energie.",
    "obrazky": [
@@ -2371,7 +2371,7 @@ export const DATA = {
       }
      ]
     },
-    "Void Fragment: 270 máš, 120 dají fondy, 45 Spend Gifts a 10 si vezme Bone Warrior. Vyjde to na 425, tedy na jedno povýšení za 300. Bez fondů 305, to taky stačí. Dokud nemáš potřebnou S zbraň, nech je ležet.",
+    "Void Fragment: 270 máš, 45 dá Spend Gifts a 10 si vezme Bone Warrior. Vyjde to na 305, tedy právě na jedno povýšení za 300. Dokud nemáš potřebnou S zbraň, nech je ležet.",
     {
      "nadpis": "Co si odložit stranou"
     },
@@ -2566,7 +2566,7 @@ export const DATA = {
    ],
    "plnaPozn": "Notebook řadí Trident před zbroj, protože u nošené zbroje počítal s obranou 50 %. Podle dat hry je to jen 50% šance na odolnost +12 % na 4 sekundy. Proto platí zbroj první.",
    "otazka": "Jak vyrobit SS zbroj Divine Insight: Warplate?",
-   "kratce": "Dobrý nápad: chybí ti jediná Celestial Warplate Epic. Jestli jde vybrat v krabici za 12 000 gemů, vyrobíš zbroj ještě o svátcích. Ruda i ostatní materiál už leží v batohu.",
+   "kratce": "Dobrý nápad: chybí ti jediná Celestial Warplate Epic a v krabici za 12 000 gemů ji vybrat jde (ověřil jsi 21. 12.). Zbroj vyrobíš ještě o svátcích. Ruda i ostatní materiál už leží v batohu.",
    "zdroj": "Zdroj: tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
    "obrazky": [
     {
@@ -2632,10 +2632,6 @@ export const DATA = {
      "nadpis": "Proč dřív než Trident"
     },
     "Trident teď vyrobit nejde, chybí mu ještě zbraň z Prismastone truhel, nejspíš až v únoru. Do té doby nasbíráš dalších 2 500 rudy, odhad je 6 až 8 týdnů.",
-    {
-     "nadpis": "Když v krabici Celestial Warplate není na výběr"
-    },
-    "Řádek 6 nekupuj. Náhodný S kus je Warplate jen v 8,5 % případů. Na práh 50 000 pak dorovnej řádky 5 a 3.",
     {
      "odkaz": [
       [
@@ -4575,7 +4571,7 @@ export const DATA = {
       [
        "náhodná Holy",
        "10 z 60 Sourcestone",
-       "prahy 15 000 (+10) a 70 000 (+50)"
+       "Inferno 5 dá rovnou celou; práh 15 000 přidá 10 kamenů"
       ],
       [
        "Somersault Cloud (Supreme)",
@@ -4663,7 +4659,7 @@ export const DATA = {
        "o": "x_kupon_dazzling",
        "n": "Golden Eyes na Lv.30",
        "s": "chce 16 Dazzling, máš 8",
-       "t": "Wukong Attack +3 %. Clan Shop dá 1 a řádek 5 v Discount Gem Pack 5, to je 14.",
+       "t": "Wukong Attack +3 %. Clan Shop prodává 1 týdně.",
        "z": "cil"
       }
      ]
@@ -4864,15 +4860,15 @@ export const DATA = {
     "gemy21",
     "plangemy21"
    ],
-   "plnaPozn": "V první odpovědi notebook řadí Trident před SS zbroj a bere obranu nošené zbroje jako 50 %. Podle dat hry je to 50% šance na odolnost +12 % na 4 sekundy. Druhá odpověď vznikla dřív, než jsme objevili fondy za Stellarite.",
+   "plnaPozn": "V první odpovědi notebook řadí Trident před SS zbroj a bere obranu nošené zbroje jako 50 %. Podle dat hry je to 50% šance na odolnost +12 % na 4 sekundy. Obě odpovědi vznikly dřív, než jsi potvrdil, že Growth Fund už máš. Platí tabulka nákupu na téhle kartě.",
    "otazka": "Kde nejlevněji vzít gemy a co za ně teď koupit?",
-   "kratce": "Nejlevnější jsou oba Growth Fundy za Stellarite: hned 27 400 gemů bez jediné koruny. S nimi koupíš krabici zbroje, krabici zbraně i oba velké prahy ve Spend Gifts a zbude ti 10 802 gemů.",
+   "kratce": "Nejlevnější je Growth Fund a ten už máš. Teď stačí jeden balíček, Inferno 5 za 3 000 Stellarite. Vyjde krabice zbroje, krabice zbraně i práh 50 000 ve Spend Gifts a zbude asi 2 900 gemů.",
    "zdroj": "Zdroj: tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
    "obrazky": [
     {
-     "obr": "s_fund699",
-     "popis": "Favored Growth Fund za 699 Kč, starší snímek. Na levelu 110 dá hned 19 500 gemů.",
-     "kde": "World → Packs → Growth Fund"
+     "obr": "s_explorer",
+     "popis": "Inferno 5 (Chapter 5 Value Explorer Pack) za 3 000 Stellarite.",
+     "kde": "World → Packs → Chapter Packs"
     },
     {
      "obr": "s_gemy",
@@ -4893,15 +4889,15 @@ export const DATA = {
        "Gemů za 1 Stellarite"
       ],
       [
-       "Growth Fund menší",
+       "Growth Fund menší (máš)",
        "249 Kč, podle wiki 1 000 Stellarite (?)",
-       "7 900, na levelu 111 dalších 2 500",
+       "vyzvednuto, na levelu 111 dalších 2 500",
        "7,9"
       ],
       [
-       "Growth Fund větší",
+       "Growth Fund větší (máš)",
        "699 Kč, podle wiki 2 500 Stellarite (?)",
-       "19 500, na levelu 111 dalších 8 000",
+       "vyzvednuto, na levelu 111 dalších 8 000",
        "7,8"
       ],
       [
@@ -4925,13 +4921,13 @@ export const DATA = {
      ]
     },
     [
-     "Oba fondy spolknou 3 500 ze 6 850 Stellarite. Přidají i 20 Prismastone klíčů a 120 Void Fragment.",
-     "Zbylých 3 350 Stellarite nech na další fond (level 112 až 122).",
-     "Ve videu z 21. 12. fond vidět nebyl, naposledy 13. 12. Nejdřív se podívej, jestli tam je a jestli je na tlačítku Stellarite, nebo koruny.",
+     "Oba fondy jsou podle zásob už započítané: mezi 13. a 21. 12. přibylo 22 000 gemů, 128 Void Fragment a 27 Prismastone klíčů.",
+     "Z 6 850 Stellarite dej 3 000 na Inferno 5. Kromě 6 000 gemů dá celou náhodnou Holy relikvii, 60 Relic klíčů a 6 mil. zlata.",
+     "Zbylých 3 850 nech na příští Growth Fund (level 112 až 122). Dá třikrát víc gemů než kterýkoli balíček.",
      "Kdyby Stellarite někdy chybělo, na webu Habby Store je o 10 % levnější než ve hře."
     ],
     {
-     "nadpis": "Nákup krok za krokem (s fondy)"
+     "nadpis": "Nákup krok za krokem"
     },
     {
      "tab": [
@@ -4942,61 +4938,51 @@ export const DATA = {
        "Spend Gifts"
       ],
       [
-       "stav dnes",
+       "stav z videa",
        "",
        "52 872",
        "1 360"
       ],
       [
-       "oba Growth Fundy",
-       "+27 400",
-       "80 272",
-       "1 360"
-      ],
-      [
-       "zkouška: řádek 1, 3 Obsidian klíče",
+       "dnes: zkouška, řádek 1",
        "300",
-       "79 972",
+       "52 572",
        "1 660"
       ],
       [
-       "řádek 6: krabice S zbroje",
+       "dnes: řádek 6, krabice S zbroje",
        "12 000",
-       "67 972",
+       "40 572",
        "13 660"
-      ],
-      [
-       "řádek 9: krabice S zbraně, nech zavřenou",
-       "40 000",
-       "27 972",
-       "53 660"
       ],
       [
        "Quality Down zbroje v den kování",
        "500",
-       "27 472",
+       "40 072",
+       "14 160"
+      ],
+      [
+       "28. 12.: Inferno 5 za 3 000 Stellarite",
+       "+6 000",
+       "46 072",
+       "14 160"
+      ],
+      [
+       "28. 12.: řádek 9, krabice S zbraně, nech zavřenou",
+       "40 000",
+       "6 072",
        "54 160"
       ],
       [
        "denní věci do 2. 1.",
        "3 170",
-       "24 302",
+       "2 902",
        "57 330"
-      ],
-      [
-       "řádek 5: Holy relikvie, 15 Prismastone klíčů, 5 Dazzling",
-       "10 000",
-       "14 302",
-       "67 330"
-      ],
-      [
-       "řádek 3 jednou: 20 Dragon klíčů",
-       "3 500",
-       "10 802",
-       "70 830"
       ]
      ]
     },
+    "Gemy, které do 28. 12. vyhraješ, v tabulce nejsou. Kdybys jich měl před řádkem 9 aspoň 41 500, Inferno 5 nepotřebuješ.",
+    "Rezerva se začátkem ledna vrátí: asi 5 700 gemů z passů a 10 500 z Growth Fundu na levelu 111.",
     {
      "pozor": "Zkouška za 300 gemů je pojistka. Když číslo ve Spend Gifts neskočí na 1 660, Discount Gem Pack se do něj nepočítá a dál nekupuj."
     },
@@ -5015,24 +5001,18 @@ export const DATA = {
       {
        "o": "c_relic",
        "n": "Práh 70 000",
-       "s": "50 Holy Relic Sourcestone",
-       "t": "S těmi, co už máš, dají další celou náhodnou Holy relikvii. K tomu 10 úlomků Aegis Shield.",
-       "z": "ano"
+       "s": "tentokrát ne",
+       "t": "Stál by dalších 13 500 gemů a ty teď nemáš.",
+       "z": "ne"
       }
      ]
     },
     {
-     "nadpis": "Když fondy v nabídce nejsou"
-    },
-    [
-     "Inferno 10 (5 000), Bucket of Gems (1 000) a Normal 2 (700 Stellarite) dají 13 800 gemů, křídla a klíče.",
-     "Kup zkoušku, zbroj a zbraň, skonči na prahu 50 000. Zbude asi 10 700 gemů."
-    ],
-    {
      "nadpis": "Nekupuj"
     },
     [
-     "Řádky 4, 7, 8, 10, 11 a 12 v Discount Gem Pack, truhly přímo za gemy ani míčky do Lucky Ball.",
+     "Ostatní řádky v Discount Gem Pack (všechny kromě 1, 6 a 9), truhly přímo za gemy ani míčky do Lucky Ball.",
+     "Inferno 10 a samotné gemy za Stellarite. Dají jen 2 až 2,6 gemu za kus.",
      "Další balíčky za koruny."
     ],
     "Do Golden Bell se utracené gemy nepočítají. Ten chce gemy získat.",
@@ -5359,11 +5339,11 @@ export const DATA = {
    "plna": true,
    "plnaPozn": "Odpověď je z 8. 12. Obě Privilege Card i oba Return Passy už máš. Dnešní postup je v otázce Gemy a velký nákup.",
    "otazka": "Co koupit za peníze a kdy?",
-   "kratce": "Teď nedávej další koruny. Máš 6 850 Stellarite a dva Growth Fundy za 3 500 z nich dají 27 400 gemů hned. Value Sub za 79 Kč měsíčně je dál nejlepší pravidelná platba.",
+   "kratce": "Teď nedávej další koruny. Growth Fund už máš a z 6 850 Stellarite stačí koupit Inferno 5 za 3 000. Value Sub za 79 Kč měsíčně je dál nejlepší pravidelná platba.",
    "obrazky": [
     {
      "obr": "s_fund699",
-     "popis": "Favored Growth Fund za 699 Kč, starší snímek. Na levelu 110 dá hned 19 500 gemů.",
+     "popis": "Favored Growth Fund, starší snímek. Ten na level 101 až 111 už máš, další bude na 112 až 122.",
      "kde": "World → Packs → Growth Fund"
     },
     {
@@ -5373,7 +5353,7 @@ export const DATA = {
     },
     {
      "obr": "s_explorer",
-     "popis": "Inferno 5 za 3 000 Stellarite: 6 000 gemů, SS předmět a Relic klíče.",
+     "popis": "Inferno 5 za 3 000 Stellarite: 6 000 gemů, celá Holy relikvie a Relic klíče.",
      "kde": "World → Packs → Chapter Packs"
     }
    ],
@@ -5389,7 +5369,7 @@ export const DATA = {
     },
     [
      "Purchase Rewards přijde zhruba jednou za 2–3 měsíce, ve videu z 21. 12. neběžel. Neplést s Total Purchase, ten je slabší. Poslední den už nákupy body nepřidávají.",
-     "Spend Gifts běží do 2. 1. S fondy má smysl dojít na 70 000, bez nich na 50 000.",
+     "Spend Gifts běží do 2. 1. Skonči na prahu 50 000.",
      "Další velká akce roku je výročí v červnu."
     ],
     {
@@ -5416,7 +5396,7 @@ export const DATA = {
    "plna": true,
    "plnaPozn": "Odpověď je z 11. 12. Returnee Pack 3 už neplatí. Garance draka je po 100 otevřeních.",
    "otazka": "Kde a za kolik nakoupit dragon klíče?",
-   "kratce": "Teď je levný jen řádek 3 v Discount Gem Pack: 20 klíčů za 3 500 gemů, tedy 175 za kus. Kup ho nejvýš jednou a až kvůli prahu 70 000. Zdarma leží 10 klíčů v Expedition.",
+   "kratce": "Teď žádné nekupuj, máš jich 157 a gemy patří krabicím. Zdarma leží 10 klíčů v Expedition. Nejlevnější je řádek 3 v Discount Gem Pack, 175 gemů za kus.",
    "obrazky": [],
    "bloky": [
     {
@@ -5456,8 +5436,8 @@ export const DATA = {
        "o": "x_key_dragon",
        "n": "Discount Gem Pack, řádek 3",
        "s": "175 gemů · do 29. 12.",
-       "t": "20 klíčů za 3 500. Nejvýš jednou, na dorovnání prahu 70 000.",
-       "z": "mozna"
+       "t": "20 klíčů za 3 500. Teď ne, gemy patří krabici zbraně.",
+       "z": "ne"
       },
       {
        "o": "x_g11",
@@ -5939,9 +5919,10 @@ export const DATA = {
  ],
 
   utraceni: {
-    titul: 'Teď Stellarite do Growth Fundů, další koruny ne',
+    titul: 'Teď jen Inferno 5 za Stellarite, další koruny ne',
     shrnuti: [
-      'Na účtu máš 6 850 Stellarite. Oba Favored Growth Fundy za 3 500 z nich dají hned 27 400 gemů, 20 Prismastone klíčů a 120 Void Fragment. Je to třikrát víc gemů než kterákoli jiná nabídka za Stellarite. Ověř, že tam ještě jsou a kolik stojí.',
+      'Growth Fund (level 101 až 111) už máš koupený. Na levelu 111 z něj vyzvedneš ještě 10 500 gemů.',
+      'Z 6 850 Stellarite dej 28. 12. 3 000 na Inferno 5: 6 000 gemů, celá náhodná Holy relikvie, 60 Relic klíčů a 6 mil. zlata. Zbylých 3 850 nech na příští Growth Fund (level 112 až 122), ten dá skoro 8 gemů za 1 Stellarite.',
       'Kupovat Prismastone klíče kvůli Tridentu se nevyplatí: 400 gemů za klíč, S zbraň padá asi s 0,5 % na otevření. Na Trident ti chybí 2 S Epic zbraně. Jednu dá krabice za 40 000 gemů, druhou nejspíš těch 199 klíčů, co už máš.',
       'Co přesně koupit a v jakém pořadí, je v Poradna → Gemy a velký nákup.'
     ],
@@ -5961,21 +5942,21 @@ export const DATA = {
         'Volitelně Week Pack → Elite Pack 49 Kč (200 gemů, 2 fialové krabice úlomků, Dragon Chest klíč, 50 dračích magických kamenů) – nejlevnější rozumný týdenní balík.',
         'Japonská wiki: předplatné brát cíleně v měsíci, kdy běží Charge Campaign (útrata se započítá do odměn).'] },
       { nazev: 'Jednorázově – na co čekat', znamka: 'mozna', cena: 'když se objeví', body: [
-        'Growth Fund: vyplácí se podle levelu účtu, na levelu 110 dá skoro všechno hned. Další fond je pro level 112 až 122.',
+        'Growth Fund na level 112 až 122: vyplácí se podle levelu účtu. Čím později ho koupíš, tím víc dá naráz.',
         'Value Explorer packy (10x, gemy + SS předmět + zlato) – každý jen jednou.',
         'Hrdinské „1300 %“ balíčky odměn za kapitoly (Melinda, Wukong Wings) – pro tebe hned celé, protože kapitoly už máš.',
         'Return Pass / Return Supreme Pass se 100 % návratem (Returnee Pack je jiný balík, bez vrácení).',
         'Ne: samotné gemy, Daily Pack, Chapter packy (6x), kupony.'] },
       { nazev: 'Gemy – na které eventy šetřit', znamka: 'ok', cena: 'rezerva 5–10 tis.', body: [
-        'Spend Gifts (teď do 2. 1.): s fondy dojít na 70 000, bez nich na 50 000. Mimo Vánoce stačí první prahy.',
+        'Spend Gifts (teď do 2. 1.): dojít na 50 000. Mimo Vánoce stačí první prahy.',
         'Prismastone Chest Rebate – jediný čas na Prismastone klíče.',
         'Dragon rate-up: 100 otevření = jistý drak ze zvýšené šance.',
         'Výročí v červnu – největší akce roku, šetřit na ni.',
         'Mimo eventy viz Poradna → Eventy a gemy.'] }
     ],
     plan: [
-      { co: 'Favored Growth Fund, větší', cena: '699 Kč nebo 2 500 Stellarite (?)', proc: 'Na levelu 110 hned 19 500 gemů, 20 Prismastone klíčů a 75 Void Fragment. Na levelu 111 dalších 8 000 gemů.' },
-      { co: 'Favored Growth Fund, menší', cena: '249 Kč nebo 1 000 Stellarite (?)', proc: 'Hned 7 900 gemů a 45 Void Fragment, na levelu 111 dalších 2 500. Jde koupit vedle toho prvního.' },
+      { co: 'Inferno 5 (Chapter 5 Value Explorer Pack)', cena: '3 000 Stellarite', proc: '6 000 gemů, celá náhodná Holy relikvie, 60 Relic klíčů a 6 mil. zlata. Kup ho 28. 12. před krabicí zbraně.' },
+      { co: 'Příští Growth Fund (level 112 až 122)', cena: 'asi 3 500 Stellarite za oba (?)', proc: 'Objeví se po levelu 111. Skoro 8 gemů za 1 Stellarite, proto si na něj 3 850 Stellarite nech.' },
       { co: 'Value Sub', cena: '79 Kč / měsíc', proc: '57 gemů denně, +3 Quick Raid, +30 % líhnutí. Jen za koruny.' },
       { co: 'VIP Sub', cena: '259 Kč / měsíc', proc: '200 gemů denně. Poměr stejný jako u Value Sub, ale teď ho nepotřebuješ.' },
       { co: 'BattlePass / Advanced BattlePass', cena: '129 / 499 Kč', proc: 'Jen na začátku sezóny. Sezóna 191 končí 4. 1.' }
@@ -6012,12 +5993,12 @@ export const DATA = {
   nabidkyUvod: 'Nabídky z tvých videí. Skončené se samy přesunou dolů. Klepni pro detail a snímek.',
   nabidky: [
     { skupina: 'Vyplatí se', polozky: [
-      { id: 'n_fund', nazev: 'Favored Growth Fund (oba)', cena: '3 500 Stellarite (?) nebo 948 Kč', obr: 's_fund699', znamka: 'ano', kratce: 'Hned 27 400 gemů, první nákup v pořadí',
-        detail: ['Větší fond: na levelu 110 hned 19 500 gemů, 20 Prismastone klíčů a 75 Void Fragment. Menší: 7 900 gemů a 45 Void Fragment. Na levelu 111 přidají dalších 10 500 gemů.', 'Cenu ve Stellarite (2 500 a 1 000) uvádí wiki, ve hře ji ověř. Naposledy jsem fondy viděl 13. 12., ve videu z 21. 12. ta záložka otevřená nebyla.', 'Kde: World → Packs → Growth Fund.'] },
-      { id: 'n_sleva', konec: '2026-12-29', nazev: 'Discount Gem Pack', cena: 'za gemy, do 29. 12. 17:00', obr: 'x_krabice_zbran', znamka: 'ano', kratce: 'Řádky 1, 6, 9, potom 5 a 3. Ostatní ne',
-        detail: ['Řádek 1 (300 gemů): 3 Obsidian klíče, zkouška, jestli se počítá do Spend Gifts.', 'Řádek 6 (12 000): krabice S Epic výbavy a 150 Oracle Chapter. Jen když v ní jde vybrat Celestial Warplate.', 'Řádek 9 (40 000): S Grade Epic Weapon Choice Giftbox, 60 Sigil klíčů, Sunfire Crystal. Nech ji zavřenou.', 'Řádky 5 (10 000) a 3 (3 500): až nakonec, dorovnají práh 70 000.', 'Nekupovat: 4, 7, 8, 10, 11 a 12.'] },
-      { id: 'n_spend', konec: '2027-01-02', nazev: 'Spend Gifts', cena: 'odměny za utracené gemy, do 2. 1. 17:00', obr: 'x_g11', znamka: 'ano', kratce: 'Teď 1 360 · cíl 50 000 nebo 70 000',
-        detail: ['50 000: Holy relikvie na výběr (Lionhead Key) a 600 Winged Breath.', '70 000: 50 Holy Relic Sourcestone, tedy další náhodná Holy relikvie, a 10 úlomků Aegis Shield.', 'Odměny vybírej ručně, po konci propadnou.'] },
+      { id: 'n_fund', nazev: 'Favored Growth Fund (level 101 až 111)', cena: 'koupeno', obr: 's_fund699', znamka: 'ok', kratce: 'Máš, na levelu 111 ještě 10 500 gemů',
+        detail: ['Oba fondy jsou koupené a vyzvednuté do levelu 110. Na levelu 111 dají ještě 8 000 a 2 500 gemů.', 'Další fond bude na level 112 až 122. Nech si na něj 3 850 Stellarite.', 'Kde: World → Packs → Growth Fund.'] },
+      { id: 'n_sleva', konec: '2026-12-29', nazev: 'Discount Gem Pack', cena: 'za gemy, do 29. 12. 17:00', obr: 'x_krabice_zbran', znamka: 'ano', kratce: 'Jen řádky 1, 6 a 9',
+        detail: ['Řádek 1 (300 gemů): 3 Obsidian klíče, zkouška, jestli se počítá do Spend Gifts.', 'Řádek 6 (12 000): krabice S Epic výbavy a 150 Oracle Chapter. Vyber Celestial Warplate.', 'Řádek 9 (40 000): S Grade Epic Weapon Choice Giftbox, 60 Sigil klíčů, Sunfire Crystal. Nech ji zavřenou.', 'Nekupovat: všechny ostatní řádky.'] },
+      { id: 'n_spend', konec: '2027-01-02', nazev: 'Spend Gifts', cena: 'odměny za utracené gemy, do 2. 1. 17:00', obr: 'x_g11', znamka: 'ano', kratce: 'Teď 1 360 · cíl 50 000',
+        detail: ['50 000: Holy relikvie na výběr (Lionhead Key) a 600 Winged Breath.', '70 000 tentokrát ne, stál by dalších 13 500 gemů.', 'Odměny vybírej ručně, po konci propadnou.'] },
       { id: 'n_return', konec: '2026-12-10', nazev: 'Return Pass / Return Supreme Pass', cena: '129 / 499 Kč', obr: 's_return_supreme', znamka: 'ano', kratce: '30x, 100 % zpět ve Stellarite',
         detail: ['Oba passy máš koupené. Cena se vrací ve Stellarite (platidlo na placený obsah).'] },
       { id: 'n_melinda', konec: '2026-12-09', nazev: "Melinda's Empyrium Power", cena: '499 Kč', obr: 's_melinda', znamka: 'ano', kratce: '1300 %, Empyrium úlomky',
@@ -6028,8 +6009,8 @@ export const DATA = {
         detail: ['3 dny zdarma, pak se obnovuje (zrušit v App Store). K tomu 3 Quick Raid denně, +30 % líhnutí, +50 % Wish. Za Stellarite koupit nejde.', 'VIP Sub za 259 Kč dá 200 gemů denně. Poměr je stejný, teď ho ale nepotřebuješ.'] },
       { id: 'n_bp', nazev: 'Advanced BattlePass', cena: '499 Kč', znamka: 'ano', kratce: 'Kupovat na začátku sezóny',
         detail: ['Běžný BattlePass stojí 129 Kč. Bonusy platí jen v sezóně, kupuj hned na jejím začátku. Sezóna 191 končí 4. 1. 2027.'] },
-      { id: 'n_explorer', nazev: 'Inferno balíčky (Chapter 5 Value Explorer, Chapter 10)', cena: '3 000 / 5 000 Stellarite', obr: 's_explorer', znamka: 'mozna', kratce: 'Jen když Growth Fund v nabídce není',
-        detail: ['Inferno 5 (3 000): 6 000 gemů, náhodný SS předmět, 60 Relic klíčů, 6 mil. zlata.', 'Inferno 10 (5 000): 10 000 gemů, křídla a klíče. Když fondy nejsou, vezmi tenhle a k němu Bucket of Gems (1 000) a Normal 2 (700). Dohromady 13 800 gemů.'] }
+      { id: 'n_explorer', nazev: 'Inferno 5 (Chapter 5 Value Explorer Pack)', cena: '3 000 Stellarite', obr: 's_explorer', znamka: 'ano', kratce: '6 000 gemů a celá Holy relikvie',
+        detail: ['6 000 gemů, celá náhodná Holy relikvie, 60 Relic klíčů, 6 mil. zlata. Kup ho 28. 12., těsně před krabicí zbraně.', 'Inferno 10 (5 000) teď ne. Zbylé Stellarite patří příštímu Growth Fundu.'] }
     ] },
     { skupina: 'Možná – až po těch nahoře', polozky: [
       { id: 'n_hook', konec: '2026-12-10', nazev: 'Temple Gift Tower – Hook packy', cena: '29–2 790 Kč', obr: 's_hook_packs', znamka: 'mozna', kratce: 'Za ~700 oken skin s ATK +285 všem zbraním',
@@ -6045,7 +6026,7 @@ export const DATA = {
     ] },
     { skupina: 'Nekupovat', polozky: [
       { id: 'n_gemy', nazev: 'Gemy samotné', cena: '100 až 5 000 Stellarite, 2 790 Kč', obr: 's_gemy', znamka: 'ne', kratce: 'Chest of Gems: 5 000 Stellarite → 13 000 napoprvé',
-        detail: ['Dá 2,6 gemu za 1 Stellarite, Growth Fund skoro 8. Napoprvé je dvojnásobek, i tak je to horší než fondy.', 'Smysl mají jen tehdy, když fondy v nabídce nejsou.'] },
+        detail: ['Dá 2,6 gemu za 1 Stellarite, Growth Fund skoro 8. Napoprvé je dvojnásobek, i tak je to horší než fondy.', 'Stellarite si nech na příští fond.'] },
       { id: 'n_daily', nazev: 'Daily Pack', cena: '29–799 Kč', obr: 's_daily', znamka: 'ne', kratce: 'Supreme 799 Kč = 3 000 gemů',
         detail: ['Nízký násobek. Supply Pack zdarma vybírej denně (máš).'] },
       { id: 'n_kupony', nazev: 'Kupony', cena: '200 až 1 300 Stellarite', obr: 's_kupony', znamka: 'ne', kratce: 'Za Stellarite ne',
