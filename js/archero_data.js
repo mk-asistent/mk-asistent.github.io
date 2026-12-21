@@ -82,7 +82,7 @@ export const DATA = {
     {"nazev":"Trident", "obr":"s_trident", "ikona":"x_krabice_zbran", "otazka":"trident", "znamka":"cil", "stav":"Chybí 2 S Epic zbraně", "tip":"Krabice za 40 000 dá jednu, druhou musí dát Prismastone truhla."},
     {"nazev":"Empyrium", "obr":"s_empyrium", "ikona":"e_scepter", "otazka":"empyrium", "znamka":"ted", "stav":"Oba sloty prázdné · Stardust Scepter 30/30", "tip":"Odemkni ho a nasaď. Je zdarma."},
     {"nazev":"Hrdinové", "obr":"s_assist", "ikona":"h_wukong", "otazka":"hrdinove", "znamka":"ted", "stav":"29 z 32 · Wukong ★4, 30/120", "tip":"Odemkni Stellu a dej ji na Lv.60. Do Hero Assist Raidaru místo Shade."},
-    {"nazev":"Draci (Dragon Magic)", "obr":"s_drak", "ikona":"x_dr_mistarion", "otazka":"draci", "znamka":"ted", "stav":"Magmar 48 · Geogon 56 · Shadex 60", "tip":"Nejvyšší zisk ze všech oblastí: nový SS drak místo Shadexe."},
+    {"nazev":"Draci (Dragon Magic)", "obr":"s_drak", "ikona":"x_dr_mistarion", "otazka":"draci", "znamka":"ted", "stav":"Magmar 48 · Geogon 56 · Shadex 60", "tip":"Nejvyšší zisk ze všech oblastí: Mistarion místo Shadexe."},
     {"nazev":"Mazlíčci", "obr":"s_pety", "ikona":"p_penguin", "otazka":"mazlicci", "znamka":"ted", "stav":"Unicorn 89 · Penguin King 79 · Capy 81", "tip":"Máš 6 665 Pet Snack na čtyři bonusy najednou."},
     {"nazev":"Totemy", "obr":"s_totemy3", "ikona":"tt_jewel", "otazka":"totemy", "znamka":"ted", "stav":"Tři žluté na +3, jeden fialový", "tip":"Nasaď žlutý Griffin's Heart a všechny čtyři dej na +4."},
     {"nazev":"Drahokamy", "obr":"s_jewel_levely", "ikona":"x_g47", "otazka":"drahokamy", "znamka":"ted", "stav":"5 kusů z 9 má součet 28+", "tip":"Přeskládáním zvedneš Ring 1 i Bracelet na 28. Nejdřív všechno vyfoť."},
@@ -101,7 +101,7 @@ export const DATA = {
     "Growth Fund už máš. Ze Stellarite kup jen Inferno 5 za 3 000 a zbytek nech na příští fond. Další koruny teď nedávej.",
     "V Discount Gem Pack kup jen řádky 1 a 6 hned a řádek 9 do 28. 12. Ve Spend Gifts skonči na prahu 50 000.",
     "Prismastone klíče drž na Prismastone Chest Rebate, nejspíš kolem poloviny února.",
-    "Dragon klíče: nejvýš 100 do 29. 12., přestaň u prvního použitelného SS draka.",
+    "Dragon klíče: otevři jen 2 kvůli Lucky Ball, zbytek nech na zvýšenou šanci na Magmara nebo Voideona.",
     "Kapitoly v pořadí i12, N93, H63. Každý den 160 energie a 5 až 10 pater Expedition.",
     "Zlato: 45 mil. nech ležet na level 111."
   ],
@@ -215,7 +215,7 @@ export const DATA = {
    "plna": [
     "kontrola21"
    ],
-   "plnaPozn": "Notebook s plánem souhlasí s úpravou. Pet Shop: mincí má vyjít na Fiery Frog, Verdafrost Bear i Pet Awakening Core, i když těsně. Dragon klíče: oba draci ve zvýšené šanci se ti hodí hned, proto zůstává nejvýš 100. Anglická wiki u SS zbroje píše dva kusy Mythic +2, okno ve hře ale chtělo jen Mythic.",
+   "plnaPozn": "Notebook s plánem souhlasí s úpravou. Pet Shop: mincí má vyjít na Fiery Frog, Verdafrost Bear i Pet Awakening Core, i když těsně. Dragon klíče: po druhé kontrole 21. 12. večer jen 2 kvůli Lucky Ball, zbytek na zvýšenou šanci na Magmara nebo Voideona. Anglická wiki u SS zbroje píše dva kusy Mythic +2, okno ve hře ale chtělo jen Mythic.",
    "otazka": "Co dělat v jakém pořadí do 4. ledna?",
    "kratce": "Dnes zkouška za 300 gemů, krabice zbroje a SS zbroj. 28. 12. krabice zbraně. Mezitím vybírej všechno, co ti na účtu leží zdarma.",
    "zdroj": "Zdroj: tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
@@ -325,8 +325,8 @@ export const DATA = {
       ],
       [
        "100 Dragon klíčů",
-       "notebook počkat, Astra a Claude otevřít",
-       "nejvýš 100 a přestat u prvního použitelného draka"
+       "notebook nejdřív počkat, pak otevřít; Astra a Claude po druhé kontrole počkat",
+       "jen 2 kvůli Lucky Ball, zbytek na zvýšenou šanci na Magmara nebo Voideona"
       ],
       [
        "Oranžové krabice",
@@ -4299,7 +4299,7 @@ export const DATA = {
     "co_opravy"
    ],
    "otazka": "Které draky sloučit a do koho dávat kameny?",
-   "kratce": "Tady je největší zisk ze všech oblastí: nový SS drak na Lv.48 místo Shadexe dá asi +2 500 až 2 800 Attack a +4 900 až 5 600 HP. Auspicious Mistariona do Magmara neobětuj, dokud nevíš, co padne z Dragon truhel.",
+   "kratce": "Největší zisk je hned a bez klíčů: Auspicious Mistarion místo Shadexe na Lv.48 dá +2 231 Attack a +4 143 HP. Dragon klíče otevři jen 2 kvůli Lucky Ball, zbytek nech na zvýšenou šanci na Magmara nebo Voideona.",
    "obrazky": [
     {
      "obr": "s_drak",
@@ -4314,7 +4314,7 @@ export const DATA = {
    ],
    "bloky": [
     {
-     "nadpis": "Podle toho, co padne z Dragon truhel"
+     "nadpis": "Koho nasadit místo Shadexe"
     },
     {
      "karty": [
@@ -4322,29 +4322,31 @@ export const DATA = {
        "o": "x_dr_thunderfrost",
        "n": "Thunderfrost Wings",
        "s": "bílý drak s rohem",
-       "t": "Nasaď ho místo Shadexe a dej na Lv.48. Auspicious Mistarion pak padne do Magmara (Perfect Epic). +2 808 Attack, +5 623 HP.",
-       "z": "ano"
+       "t": "Proti Mistarionovi by na Lv.48 přidal jen asi +300 Attack a +700 HP a na bosse je slabý. Kvůli němu 100 klíčů neutrácej.",
+       "z": "ne"
       },
       {
        "o": "x_dr_viridax",
        "n": "Viridax",
        "s": "šedý drak s parohy",
-       "t": "Je to jen materiál, dej ho do Magmara. Místo Shadexe nasaď Mistariona na Lv.48. +2 511 Attack, +4 939 HP.",
-       "z": "ano"
+       "t": "V boji nepoužitelný, jeho golem blokuje i tvoje střely. Hodí se jen jako materiál pro Magmara.",
+       "z": "ne"
       },
       {
        "o": "x_dr_mistarion",
-       "n": "Nepadne ani jeden",
-       "s": "Mistariona máš v batohu",
-       "t": "Nasaď Mistariona místo Shadexe a dej ho na Lv.48. +2 231 Attack, +4 143 HP a medaile Attack +80 (?).",
+       "n": "Auspicious Mistarion",
+       "s": "máš ho v batohu",
+       "t": "Nasaď ho místo Shadexe a dej mu Lv.48. +2 231 Attack, +4 143 HP a medaile Attack +80 (?).",
        "z": "ano"
       }
      ]
     },
     [
      "Lv.48 stojí 7 900 Balanced Magestone (máš 9 707) a 8,6 mil. zlata.",
-     "Otevři nejvýš 100 Dragon klíčů do 29. 12. a přestaň, jakmile jeden z těch dvou padne.",
-     "Shadexe nerozebírej, nech ho v batohu. N93 zkus s novým drakem i s ním.",
+     "Dragon klíče otevři jen 2 (úkol v Lucky Ball). Počítadlo garance se přenáší do další zvýšené šance, otevřené truhly nepropadnou.",
+     "Shadexe nerozebírej, nech ho v batohu na Lv.60. N93 zkus s Mistarionem i se Shadexem.",
+     "Ztráta 926 Front Damage Resistance je malá: z rány se odečte jen pevná částka a v Inferno platí asi pětina.",
+     "Magmar na Perfect Epic až se SS drakem ze SS Grade Dragon Sourcestone (60/60, do 4. 1.): Magmar + druhý Magmar + ten nový. Voideona neobětuj.",
      "Magii nového draka nepouštěj (500 MP). Manu nech Magmarovi a štítu Geogona.",
      "Jména obou draků ve zvýšené šanci jsem určil podle vzhledu, ověř je v truhle (?)."
     ],
@@ -4446,7 +4448,7 @@ export const DATA = {
    ],
    "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
    "znamka": "ted",
-   "plnaPozn": "První text je nový (21. 12.), ostatní jsou starší. Notebook tvrdil, že Shadex jde na Legendary hned. Nejde, chybí třetí Shadex na Perfect Epic. Starší rada obětovat Mistariona do Magmara už neplatí."
+   "plnaPozn": "První text je nový (21. 12.), ostatní jsou starší. Notebook tvrdil, že Shadex jde na Legendary hned. Nejde, chybí třetí Shadex na Perfect Epic. Starší rada obětovat Mistariona do Magmara už neplatí. Druhá kontrola 21. 12. večer (notebook, Astra, Claude): Mistarion hned, Dragon klíče jen 2."
   },
   {
    "id": "systemy",
@@ -5174,7 +5176,7 @@ export const DATA = {
     "co_klice"
    ],
    "otazka": "Co z klíčů a krabic v batohu otevřít hned a na co čekat?",
-   "kratce": "Otevřít: Pet do 22. 12., Dragon nejvýš 100 do 29. 12., Sigil a Celestite do 2. 1. Neotvírat: 199 Prismastone klíčů, 25 Relic a krabici zbraně.",
+   "kratce": "Otevřít: Pet do 22. 12., 2 Dragon do 29. 12. (Lucky Ball), Sigil a Celestite do 2. 1. Neotvírat: 199 Prismastone klíčů, 25 Relic a krabici zbraně.",
    "plnaPozn": "Celá odpověď je ze 13. 12., tehdy neběžela zvýšená šance na draky ani Sigil a Celestite Carnival. Garance draka je po 100 otevřeních, ne po 180.",
    "obrazky": [
     {
@@ -5214,8 +5216,8 @@ export const DATA = {
       {
        "o": "x_key_dragon",
        "n": "Dragon Chest",
-       "s": "157 klíčů · nejvýš 100 do 29. 12.",
-       "t": "Lucky Ball za to dává míčky. Jakmile padne použitelný SS drak, přestaň. Garance je po 100.",
+       "s": "157 klíčů · jen 2 do 29. 12.",
+       "t": "Dva otevři kvůli úkolu v Lucky Ball. Zbytek nech na zvýšenou šanci na Magmara nebo Voideona, počítadlo garance se přenáší.",
        "z": "ted"
       },
       {
@@ -5466,7 +5468,7 @@ export const DATA = {
      "nadpis": "Co s nimi"
     },
     [
-     "Zvýšená šance běží do 2. 1. Otevírej do 29. 12., protože do té doby za to dává míčky i Lucky Ball.",
+     "Teď otevři jen 2 kvůli úkolu v Lucky Ball (do 29. 12.). Thunderfrost Wings a Viridax za 100 klíčů nestojí.",
      "Draka ze zvýšené šance zaručí 100 otevření (data hry 8.5.0).",
      "Zbylé klíče si nech na další zvýšenou šanci, ideálně na Magmara."
     ]
