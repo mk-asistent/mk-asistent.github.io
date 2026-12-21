@@ -5,6 +5,7 @@
 import { esc } from './pomocne.js';
 import { DATA } from './archero_data.js';
 import { STAGE } from './archero_stage.js';
+import { FRONTY } from './archero_ukoly_data.js';
 
 // znak po znaku, ať délka textu sedí a jde zvýraznit místo nálezu
 export const norm = (s) => String(s == null ? '' : s).replace(/[^\x00-\x7f]/g, (z) => z.normalize('NFD').charAt(0)).toLowerCase();
@@ -30,7 +31,10 @@ function zaznamy() {
   const pridej = (skupina, nazev, kusy, cil, obr) => { const text = kusy.join(' · '); r.push({ skupina, nazev, text, cil, obr, nn: norm(nazev), nt: norm(text) }); };
   for (const o of DATA.poradna) pridej('Poradna', o.nazev, [o.otazka, o.kratce || ''].concat(texty(o.bloky), (o.obrazky || []).map((f) => f.popis)), { zalozka: 'poradna', otazka: o.id, verze: 'kratce' }, o.ikona);
   Object.entries(DATA.skilly).forEach(([id, s]) => pridej('Skilly', s[0], [s[2], s[3]], { zalozka: 'poradna', otazka: 'skilly', verze: 'kratce', detail: 'k:' + id }, 'sk_' + id));
-  DATA.kroky.forEach((k) => pridej('Co teď', k.co, [k.proc, k.kde || ''], { zalozka: 'ted' }, k.o));
+  FRONTY.forEach((f) => {
+    f.ukoly.forEach((u) => pridej('Co teď', u.co, [u.jak, u.kde, u.cena, u.zisk, u.az].filter(Boolean), { zalozka: 'ted', fronta: f.id }, u.o));
+    f.nedelat.forEach((t) => pridej('Co teď', f.nazev + ': nedělat a hlídat', [t], { zalozka: 'ted', fronta: f.id }, f.o));
+  });
   DATA.vybaveni.forEach((v, i) => pridej('Účet', v.nazev, [v.kratce].concat(texty(v.detail)), { zalozka: 'ucet', detail: 'v' + i }, v.obr));
   DATA.systemy.forEach((s, i) => pridej('Účet', s.nazev, [s.stav, s.tip].concat(texty(s.detail)), { zalozka: 'ucet', detail: 's' + i }, s.ikona));
   DATA.stav.cisla.forEach((x) => pridej('Účet', x[0], [x[1], x[2] || ''], { zalozka: 'ucet' }));

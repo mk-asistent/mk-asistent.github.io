@@ -1,6 +1,6 @@
 // Archero (Michal 7. 12. 2026): celkový obraz herního účtu Archero z videí, co zlepšit, jak utratit peníze a gemy,
 // hodnocení nabídek z obchodu, outfity a zdroje. Data jsou statická (js/archero_data.js, píše Claude), obrázky výřezů
-// ze záznamu obrazovky v archero/. Nic se nečte z motoru ani nezapisuje – vybraná záložka je jen v zařízení.
+// ze záznamu obrazovky v archero/. Z motoru se čte a zapisuje jen stav úkolů (záložka Co teď, js/archero_ukoly.js).
 // Modul načte app.js až na stránce Archero; klepnutí si obsluhuje sám (atributy data-ar-…).
 
 import { zmeneno } from './stav.js';
@@ -11,6 +11,7 @@ import { IKONY } from './ikony.js';
 import { DATA } from './archero_data.js';
 import { STAGE } from './archero_stage.js';
 import { hledejArchero, norm } from './archero_hledat.js';
+import { ukolyHtml, prekresli, klikUkoly, najdiUkol } from './archero_ukoly.js';
 
 const VOLBY = 'asistent.volby.archero';
 const OKNO = 'ar-detail';
@@ -49,12 +50,7 @@ function ucetHtml() {
     '<section class="card"><h3 class="ar-h">Zásoby materiálu <small>kolik máš a kam patří</small></h3><div class="ar-mrizka ar-mrizka--kol">' + kol(DATA.zasoby) + '</div></section>';
 }
 
-function tedHtml() {
-  const kroky = DATA.kroky.map((k, i) => '<li class="ar-krok"><span class="ar-krok__c cisla">' + (i + 1) + '</span><img src="' + obr(k.o) + '" alt="" loading="lazy" width="48" height="48"><div><b>' + esc(k.co) + '</b>' +
-    '<p>' + esc(k.proc) + '</p>' + (k.kde ? '<small>' + esc(k.kde) + '</small>' : '') + '<button type="button" class="ar-krok__vic" data-ar-otazka="' + esc(k.otazka) + '">Podrobně v Poradně</button></div>' + znamka(k.znamka) + '</li>').join('');
-  return '<div class="ar-dva"><section class="card"><h3 class="ar-h">Co udělat hned, v tomhle pořadí</h3><ol class="ar-kroky">' + kroky + '</ol></section>' +
-    '<section class="card ar-tmava"><h3 class="ar-h">Směr – jednoduše</h3>' + seznam(DATA.smer, 'ar-seznam--velky') + '</section></div>';
-}
+const tedHtml = () => ukolyHtml('<section class="card ar-tmava"><h3 class="ar-h">Směr – jednoduše</h3>' + seznam(DATA.smer, 'ar-seznam--velky') + '</section>');
 
 function nazoryHtml(n) {
   return (n || []).map((x) => '<blockquote class="ar-nazor"><p>' + esc(x.text) + '</p><cite>' + esc(x.kdo) + (x.url ? ' · ' + odkaz(x.url) : '') + '</cite></blockquote>').join('');
@@ -90,7 +86,7 @@ function nabidkyHtml() {
 const MODY = { N: 'Normal', H: 'Hero', I: 'Inferno' };
 const KUSY = { w: 'zbraň', n: 'náramek', a: 'zbroj', m: 'medailon', k: 'kniha', p: 'prsten', s: 'spirit' };
 const TYPY = { b: '', v: 'Wave', o: 'Boss', ov: 'Boss-Wave', 1: 'všechny vlny v jedné místnosti' };
-const KAMENY = { A: 'Attack Dragonite', D: 'Defense Dragonite', B: 'Balance Dragonite' };
+const KAMENY = { A: 'Attack Magestone', D: 'Defense Magestone', B: 'Balanced Magestone' };
 const TOTEMY = { G: 'Great', R: 'Rare', E: 'Epic', L: 'Legendary' };
 const stIk = (o, popis) => '<img src="' + obr('st_' + o) + '" alt="' + esc(popis) + '" title="' + esc(popis) + '" loading="lazy" width="30" height="30">';
 const nejisty = (m, r) => m === 'H' && r[0] >= 62 && r[4] !== 'A'; // tabulka a pravidlo wiki si tu odporují
@@ -101,7 +97,7 @@ function stageRadek(m, r, stav) {
     '<div class="ar-st__v">' + r[3].split('').map((k) => '<span>' + stIk(k, KUSY[k]) + KUSY[k] + '</span>').join('') + '</div>' +
     '<div class="ar-st__v">' + (r[4] ? '<span>' + stIk('d' + r[4], KAMENY[r[4]]) + KAMENY[r[4]].split(' ')[0] + (nejisty(m, r) ? ' ?' : '') + '</span>' : '') +
       (r[5] ? '<span>' + r[5].split('').map((x) => stIk('t' + x, TOTEMY[x] + ' totem')).join('') + r[5].split('').map((x) => TOTEMY[x]).join(' + ') + '</span>' : '') + '</div>' +
-    '<div class="ar-st__v">' + (r[6] ? '<span class="cisla">' + esc(r[6]) + ' tis. XP</span>' + cis('pero', 'Winged Breath', r[7]) + cis('pisek', 'Crystal Sand', r[8]) : '<span class="ar-st__nic">množství wiki nemá</span>') + '</div>' +
+    '<div class="ar-st__v">' + (r[6] ? '<span class="cisla">' + esc(r[6]) + ' tis. XP</span>' + cis('pero', 'Winged Breath', r[7]) + cis('pisek', 'Glittersand', r[8]) : '<span class="ar-st__nic">množství wiki nemá</span>') + '</div>' +
     (m === 'I' ? '<p>Síla ' + esc(r[9]) + ' · požehnání ' + esc(r[10]) + ' · brání ' + esc(r[11]) + '. První průchod: ' + r[12] + ' gemů' + (r[13] ? ', ' + esc(r[13]) : '') + ', na konci ' + esc(r[14]) + '.</p>' : '') + '</li>';
 }
 function stageHtml() {
@@ -113,7 +109,7 @@ function stageHtml() {
   return '<div class="ar-st__h">' + segment(Object.entries(MODY), m, 'data-ar-mod', 'Režim') + filtr + '</div>' +
     (dal.length ? '<p class="ar-st__n">Před tebou</p><ul class="ar-sty">' + dal.map((r) => stageRadek(m, r, r[0] === ja ? 'ted' : '')).join('') + '</ul>' : '') +
     (hotove.length ? '<p class="ar-st__n">Hotové – jde v nich Quick Raid</p><ul class="ar-sty">' + hotove.map((r) => stageRadek(m, r, 'ok')).join('') + '</ul>' : '') +
-    (m === 'H' ? '<p class="ar-por__zdroj">? = u Defense a Balance si wiki odporuje, podívej se před Quick Raidem do náhledu odměn.</p>' : '');
+    (m === 'H' ? '<p class="ar-por__zdroj">? = u Defense a Balanced si wiki odporuje, podívej se před Quick Raidem do náhledu odměn.</p>' : '');
 }
 /** Nejvyšší hotová kapitola pro každý druh výbavy a kamene – počítá se z postupu. */
 function farmaHtml() {
@@ -350,6 +346,7 @@ export function otevriVysledek(cil) {
   if (cil.otazka) c.otazka = cil.otazka;
   if (cil.verze) c.verze = cil.verze;
   if (cil.mod) c.mod = cil.mod;
+  if (cil.fronta) najdiUkol(cil.fronta);
   ulozVolby(); zmeneno(); window.scrollTo(0, 0);
   if (cil.detail) { requestAnimationFrame(() => otevriDetail(cil.detail)); return; }
   let pokus = 0;
@@ -383,7 +380,7 @@ export function vykresliArchero(el) {
       '<input type="search" data-ar-hledat placeholder="Hledat v Archeru" aria-label="Hledat v Archeru" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label></div><div class="ar-obsah"></div></div>';
   }
   if (byl.hlava !== hlava) el.querySelector('.ar-zalozky').innerHTML = hlava;
-  el.querySelector('.ar-obsah').innerHTML = html;
+  prekresli(el.querySelector('.ar-obsah'), html);
   srovnejPole(el);
   srovnejSeznam(posun);
   if (!hlidac) { // první zobrazení stránky (skrytá stránka nemá rozměry)
@@ -457,9 +454,10 @@ function otevriDetail(id) {
 }
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail], [data-ar-otazka], [data-ar-verze], [data-ar-obl], [data-ar-mod], [data-ar-kus], [data-ar-vysledek], [data-ar-vic]');
+  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail], [data-ar-otazka], [data-ar-verze], [data-ar-obl], [data-ar-mod], [data-ar-kus], [data-ar-vysledek], [data-ar-vic], [data-ar-ukol], [data-ar-filtr], [data-ar-fronta], [data-ar-kopie]');
   if (!el || !el.closest('#p-archero, [data-panel^="ar-"]')) return;
   const d = el.dataset;
+  if (klikUkoly(d)) return;
   if (d.arVysledek) { otevriVysledek(vysledky[Number(d.arVysledek)].cil); return; }
   if (d.arVic) { vVysledcich[d.arVic] = true; zmeneno(); return; }
   if (d.arMod) { c.mod = d.arMod; ulozVolby(); zmeneno(); return; }

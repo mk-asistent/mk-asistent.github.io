@@ -607,6 +607,16 @@ konci souhrn s odkazy do témat. Výsledek a značky „zopakovat“ jsou jen v 
 Data jen čtená: `CLAUDE_SCHRANKA/VZDELAVANI/kurzy/<id>.json` píše Claude (formát v 1), motor je akcí `vzdelavani` očistí a omezí
 (vadný soubor přeskočí). Ukázka má vymyšlený kurz.
 
+## Archero (mobilní hra)
+Stránka Archero: Účet · Poradna · Co teď · Peníze · Kniha · Zdroje. Data `js/archero_data.js`, celé odpovědi `js/archero_poradna_plne.js`.
+
+**Co teď = seznam úkolů** (od 21. 12. 2026, `js/archero_ukoly_data.js` + `js/archero_ukoly.js`): fronty Hned, Nákup, Eventy, Každý den, Výbava, Runy, PvP…
+- U každého úkolu Hotovo · Nebudu · Později, filtry nahoře, „Nejbližší konce“ a „Zkopírovat stav pro Clauda“.
+- Denní úkoly se samy vrátí v 17:00 (nový herní den), týdenní v den obnovy. Úkol s termínem po konci zešedne.
+- Stav se ukládá do zařízení a s motorem 2026-12-21.1 (akce `archeroUkoly`, `archeroUkolyUlozit`) do `CLAUDE_SCHRANKA/ARCHERO/ukoly.json`,
+  takže je stejný na mobilu i na PC. Bez nového motoru platí jen pro zařízení.
+- `id` úkolu se nemění, visí na něm zaškrtnutí. Testy `testy/test_archero_ukoly.js`, snímky `testy/snimky_archero.js`.
+
 ## Auto (náklady a tankování)
 Stránka Auto čte Michalovu tabulku Google (listy **Náklady**, **Tankování**, **Přehled**) – tabulka zůstává hlavní a je i záloha.
 - Přehled: najeto od koupě, spotřeba (litry mezi tankováními se známým stavem km), nafta na 1 km, provoz bez koupě,

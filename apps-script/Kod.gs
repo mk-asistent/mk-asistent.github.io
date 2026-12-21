@@ -44,7 +44,7 @@
  * Postup nasazení: README.md v kořeni repozitáře.
  */
 
-const VERZE = '2026-11-30.3';
+const VERZE = '2026-12-21.1';
 const NAZEV_SLOZKY = 'CLAUDE_SCHRANKA';
 const CASOVE_PASMO = 'Europe/Prague';
 const DNI_POSTY = 30;  // Doručená pošta za 30 dní (oznámení starší 14 dní aplikace schová)
@@ -144,6 +144,7 @@ const CTENI_MOTORU = ['info', 'schranka', 'posta', 'vlakno', 'hledat', 'kalendar
   'tipyNahledy', 'tipNahled', 'tipVideo', // Rešerše AI: náhledy tipů (KNIHOVNA/nahledy)
   'treninky', 'treninkyKarty', 'treninkCvik', 'treninkyNahledy', 'treninkNahled', 'treninkVideo', // Tréninky
   'vzdelavani', // Vzdělávání: kurzy (VZDELAVANI/kurzy)
+  'archeroUkoly', // Archero: zaškrtnuté úkoly (ARCHERO/ukoly.json)
   'cestaky', 'reelyPlan', 'reelKlipy', 'reelKlip', 'dilObrazky']; // Cesťáky; Reely → Plán, Zápasy, Nápady (REELY/plan.json…) –: zápasy, výchozí a moje úpravy (CESTAKY): cviky, celé karty a videa (TRENINKY)
 
 /** Výsledek dřívějšího běhu téhož požadavku (JSON), nebo null; když ještě běží, počká na něj (nejvýš ~25 s). */
@@ -320,6 +321,9 @@ const AKCE = {
   // zápasy píše Claude do CESTAKY/zapasy.json, Michalovy úpravy motor do CESTAKY/upravy.json
   cestaky: function () { return cestaky_(); },
   cestakyUlozit: function (d) { return cestakyUlozit_(d); }, // a zpět // Michalova úprava karty (název, kroky, plánek…) / vrátit původní
+  // Archero (Michal 21. 12.): co je z úkolů hotové, co nebude a co později (ARCHERO/ukoly.json)
+  archeroUkoly: function () { return archeroUkoly_(); },
+  archeroUkolyUlozit: function (d) { return archeroUkolyUlozit_(d); },
   // Vzdělávání (Michal 16. 11.): trenérské kurzy z VZDELAVANI/kurzy (píše Claude, motor jen čte)
   vzdelavani: function () { return vzdelavani_(); },
   // značky změn: kdy se naposledy zapisovalo (auto, zdraví) – server je posílá s každou obnovou, aplikace podle nich načítá
@@ -10252,6 +10256,74 @@ function cestakyUlozit_(d) {
     if (u.soubor) u.soubor.setContent(obsah); else slozka.createFile('upravy.json', obsah, MimeType.PLAIN_TEXT);
     const v = CESTAKY_.vystup(z.data, nove);
     return { nastaveni: v.nastaveni, upravy: v.upravy, kdy: v.kdy, ted: Date.now() };
+  } finally {
+    zamek.releaseLock();
+  }
+}
+
+// ---------------------------------------------------------------- Archero: zaškrtávání úkolů
+// Michal 21. 12. 2026: „abych zaklikával, co jsem již udělal, co dělat nebudu“. Úkoly jsou v aplikaci (js/archero_ukoly.js), tady jen
+// jejich stav, ať je stejný na mobilu i na PC: ARCHERO/ukoly.json { v: 1, stavy: { <id>: { stav, kdy } } } (kdy = ms klepnutí).
+const ARCHERO_SLOZKA = 'ARCHERO';
+
+/** Čisté funkce (testuje motor.test.js). 'zbyva' = odškrtnuto zpátky – drží se kvůli slučování ze dvou zařízení. */
+const ARCHERO_UKOLY_ = (function () {
+  const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
+  const STAVY = ['hotovo', 'nebudu', 'pozdeji', 'zbyva'];
+  const MAX = 400;
+  function stavy(vstup) {
+    const x = vstup && typeof vstup === 'object' && !Array.isArray(vstup) ? vstup.stavy : null;
+    const r = {};
+    if (!x || typeof x !== 'object' || Array.isArray(x)) return r;
+    Object.keys(x).slice(0, MAX).forEach(function (id) {
+      const s = x[id];
+      if (ID.test(id) && s && STAVY.indexOf(s.stav) >= 0 && s.kdy > 0 && isFinite(s.kdy)) r[id] = { stav: s.stav, kdy: Math.round(s.kdy) };
+    });
+    return r;
+  }
+  /** Novější klepnutí vyhrává, čas z budoucnosti (špatné hodiny zařízení) se srovná na teď. */
+  function slouc(stare, zmeny, ted) {
+    if (!zmeny || typeof zmeny !== 'object' || Array.isArray(zmeny)) throw new Error('Chybí změny úkolů.');
+    const ids = Object.keys(zmeny);
+    if (!ids.length || ids.length > MAX) throw new Error('Pošli 1 až ' + MAX + ' změn.');
+    const r = Object.assign({}, stare);
+    ids.forEach(function (id) {
+      const z = zmeny[id];
+      if (!ID.test(id)) throw new Error('Neplatný úkol.');
+      if (!z || STAVY.indexOf(z.stav) < 0) throw new Error('Neznámý stav úkolu.');
+      const kdy = Math.min(Number(z.kdy), ted);
+      if (!(kdy > 0)) throw new Error('Neplatný čas změny.');
+      if (!r[id] || kdy >= r[id].kdy) r[id] = { stav: z.stav, kdy: Math.round(kdy) };
+    });
+    const vse = Object.keys(r);
+    if (vse.length > MAX) { // úkoly ze starých plánů pryč, nejstarší první
+      vse.sort(function (a, b) { return r[a].kdy - r[b].kdy; }).slice(0, vse.length - MAX).forEach(function (id) { delete r[id]; });
+    }
+    return r;
+  }
+  return { stavy: stavy, slouc: slouc };
+})();
+
+/** Akce archeroUkoly: stav zaškrtnutí. */
+function archeroUkoly_() {
+  const it = koren_().getFoldersByName(ARCHERO_SLOZKA);
+  const u = souborTreninku_(it.hasNext() ? it.next() : null, 'ukoly.json', ARCHERO_UKOLY_.stavy);
+  if (u.chyba) throw new Error('ARCHERO/ukoly.json není platný JSON.');
+  return { stavy: u.data, ted: Date.now() };
+}
+
+/** Akce archeroUkolyUlozit { zmeny: { <id>: { stav, kdy } } } pod zámkem → celý sloučený stav. */
+function archeroUkolyUlozit_(d) {
+  const zamek = LockService.getScriptLock();
+  zamek.waitLock(30000);
+  try {
+    const slozka = podslozka_(koren_(), ARCHERO_SLOZKA);
+    const u = souborTreninku_(slozka, 'ukoly.json', ARCHERO_UKOLY_.stavy);
+    if (u.chyba) throw new Error('ARCHERO/ukoly.json není platný JSON – nic jsem nepřepsal.');
+    const nove = ARCHERO_UKOLY_.slouc(u.data, d.zmeny, Date.now());
+    const obsah = JSON.stringify({ v: 1, stavy: nove }, null, 1);
+    if (u.soubor) u.soubor.setContent(obsah); else slozka.createFile('ukoly.json', obsah, MimeType.PLAIN_TEXT);
+    return { stavy: nove, ted: Date.now() };
   } finally {
     zamek.releaseLock();
   }

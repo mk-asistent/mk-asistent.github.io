@@ -716,6 +716,7 @@ const vzdelavaniUkazka = { kurzy: [{
 }] };
 
 // Cesťáky v ukázce: vymyšlené zápasy, sazba a vzdálenosti (skutečné jsou jen na Disku v CESTAKY)
+const archeroStavy = {}; // Archero: zaškrtnuté úkoly v ukázce
 const cestakyUkazka = {
   obdobi: [{ id: 'podzim', nazev: 'Podzim 2030', kratce: 'Podz. 30' }, { id: 'jaro', nazev: 'Jaro 2031', kratce: 'Jaro 31' }],
   tymy: [{ id: 'A', nazev: 'Áčko', kratce: 'A' }, { id: 'D', nazev: 'Dorost', kratce: 'Dor' }],
@@ -826,6 +827,9 @@ const akce = {
     return Object.assign(planUkazky(), { zalozeno: true });
   },
   reelUdelat: (d) => { planMoje = RP.moje(RP.zmen(planPlan, planMoje, { pozadano: d.dil }, Date.now()), planPlan); return Object.assign(planUkazky(), { zalozeno: true }); },
+  // Archero: zaškrtnuté úkoly jen v paměti ukázky
+  archeroUkoly: () => ({ stavy: kopie(archeroStavy), ted: Date.now() }),
+  archeroUkolyUlozit: (d) => { Object.keys(d.zmeny || {}).forEach((id) => { if (!archeroStavy[id] || d.zmeny[id].kdy >= archeroStavy[id].kdy) archeroStavy[id] = d.zmeny[id]; }); return { stavy: kopie(archeroStavy), ted: Date.now() }; },
   // Cesťáky: úpravy jen v paměti ukázky, stejná pravidla jako motor (cestaky_vypocet.js pouzij)
   cestaky: () => Object.assign(kopie(cestakyUkazka), kopie(cestakyStav), { chybne: [], ted: Date.now() }),
   cestakyUlozit: (d) => {

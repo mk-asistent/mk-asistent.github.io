@@ -53,7 +53,7 @@ const KOPIE_ZAPISU = {
   // Knihovna: kopii na serveru nemá (čte se z motoru na své stránce) – zápis zneplatní jen značky změn, server je hned obnoví
   // a ostatní zařízení si podle zmeny.knihovna knihovnu načtou znovu
   knihovnaPridat: ['zmeny'], knihovnaMoje: ['zmeny'], knihovnaZrusit: ['zmeny'], knihovnaTip: ['zmeny'],
-  treninkMoje: [], treninkUprava: [], treninkSmazat: [], treninkObnovit: [], cestakyUlozit: [], reelyPlanUlozit: [], reelUdelat: [], reelNachystat: [], reelDrahaUlozit: [], dilPopisekNavrhy: [], dilSnimekPoznamka: [], dilSnimkyPoslat: [], // Cesťáky a plán reelů kopii na serveru nemají // Tréninky kopii na serveru nemají (čtou se z motoru na své stránce)
+  treninkMoje: [], treninkUprava: [], treninkSmazat: [], treninkObnovit: [], cestakyUlozit: [], archeroUkolyUlozit: [], reelyPlanUlozit: [], reelUdelat: [], reelNachystat: [], reelDrahaUlozit: [], dilPopisekNavrhy: [], dilSnimekPoznamka: [], dilSnimkyPoslat: [], // Cesťáky a plán reelů kopii na serveru nemají // Tréninky kopii na serveru nemají (čtou se z motoru na své stránce)
   vaha: [], doplnky: [], pitiJidlo: [], jidloOdpoved: [], whoopPropojit: [], whoopOdpojit: [], zdraviKlic: [], upozorneniZapnout: [], upozorneniVypnout: [], upozorneniTest: []
 };
 const SIGNAL_ZAPISU = { vaha: 'zdravi', doplnky: 'zdravi', pitiJidlo: 'zdravi', jidloOdpoved: 'zdravi', whoopPropojit: 'zdravi', whoopOdpojit: 'zdravi' };
@@ -75,6 +75,7 @@ export const CTENI = ['info', 'schranka', 'posta', 'kalendar', 'kalendare', 'poc
   'treninky', 'treninkyKarty', 'treninkCvik', 'treninkyNahledy', 'treninkNahled', 'treninkVideo', // Tréninky
   'cestaky', // Cesťáky (čtou se z motoru na své stránce)
   'vzdelavani', // Vzdělávání (kurzy – jen z motoru na své stránce)
+  'archeroUkoly', // Archero → Co teď: zaškrtnuté úkoly (jen z motoru)
   'reelyPlan', // Reely → Plán, Zápasy, Nápady (jen z motoru, kopii na serveru nemá)
   'reelKlipy', 'reelKlip', 'dilObrazky', // editor drah v aplikaci (klipy dílu, náhled klipu), snímky karuselu v okně dílu
   'kontakty', 'hledat', 'postaStitek', 'postaKategorie', 'auto', 'upozorneni', 'autoUctenkaFoto', 'zmeny', 'plakaty',

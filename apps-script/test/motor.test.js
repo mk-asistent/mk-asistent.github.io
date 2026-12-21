@@ -5496,6 +5496,34 @@ test('Cesťáky: čtení zapasy.json (čištění) + upravy.json, zápis jen odc
   assert.ok(p.volej('info').data.akce.indexOf('cestaky') >= 0 && p.volej('info').data.akce.indexOf('cestakyUlozit') >= 0, 'aplikace podle info.akce ukáže stránku');
 });
 
+test('Archero: stav úkolů – bez složky prázdno, zápis pod zámkem, novější klepnutí vyhrává, čas z budoucnosti, meze, poškozený soubor se nepřepíše', () => {
+  const p = prostredi();
+  assert.deepStrictEqual(json(p.volej('archeroUkoly').data.stavy), {}, 'bez složky prázdno');
+  let r = p.volej('archeroUkolyUlozit', { zmeny: { 'hned-fond': { stav: 'hotovo', kdy: 1000 }, 'runy-power': { stav: 'nebudu', kdy: 2000 } } });
+  assert.strictEqual(r.ok, true, r.chyba);
+  assert.deepStrictEqual(json(r.data.stavy), { 'hned-fond': { stav: 'hotovo', kdy: 1000 }, 'runy-power': { stav: 'nebudu', kdy: 2000 } });
+  r = p.volej('archeroUkolyUlozit', { zmeny: { 'hned-fond': { stav: 'zbyva', kdy: 900 }, 'runy-power': { stav: 'zbyva', kdy: 2100 } } });
+  assert.deepStrictEqual(json(r.data.stavy), { 'hned-fond': { stav: 'hotovo', kdy: 1000 }, 'runy-power': { stav: 'zbyva', kdy: 2100 } }, 'starší změna z druhého zařízení nepřepíše novější');
+  r = p.volej('archeroUkolyUlozit', { zmeny: { 'hned-fond': { stav: 'pozdeji', kdy: 9e15 } } });
+  assert.ok(r.data.stavy['hned-fond'].kdy <= r.data.ted, 'čas z budoucnosti = teď');
+  assert.deepStrictEqual(json(p.volej('archeroUkoly').data.stavy), json(r.data.stavy), 'čtení vrací uložené');
+  [undefined, {}, [], { '../x': { stav: 'hotovo', kdy: 1 } }, { a: { stav: 'jiny', kdy: 1 } }, { a: { stav: 'hotovo' } }, { a: null }].forEach((zmeny) =>
+    assert.strictEqual(p.volej('archeroUkolyUlozit', { zmeny }).ok, false, JSON.stringify(zmeny)));
+  const slozka = p.schranka.getFoldersByName('ARCHERO').next();
+  const soubor = slozka.soubory.find((f) => f.getName() === 'ukoly.json');
+  assert.strictEqual(slozka.soubory.length, 1, 'jeden soubor');
+  soubor.setContent('{ rozbité');
+  assert.strictEqual(p.volej('archeroUkoly').ok, false);
+  assert.strictEqual(p.volej('archeroUkolyUlozit', { zmeny: { a: { stav: 'hotovo', kdy: 5 } } }).ok, false);
+  assert.strictEqual(soubor.getBlob().getDataAsString(), '{ rozbité');
+  const A = vm.runInContext('ARCHERO_UKOLY_', p.ctx);
+  const moc = {}; for (let i = 0; i < 400; i++) moc['u' + i] = { stav: 'hotovo', kdy: i + 1 };
+  const po = A.slouc(moc, { novy: { stav: 'hotovo', kdy: 5000 } }, 6000);
+  assert.ok(Object.keys(po).length === 400 && po.novy && !po.u0, 'nejvýš 400, nejstarší pryč');
+  const akce = p.volej('info').data.akce;
+  assert.ok(akce.indexOf('archeroUkoly') >= 0 && akce.indexOf('archeroUkolyUlozit') >= 0);
+});
+
 test('Vzdělávání: bez složky prázdno, čtení kurzů (očištění, meze, jen https, neznámá pole pryč), vadný soubor přeskočí, pořadí podle stavu a data, nic nezapíše', () => {
   const p = prostredi();
   let r = p.volej('vzdelavani');
