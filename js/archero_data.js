@@ -4929,6 +4929,49 @@ export const DATA = {
      "Kdyby Stellarite někdy chybělo, na webu Habby Store je o 10 % levnější než ve hře."
     ],
     {
+     "nadpis": "Když chceš dát peníze (1 500 až 2 000 Kč, 22. 12.)"
+    },
+    {
+     "tab": [
+      [
+       "Co",
+       "Cena",
+       "Dá",
+       "Verdikt"
+      ],
+      [
+       "Chapter 11 Value Explorer Pack",
+       "1 990 Kč",
+       "14 000 gemů, S Epic výbava na výběr, Lv.9 Dragonblood Stone, 60 Prismastone klíčů",
+       "ano, když je v krabici Expedition Fist nebo Celestial Might"
+      ],
+      [
+       "Chest of Gems, první nákup",
+       "5 000 Stellarite, na Habby Store asi 1 160 Kč",
+       "13 000 gemů, asi 11 za 1 Kč",
+       "ano, když krabice zbraň nemá"
+      ],
+      [
+       "VIP Sub, Value Sub",
+       "259 a 79 Kč měsíčně",
+       "200 a 57 gemů denně a výhody",
+       "jen jako doplněk, obnovuje se samo"
+      ],
+      [
+       "Balíčky kapitol 91 až 93, 61 až 63",
+       "2 790 Kč",
+       "20 000 gemů a předměty",
+       "ne, gemů za korunu skoro stejně jako Chapter 11"
+      ]
+     ]
+    },
+    [
+     "Gemy z balíčku dej do Discount Gem Pack: řádek 5 (10 000) a řádek 3 (3 500), případně řádek 2 (2 000). Spend Gifts tím dojde na 70 000.",
+     "Práh 70 000 dá spolu s řádkem 5 dvě celé náhodné Holy relikvie, 10 Aegis Shield Shard, 15 Prismastone, 20 Dragon a 10 Sigil klíčů.",
+     "Práh 100 000 ne. Chybí 46 640 gemů, na to by nestačilo ani 2 000 Kč.",
+     "Bez peněz plán vyjde taky. Notebook to bere jako nejrozumnější volbu, Astra a Claude by s penězi vzali Chapter 11."
+    ],
+    {
      "nadpis": "Nákup krok za krokem"
     },
     {
