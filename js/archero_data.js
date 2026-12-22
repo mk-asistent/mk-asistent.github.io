@@ -331,7 +331,17 @@ export const DATA = {
       [
        "Oranžové krabice",
        "notebook nejdřív Blazo, 22. 12. už stejně jako Astra Aquea",
-       "Aquea, všem Attack +200; další 4 Blazo"
+       "Aquea, všem Attack +200; další krabice Bobo"
+      ],
+      [
+       "Bobo, nebo Dragon Girl",
+       "notebook Dragon Girl, Astra a Claude Bobo",
+       "Bobo, za stejné krabice dá víc a nebere Wukongovi fialové Trialstone"
+      ],
+      [
+       "Soulstones po Shari",
+       "notebook Onir, Astra zelené kameny pro Boba",
+       "Onir, kameny pro Boba se do té doby nasbírají samy"
       ],
       [
        "Soulstones",
@@ -3822,7 +3832,7 @@ export const DATA = {
    "nazev": "Hrdinové – jak dál",
    "znamka": "ted",
    "otazka": "Koho vylepšit a jak pokračovat, aby to dalo co nejvíc Wukongovi?",
-   "kratce": "Zůstaň u Wukonga (★4, 30/120). Hned odemkni Stellu a dej ji na Lv.60, zvedni Atrea, Shingena a Ophelii na ★3 a do Hero Assist dej Raidaru místo Shade. Aquea na Bravery Lv.20 přidá všem Attack +200.",
+   "kratce": "Hlavní cíl do konce března je Wukong na Bravery Lv.30, úlomky na něj máš 30/60. Hned odemkni Stellu a dej ji na Lv.60, zvedni Atrea, Shingena a Ophelii na ★3 a do Hero Assist dej Raidaru místo Shade. Aquea na Bravery Lv.20 přidá všem Attack +200.",
    "obrazky": [
     {
      "obr": "s_assist",
@@ -3880,54 +3890,89 @@ export const DATA = {
      ]
     },
     {
-     "nadpis": "Potom"
-    },
-    [
-     "Soulstone Shop: 6× zelený Trialstone a 3× Shari ×2. Shari na Hero Assist Lv.40 nejdřív 4. 1. (Damage to normal enemies +5 %, má 101 ze 120, posledních 8 dají dvě fialové krabice).",
-     "Úlomky Ayany, Meowgika, Helixe a Urasila nech na Hero Assist.",
-     "Wukong ★5 chce 120 úlomků, máš 30. Berou se jen z eventů. Nech na něj 9 000 Evolution Chip a 300 000 zlata."
-    ],
-    {
-     "nadpis": "Komu dávat další krabice s úlomky (22. 12.)"
+     "nadpis": "Co z toho má Wukong"
     },
     {
      "tab": [
       [
-       "Pořadí",
-       "Chybí",
-       "Kolik krabic",
-       "Co dá všem"
+       "Odkud",
+       "Kolik dostane",
+       "U tebe"
       ],
       [
-       "1. Blazo ★2",
-       "4",
-       "4 oranžové (Luxury ne)",
-       "Damage to Ground Units +80"
+       "Jeho vlastní Bravery",
+       "všechno",
+       "Lv.29 mu dává 1 281 Attack"
       ],
       [
-       "2. Dragon Girl ★3 a Bravery Lv.20",
-       "11 + 40",
-       "5 Luxury a 1 oranžová",
-       "Attack +260"
+       "Tři pomocníci v Hero Assist",
+       "15 až 20 % jejich statů",
+       "Shari, Bobo a Raidara dohromady asi 443 Attack"
       ],
       [
-       "3. Bobo ★4 a Bravery Lv.40",
-       "200",
-       "10 Luxury nebo 100 oranžových",
-       "Attack +3 %"
+       "Bonusy všem hrdinům",
+       "celé, i bez nasazení",
+       "Stella na Lv.60 dá asi třikrát víc než všichni tři pomocníci"
+      ]
+     ]
+    },
+    {
+     "nadpis": "Cesta do konce března"
+    },
+    {
+     "tab": [
+      [
+       "Kdy",
+       "Cíl",
+       "Co pro to dělat",
+       "Co to dá"
       ],
       [
-       "4. Aquea Bravery Lv.40",
-       "280",
-       "24 Luxury nebo 280 oranžových",
-       "Attack +5 %"
+       "Teď",
+       "Stella, Aquea, Bonnie a Raidara",
+       "obě Luxury a 5 oranžových krabic",
+       "všem Attack +6 % a +475"
+      ],
+      [
+       "Začátek ledna",
+       "Shari Bravery Lv.40",
+       "6× zelený Trialstone týdně, úlomky přijdou samy",
+       "Damage to normal enemies +5 %"
+      ],
+      [
+       "Leden až březen",
+       "Onir ★7",
+       "15 úlomků týdně za 300 Soulstones",
+       "Projectile Resistance +10 %"
+      ],
+      [
+       "Půlka března",
+       "Wukong Bravery Lv.30, potom levely do 39",
+       "60 jeho úlomků a 50 fialových Trialstone",
+       "asi +350 Attack (?), po zásahu +20 % na 3,5 s"
+      ],
+      [
+       "Podle krabic",
+       "Bobo ★4",
+       "všechny nové krabice, otevřít až na 80 úlomků",
+       "půl cesty k Attack +3 %"
       ]
      ]
     },
     [
-     "Krabici otevři, až když s ní něco dokončíš. Hvězdy ★3 až ★6 samy všem hrdinům nic nedají.",
-     "Zavřené krabice nepropadají (?) a žádný S hrdina v nich není, takže na Wukonga ani Athenu je šetřit nemá smysl.",
-     "Melinda (chybí 6 + 40, Damage to Airborne Units +400) jde před Boba, jen když ti dělají potíže létající nepřátelé. Notebook ji tam řadí, Astra ne."
+     "Úlomky Wukonga jen na Bravery Lv.30. ★5 chce 120 stejných úlomků, počká.",
+     "Fialové Trialstone po Aquee jen pro Wukonga. Přibývá jich asi 7 za 8 dní, takže 50 jich může být v půlce února (?).",
+     "Nové krabice nech zavřené pro Boba: Luxury mu dá 20 úlomků, oranžová i fialová 2.",
+     "Blazo dostane poslední 4 úlomky sám, krabice na něj nedávej.",
+     "Dragon Girl, Melinda, Taiga, Zeus a Raidara na Lv.30 počkají na duben.",
+     "Úlomky Ayany, Meowgika, Helixe a Urasila nech na Hero Assist."
+    ],
+    {
+     "nadpis": "Kde máš být na konci března"
+    },
+    [
+     "Reálně: Stella Lv.60, Aquea a Bonnie Bravery Lv.20, Shari Lv.40, Wukong Lv.30 až 39, Blazo ★2 a Onir ★7 nebo těsně pod ní.",
+     "Bobo ★4, když přijdou aspoň 4 Luxury krabice. Bobo na Bravery Lv.40 je jen optimistický cíl, chce jich 10."
     ],
     {
      "nadpis": "Všichni tvoji hrdinové"
@@ -3938,7 +3983,7 @@ export const DATA = {
        "o": "h_wukong",
        "n": "Wukong ★4",
        "s": "Lv.110 · 30/120",
-       "t": "Aktivní, outfit Golden Eyes. ★5 odemkne 72 Forms a Monkey Mirage.",
+       "t": "Úlomky šetři na Bravery Lv.30, ★5 až potom.",
        "z": "ok"
       },
       {
@@ -4012,8 +4057,8 @@ export const DATA = {
        "o": "h_bobo",
        "n": "Bobo ★3",
        "s": "Lv.74 · 0/80",
-       "t": "Pomocník Wukonga, úlomky šly do Hero Assist.",
-       "z": "ok"
+       "t": "Pomocník Wukonga. Patří mu všechny další krabice s úlomky, nejdřív ★4.",
+       "z": "cil"
       },
       {
        "o": "h_bonnie",
@@ -4112,8 +4157,8 @@ export const DATA = {
        "o": "h_dragongirl",
        "n": "Dragon Girl ★2",
        "s": "Lv.60 · 29/40",
-       "t": "Příští Luxury krabice po Blazovi: nejdřív ★3, potom Bravery Lv.20 (všem Attack +260).",
-       "z": "cil"
+       "t": "Počká na duben: ★3, potom Bravery Lv.20 (všem Attack +260).",
+       "z": "nechat"
       },
       {
        "o": "h_lina",
@@ -4126,7 +4171,7 @@ export const DATA = {
        "o": "h_blazo",
        "n": "Blazo ★1",
        "s": "Lv.80 · 16/20",
-       "t": "★2 dá Damage to Ground Units +80 všem, chybí 4.",
+       "t": "★2 dá Damage to Ground Units +80 všem, chybí 4. Přijdou samy.",
        "z": "cil"
       },
       {
@@ -4162,7 +4207,7 @@ export const DATA = {
     "co_hrdinove",
     "hrdinove"
    ],
-   "plnaPozn": "První text je nový (21. 12.). Notebook v něm radil povýšit všech devět hrdinů, po přepočtu to vzal zpět. Oranžové krabice úlomků v něm dává Blazovi. Při nové kontrole 22. 12. se notebook i Astra shodli na Aquee, Blazo je další na řadě."
+   "plnaPozn": "První text je nový (21. 12.). Notebook v něm radil povýšit všech devět hrdinů, po přepočtu to vzal zpět. Oranžové krabice úlomků v něm dává Blazovi. Při nové kontrole 22. 12. se notebook i Astra shodli na Aquee. Další krabice patří Bobovi, Blazo dostane úlomky sám."
   },
   {
    "id": "mazlicci",
@@ -5173,9 +5218,9 @@ export const DATA = {
       },
       {
        "o": "h_shari",
-       "n": "Soulstone Shop: Trialstone a Shari",
-       "s": "6× a 3×",
-       "t": "Shari Lv.40 v Hero Assist. Potom každý týden Onir ×15.",
+       "n": "Soulstone Shop: zelený Trialstone",
+       "s": "6× týdně",
+       "t": "Na Shari Bravery Lv.40. Potom každý týden Onir ×15.",
        "z": "cil"
       }
      ]
@@ -5203,7 +5248,7 @@ export const DATA = {
       [
        "Soulstone Shop",
        "úterý",
-       "úlomek zdarma, zelený Trialstone, Shari, potom Onir ×15 (300). Void Fragment ani materiály tu ne"
+       "úlomek zdarma, 6× zelený Trialstone pro Shari, potom Onir ×15 (300). Void Fragment ani materiály tu ne"
       ],
       [
        "Pet Shop",
@@ -5392,7 +5437,7 @@ export const DATA = {
        "o": "h_bobo",
        "n": "2 fialové Choice Giftbox",
        "s": "počkají",
-       "t": "Otevřít na Shari, až bude mít 112/120 a ty 100 zelených Trialstone. Dají jí 2× 4.",
+       "t": "Pro Boba (2× 2). Kdyby Shari při 100 zelených Trialstone chyběly úlomky, dej je jí (2× 4).",
        "z": "nechat"
       }
      ]
