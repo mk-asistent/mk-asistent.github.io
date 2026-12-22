@@ -330,8 +330,8 @@ export const DATA = {
       ],
       [
        "Oranžové krabice",
-       "notebook Blazo, Astra Aquea",
-       "Aquea, všem Attack +200"
+       "notebook nejdřív Blazo, 22. 12. už stejně jako Astra Aquea",
+       "Aquea, všem Attack +200; další 4 Blazo"
       ],
       [
        "Soulstones",
@@ -3883,10 +3883,51 @@ export const DATA = {
      "nadpis": "Potom"
     },
     [
-     "Soulstone Shop: 6× zelený Trialstone a 3× Shari ×2. Shari na Hero Assist Lv.40 nejdřív 4. 1. (Damage to normal enemies +5 %, chybí ještě 5 úlomků).",
-     "Blazo ★2: chybí 4 úlomky, dostane další oranžové krabice.",
+     "Soulstone Shop: 6× zelený Trialstone a 3× Shari ×2. Shari na Hero Assist Lv.40 nejdřív 4. 1. (Damage to normal enemies +5 %, má 101 ze 120, posledních 8 dají dvě fialové krabice).",
      "Úlomky Ayany, Meowgika, Helixe a Urasila nech na Hero Assist.",
      "Wukong ★5 chce 120 úlomků, máš 30. Berou se jen z eventů. Nech na něj 9 000 Evolution Chip a 300 000 zlata."
+    ],
+    {
+     "nadpis": "Komu dávat další krabice s úlomky (22. 12.)"
+    },
+    {
+     "tab": [
+      [
+       "Pořadí",
+       "Chybí",
+       "Kolik krabic",
+       "Co dá všem"
+      ],
+      [
+       "1. Blazo ★2",
+       "4",
+       "4 oranžové (Luxury ne)",
+       "Damage to Ground Units +80"
+      ],
+      [
+       "2. Dragon Girl ★3 a Bravery Lv.20",
+       "11 + 40",
+       "5 Luxury a 1 oranžová",
+       "Attack +260"
+      ],
+      [
+       "3. Bobo ★4 a Bravery Lv.40",
+       "200",
+       "10 Luxury nebo 100 oranžových",
+       "Attack +3 %"
+      ],
+      [
+       "4. Aquea Bravery Lv.40",
+       "280",
+       "24 Luxury nebo 280 oranžových",
+       "Attack +5 %"
+      ]
+     ]
+    },
+    [
+     "Krabici otevři, až když s ní něco dokončíš. Hvězdy ★3 až ★6 samy všem hrdinům nic nedají.",
+     "Zavřené krabice nepropadají (?) a žádný S hrdina v nich není, takže na Wukonga ani Athenu je šetřit nemá smysl.",
+     "Melinda (chybí 6 + 40, Damage to Airborne Units +400) jde před Boba, jen když ti dělají potíže létající nepřátelé. Notebook ji tam řadí, Astra ne."
     ],
     {
      "nadpis": "Všichni tvoji hrdinové"
@@ -4071,7 +4112,7 @@ export const DATA = {
        "o": "h_dragongirl",
        "n": "Dragon Girl ★2",
        "s": "Lv.60 · 29/40",
-       "t": "Další oranžové krabice po Aquee a Blazovi.",
+       "t": "Příští Luxury krabice po Blazovi: nejdřív ★3, potom Bravery Lv.20 (všem Attack +260).",
        "z": "cil"
       },
       {
@@ -4121,7 +4162,7 @@ export const DATA = {
     "co_hrdinove",
     "hrdinove"
    ],
-   "plnaPozn": "První text je nový (21. 12.). Notebook v něm radil povýšit všech devět hrdinů, po přepočtu to vzal zpět. Oranžové krabice úlomků dává Blazovi, Claude s Astrou Aquee."
+   "plnaPozn": "První text je nový (21. 12.). Notebook v něm radil povýšit všech devět hrdinů, po přepočtu to vzal zpět. Oranžové krabice úlomků v něm dává Blazovi. Při nové kontrole 22. 12. se notebook i Astra shodli na Aquee, Blazo je další na řadě."
   },
   {
    "id": "mazlicci",
@@ -5351,7 +5392,7 @@ export const DATA = {
        "o": "h_bobo",
        "n": "2 fialové Choice Giftbox",
        "s": "počkají",
-       "t": "Oranžoví hrdinové v nich nejsou.",
+       "t": "Otevřít na Shari, až bude mít 112/120 a ty 100 zelených Trialstone. Dají jí 2× 4.",
        "z": "nechat"
       }
      ]
