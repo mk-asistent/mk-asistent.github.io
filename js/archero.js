@@ -11,7 +11,7 @@ import { IKONY } from './ikony.js';
 import { DATA } from './archero_data.js';
 import { STAGE } from './archero_stage.js';
 import { hledejArchero, norm } from './archero_hledat.js';
-import { ukolyHtml, prekresli, klikUkoly, najdiUkol } from './archero_ukoly.js';
+import { ukolyHtml, prekresli, klikUkoly, najdiUkol, dalsiZmena, konec as konecDne } from './archero_ukoly.js';
 
 const VOLBY = 'asistent.volby.archero';
 const OKNO = 'ar-detail';
@@ -56,7 +56,7 @@ function nazoryHtml(n) {
   return (n || []).map((x) => '<blockquote class="ar-nazor"><p>' + esc(x.text) + '</p><cite>' + esc(x.kdo) + (x.url ? ' · ' + odkaz(x.url) : '') + '</cite></blockquote>').join('');
 }
 
-const planHtml = () => '<div class="tabulka-obal"><table class="ar-tab"><thead><tr><th>Co</th><th>Cena</th><th>Proč</th></tr></thead><tbody>' +
+const planHtml = () => '<div class="tabulka-obal"><table class="ar-tab ar-tab--plan"><thead><tr><th>Co</th><th>Cena</th><th>Proč</th></tr></thead><tbody>' +
   DATA.utraceni.plan.map((p) => '<tr><th scope="row">' + esc(p.co) + '</th><td class="cisla">' + esc(p.cena) + '</td><td>' + esc(p.proc) + '</td></tr>').join('') + '</tbody></table></div>';
 
 function penizeHtml() {
@@ -70,8 +70,9 @@ function penizeHtml() {
     '<div class="ar-dva">' + otazky + '</div>' + nabidkyHtml();
 }
 
+const konecNabidky = (n) => (n.konec ? konecDne({ do: n.konec, utc: n.utc }) : 0); // v 17:00 jako úkoly
 function nabidkyHtml() {
-  const dnes = new Date().toLocaleDateString('sv-SE'); const konec = (n) => n.konec && n.konec < dnes; // skončené nabídky samy dolů
+  const konec = (n) => n.konec && Date.now() >= konecNabidky(n); // skončené nabídky samy dolů
   const mrizka = (pole) => '<div class="ar-mrizka ar-mrizka--nab">' + pole.map((n) => '<button type="button" class="ar-nab" data-ar-detail="' + esc(n.id) + '">' + (n.obr ? '<img src="' + obr(n.obr) + '" alt="" loading="lazy">' : '') +
       '<span class="ar-nab__t"><span class="ar-nab__hlava"><b>' + esc(n.nazev) + '</b>' + znamka(n.znamka) + '</span><span class="ar-nab__cena cisla">' + esc(n.cena) + '</span>' +
       '<small>' + esc(n.kratce) + '</small></span></button>').join('') + '</div>';
@@ -365,9 +366,11 @@ export function otevriVysledek(cil) {
 }
 
 const posledni = new WeakMap();
-let hlidac = null;
+let hlidac = null, budik = 0;
 export function vykresliArchero(el) {
   if (!el) return;
+  clearTimeout(budik); // otevřená stránka se překreslí sama, když něco začne nebo skončí
+  budik = setTimeout(zmeneno, dalsiZmena(Date.now(), DATA.nabidky.flatMap((s) => s.polozky.map(konecNabidky))) - Date.now() + 500);
   const hlava = segment(ZALOZKY, c.zalozka, 'data-ar-zalozka', 'Část');
   const html = c.hledat.trim().length > 1 ? hledaniHtml() : OBSAH[c.zalozka]();
   const byl = posledni.get(el) || {};

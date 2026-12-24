@@ -4,105 +4,105 @@
 
 export const DATA = {
   stav: {
-    kdy: 'Stav z videa 21. 12. 2026 večer',
+    kdy: 'Stav z videa 24. 12. 2026 dopoledne',
     titul: 'Wukong ★★★★ v Golden Eyes',
-    podnadpis: 'Level 110 · N93 · H63 · i12',
-    postup: { N: [93, '6/10'], H: [63, '5/10'], I: [12, '20/30'] }, // rozdělaná kapitola; podle ní se počítá přehled kapitol i „kterou do Quick Raidu“
-    shrnuti: 'Za osm dní přibylo přes 18 tisíc útoku a 110 tisíc HP. Do 2. 1. běží akce, které vracejí odměny za utracené gemy. První velký cíl je SS zbroj Divine Insight: Warplate: chybí ti na ni jediná zbroj, kterou možná prodává Discount Gem Pack.',
+    podnadpis: 'Level 110 · N95 · H63 · i12',
+    postup: { N: [95, '39/40'], H: [63, '5/10'], I: [12, '20/30'] }, // rozdělaná kapitola; podle ní se počítá přehled kapitol i „kterou do Quick Raidu“
+    shrnuti: 'Za tři dny přibylo 22 tisíc útoku a 254 tisíc HP, hlavně díky SS zbroji. Teď je nejvíc síly zdarma v dracích. Prismastone klíče neotvírej dřív než 25. 12. po 17:00 a Stellarite si nech na příští Growth Fund.',
     cisla: [
-      ["Úroveň účtu", "110", "9 % do 111"],
-      ["ATK", "269 449", "+18 281 od 13. 12."],
-      ["HP", "1 218 506", "+109 904 od 13. 12."],
-      ["Gemy", "52 872", "Stellarite 6 850"],
-      ["Zlato", "151,3 mil.", "45 mil. nech na level 111"],
-      ["Klíče", "199 Prismastone", "157 Dragon · 25 Relic · 15 Sigil · 13 Celestite · 11 Obsidian"],
-      ["Kapitoly", "N93 · H63 · i12", "6/10, 5/10 a 20/30 místností"],
+      ["Úroveň účtu", "110", "26 % do 111"],
+      ["ATK", "291 531", "+22 082 od 21. 12."],
+      ["HP", "1 472 559", "+254 053 od 21. 12."],
+      ["Gemy", "3 867", "Stellarite 5 550"],
+      ["Zlato", "130,7 mil.", "45 mil. nech na level 111"],
+      ["Klíče", "225 Prismastone", "168 Dragon · 34 Relic · 13 Pet · 9 Manor · 2 Sigil"],
+      ["Kapitoly", "N95 · H63 · i12", "39/40, 5/10 a 20/30; Hero naposledy ověřeno 21. 12."],
       ["Expedition", "N 1425 · H 1410", "naposledy ověřeno 13. 12., otevřeno je do 1520"],
-      ["Faith (Sigil)", "35", "895 / 1 600 bodů"],
-      ["Mazlíčci", "ATK 13 635", "HP 61 088"],
-      ["Relikvie", "Supreme 1/7", "Holy 11/43"],
-      ["Divine Arms ruda", "1 692 / 2 500", "zbytek dají běžné kusy z batohu"]
+      ["Faith (Sigil)", "36", "1 085 / 1 650 bodů"],
+      ["Mazlíčci", "ATK 13 695", "HP 61 888"],
+      ["Relikvie", "Supreme 2/7", "Holy 13/43"],
+      ["Divine Arms ruda", "1 714 / 2 500", "zbytek dají běžné kusy z batohu"]
     ]
   },
 
   vybaveni: [
-    { nazev: 'Celestial Might', obr: 'i_might', kratce: 'Zbraň · S Mythic M+2 · Lv.100', verdikt: 'nechat',
-      detail: ['Nejlepší zbraň, kterou teď můžeš mít. Nahradí ji až Trident.', 'Quality Down (snížení kvality) na ní teď nedělej. Přišel bys o bonusy M+1 a M+2 a nic bys za to nezískal. Udělej ho až v den, kdy budeš mít hotovou druhou S Mythic zbraň.', 'Svitky ti stačí na 2 levely: Attack +62. Nech si 400 svitků zbraně na oltář.'] },
-    { nazev: 'Celestial Warplate', obr: 'i_warplate', kratce: 'Zbroj · S Mythic M+1 · Lv.97', verdikt: 'cil',
-      detail: ['Z ní a z druhé S Mythic zbroje vznikne SS zbroj Divine Insight: Warplate. Chybí k tomu jediná Celestial Warplate Epic, viz Poradna → SS zbroj.', 'Na M+2 ji nedávej. Kovárna by jako materiál vzala S Warplate z batohu, tedy polovinu budoucí SS zbroje.', 'Podívej se na glyf (Refine → Glyph). 10. 12. v ní byl modrý a tři fialové ležely v batohu. Výměna je zdarma a dá aspoň +80 HP.'] },
-    { nazev: 'Celestial Band', obr: 'i_band', kratce: 'Prsten · S Mythic M+2 · Lv.105', verdikt: 'nechat', detail: ['Zmáčkni u něj Refine → Advance. Materiál leží v batohu a dá +287 Attack v základu.', 'Dál ho nelevluj a nedávej do něj Void Fragment. Svitky prstenu patří do Refine.'] },
-    { nazev: 'Celestial Bracer', obr: 'i_bracer', kratce: 'Náramek · S Mythic M+2 · Lv.98', verdikt: 'nechat',
-      detail: ['Refine → Advance dá +309 Attack v základu, materiál máš.', 'Přeskládáním jewelů ho zvedneš na stupeň 28 zadarmo, viz Poradna → Drahokamy.'] },
+    { nazev: 'Celestial Might', obr: 'i_might', kratce: 'Zbraň · S Mythic M+2 · Lv.103', verdikt: 'nechat',
+      detail: ['Nejlepší zbraň, kterou teď můžeš mít. Nahradí ji až Trident.', 'Quality Down (snížení kvality) na ní teď nedělej. Přišel bys o bonusy M+1 a M+2 a nic bys za to nezískal. Udělej ho až v den, kdy budeš mít hotovou druhou S Mythic zbraň.', 'Refine stojí na 50/50 a chce obyčejnou Perfect Epic zbraň. Hra nabízí jen S kusy, ty nedávej, patří na Trident.'] },
+    { nazev: 'Divine Insight: Warplate (?)', obr: 'i_warplate', kratce: 'Zbroj · SS Mythic · Lv.100', verdikt: 'nechat',
+      detail: ['Tvoje první SS výbava. Název a kvalita ve videu nejsou napsané, příště otevři její detail.', 'Refine za svitky udělej dvakrát (400 svitků a 46 000 zlata). Dalších 400 svitků zbroje nech na Equipment Altar.', 'Na další stupeň Mythic +1 chybí S zbroj v Ancient Legendary, viz Poradna → SS zbroj.'] },
+    { nazev: 'Celestial Band', obr: 'i_band', kratce: 'Prsten · S Mythic M+2 · Lv.105', verdikt: 'nechat', detail: ['Refine → Advance jde hned. Dej do něj jeden obyčejný Perfect Epic prsten (Dragon\'s Ring nebo Vilebat Ring), ne Expedition Ring.', 'Přeskládáním jewelů ho zvedneš na stupeň 28 zadarmo: při plném HP Attack Speed +20 %. Viz Poradna → Drahokamy.'] },
+    { nazev: 'Celestial Bracer', obr: 'i_bracer', kratce: 'Náramek · S Mythic M+2 · Lv.100', verdikt: 'nechat',
+      detail: ['Refine stojí na 50/50 a chce obyčejný Perfect Epic náramek. Žádný teď nemáš, počkej na něj.', 'Přeskládáním jewelů ho zvedneš na stupeň 28 zadarmo, viz Poradna → Drahokamy.'] },
     { nazev: 'Celestial Talisman', obr: 'i_talisman', kratce: 'Locket · S Mythic M+2 · Lv.105', verdikt: 'nechat',
-      detail: ['Refine → Advance je tady nejvýhodnější ze všech kusů: +2 106 HP v základu a třetí místo na glyf. Stojí 8 běžných Perfect Epic locketů (máš 10) a 6 000 svitků (máš 7 248).', 'S kusy do Refine nedávej.'] },
+      detail: ['Refine je nejdál ze všech kusů: Legendary ★1. Další krok stojí 300 svitků locketu (máš 2 136) a 40 000 zlata.', 'S kusy do Refine nedávej.'] },
     { nazev: "Dragon's Ring", obr: 'i_dring', kratce: 'Prsten · M+2 · Lv.98', verdikt: 'nechat',
-      detail: ['V Normal a Hero ho nech, chrání proti střelám (Projectile Resistance +12 %).', 'V Infernu zkus místo něj Bull Ring z batohu. Odolnost proti střelám tam skoro nefunguje.'] },
-    { nazev: 'Laser Bat', obr: 'i_bat', kratce: 'Spirit · TT+1 · Lv.103', verdikt: 'nechat',
-      detail: ['Titan Tales +1. Nech nasazený, dál nelevluj a nedávej do něj Void Fragment.'] },
-    { nazev: 'Bone Warrior', obr: 'i_bone', kratce: 'Spirit · M+2 · Lv.105', verdikt: 'nechat',
-      detail: ['Jde na Titan Tales z věcí v batohu: dva Bone Warriory v Ancient Legendary slouč na Mythic, ten vlož do nasazeného a přidej 10 Void Fragment (máš 270). Útok spiritu +14,6 %.', 'Levely mu nepřidávej.'] },
-    { nazev: 'Enlightenment', obr: 'i_book', kratce: 'Kniha · M+1 · Lv.106', verdikt: 'nechat',
-      detail: ['Na M+2 potřebuje obyčejnou knihu v Ancient Legendary. Teď by na ni padly Arcanum of Time a Giant\'s Contract, a tu neobětuj. Celestial Codex je S kus, ten taky ne. Počkej na další běžnou Legendary knihu.', 'Zisk je malý (+280 HP), nespěchá.'] }
+      detail: ['Refine za 200 svitků prstenu a 28 000 zlata jde hned.', 'V Normal a Hero ho nech, chrání proti střelám (Projectile Resistance +12 %).', 'V Infernu zkus místo něj Bull Ring z batohu. Odolnost proti střelám tam skoro nefunguje.'] },
+    { nazev: 'Laser Bat', obr: 'i_bat', kratce: 'Spirit · TT+1 · Lv.105', verdikt: 'nechat',
+      detail: ['Refine → Advance jde hned. Dej do něj jeden Laser Bat v Perfect Epic, druhý patří Bone Warriorovi.', 'Void Fragment do něj nedávej.'] },
+    { nazev: 'Bone Warrior', obr: 'i_bone', kratce: 'Spirit · Titan Tales · Lv.105', verdikt: 'nechat',
+      detail: ['Titan Tales je hotové.', 'Refine → Advance jde hned, materiál je druhý Laser Bat v Perfect Epic.', 'Běžnému glyfu (Spirit Glyph VI) svítí Evolve, udělej ho jako první.'] },
+    { nazev: 'Enlightenment', obr: 'i_book', kratce: 'Kniha · M+1 · Lv.110', verdikt: 'nechat',
+      detail: ['Refine → Advance jde hned za jednu obyčejnou Epic knihu (Ice Realm nebo Enlightenment). Kniha bude na Epic ★7, místo na zlatý glyf otevře až další Advance.', 'Na M+2 potřebuje obyčejnou knihu v Ancient Legendary a tu nemáš. Celestial Codex je S kus, ten ne. Nespěchá.'] }
   ],
 
   kolekce: [
-    { obr: 'k_mightS', nazev: 'S Celestial Might', co: 'Legendary · na Trident' },
+    { obr: 'k_mightS', nazev: 'S Celestial Might', co: 'Legendary a Perfect Epic · na Trident' },
     { obr: 'k_spearS', nazev: 'S Demon King Spearshield', co: 'Legendary · záloha na Trident' },
-    { obr: 'k_warplate11', nazev: 'S Celestial Warplate', co: 'Ancient Legendary · na SS zbroj' },
-    { obr: 'k_warplate13', nazev: 'S Celestial Warplate', co: 'Legendary · na SS zbroj' },
-    { obr: 'k_bandS', nazev: 'S Celestial Bracer', co: 'Ancient Legendary · nechat' },
-    { obr: 'k_talismanS', nazev: 'S Celestial Talisman', co: 'Ancient Legendary · nechat' },
+    { obr: 'k_kolaz_batoh', nazev: 'S Expedition Fist', co: 'Legendary a Perfect Epic · na Trident' },
+    { obr: 'x_krabice_zbran', nazev: 'Krabice S zbraně', co: 'zavřená · otevřít až po první zbrani z truhel' },
+    { obr: 'k_bandS', nazev: 'S Celestial Bracer', co: 'Ancient Legendary · na Titan Tales' },
+    { obr: 'k_talismanS', nazev: 'S Celestial Talisman', co: 'Ancient Legendary · na Titan Tales' },
     { obr: 'k_wolfS', nazev: 'S Expedition Locket', co: 'Legendary · nechat' },
-    { obr: 'k_bluebookS', nazev: 'S Celestial Codex', co: 'Legendary · na medaili za 7 S kusů' },
+    { obr: 'k_bluebookS', nazev: 'S Celestial Codex', co: 'Legendary · nechat' },
     { obr: 'k_bookpS', nazev: 'S Demon King Grimoire', co: 'Perfect Epic · nechat' },
     { obr: 'k_ringpS', nazev: 'S Expedition Ring', co: 'Perfect Epic · nechat' }
   ],
 
   zasoby: [
-    {"obr": "m_sapphire", "nazev": "Sapphire", "co": "54 646 · levely hrdinů"},
-    {"obr": "x_g58", "nazev": "Evolution Chip", "co": "31 175 · 9 000 nech na Wukonga ★5"},
-    {"obr": "x_g35", "nazev": "Pet Awakening Core", "co": "15 · 4 Nightstar Cat, 11 Penguin King"},
-    {"obr": "st_pero", "nazev": "Winged Breath", "co": "69 / 750 · jen Nocturne Wings"},
-    {"obr": "st_pisek", "nazev": "Glittersand", "co": "6 887 · hvězda Stardust Scepter"},
-    {"obr": "x_void_fragment", "nazev": "Void Fragment", "co": "270 · šetřit na SS výbavu"},
-    {"obr": "m_ruda", "nazev": "Soulsmith Essence", "co": "1 692 / 2 500 · SS zbroj"},
-    {"obr": "x_modstone", "nazev": "Weapon Modstone", "co": "2 960 · skiny zbraní"},
-    {"obr": "m_rune", "nazev": "Runes", "co": "7 219 · forge k milníkům"},
-    {"obr": "m_blood", "nazev": "Bloodthirst Stone", "co": "288 / 350 · Equipment Altar"},
-    {"obr": "m_balanced", "nazev": "Balanced Magestone", "co": "9 707 · nový drak na Lv.48"},
-    {"obr": "m_attack", "nazev": "Attack Magestone", "co": "614 · Magmar"},
-    {"obr": "st_dD", "nazev": "Defense Magestone", "co": "671 · Geogon"},
-    {"obr": "m_glinting", "nazev": "Glinting Dragonite", "co": "304"},
-    {"obr": "m_trial", "nazev": "Eternal Trialstone", "co": "21 · Aquea chce 20 (?)"},
-    {"obr": "m_emblem", "nazev": "Brave Emblem", "co": "7 286 · Hero Assist"}
+    {"obr": "m_sapphire", "nazev": "Sapphire", "co": "55 347 · levely hrdinů"},
+    {"obr": "x_g58", "nazev": "Evolution Chip", "co": "6 051 · šetřit na Wukonga ★5"},
+    {"obr": "x_g35", "nazev": "Pet Awakening Core", "co": "16 · 4 Nightstar Cat, 10 Penguin King"},
+    {"obr": "st_pero", "nazev": "Winged Breath", "co": "693 / 825 · Nocturne Wings Lv.71"},
+    {"obr": "st_pisek", "nazev": "Glittersand", "co": "7 327 · hvězda Stardust Scepter"},
+    {"obr": "x_void_fragment", "nazev": "Void Fragment", "co": "36 · šetřit na Trident Mythic +1"},
+    {"obr": "m_ruda", "nazev": "Soulsmith Essence", "co": "1 714 / 2 500 · Trident"},
+    {"obr": "x_modstone", "nazev": "Weapon Modstone", "co": "3 050 · skiny zbraní"},
+    {"obr": "m_rune", "nazev": "Runes", "co": "1 458 · 289 pokusů podle plánu"},
+    {"obr": "m_blood", "nazev": "Bloodthirst Stone", "co": "259 / 350 · Equipment Altar"},
+    {"obr": "m_balanced", "nazev": "Balanced Magestone", "co": "9 791 · Mistarion na Lv.48"},
+    {"obr": "m_attack", "nazev": "Attack Magestone", "co": "831 · Magmar"},
+    {"obr": "st_dD", "nazev": "Defense Magestone", "co": "797 · Geogon"},
+    {"obr": "m_glinting", "nazev": "Glinting Dragonite", "co": "364"},
+    {"obr": "m_trial", "nazev": "Eternal Trialstone", "co": "38 / 50 · Wukong v Hero Assist"},
+    {"obr": "m_emblem", "nazev": "Brave Emblem", "co": "7 124 · Hero Assist"}
   ],
 
   systemy: [
-    {"nazev":"SS zbroj", "obr":"i_kolaz_vybava", "ikona":"i_warplate", "otazka":"sszbroj", "znamka":"cil", "stav":"Chybí 1 Celestial Warplate Epic", "tip":"Podívej se do krabice v Discount Gem Pack, řádek 6."},
-    {"nazev":"Trident", "obr":"s_trident", "ikona":"x_krabice_zbran", "otazka":"trident", "znamka":"cil", "stav":"Chybí 2 S Epic zbraně", "tip":"Krabice za 40 000 dá jednu, druhou musí dát Prismastone truhla."},
-    {"nazev":"Empyrium", "obr":"s_empyrium", "ikona":"e_scepter", "otazka":"empyrium", "znamka":"ted", "stav":"Oba sloty prázdné · Stardust Scepter 30/30", "tip":"Odemkni ho a nasaď. Je zdarma."},
-    {"nazev":"Hrdinové", "obr":"s_assist", "ikona":"h_wukong", "otazka":"hrdinove", "znamka":"ted", "stav":"29 z 32 · Wukong ★4, 30/120", "tip":"Odemkni Stellu a dej ji na Lv.60. Do Hero Assist Raidaru místo Shade."},
-    {"nazev":"Draci (Dragon Magic)", "obr":"s_drak", "ikona":"x_dr_mistarion", "otazka":"draci", "znamka":"ted", "stav":"Magmar 48 · Geogon 56 · Shadex 60", "tip":"Nejvyšší zisk ze všech oblastí: Mistarion místo Shadexe."},
-    {"nazev":"Mazlíčci", "obr":"s_pety", "ikona":"p_penguin", "otazka":"mazlicci", "znamka":"ted", "stav":"Unicorn 89 · Penguin King 79 · Capy 81", "tip":"Máš 6 665 Pet Snack na čtyři bonusy najednou."},
-    {"nazev":"Totemy", "obr":"s_totemy3", "ikona":"tt_jewel", "otazka":"totemy", "znamka":"ted", "stav":"Tři žluté na +3, jeden fialový", "tip":"Nasaď žlutý Griffin's Heart a všechny čtyři dej na +4."},
+    {"nazev":"SS zbroj", "obr":"i_kolaz_vybava", "ikona":"i_warplate", "otazka":"sszbroj", "znamka":"ok", "stav":"Hotová, Lv.100", "tip":"Další stupeň Mythic +1 počká, chybí S zbroj v Ancient Legendary."},
+    {"nazev":"Trident", "obr":"s_trident", "ikona":"x_krabice_zbran", "otazka":"trident", "znamka":"cil", "stav":"Chybí 1 S zbraň a 10 obyčejných Epic zbraní", "tip":"Nastav Wish na zbraně a otevři Prismastone, až bude zvýšená Expedition."},
+    {"nazev":"Empyrium", "obr":"s_empyrium", "ikona":"e_scepter", "otazka":"empyrium", "znamka":"cil", "stav":"Stardust Scepter ★0 nasazený, 7/30", "tip":"Na ★1 chybí 23 úlomků. Do druhého slotu míří Die of Destiny, 45/60."},
+    {"nazev":"Hrdinové", "obr":"s_assist", "ikona":"h_wukong", "otazka":"hrdinove", "znamka":"ted", "stav":"30 z 32 · Wukong ★4, 32/120", "tip":"Dragon Girl povyš na ★3, úlomky máš 40/40."},
+    {"nazev":"Draci (Dragon Magic)", "obr":"s_drak", "ikona":"x_dr_mistarion", "otazka":"draci", "znamka":"ted", "stav":"Magmar 48 · Geogon 56 · Shadex 60", "tip":"Největší zisk zdarma: Magmar na Perfect Epic a Mistarion místo Shadexe."},
+    {"nazev":"Mazlíčci", "obr":"s_pety", "ikona":"p_penguin", "otazka":"mazlicci", "znamka":"ted", "stav":"Unicorn 89 · Penguin King 79 · Capy 81", "tip":"Penguin King na 80 a Nightstar Cat Evolution. Pet truhly do prvního celého mazlíčka."},
+    {"nazev":"Totemy", "obr":"s_totemy3", "ikona":"tt_jewel", "otazka":"totemy", "znamka":"ted", "stav":"Tři žluté na +3, jeden fialový na +3", "tip":"Tři nasazené žluté na +4. Popela máš 3 149."},
     {"nazev":"Drahokamy", "obr":"s_jewel_levely", "ikona":"x_g47", "otazka":"drahokamy", "znamka":"ted", "stav":"5 kusů z 9 má součet 28+", "tip":"Přeskládáním zvedneš Ring 1 i Bracelet na 28. Nejdřív všechno vyfoť."},
-    {"nazev":"Runy", "obr":"s_runy", "ikona":"r_saviour", "otazka":"runy", "znamka":"ok", "stav":"7 219 run · všech pět na Lv.13", "tip":"Čekající sady u Saviour, Courage a Luck zahoď."},
-    {"nazev":"Sigily", "obr":"s_sigil", "ikona":"c_sigil", "otazka":"systemy", "znamka":"ted", "stav":"Faith 35 · 19 průlomů čeká", "tip":"Oracle Chapter dej nejdřív do Frost Strike a Toxic Star."},
-    {"nazev":"Relikvie", "obr":"s_relikvie", "ikona":"c_relic", "otazka":"systemy", "znamka":"ok", "stav":"Supreme 1/7 · Holy 11/43", "tip":"X'mas Sleigh za 20 zvonků, Lionhead Key z prahu 50 000."},
-    {"nazev":"Křídla", "obr":"s_kridla", "ikona":"w_nocturne", "otazka":"systemy", "znamka":"ok", "stav":"Nocturne Lv.67/120 · ★0", "tip":"Winged Breath 69/750, další level asi za dva dny."},
-    {"nazev":"Outfity a skiny", "obr":"s_outfit", "ikona":"x_kupon_dazzling", "otazka":"kupony", "znamka":"ted", "stav":"Kupony 87 / 32 / 8", "tip":"Teď Urasil – Royal Knight za 55 fialových. Dazzling jen na Golden Eyes."},
-    {"nazev":"Equipment Altar", "obr":"s_equip_altar", "ikona":"o_equip", "otazka":"oltare", "znamka":"ok", "stav":"55/60 · Bloodthirst Stone 288/350", "tip":"Kameny přijdou samy za pár dní. Nekupuj je."},
+    {"nazev":"Runy", "obr":"s_runy", "ikona":"r_power", "otazka":"runy", "znamka":"ted", "stav":"1 458 run · všech pět na Lv.13", "tip":"Power na 1 000, Courage na 850, Recovery na 650 pokusů."},
+    {"nazev":"Sigily", "obr":"s_sigil", "ikona":"c_sigil", "otazka":"systemy", "znamka":"ted", "stav":"Faith 36 · 12 sigilů čeká na Vision Stone", "tip":"Jediný Vision Stone dej do Toxic Strike."},
+    {"nazev":"Relikvie", "obr":"s_relikvie", "ikona":"c_relic", "otazka":"systemy", "znamka":"ted", "stav":"Supreme 2/7 · Holy 13/43", "tip":"Challenger Headband na ★5, máš 182 úlomků ze 180."},
+    {"nazev":"Křídla", "obr":"s_kridla", "ikona":"w_nocturne", "otazka":"systemy", "znamka":"ok", "stav":"Nocturne Lv.70/120 · ★0", "tip":"Na Lv.71 chybí 132 Winged Breath."},
+    {"nazev":"Outfity a skiny", "obr":"s_outfit", "ikona":"x_kupon_dazzling", "otazka":"kupony", "znamka":"ted", "stav":"Kupony 94 / 22 / 8", "tip":"Urasil – Royal Knight za 55 fialových. Dazzling jen na Golden Eyes."},
+    {"nazev":"Equipment Altar", "obr":"s_equip_altar", "ikona":"o_equip", "otazka":"oltare", "znamka":"ok", "stav":"56/60 · Bloodthirst Stone 259/350", "tip":"Kameny přijdou samy. Nech na něj 400 svitků zbroje."},
     {"nazev":"Hero Altar", "obr":"s_hero_altar", "ikona":"o_hero", "otazka":"oltare", "znamka":"ok", "stav":"60/60", "tip":"Nechat."},
     {"nazev":"Talenty", "obr":"s_talenty", "ikona":"x_talent", "znamka":"ok", "stav":"191 upgradů · další na levelu 111", "tip":"Nech na ně 45 mil. zlata."}
   ],
 
   smer: [
-    "Nejdřív SS zbroj Divine Insight: Warplate, potom Trident.",
-    "Growth Fund už máš. Ze Stellarite kup jen Inferno 5 za 3 000 a zbytek nech na příští fond. Další koruny teď nedávej.",
-    "V Discount Gem Pack kup jen řádky 1 a 6 hned a řádek 9 do 28. 12. Ve Spend Gifts skonči na prahu 50 000.",
-    "Prismastone klíče drž na Prismastone Chest Rebate, nejspíš kolem poloviny února.",
-    "Dragon klíče: otevři jen 2 kvůli Lucky Ball, zbytek nech na zvýšenou šanci na Magmara nebo Voideona.",
-    "Kapitoly v pořadí i12, N93, H63. Každý den 160 energie a 5 až 10 pater Expedition.",
+    "Dnes vyber, co leží zdarma: Magmar na Perfect Epic a Mistarion místo Shadexe dají asi +2 500 Attack a +4 900 HP.",
+    "Raidara's Empyrium Power nekupuj, úlomky z ní nechceš. Stellarite si nech na příští Growth Fund.",
+    "Prismastone klíče otevři až 25. 12. po 17:00, a jen když je zvýšená Expedition. Po první Expedition Fist nebo Celestial Might přestaň.",
+    "Trident teď brzdí obyčejné zbraně. Sbírej je v Quick Raid H60 a H56, ve Wish a v Expedition. Žádnou nerozebírej.",
+    "Kapitoly v pořadí N95 do 2. 1., potom N96 a dál k N100-40, pak H63 a i12.",
+    "Dragon klíče drž na zvýšenou šanci na Magmara nebo Voideona. Práh 70 000 ve Spend Gifts nech být.",
     "Zlato: 45 mil. nech ležet na level 111."
   ],
 
@@ -213,58 +213,53 @@ export const DATA = {
    "nazev": "Plán do 4. ledna",
    "znamka": "ted",
    "plna": [
-    "kontrola21"
+    "kontrola24"
    ],
-   "plnaPozn": "Notebook s plánem souhlasí s úpravou. Pet Shop: mincí má vyjít na Fiery Frog, Verdafrost Bear i Pet Awakening Core, i když těsně. Dragon klíče: po druhé kontrole 21. 12. večer jen 2 kvůli Lucky Ball, zbytek na zvýšenou šanci na Magmara nebo Voideona. Anglická wiki u SS zbroje píše dva kusy Mythic +2, okno ve hře ale chtělo jen Mythic.",
+   "plnaPozn": "Kontrola plánu notebookem z 24. 12. před opravami. Co v ní platilo, je v téhle kartě už opravené. Notebook by otevřel všech 225 Prismastone klíčů hned a šel na práh 70 000, po přepočtu platí počkat a práh vynechat.",
    "otazka": "Co dělat v jakém pořadí do 4. ledna?",
-   "kratce": "Dnes zkouška za 300 gemů, krabice zbroje a SS zbroj. 28. 12. krabice zbraně. Mezitím vybírej všechno, co ti na účtu leží zdarma.",
-   "zdroj": "Zdroj: tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
+   "kratce": "Dnes vyber, co leží zdarma, hlavně Magmara a Mistariona. Nic nekupuj, Stellarite si nech na příští Growth Fund. Prismastone klíče otevři až po 25. 12. 17:00, a jen když je zvýšená Expedition.",
+   "zdroj": "Zdroj: tvoje video 24. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
    "obrazky": [],
    "bloky": [
     {
-     "nadpis": "Co končí a kdy (vždy v 17:00)"
+     "nadpis": "Co končí a kdy"
     },
     {
      "tab": [
       [
        "Kdy",
-       "Co končí",
+       "Co",
        "Co stihnout"
       ],
       [
-       "út 22. 12.",
-       "zvýšená šance v Pet truhlách",
-       "otevřít 12 Pet klíčů; po 17:00 dalších 5 her Summit Clash"
+       "pá 25. 12. 17:00",
+       "zvýšená šance v Prismastone",
+       "po 17:00 se podívat, která sada je zvýšená; do té doby klíče neotvírat"
       ],
       [
-       "st 23. 12.",
-       "Summit Clash",
-       "35 her, jeden vstup dokoupit, když stojí 50 gemů"
+       "ne 27. 12. 17:00",
+       "Clan Shop, Pet Shop, Estate Shop, Monster Arena",
+       "Dazzling Coupon, 5 Manor klíčů, 2× Fiery Frog"
       ],
       [
-       "ne 27. 12.",
-       "Clan Shop, Honor Shop, Pet Shop, Monster Arena",
-       "3 Manor Key, 30 soubojů v aréně"
+       "po 28. 12. 17:00",
+       "první týden Champions' Christmas, Soulstone Shop",
+       "900 XP, máš 675"
       ],
       [
-       "po 28. 12.",
-       "Soulstone Shop, první týden Champions' Christmas",
-       "900 XP; koupit Inferno 5 a krabici zbraně"
+       "út 29. 12. 17:00",
+       "Lucky Ball",
+       "dohrát všechny hody, obchod běží do 30. 12."
       ],
       [
-       "út 29. 12.",
-       "Discount Gem Pack, Lucky Ball",
-       "poslední možnost na krabici zbraně, Dragon klíče, hodit všechny míčky"
+       "so 2. 1. 17:00",
+       "Golden Bell, Hero Defense, Login Rewards, zvýšená šance na draky",
+       "Normal 95, 11 000 bodů, všechny odměny vybrat ručně"
       ],
       [
-       "so 2. 1.",
-       "Spend Gifts, Golden Bell, Hero Defense, Sigil a Celestite Carnival, zvýšená šance na draky",
-       "všechny odměny vybrat ručně"
-      ],
-      [
-       "po 4. 1.",
+       "po 4. 1. 17:00",
        "passy sezony 191",
-       "dohrát na 1 550 XP a dát Receive All"
+       "dohrát a dát Receive All"
       ]
      ]
     },
@@ -272,13 +267,64 @@ export const DATA = {
      "pozor": "Jediná výjimka z 17:00: vánoční úkol na spotřebovanou energii (Champions' Christmas) se nuluje o půlnoci."
     },
     {
+     "nadpis": "Dnes zdarma, v tomhle pořadí"
+    },
+    {
+     "karty": [
+      {
+       "o": "x_dr_magmar",
+       "n": "Magmar na Perfect Epic",
+       "s": "Attack +274, HP +779",
+       "t": "Jako materiál dej Magmara na Lv.1 a Starrite na Lv.1. Level zůstane.",
+       "z": "ted"
+      },
+      {
+       "o": "x_dr_mistarion",
+       "n": "Mistarion místo Shadexe",
+       "s": "Attack +2 231, HP +4 143",
+       "t": "Hned ho dej na Lv.48. Stojí 7 900 Balanced Magestone a asi 8,6 mil. zlata.",
+       "z": "ted"
+      },
+      {
+       "o": "p_penguin",
+       "n": "Polar Penguin King na 80",
+       "s": "Damage to Mobs +5 %",
+       "t": "Chybí mu jediný level: 600 Pet Snack a 500 000 zlata.",
+       "z": "ted"
+      },
+      {
+       "o": "r_power",
+       "n": "Runy na další odměny",
+       "s": "Attack +150, HP +100",
+       "t": "Power 150, Courage 100 a Recovery 39 pokusů.",
+       "z": "ted"
+      },
+      {
+       "o": "c_relic",
+       "n": "Tři hvězdy relikvií",
+       "s": "úlomky máš",
+       "t": "Challenger Headband, Pirate's Shank a Holy Water, potom levely.",
+       "z": "ted"
+      },
+      {
+       "o": "tt_equip",
+       "n": "Tři totemy na +4",
+       "s": "440 až 500 z 3 149 popela",
+       "t": "Předtím otevři jednu ze čtyř krabic a vyber Griffin's Heart.",
+       "z": "ted"
+      }
+     ],
+     "cislovat": true
+    },
+    "Dalších deset kroků (Refine, glyfy, jewely, Toxic Strike, Dragon Girl, Wish…) je v záložce Co teď, můžeš je tam odškrtávat.",
+    {
      "nadpis": "Každý den"
     },
     [
-     "160 energie: dvakrát dokoupit za 60 a 80 gemů. Nejlevnější tah Vánoc, počítá se do čtyř akcí.",
-     "Hero Defense 2×, Hero Duo 3 hry, Ancient Maze i s druhým vstupem, ostatní denní režimy zdarma.",
-     "Expedition 5 až 10 pater v Normal i Hero. Nic nestojí a leží tam 10 Dragon klíčů a 110 úlomků hrdinů.",
-     "Všechny denní věci do 2. 1. vyjdou na 3 170 gemů. I ty se počítají do Spend Gifts."
+     "160 energie: dvakrát dokoupit za 60 a 80 gemů. Počítá se do několika akcí naráz.",
+     "Hero Defense 2×, Hero Duo 3 hry, Ancient Maze i s druhým vstupem.",
+     "Login Rewards: sedmý den vychází na 30. 12. Dohromady ještě 1 200 Stellarite, 1 400 gemů a 6 Prismastone klíčů.",
+     "Expedition v Normal od patra 1 426. Leží tam výbava zdarma, může z ní padnout zbraň na Trident."
     ],
     {
      "nadpis": "Tři věci nedělej"
@@ -288,22 +334,22 @@ export const DATA = {
       {
        "o": "x_key_prisma",
        "n": "Prismastone klíče a krabici zbraně",
-       "s": "neotvírat",
-       "t": "Klíče čekají na akci, která je vrací. Krabici otevři, až padne druhá zbraň.",
+       "s": "zatím neotvírat",
+       "t": "Klíče až 25. 12. po 17:00, když je zvýšená Expedition. Krabici, až padne první Expedition Fist nebo Celestial Might.",
        "z": "ne"
       },
       {
-       "o": "i_might",
-       "n": "Quality Down na kladivu",
-       "s": "teď ne",
-       "t": "Až v den, kdy bude hotová druhá S Mythic zbraň.",
+       "o": "k_kolaz_batoh",
+       "n": "Zbraně a S kusy",
+       "s": "nerozebírat",
+       "t": "Neobětuj je ani na oltáři a nedávej je do Refine. Fuse All nepoužívej.",
        "z": "ne"
       },
       {
-       "o": "x_giants_contract",
-       "n": "S kusy, zbraně a Giant's Contract",
-       "s": "neobětovat",
-       "t": "Nerozebírat ani nedávat do fúzí. Fuse All nepoužívej.",
+       "o": "x_key_dragon",
+       "n": "8 Dragon truhel kvůli Lucky Ball",
+       "s": "ne",
+       "t": "Na další odměnu za 250 hodů to stejně nevyjde. Klíče patří zvýšené šanci na Magmara nebo Voideona.",
        "z": "ne"
       }
      ]
@@ -319,83 +365,100 @@ export const DATA = {
        "Co platí"
       ],
       [
-       "Ruda: zbroj, nebo Trident",
-       "notebook Trident, Astra a Claude zbroj",
-       "zbroj, protože Trident se teď vyrobit nedá"
+       "225 Prismastone klíčů",
+       "notebook všechny hned, Astra a Claude počkat na Expedition",
+       "počkat a otevírat jen do první zbraně"
       ],
       [
-       "100 Dragon klíčů",
-       "notebook nejdřív počkat, pak otevřít; Astra a Claude po druhé kontrole počkat",
-       "jen 2 kvůli Lucky Ball, zbytek na zvýšenou šanci na Magmara nebo Voideona"
-      ],
-      [
-       "Oranžové krabice",
-       "notebook nejdřív Blazo, 22. 12. už stejně jako Astra Aquea",
-       "Aquea, všem Attack +200; další krabice Bobo"
-      ],
-      [
-       "Bobo, nebo Dragon Girl",
-       "notebook Dragon Girl, Astra a Claude Bobo",
-       "Bobo, za stejné krabice dá víc a nebere Wukongovi fialové Trialstone"
-      ],
-      [
-       "Soulstones po Shari",
-       "notebook Onir, Astra zelené kameny pro Boba",
-       "Onir, kameny pro Boba se do té doby nasbírají samy"
-      ],
-      [
-       "Soulstones",
-       "notebook Onir, Astra a Claude Shari",
-       "Shari, potom Onir"
-      ],
-      [
-       "Pořadí kapitol",
-       "notebook N93, Astra a Claude i12",
-       "i12, dá 5 úlomků Judgment Wings"
+       "Raidara's Empyrium Power",
+       "všichni koupit",
+       "nekupovat, úlomky Empyria z ní nechceš"
       ],
       [
        "Práh 70 000",
-       "Astra ano, notebook spíš ne",
-       "ne, gemy z Growth Fundu už jsou započítané v zásobě"
+       "notebook ano, Astra a Claude ne",
+       "ne, gemy na něj nemáš"
       ],
       [
-       "Hledání sad run",
-       "notebook až na Lv.15, Astra a Claude teď po 100 pokusech",
-       "teď, pokusy se stejně počítají do odměn"
+       "8 Dragon truhel",
+       "Astra a Claude nejdřív ano, po přepočtu všichni ne",
+       "ne"
       ],
       [
-       "Bone Warrior na Titan Tales",
-       "notebook počkat, Astra a Claude hned",
-       "hned, stojí 10 Void Fragment"
+       "Čtyři krabice totemů",
+       "notebook všechny Skyborne Armor, Astra a Claude jednu Griffin's Heart",
+       "jednu na Griffin's Heart, tři nechat"
       ],
       [
-       "Třetí SS kus",
-       "notebook nechal otevřené, Astra prsten Warsignet",
-       "prsten, náramek až po něm"
+       "Runy",
+       "notebook nejbližší odměnu u všech pěti",
+       "Power, Courage a Recovery"
+      ],
+      [
+       "První relikvie",
+       "notebook Pirate's Shank, Astra a Claude Challenger Headband",
+       "Challenger Headband, úlomky máš na obě"
+      ]
+     ]
+    },
+    {
+     "nadpis": "Potom"
+    },
+    {
+     "tab": [
+      [
+       "Kdy",
+       "Cíl",
+       "Co chybí"
+      ],
+      [
+       "začátek ledna",
+       "level 111: talenty, Wukong 111, 10 500 gemů z Growth Fundu",
+       "74 % úrovně; nech si 45 mil. zlata"
+      ],
+      [
+       "leden",
+       "Wukong v Hero Assist na Lv.30",
+       "28 úlomků Wukonga a 12 fialových Trialstone"
+      ],
+      [
+       "potom",
+       "Dragon Girl v Hero Assist na Lv.20 (všem Attack +260)",
+       "40 úlomků a 20 fialových Trialstone"
+      ],
+      [
+       "leden až únor",
+       "Trident",
+       "1 S zbraň a 10 obyčejných Epic zbraní"
+      ],
+      [
+       "21. 1. až 9. 3. (?)",
+       "Prismastone Chest Rebate",
+       "zbylé klíče"
       ]
      ]
     },
     {
      "nadpis": "Co mi poslat jako snímek"
     },
-    "World → Medal → Equipment, skiny zbraní (Equipment → zbraň → tričko), Refine u všech kusů, Estate Shop, Assist List až dolů a počty pokusů u run (Talent → Rune → Forge). Celý seznam je v záložce Co teď.",
+    "Okno zvýšené šance u Prismastone a Pet Chest, detail SS zbroje, Hero kapitoly a batoh zbraní dva dny po sobě. Celý seznam je v záložce Co teď.",
     {
      "odkaz": [
       [
        "gemy",
-       "Gemy a velký nákup"
+       "Gemy a rozpočet"
       ],
       [
-       "sszbroj",
-       "SS zbroj"
+       "klice",
+       "Klíče a krabice"
       ],
       [
        "trident",
        "Trident"
       ],
       [
-       "klice",
-       "Klíče"
+       "draci",
+       "Draci"
       ]
      ]
     }
@@ -408,11 +471,11 @@ export const DATA = {
    "nazev": "Stage – co kde padá",
    "znamka": "ted",
    "otazka": "Co padá v N / H / I kolem mého postupu a co nového mě čeká?",
-   "kratce": "Jsi na N93, H63 a i12. Nejlepší jednorázová odměna z těchto tří je i12: 200 gemů, 4 Relic klíče a 5 úlomků Judgment Wings. Z hotových kapitol jezdi hlavně H60, H61 a H62.",
+   "kratce": "Normal 93 i 94 máš hotové a stojíš na Normal 95, vlna 39 ze 40. Dokonči ho jako první: do 2. 1. mají příšery v Normal díky Golden Bell o 17 % nižší útok i HP. Do Quick Raidu dávej Hero 60 a Hero 56 kvůli obyčejným zbraním na Trident.",
    "plna": [
     "stage"
    ],
-   "plnaPozn": "Celá odpověď je ze 13. 12. a počítá s N88 a H62. Ve třech věcech se notebook spletl: Magestone v Infernu je i10 Defense, i11 Attack, i12 Balanced a takhle se točí dál. Všechny vlny v jedné místnosti mají z tvého okolí N80, N85 a N95. V Hero od H62 si tabulka a pravidlo wiki u Defense a Balanced odporují.",
+   "plnaPozn": "Celá odpověď je ze 13. 12. a počítá s N88 a H62. Neplatí v ní Magestone v Infernu (správně i10 Defense, i11 Attack, i12 Balanced a dál dokola), všechny vlny v jedné místnosti mají N80, N85 a N95.",
    "bloky": [
     {
      "nadpis": "Kde jsi a co tě čeká"
@@ -420,25 +483,25 @@ export const DATA = {
     {
      "karty": [
       {
-       "o": "st_pisek",
-       "n": "Inferno 12 · 20/30",
-       "s": "30 místností, pasti",
-       "t": "Zbývá 10 místností. Odměna: 200 gemů, 4 Relic klíče, 10 Radiant Relic Sourcestone a 5 úlomků Judgment Wings. i13 je potom stěna: 50 místností a jewely se tam počítají dvakrát.",
-       "z": "ted"
-      },
-      {
        "o": "st_tL",
-       "n": "Normal 93 · 6/10",
-       "s": "10 bossů",
-       "t": "Místnost 10 je o třetinu silnější než 6. Za ni 130 gemů, 25 energie a další patra Expedition. N95 má všech 40 vln v jedné místnosti.",
+       "n": "Normal 95 · 39/40",
+       "s": "40 vln v jedné místnosti",
+       "t": "Chybí už jen poslední vlna. Potom N96 (20 vln), N97 (50 místností), N98 (10 bossů), N99 (30) a N100 (40). Za N100-40 se otevře pátý totem.",
        "z": "ted"
       },
       {
        "o": "st_k",
        "n": "Hero 63 · 5/10",
-       "s": "10 vln, 26 bossů",
-       "t": "Andělé jsou jen v místnostech 4 a 9. Potom H64 (50 místností), H65 (20) a krátká H67 (10 bossů), dobrá na farmení.",
-       "z": "ted"
+       "s": "10 vln, 26 bossů · stav z 21. 12.",
+       "t": "Až po 2. 1. Andělé jsou jen v místnostech 4 a 9. Potom H64 (50 místností), H65 (20) a krátká H67 (10 bossů), dobrá na farmení.",
+       "z": "cil"
+      },
+      {
+       "o": "st_pisek",
+       "n": "Inferno 12 · 20/30",
+       "s": "30 místností, pasti",
+       "t": "Až po 2. 1. Za zbylých 10 místností je 200 gemů, 4 Relic klíče, 10 Radiant Relic Sourcestone a 5 úlomků Judgment Wings. i13 je potom stěna: 50 místností a jewely se tam počítají dvakrát.",
+       "z": "cil"
       }
      ]
     },
@@ -470,7 +533,7 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tabulky archero.wiki a Archero Wiki by DQ, stav z videa 21. 12. 2026."
+   "zdroj": "Tabulky archero.wiki a Archero Wiki by DQ, stav z videa 24. 12. 2026."
   },
   {
    "id": "posun",
@@ -478,13 +541,13 @@ export const DATA = {
    "ikona": "sk_life",
    "nazev": "Zaseknutý postup",
    "znamka": "ted",
-   "otazka": "Stojím na N93 6/10, H63 5/10 a i12 20/30. Co změnit a jak se posunout?",
-   "kratce": "Pořadí je i12, potom N93, potom H63. Energii klidně pal v pokusech, do vánočních akcí se počítá stejně jako Quick Raid. Nejdřív ale vyber sílu, která ti leží na účtu zdarma. Se SS zbrojí to půjde snáz.",
+   "otazka": "Stojím na N95 (39 ze 40 vln), H63 5/10 a i12 20/30. Co změnit a jak se posunout?",
+   "kratce": "Nejdřív Normal 95, chybí ti poslední vlna a do 2. 1. jsou příšery v Normal díky Golden Bell o 17 % slabší. Potom N96 a dál k N100, teprve po 2. 1. H63 a i12. Před pokusem si nasaď nové draky, leží na účtu zdarma.",
    "plna": [
     "uniklo21",
     "posun"
    ],
-   "plnaPozn": "První text je nový (21. 12.). Notebook v něm radí začít N93, Claude s Astrou i12 kvůli jednorázové odměně.",
+   "plnaPozn": "První text je z 21. 12. (N93), druhý ze 13. 12. (N88). Pořadí kapitol v nich už neplatí.",
    "bloky": [
     {
      "nadpis": "V jakém pořadí"
@@ -493,60 +556,59 @@ export const DATA = {
      "cislovat": true,
      "karty": [
       {
-       "o": "st_pisek",
-       "n": "Inferno 12",
-       "s": "zbývá 10 místností",
-       "t": "Místo Dragon's Ring zkus Bull Ring z batohu. Odolnost proti střelám v Infernu skoro nefunguje, Damage Resistance ano. U ďábla ber Through the Wall, projdeš pastmi. Hru během Inferna nevypínej.",
+       "o": "st_tL",
+       "n": "Normal 95",
+       "s": "39/40 · do 2. 1.",
+       "t": "Všech 40 vln je v jedné místnosti. Zkus to s novými draky a předtím hru restartuj, kapitola se umí sekat.",
        "z": "ted"
       },
       {
-       "o": "st_tL",
-       "n": "Normal 93",
-       "s": "6/10, bossové",
-       "t": "Prsteny i zbraň nech. Zkus to s novým drakem i se Shadexem. Geogonův štít střídej s nesmrtelností Frothy Capy, ať se kryjí za sebou.",
-       "z": "ted"
+       "o": "tt_dragon",
+       "n": "Normal 96 až 100",
+       "s": "N96 má 20 vln",
+       "t": "Dokud běží Golden Bell. Za N100-40 se otevře pátý totem.",
+       "z": "cil"
       },
       {
        "o": "st_k",
        "n": "Hero 63",
-       "s": "5/10",
-       "t": "Stejná sestava jako na N93.",
-       "z": "ted"
+       "s": "5/10 (stav z 21. 12.) · po 2. 1.",
+       "t": "Golden Bell v Hero nepomáhá.",
+       "z": "cil"
+      },
+      {
+       "o": "st_pisek",
+       "n": "Inferno 12",
+       "s": "20/30 · po 2. 1.",
+       "t": "Místo Dragon's Ring zkus Bull Ring z batohu. U ďábla ber Through the Wall, projdeš pastmi. Hru během Inferna nevypínej.",
+       "z": "cil"
       }
      ]
     },
-    {
-     "nadpis": "Bossové v N93"
-    },
-    [
-     "Nine-tailed Fox: hned se k ní přilep, oheň tě mine.",
-     "Infernal Demon: na začátku uhni do strany a stůj mezi ohnivými kruhy.",
-     "Savage Spider: odhazuj ho, nenech ho dojít k sobě."
-    ],
     {
      "nadpis": "Síla, která ti leží na účtu"
     },
     {
      "karty": [
       {
-       "o": "x_dr_thunderfrost",
-       "n": "Nový SS drak",
+       "o": "x_dr_mistarion",
+       "n": "Dva draci",
        "s": "největší zisk",
-       "t": "Asi +2 500 až 2 800 Attack a +4 900 až 5 600 HP. Viz Draci.",
+       "t": "Magmar na Perfect Epic a Auspicious Mistarion místo Shadexe. Dohromady asi +2 500 Attack a +4 900 HP.",
        "z": "ted"
       },
       {
-       "o": "h_stella",
-       "n": "Stella na Lv.60",
-       "s": "1,6 mil. zlata",
-       "t": "Attack +6 % a +125 všem hrdinům.",
+       "o": "p_penguin",
+       "n": "Polar Penguin King 79 → 80",
+       "s": "600 Pet Snack · 500 000 zlata",
+       "t": "Damage to Mobs +5 % všem hrdinům.",
        "z": "ted"
       },
       {
-       "o": "i_talisman",
+       "o": "i_band",
        "n": "Refine → Advance",
        "s": "materiál v batohu",
-       "t": "Locket +2 106 HP, Ring 1 +287 Attack, Bracelet +309 Attack v základu.",
+       "t": "Ring 1, Spirit 1, Spirit 2 a Spellbook, základ kusu +1 až +4 %.",
        "z": "ted"
       },
       {
@@ -555,13 +617,6 @@ export const DATA = {
        "s": "zdarma",
        "t": "Ring 1 na stupni 28 dá Attack Speed +20 % při plném HP.",
        "z": "ted"
-      },
-      {
-       "o": "e_scepter",
-       "n": "Stardust Scepter",
-       "s": "30/30",
-       "t": "Každých 6 sekund déšť hvězd po celé mapě.",
-       "z": "ted"
       }
      ]
     },
@@ -569,26 +624,23 @@ export const DATA = {
      "nadpis": "Na co si dát pozor"
     },
     [
-     "Odolnost proti střelám máš asi 37 %. Příšery kolem N93 ji navíc z pětiny až třetiny ignorují. Stavět sestavu na odolnost teď nemá smysl.",
-     "Spoléhej na rychlé zabití, chvíle nezranitelnosti, HP a srdce.",
-     "Proti ohni pomůže Magmar na Perfect Epic a Fiery Frog.",
-     "Za gemy se oživuj jen v místnosti 9 nebo 10."
+     "Štít Geogona střídej s nesmrtelností Frothy Capy, ať se kryjí za sebou.",
+     "Odolnost proti střelám nestačí, příšery v N95 z ní pětinu ignorují. Spoléhej na rychlé zabití, nezranitelnost a srdce.",
+     "Bonus Golden Bell platí jen v Normal, v Infernu ho video neukázalo (?)."
     ],
     {
      "rada": [
-      "invincible",
+      "ricochet",
       "aspd",
       "multishot",
-      "ricochet",
-      "critmaster",
-      "slow"
+      "invincible"
      ],
-     "text": "Štít nezranitelnosti, všechno na Attack Speed a srdce."
+     "text": "Na N95 ber Ricochet, Attack Speed, Multishot a nezranitelnost."
     },
     {
      "nadpis": "Expedition"
     },
-    "Normal i Hero máš otevřené až do patra 1520 (počítáno z hotových místností). Energii nestojí. Na Hero patrech leží 10 Dragon klíčů, 110 úlomků hrdinů a 2 600 Evolution Chip.",
+    "Normal i Hero máš otevřené až do patra 1520 a energii to nestojí. V Normal leží na patrech 1426 až 1520 pět Perfect Epic a pět Epic kusů náhodné výbavy, na Hero patrech 10 Dragon klíčů, 110 úlomků hrdinů a 2 600 Evolution Chip.",
     {
      "odkaz": [
       [
@@ -606,7 +658,7 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
+   "zdroj": "Tvoje video 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
   },
   {
    "id": "farmeni",
@@ -615,17 +667,17 @@ export const DATA = {
    "nazev": "Farmení",
    "znamka": "ted",
    "plna": true,
-   "otazka": "Kam dávat energii a Quick Raid na N93, H63 a i12?",
-   "kratce": "Quick Raid jde jen na hotové kapitoly, tedy do N92, H62 a i11. Základ: H60 (zbraně a Defense Magestone) a H61 (Attack Magestone). Do 2. 1. utrať každý den 160 energie.",
+   "otazka": "Kam dávat energii a Quick Raid na N95, H63 a i12?",
+   "kratce": "Quick Raid dávej na Hero 60 a Hero 56: oba dávají obyčejné zbraně, které teď nejvíc brzdí Trident. Do 2. 1. utrať každý den 160 energie, část nech na pokusy o Normal 95.",
    "obrazky": [
     {
      "obr": "s_drak",
-     "popis": "Magmar chce Attack Magestone (614/400), Geogon a Shadex Defense (671). Obojí padá jen v Hero a Infernu.",
+     "popis": "Snímek z 21. 12. Teď máš 831 Attack, 797 Defense a 9 791 Balanced Magestone. Padají jen v Hero a Infernu.",
      "kde": "Equipment → Dragon Magic"
     },
     {
      "obr": "s_kridla",
-     "popis": "Nocturne Wings Lv.67, 69/750 Winged Breath. Další level asi za dva dny.",
+     "popis": "Snímek z 21. 12. Teď jsou Nocturne Wings Lv.70, 693/825 Winged Breath.",
      "kde": "Equipment → Wings"
     }
    ],
@@ -641,9 +693,14 @@ export const DATA = {
        "Co dostaneš"
       ],
       [
-       "Zbraně a Defense Magestone",
+       "Zbraně na Trident",
        "Hero 60",
-       "zbraň + náramek, peří, Glittersand"
+       "zbraň + náramek, Defense Magestone"
+      ],
+      [
+       "Zbraně na Trident",
+       "Hero 56",
+       "zbraň + spirit, Balanced Magestone"
       ],
       [
        "Attack Magestone a zbroj",
@@ -653,20 +710,24 @@ export const DATA = {
       [
        "Knihy a prsteny",
        "Hero 62",
-       "kniha + prsten; tři Epic knihy chybí na zlatý glyf Enlightenmentu"
+       "kniha + prsten"
       ],
       [
        "Vejce Flame Ghost",
        "Hero 27",
-       "Crit Damage do Pet Parku, k tomu zbraň + kniha"
+       "do Pet Parku, k tomu zbraň + kniha"
       ],
       [
        "Legendary totem",
-       "Normal 81–92",
+       "Normal od 81",
        "nejvíc XP, ale žádné kameny na draky ani Bloodthirst Stone"
       ]
      ]
     },
+    [
+     "Inferno 12 do Quick Raidu zatím nejde, nejdřív ho dokonči (20/30). Potom dá Balanced Magestone.",
+     "N93 a N94 možná ještě taky ne (?), hra u nové kapitoly chce dvě dokončení."
+    ],
     {
      "nadpis": "Energie do 2. 1."
     },
@@ -690,20 +751,15 @@ export const DATA = {
       [
        "180 až 200",
        "240",
-       "jen v neděli, když chybí málo"
-      ],
-      [
-       "250",
-       "přes 500 (?)",
-       "ne"
+       "ne, není v rozpočtu"
       ]
      ]
     },
     [
-     "Nejdřív Hero Defense 2×5, potom denní režimy, zbytek do Quick Raidu.",
-     "Energii ze 13 nevybraných Stage Rewards si vezmi ve dnech, kdy ti chybí do 160.",
-     "Ručně, když máš energii navíc: nejvíc zlata, Epic výbavu a jewely dá i7 (10 místností) nebo i10 (20).",
-     "Zbraně, zbroje ani S kusy nerozebírej, dokud není hotová SS zbroj a Trident."
+     "Nejdřív Hero Defense 2×5 a denní režimy, zbytek do pokusů o N95 a do Quick Raidu.",
+     "Energii ze 7 nevybraných Stage Rewards ber postupně, nad 40 se přestane sama doplňovat.",
+     "Nastav Wish na zbraně (Shop → Chests → Wishes), platí i pro kapitoly.",
+     "Zbraně a S kusy nerozebírej, neobětuj ani nedávej do Refine, dokud není hotový Trident."
     ],
     {
      "odkaz": [
@@ -718,8 +774,8 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
-   "plnaPozn": "Odpověď je z 8. 12. pro N83 / H58 / i10. Nové kapitoly má Stručně. Dvě věci v ní neplatí: i9 dává Balanced a i10 Defense Magestone, a peří i Glittersand padají také v Normal."
+   "zdroj": "Tvoje video 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
+   "plnaPozn": "Odpověď je z 8. 12. pro N83 / H58 / i10. Dvě věci v ní neplatí: i9 dává Balanced a i10 Defense Magestone, a peří i Glittersand padají také v Normal."
   },
   {
    "id": "skilly",
@@ -1268,9 +1324,9 @@ export const DATA = {
    "nazev": "Denní rutina",
    "znamka": "ted",
    "plna": true,
-   "plnaPozn": "Odpověď z 10. 12. Ceny platí z obrazovky: první dobití energie 60 gemů, druhé 80. Quick Raid: teď platí Hero 60 a 61, viz Farmení.",
+   "plnaPozn": "Celá odpověď je z 10. 12. Neplatí z ní Quick Raid (teď Hero 60 a 56), stav Equipment Altaru ani rozpočet gemů.",
    "otazka": "Co mám každý den odjet a udělat?",
-   "kratce": "Klan → odměny a karty → modlitba → Hero Patrol → Estate a Monster Farm, potom denní režimy, Expedition a Quick Raidy. Den ve hře končí v 17:00. Do 2. 1. přidej 160 energie denně, Hero Defense a dva dokupy energie.",
+   "kratce": "Klan → odměny a karty → modlitba → Hero Patrol → Estate a Monster Farm, potom denní režimy, Expedition a Quick Raidy. Den ve hře končí v 17:00. Do 2. 1. přidej 160 energie denně (dva dokupy) a Hero Defense.",
    "obrazky": [
     {
      "obr": "s_daily",
@@ -1326,13 +1382,13 @@ export const DATA = {
       ],
       [
        "3. Odměny a karty",
-       "Shop → Daily Pack, Permanent Privilege Card, Login Gifts",
-       "50 gemů + náhodný úlomek hrdiny, Supply Pack (30 gemů + Evolution Chip)"
+       "Shop → Daily Pack, Privilege Card, VIP Sub, Value Sub",
+       "Supply Pack, gemy z karet a předplatného, náhodný úlomek hrdiny; k tomu Login Rewards"
       ],
       [
        "4. Modlitba",
        "Talent → Altar → Pray",
-       "dočasný buff – modli se PŘED vybráním Hero Patrolu"
+       "jen ta zdarma, dočasný buff – modli se PŘED vybráním Hero Patrolu"
       ],
       [
        "5. Hero Patrol",
@@ -1363,16 +1419,22 @@ export const DATA = {
        "Proč"
       ],
       [
-       "Denně",
-       "Hero Duel (až 10×)",
-       "3 energie; za gemy ne",
-       "Honor Stones do Honor Shopu, týdenní úkoly"
+       "Denně do 2. 1.",
+       "Hero Defense (2×)",
+       "2× 5 energie",
+       "máš 9 155 bodů, další truhla je za 11 000"
       ],
       [
        "Denně",
-       "aktuální dočasný event (teď Hero Defense, 2× 5 energie)",
-       "podle eventu",
-       "S úlomky, křídla, Empyrium, klíče"
+       "Hero Duel (až 10×)",
+       "3 energie; stoly za 30 a 60 gemů ne",
+       "Honor Stones do Honor Shopu, týdenní úkoly"
+      ],
+      [
+       "Po, St, Pá (+ Ne)",
+       "Ancient Maze",
+       "20 energie + 2. vstup 100 gemů – NIKDY nevynechat",
+       "Soulstones (máš jen 8), úlomky hrdinů, Evolution Chip"
       ],
       [
        "Po, St, Pá (+ Ne)",
@@ -1382,15 +1444,9 @@ export const DATA = {
       ],
       [
        "Po, St, Pá (+ Ne)",
-       "Ancient Maze",
-       "20 energie + 2. vstup 100 gemů – NIKDY nevynechat",
-       "Soulstones, úlomky hrdinů, Evolution Chip"
-      ],
-      [
-       "Po, St, Pá (+ Ne)",
        "Evil Dungeon",
        "10 energie; dokup 150 gemů ne",
-       "Bloodthirst Stone na Equipment Altar (55/60, máš 288), runy"
+       "Bloodthirst Stone na Equipment Altar (56/60, máš 259 z 350), runy"
       ],
       [
        "Po, St, Pá (+ Ne)",
@@ -1402,7 +1458,7 @@ export const DATA = {
        "Út, Čt, So (+ Ne)",
        "Flying Bullets",
        "2× 5 energie; dokup 50 gemů vynech",
-       "XP, scrolly, výbava na Soulsmith Essence"
+       "XP, scrolly, výbava"
       ],
       [
        "Út, Čt, So (+ Ne)",
@@ -1419,56 +1475,61 @@ export const DATA = {
      ]
     },
     {
-     "pozor": "Neděle = všechny eventy naráz. Up-close Dangers klidně přes Quick Raid."
+     "pozor": "Neděle = všechny eventy naráz. Herní den začíná v 17:00, takže páteční eventy běží už od čtvrtka 17:00."
     },
     {
      "nadpis": "Energie, Quick Raid, Expedition"
     },
     [
      "Do 2. 1. dokup energii každý den dvakrát (60 + 80 gemů), po svátcích zase nejvýš jednou.",
-     "Quick Raid máš teď 17 až 19× denně, protože 10 přidává pass. Základ: Hero 60 a Hero 61. Hero 27 jen kvůli vejcím Flame Ghost.",
-     "Expedition (0 energie): 4 pokusy denně; před resetem měj pod 10 energie na Expedition, jinak nedostaneš denní.",
+     "Quick Raid máš teď 17 až 19× denně, protože 10 přidává pass. Základ: Hero 60 a Hero 56 kvůli zbraním na Trident.",
+     "Expedition (0 energie): před resetem měj pod 10 lahviček, jinak nedostaneš denní.",
      "Úlomky relikvií padají denně jen do ~65 kusů – potom už nic do resetu."
     ],
     {
-     "nadpis": "Gemy za den (plán z notebooku)"
+     "nadpis": "Gemy za den do 2. 1."
+    },
+    [
+     "Po, St, Pá a Ne 240 (energie 140 + druhý vstup do Ancient Maze 100), Út, Čt a So 140.",
+     "Dohromady asi 1 760 do 2. 1. Placená modlitba (50 za kus) v tom není."
+    ],
+    {
+     "nadpis": "Týdenní nákupy"
     },
     {
      "tab": [
       [
-       "Den",
-       "Základ",
-       "S dokupy",
-       "Příjem"
+       "Do kdy",
+       "Kde",
+       "Co"
       ],
       [
-       "Po, St, Pá",
-       "~330 (Pray 50 + energie 180 + Maze 100)",
-       "~430",
-       "~190–250"
+       "ne 27. 12. 17:00",
+       "Clan Shop",
+       "Dazzling Coupon a 3× Manor Key, 9 000 ze 14 883 bodů"
       ],
       [
-       "Út, Čt, So",
-       "~230",
-       "~280",
-       "~190–250"
+       "ne 27. 12. 17:00",
+       "Estate a Pet Shop",
+       "2× Manor Key za 800 mincí, 2× Fiery Frog za 30"
       ],
       [
-       "Ne",
-       "~330",
-       "~480",
-       "~190–250"
+       "ne 27. 12. 17:00",
+       "Monster Arena",
+       "ještě 2 souboje do truhly za 35"
+      ],
+      [
+       "až po 28. 12. 17:00",
+       "Soulstone Shop",
+       "fialový Eternal Trialstone, 5 za 160"
       ]
      ]
     },
-    [
-     "Když šetříš, vynech od nejmenší ztráty: dokupy Up-close Dangers a Flying Bullets → Hero Duel za gemy → Pray za 50 gemů → dokup energie. 2. vstup do Ancient Maze nech vždy."
-    ],
     {
      "nadpis": "Před resetem"
     },
     [
-     "Reset je v 17:00 (v létě v 18:00), potvrzují to odpočty z videa. Jen úkoly v Champions' Christmas se nulují o půlnoci.",
+     "Reset je v 17:00 (v létě v 18:00). Jen úkol na energii v Champions' Christmas se nuluje o půlnoci.",
      "Daily Quests: 150 Activity = všechny truhly (úkol „Purchase 1 time“ vynech).",
      "Weekly Quests a obchody končících eventů – utratit měnu včas."
     ],
@@ -1489,7 +1550,7 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Zdroj: tvůj Gemini Notebook (archero.wiki + dokument o účtu 10. 12. 2026). Dny, ceny a čas resetu podle wiki – ve hře se můžou lišit."
+   "zdroj": "Tvoje video 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki. Dny a ceny eventů podle wiki, ve hře se můžou lišit."
   },
   {
    "id": "denni",
@@ -1665,9 +1726,9 @@ export const DATA = {
     "eventy",
     "co_gemy"
    ],
-   "plnaPozn": "První text je nový (21. 12.), platí ale nákup z otázky Gemy a velký nákup.",
+   "plnaPozn": "První text je z 21. 12., před velkým nákupem: krabici zbraně i práh 50 000 už máš. Další dva jsou z 10. a 13. 12., počty gemů v nich neplatí.",
    "otazka": "Kolik gemů dávat do kterého eventu a co se vyplatí?",
-   "kratce": "Do 2. 1. běží akce, které vracejí odměny za utracené gemy: Spend Gifts a Lucky Ball. Velký nákup proto udělej do 29. 12. Mimo to dávej gemy jen do 2. vstupu Ancient Maze a do energie.",
+   "kratce": "Do 2. 1. dávej gemy jen do energie (140 denně) a do druhého vstupu Ancient Maze, dohromady asi 1 760. Práh 70 000 ve Spend Gifts vynech. Nejdřív končí Champions' Christmas (28. 12.) a Lucky Ball (29. 12.).",
    "obrazky": [
     {
      "obr": "s_eventy",
@@ -1677,52 +1738,56 @@ export const DATA = {
    ],
    "bloky": [
     {
-     "nadpis": "Co se kam počítá o Vánocích"
+     "nadpis": "Co běží a do kdy (vždy v 17:00)"
     },
     {
      "tab": [
       [
-       "Co děláš",
-       "Spend Gifts",
+       "Akce",
+       "Do kdy",
+       "Co udělat"
+      ],
+      [
+       "Champions' Christmas",
+       "28. 12.",
+       "675 → 900 XP, 160 energie denně"
+      ],
+      [
        "Lucky Ball",
+       "29. 12.",
+       "dohrát všechny hody, Dragon truhly kvůli němu neotvírat"
+      ],
+      [
+       "Ball Shop",
+       "30. 12.",
+       "po posledním hodu 5 Pet klíčů a Premium Coupon"
+      ],
+      [
+       "Login Rewards",
+       "2. 1.",
+       "přihlásit se každý den, sedmý vychází na 30. 12."
+      ],
+      [
        "Golden Bell",
-       "Champions' Christmas"
+       "2. 1.",
+       "každých 10 ponožek hned losovat, v Shopu Holy Relic Sourcestone 4×"
       ],
       [
-       "Utrácíš gemy",
-       "ano",
-       "ano, do 1 000 gemů",
-       "ne, chce gemy získat",
-       "jen úkol za 200 gemů"
+       "Hero Defense",
+       "2. 1.",
+       "2× denně, 9 155 → 11 000 bodů"
       ],
       [
-       "Utrácíš energii",
-       "jen koupenou",
-       "přes denní režimy",
-       "ano",
-       "ano, 10 až 250 denně"
-      ],
-      [
-       "Otevíráš Dragon truhly",
-       "ne",
-       "ano",
-       "ne",
-       "ne"
-      ],
-      [
-       "Otevíráš Prismastone truhly",
-       "ne",
-       "ne",
-       "ne",
-       "jen denní úkol"
+       "Spend Gifts",
+       "2. 1.",
+       "práh 70 000 ne"
       ]
      ]
     },
     [
-     "Energie pracuje ve čtyřech akcích, proto 160 denně.",
-     "Prismastone klíče teď nepracují nikde. Nech je zavřené.",
-     "Golden Bell: zvonky šetři na X'mas Sleigh (20 zvonků, Attack +2 % a HP +800).",
-     "Summit Clash (do 23. 12.): 35 her. Hero Defense (do 2. 1.): tým Gugu, Iris, Shingen, od obtížnosti 7 Taiga."
+     "Na práh 70 000 chybí 12 805 gemů a tolik jich do 2. 1. mít nebudeš.",
+     "Energie se počítá do Champions' Christmas i do Golden Bell, proto 160 denně.",
+     "Prismastone klíče neotvírej do 25. 12. 17:00, potom má přijít zvýšená šance na Expedition (?)."
     ],
     {
      "nadpis": "Kolik gemů do kterého eventu"
@@ -1739,7 +1804,7 @@ export const DATA = {
        "Ancient Maze",
        "400 (4× 2. vstup)",
        "1",
-       "Wukong ★5, Hero Assist, Hero Altar"
+       "Soulstones, úlomky hrdinů, Evolution Chip"
       ],
       [
        "Hero Duo",
@@ -1757,7 +1822,7 @@ export const DATA = {
        "Empyrium Trial (když běží)",
        "0–600 (1. dokup 200)",
        "1",
-       "prázdné Empyrium = největší přínos"
+       "druhý slot Empyrium máš prázdný"
       ],
       [
        "Legendary Challenge (když běží)",
@@ -1778,22 +1843,16 @@ export const DATA = {
        "vrací víc gemů zpět"
       ],
       [
-       "Up-close Dangers",
+       "Up-close Dangers, Mystery Mine",
        "0",
        "2",
-       "dokup ne"
+       "dokupy ne"
       ],
       [
        "Flying Bullets",
        "0–200",
        "2",
        "max 1. dokup 50"
-      ],
-      [
-       "Mystery Mine",
-       "0",
-       "2",
-       "dokupy ne"
       ],
       [
        "Monster Arena, Monster Treasure",
@@ -1808,7 +1867,7 @@ export const DATA = {
        "jen těsný milník"
       ],
       [
-       "Backpack Battle, Summit Clash",
+       "Backpack Battle, Summit Clash (když běží)",
        "0–200",
        "2",
        "jen jistá S odměna"
@@ -1852,7 +1911,7 @@ export const DATA = {
      ]
     },
     {
-     "pozor": "Revive za gemy a balíčky v eventech skoro nikdy. Výjimka: dokupy vstupů u velkých eventů (LC, Demon King Clash, Age of Voyages), kde se gemy vrací v odměnách."
+     "pozor": "Revive za gemy a balíčky v eventech skoro nikdy. Výjimka: dokupy vstupů u velkých eventů (Legendary Challenge, Demon King Clash, Age of Voyages), kde se gemy vrací v odměnách."
     },
     {
      "nadpis": "Na co gemy mimo eventy"
@@ -1865,9 +1924,9 @@ export const DATA = {
        "Proč"
       ],
       [
-       "Ancient Maze, 2. vstup",
-       "vždy",
-       "Soulstones, úlomky, Evolution Chip"
+       "Dokup energie",
+       "do 2. 1. dvakrát denně",
+       "60 + 80 gemů, víc ne"
       ],
       [
        "Mysterious Mage",
@@ -1875,23 +1934,18 @@ export const DATA = {
        "klíče do 100 gemů, úlomky a kupóny za 50"
       ],
       [
-       "Pray u oltáře (50)",
-       "ano",
-       "před vybráním Hero Patrolu"
+       "Pray u oltáře",
+       "zdarma ano",
+       "placená za 50 není v rozpočtu"
       ],
       [
-       "Dokup energie",
-       "jen při farmení k eventu",
-       "první dobití stojí 60, další 80 a 100 (ověř ve hře)"
-      ],
-      [
-       "Quality Down v den kování",
-       "500 stranou",
-       "zbroj i kladivo, každé zvlášť"
+       "Quality Down kladiva v den kování",
+       "500 až 1 000 stranou",
+       "poslední krok před Tridentem"
       ],
       [
        "Prismastone klíče",
-       "jen Rebate nebo rate-up",
+       "jen Rebate nebo zvýšená šance",
        "mimo event nikdy"
       ],
       [
@@ -1900,9 +1954,9 @@ export const DATA = {
        "10–40 tisíc gemů za jednu věc"
       ],
       [
-       "Hero Duel za gemy, zlato za gemy",
+       "Hero Duel za 30 a 60 gemů, zlato za gemy",
        "ne",
-       "Hero Duel hraj za energii"
+       "stůl za 10 gemů je v kartě PvP"
       ]
      ]
     },
@@ -1910,7 +1964,7 @@ export const DATA = {
      "Celá karta ke každému eventu (cena, co padá, gemy, hrdina, nejčastější chyba) je v „Celá odpověď“."
     ]
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
+   "zdroj": "Tvoje video 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
   },
   {
    "id": "gourmet",
@@ -2215,23 +2269,17 @@ export const DATA = {
    "znamka": "ok",
    "plna": true,
    "otazka": "Která vejce líhnout v Pet Parku a co tam dělat každý den?",
-   "kratce": "Po vylíhnutí 4× Thorny Snake líhni monstra s Crit Damage. Pět takových dá dohromady asi +150 až +290 % Crit Damage.",
+   "kratce": "Teď se líhnou 2× Ice Worm a 2× Queen Bee. Potom líhni monstra s Crit Damage. Pět takových dá dohromady asi +150 až +290 % Crit Damage.",
    "obrazky": [],
    "bloky": [
     {
      "nadpis": "Teď líhneš"
     },
-    {
-     "karty": [
-      {
-       "o": "x_m_snake",
-       "n": "Thorny Snake Egg ×4",
-       "s": "1 096 / 1 600",
-       "t": "Dává jen Near Enemy Damage, ne crit. Nech dolíhnout.",
-       "z": "ok"
-      }
-     ]
-    },
+    [
+     "2× Ice Worm: 98 z 250. Na další hvězdu mu chybí jediný kus.",
+     "2× Queen Bee: 97 a 86 z 200.",
+     "Nech je dolíhnout, místa uvolní pro monstra s Crit Damage."
+    ],
     {
      "nadpis": "Potom chceš těchto 6 (Crit Damage)"
     },
@@ -2310,27 +2358,120 @@ export const DATA = {
     "vybava21",
     "co_vybava"
    ],
-   "plnaPozn": "První dva texty jsou z 21. 12. Bone Warriora v nich notebook radí nechat na Mythic, Titan Tales ale stojí jen 10 Void Fragment a na Trident to nic nezpomalí.",
+   "plnaPozn": "První dva texty jsou z 21. 12., třetí z 13. 12. SS zbroj, Bone Warrior a většina Refine jsou mezitím hotové a rada obětovat obyčejnou Perfect Epic zbraň už neplatí, protože žádnou nemáš.",
    "otazka": "Co dál s výbavou: Refine, fúze, levely, glyfy?",
-   "kratce": "Teď Refine u Locketu, Ring 1, Braceletu a jednou u zbraně. Potom SS zbroj Warplate, Trident, Trident na Mythic +1, prsten Warsignet a náramek Warbracer. Brzdí tě ruda, konkrétní S kusy a Void Fragment.",
+   "kratce": "Dnes udělej Refine → Advance u Ring 1, obou spiritů a Spellbooku, potom Refine za svitky a Evolve dvou nasazených glyfů. Materiál na Refine máš v batohu a zlepšení zůstane i po výměně kusu. Trident teď brzdí obyčejné zbraně, ne ruda.",
    "obrazky": [
     {
      "obr": "i_kolaz_vybava",
-     "popis": "Nasazená výbava 21. 12.: ATK 269 449, HP 1 218 506.",
+     "popis": "Starší snímek z 21. 12., ještě s Celestial Warplate. Dnes nosíš SS zbroj a máš Attack 291 531 a HP 1 472 559.",
      "kde": "Equipment"
     },
     {
      "obr": "s_fuze",
-     "popis": "Kovárna 21. 12.: červené tečky svítí i u fúzí, které by sežraly S kus.",
+     "popis": "Kovárna na starším snímku z 21. 12.: červené tečky svítí i u fúzí, které by sežraly S kus.",
      "kde": "Equipment → Blacksmith → Fuse Equipment"
     },
     {
      "obr": "k_kolaz_batoh",
-     "popis": "Batoh od nejvyšší kvality. S kusy mají písmeno S vlevo dole, nerozebírat a nedávat do fúzí.",
+     "popis": "Starší snímek batohu. S kusy mají písmeno S vlevo dole, nerozebírat a nedávat do fúzí.",
      "kde": "Equipment → My Collection"
     }
    ],
    "bloky": [
+    {
+     "nadpis": "Hned: Refine → Advance"
+    },
+    "Obětuj jen obyčejné kusy, nikdy S. PE = Perfect Epic, fialový kus se zlatými rohy. Kolik kusů krok vezme, ukáže okno.",
+    {
+     "cislovat": true,
+     "karty": [
+      {
+       "o": "i_band",
+       "n": "Ring 1",
+       "s": "1 obyčejný PE prsten",
+       "t": "Základ prstenu +30 → +33 %. Vlož Dragon's Ring nebo Vilebat Ring, ne Expedition Ring, ten je S.",
+       "z": "ted"
+      },
+      {
+       "o": "i_bat",
+       "n": "Spirit 1 · Laser Bat",
+       "s": "1 Laser Bat PE",
+       "t": "Základ spiritu +24 → +28 %.",
+       "z": "ted"
+      },
+      {
+       "o": "i_bone",
+       "n": "Spirit 2 · Bone Warrior",
+       "s": "1 Laser Bat PE",
+       "t": "Základ spiritu +24 → +28 %. V batohu máš přesně dva, na každého jeden.",
+       "z": "ted"
+      },
+      {
+       "o": "i_book",
+       "n": "Spellbook",
+       "s": "1 obyčejná Epic kniha",
+       "t": "Základ knihy +6 → +7 %. Bude Epic ★7, místo na zlatý glyf otevře až další Advance na PE ★1.",
+       "z": "ted"
+      }
+     ]
+    },
+    {
+     "nadpis": "Hned: Refine za svitky"
+    },
+    {
+     "tab": [
+      [
+       "Kus",
+       "Cena",
+       "Svitků potom zbude"
+      ],
+      [
+       "Locket, jeden krok",
+       "300 svitků, 40 000 zlata",
+       "1 836"
+      ],
+      [
+       "Ring 2, jeden krok",
+       "200 svitků, 28 000 zlata",
+       "1 153"
+      ],
+      [
+       "Armor, dva kroky",
+       "po 200 svitcích a 23 000 zlata",
+       "421, z toho 400 nech na oltář"
+      ]
+     ]
+    },
+    {
+     "nadpis": "Hned: glyfy a drahokamy"
+    },
+    [
+     "Evolve svítí u 14 glyfů. Začni dvěma nasazenými: Spirit Glyph VI u Bone Warriora a Spellbook Glyph II. Jen ty přidají staty hned, zbylých 12 leží v batohu.",
+     "Cesta: Equipment → kus → Refine → Glyph → Evolve. Materiál ukáže až okno, před potvrzením ho zkontroluj.",
+     "Ring 1 a Bracelet zvedneš na stupeň 28 přeskládáním kamenů, postup je na kartě Drahokamy."
+    ],
+    {
+     "nadpis": "Refine, které čeká"
+    },
+    {
+     "karty": [
+      {
+       "o": "i_might",
+       "n": "Weapon",
+       "s": "chybí obyčejná PE zbraň",
+       "t": "Hra nabízí jen Expedition Fist a Celestial Might, a ty patří Tridentu. Také první dvě obyčejné PE zbraně půjdou na Trident.",
+       "z": "nechat"
+      },
+      {
+       "o": "i_bracer",
+       "n": "Bracelet",
+       "s": "chybí obyčejný PE náramek",
+       "t": "Lišta je plná. Jakmile nějaký padne, dej ho sem.",
+       "z": "cil"
+      }
+     ]
+    },
     {
      "nadpis": "Pořadí na příští měsíce"
     },
@@ -2338,50 +2479,29 @@ export const DATA = {
      "cislovat": true,
      "karty": [
       {
-       "o": "i_talisman",
-       "n": "Refine a drahokamy",
-       "s": "hned",
-       "t": "Všechno na to máš v batohu.",
-       "z": "ted"
-      },
-      {
-       "o": "k_warplate11",
-       "n": "SS zbroj Warplate",
-       "s": "chybí 1 S kus",
-       "t": "Jeden Celestial Warplate Epic z krabice za 12 000 gemů. První várka 2 500 rudy jde sem.",
+       "o": "k_spearS",
+       "n": "Trident",
+       "s": "chybí 1 S zbraň a 10 Epic zbraní",
+       "t": "Expedition Fist nebo Celestial Might z truhel, druhou dá zavřená krabice. Odhad je leden až únor.",
        "z": "cil"
       },
       {
-       "o": "k_spearS",
-       "n": "Trident",
-       "s": "chybí 2 S kusy, po krabici 1",
-       "t": "Expedition Fist a Celestial Might. Druhá várka rudy, odhad 6 až 8 týdnů.",
+       "o": "k_warplate11",
+       "n": "SS zbroj na Mythic +1",
+       "s": "chybí S zbroj v Ancient Legendary",
+       "t": "Flawless Divinite už máš. Až po Tridentu.",
        "z": "cil"
       },
       {
        "o": "x_void_fragment",
        "n": "Trident na Mythic +1",
-       "s": "300 Void Fragment a S zbraň",
-       "t": "Nejlepší využití Void Fragment. Na potřebnou S zbraň v Ancient Legendary ti chybí dva Demon King Spearshield Epic.",
-       "z": "cil"
-      },
-      {
-       "o": "k_ringpS",
-       "n": "Prsten Warsignet",
-       "s": "chybí 2 S kusy",
-       "t": "Dva Demon King Ring Epic. Posiluje Trident i zbroj.",
-       "z": "cil"
-      },
-      {
-       "o": "i_bracer",
-       "n": "Náramek Warbracer",
-       "s": "S kusy máš všechny",
-       "t": "Přijdeš ale o Collision Damage Resistance 20 %, proto až čtvrtý.",
+       "s": "Void Fragment 36 z 300",
+       "t": "Šetři je sem. K tomu bude potřeba další S zbraň v Ancient Legendary.",
        "z": "cil"
       }
      ]
     },
-    "Void Fragment: 270 máš, 45 dá Spend Gifts a 10 si vezme Bone Warrior. Vyjde to na 305, tedy právě na jedno povýšení za 300. Dokud nemáš potřebnou S zbraň, nech je ležet.",
+    "Ruda Trident nebrzdí. Máš 1 714 z 2 500 a obyčejné kusy v batohu dají i bez zbraní přes 3 000 (výpočet). Rozebírej až v den kování.",
     {
      "nadpis": "Co si odložit stranou"
     },
@@ -2389,33 +2509,28 @@ export const DATA = {
      "tab": [
       [
        "Druh",
-       "Obyčejné kusy, které nechat",
+       "Co nechat",
        "Na co"
       ],
       [
        "Zbraně",
-       "4 Epic, 2 Perfect Epic, 1 Legendary",
+       "všechny; obyčejnou Epic ani PE teď nemáš",
        "Trident"
       ],
       [
-       "Náramky",
-       "4 Epic, 1 Perfect Epic, 1 Legendary",
-       "Warbracer"
-      ],
-      [
-       "Prsteny",
-       "všechny 4 Epic, 2 Perfect Epic, 1 Legendary",
-       "Warsignet"
-      ],
-      [
        "Zbroje",
-       "všechny od Epic výš",
-       "SS zbroj"
+       "2 PE (máš 4) a 6 Epic (máš 0)",
+       "SS zbroj na Mythic +1"
+      ],
+      [
+       "Náramky",
+       "první obyčejný PE",
+       "Refine Braceletu"
       ],
       [
        "Knihy",
-       "Giant's Contract, Arcanum of Time",
-       "zbytek na zlatý glyf a Mythic +2"
+       "druhá obyčejná Epic",
+       "další Advance Spellbooku (?)"
       ],
       [
        "Všechny S kusy",
@@ -2424,87 +2539,14 @@ export const DATA = {
       ]
      ]
     },
-    "Na rudu proto rozebírej jen kusy Common až Rare (mimo zbraně), 8 Epic locketů a 2 Epic náramky.",
-    {
-     "nadpis": "Refine → Advance (materiál máš)"
-    },
-    {
-     "cislovat": true,
-     "karty": [
-      {
-       "o": "i_talisman",
-       "n": "Locket",
-       "s": "8 Perfect Epic · 6 000 svitků",
-       "t": "+2 106 HP v základu a třetí místo na glyf.",
-       "z": "ted"
-      },
-      {
-       "o": "i_band",
-       "n": "Ring 1",
-       "s": "6 Perfect Epic · 5 000 svitků",
-       "t": "+287 Attack v základu.",
-       "z": "ted"
-      },
-      {
-       "o": "i_bracer",
-       "n": "Bracelet",
-       "s": "5 Perfect Epic · 4 000 svitků",
-       "t": "+309 Attack v základu.",
-       "z": "ted"
-      },
-      {
-       "o": "i_might",
-       "n": "Weapon",
-       "s": "jen jednou · 1 Perfect Epic",
-       "t": "+80 Attack. Další dvě Perfect Epic zbraně patří Tridentu.",
-       "z": "ted"
-      }
-     ]
-    },
-    "Refine patří k místu, ne ke kusu. Zůstane ti i po výměně za SS zbroj nebo Trident. Obětuj jen obyčejné fialové kusy se zlatými rohy (Perfect Epic), nikdy S.",
-    {
-     "nadpis": "Medaile zdarma"
-    },
-    {
-     "karty": [
-      {
-       "o": "k_bluebookS",
-       "n": "7 nasazených S kusů",
-       "s": "World → Medal → Equipment",
-       "t": "Nosíš pět. Na chvíli přidej druhý Celestial Band a Celestial Codex a vyber Refined Equipment 5 a 6: natrvalo +250 HP a Max HP +1 %. Potom vrať původní kusy. Levely nepřesouvej. (Jestli je už máš, z videa nepoznám.)",
-       "z": "ted"
-      }
-     ]
-    },
-    {
-     "nadpis": "Bezpečná fúze"
-    },
-    {
-     "karty": [
-      {
-       "o": "i_bone",
-       "n": "Bone Warrior na Titan Tales",
-       "s": "2 kusy z batohu + 10 Void Fragment",
-       "t": "Dva Ancient Legendary slouč na Mythic, ten vlož do nasazeného. Útok spiritu +14,6 %.",
-       "z": "ted"
-      }
-     ]
-    },
-    {
-     "nadpis": "Glyfy"
-    },
-    [
-     "Armor: místo modrého dej fialový z batohu, jestli tam modrý ještě je. Aspoň +80 HP zdarma.",
-     "Zlatý glyf u Enlightenmentu chce 8 Epic knih, máš 5. Přijdou z kapitol a truhel."
-    ],
     {
      "nadpis": "Které levely zvedat"
     },
     [
      "Levely až po Refine. Dá 4× až 9× víc za stejné svitky.",
-     "Weapon a Armor co nejvýš. Locket, Bracelet a Spellbook klidně o 20 levelů níž.",
+     "Weapon chce na další level 1 500 svitků, máš 285. U Armoru svitky padnou na Refine a oltář.",
      "Prsteny a duchy už nelevelovat.",
-     "Nech si svitky na Equipment Altar: 400 zbraně, 400 zbroje, 800 prstenů a 400 duchů."
+     "Nech si svitky na Equipment Altar: 400 zbroje, 800 prstenů a 400 duchů."
     ],
     {
      "nadpis": "Nedělat"
@@ -2512,17 +2554,17 @@ export const DATA = {
     {
      "karty": [
       {
-       "o": "k_warplate11",
-       "n": "Warplate M+1 → M+2",
-       "s": "sežere S Warplate",
-       "t": "Hra nabízí jen S kus, a ten je polovina budoucí SS zbroje.",
+       "o": "m_ruda",
+       "n": "Fuse All a hromadné rozebírání",
+       "s": "jen po kontrole výběru",
+       "t": "Zbraně ani S kusy v něm nesmí být.",
        "z": "ne"
       },
       {
        "o": "x_giants_contract",
-       "n": "Giant's Contract a Celestial Codex",
+       "n": "Giant's Contract, Arcanum of Time, Celestial Codex",
        "s": "neobětovat",
-       "t": "Kovárna je nabídne u Enlightenmentu. Codex je S kus a potřebuješ ho i na medaili.",
+       "t": "Kovárna je nabídne u Enlightenmentu. Codex je S kus.",
        "z": "ne"
       },
       {
@@ -2534,6 +2576,7 @@ export const DATA = {
       }
      ]
     },
+    "Hotovo: SS zbroj, Bone Warrior na Titan Tales a medaile za S kusy.",
     {
      "odkaz": [
       [
@@ -2563,7 +2606,7 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
+   "zdroj": "Tvoje video 24. 12. 2026, společný plán (Claude, Gemini Notebook a Astra), archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
   },
   {
    "id": "sszbroj",
@@ -2574,43 +2617,69 @@ export const DATA = {
    "plna": [
     "gemy21"
    ],
-   "plnaPozn": "Notebook řadí Trident před zbroj, protože u nošené zbroje počítal s obranou 50 %. Podle dat hry je to jen 50% šance na odolnost +12 % na 4 sekundy. Proto platí zbroj první.",
-   "otazka": "Jak vyrobit SS zbroj Divine Insight: Warplate?",
-   "kratce": "Dobrý nápad: chybí ti jediná Celestial Warplate Epic a v krabici za 12 000 gemů ji vybrat jde (ověřil jsi 21. 12.). Zbroj vyrobíš ještě o svátcích. Ruda i ostatní materiál už leží v batohu.",
-   "zdroj": "Zdroj: tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
+   "plnaPozn": "Celá odpověď je z 21. 12. a řeší nákup za gemy a jestli vyrobit dřív zbroj, nebo Trident. Zbroj už máš, takže tahle část neplatí.",
+   "otazka": "Co s dalším stupněm SS zbroje (Mythic +1)?",
+   "kratce": "První SS kus máš hotový a nosíš ho na Lv.100. Mythic +1 počká až po Tridentu, protože k němu chybí S zbroj v Ancient Legendary. Flawless Divinite a všechny S zbroje z truhel do té doby nech ležet.",
+   "zdroj": "Tvoje video 24. 12. 2026, společný plán (Claude, Gemini Notebook a Astra), archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
    "obrazky": [
     {
      "obr": "k_kolaz_batoh",
-     "popis": "Batoh: Celestial Warplate máš v Ancient Legendary, Legendary i Perfect Epic.",
+     "popis": "Starší snímek batohu z doby před kováním. Celestial Warplate z něj jsou spotřebované, dnes máš ze S zbrojí jen Expedition Plate a Demon King Warplate, obě Perfect Epic.",
      "kde": "Equipment → My Collection"
     }
    ],
    "bloky": [
     {
-     "nadpis": "Postup"
+     "nadpis": "Co chce Mythic +1"
+    },
+    {
+     "tab": [
+      [
+       "Materiál",
+       "Máš",
+       "Chybí"
+      ],
+      [
+       "Flawless Divinite",
+       "1",
+       "–"
+      ],
+      [
+       "libovolná zbroj v Ancient Legendary",
+       "Armor Fuse Material 1×",
+       "– (?)"
+      ],
+      [
+       "S zbroj v Ancient Legendary",
+       "0",
+       "1"
+      ]
+     ]
+    },
+    "Recept je podle wiki. Jestli hra vezme Armor Fuse Material místo obyčejné zbroje, ukáže až okno Upgrade (?).",
+    {
+     "nadpis": "Jak vznikne chybějící S zbroj"
     },
     [
-     "1. Celestial Warplate Epic z krabice + 2 běžné Epic zbroje → Perfect Epic.",
-     "2. S druhou Perfect Epic Warplate z batohu a běžnou Perfect Epic zbrojí → Legendary.",
-     "3. S druhou Legendary Warplate z batohu → Ancient Legendary.",
-     "4. S druhou Ancient Legendary Warplate a běžnou Legendary zbrojí (Void Robe) → druhá S Mythic zbroj.",
-     "5. Blacksmith → Divine Arms: klepni na „+“ a ověř, že hra chce dvě S Mythic zbroje.",
-     "6. Nošenou zbroj M+1 sniž přes Quality Down na Mythic (500 gemů).",
-     "7. Blacksmith → Equipment Breakdown: 137 běžných kusů Common až Rare bez zbraní, 8 běžných Epic locketů a 2 běžné Epic náramky = 827 rudy. Dohromady 2 519 z 2 500.",
-     "8. Divine Arms Smithing → Divine Insight: Warplate. Vznikne rovnou v kvalitě Mythic."
+     "Vyber jeden druh: Expedition Plate, nebo Demon King Warplate. Od každého máš jeden kus v Perfect Epic.",
+     "Chybí 3 stejné S Epic zbroje a 6 obyčejných Epic zbrojí, nemáš zatím žádnou. 2 obyčejné Perfect Epic zbroje máš.",
+     "Třikrát: S Epic + 2 obyčejné Epic → S Perfect Epic.",
+     "Dvakrát: 2 stejné S Perfect Epic + 1 obyčejná Perfect Epic → S Legendary.",
+     "Nakonec 2 stejné S Legendary → Ancient Legendary."
     ],
+    "Expedition Plate má v Prismastone truhlách padat častěji asi od 25. do 28. 12. (?). Klíče ale otevírej kvůli zbrani na Trident, zbroj je jen zisk navíc.",
     {
-     "pozor": "Kroky 1 až 8 udělej naráz až ve chvíli, kdy máš krabici v ruce a v kroku 5 hra potvrdí recept. Fúze ani kování vrátit nejde."
+     "pozor": "S zbroje nerozebírej, neobětuj a nedávej do Refine. Šetři i Void Fragment (máš 36), dalších 300 patří Tridentu na Mythic +1."
     },
     {
-     "nadpis": "Co přinese proti dnešní zbroji"
+     "nadpis": "Co ti zbroj dává"
     },
     {
      "tab": [
       [
        "",
-       "Celestial Warplate M+1",
-       "Divine Insight: Warplate"
+       "Dřív Celestial Warplate M+1",
+       "Teď Divine Insight: Warplate"
       ],
       [
        "Max HP",
@@ -2634,27 +2703,20 @@ export const DATA = {
       ]
      ]
     },
-    [
-     "Základní HP zbroje zůstane skoro stejné.",
-     "Přijdeš o blesky a o jejich krátkou odolnost."
-    ],
-    {
-     "nadpis": "Proč dřív než Trident"
-    },
-    "Trident teď vyrobit nejde, chybí mu ještě zbraň z Prismastone truhel, nejspíš až v únoru. Do té doby nasbíráš dalších 2 500 rudy, odhad je 6 až 8 týdnů.",
+    "Název a kvalitu Mythic známe jen podle ikony (?). Otevři detail zbroje a vyfoť název, kvalitu a okno Upgrade.",
     {
      "odkaz": [
-      [
-       "gemy",
-       "Velký nákup"
-      ],
       [
        "trident",
        "Trident"
       ],
       [
+       "klice",
+       "Klíče a krabice"
+      ],
+      [
        "vybava",
-       "Refine a fúze"
+       "Refine a další kroky"
       ]
      ]
     }
@@ -2667,14 +2729,14 @@ export const DATA = {
    "nazev": "Trident a SS výbava",
    "znamka": "cil",
    "plna": [
+    "prisma24",
     "sporne21",
-    "vybava21",
     "co_trident",
     "trident",
     "trident_ss"
    ],
    "otazka": "Kolik S zbraní chybí na Trident a co s červeným kladivem?",
-   "kratce": "Chybí ti 2 S Epic zbraně: jedna Expedition Fist a jedna Celestial Might. Po krabici za 40 000 gemů jediná. Quality Down na nasazeném kladivu teď nedělej.",
+   "kratce": "Chybí ti jediná S zbraň: Expedition Fist, nebo Celestial Might. Druhou dá zavřená krabice. Skutečná brzda jsou teď obyčejné zbraně, potřebuješ jich 10 v Epic kvalitě a nemáš žádnou.",
    "obrazky": [
     {
      "obr": "s_povyseni_zbrane",
@@ -2683,12 +2745,12 @@ export const DATA = {
     },
     {
      "obr": "s_trident",
-     "popis": "Divine Insight: Trident 21. 12.: ruda 1 692 / 2 500.",
+     "popis": "Divine Insight: Trident ve snímku z 21. 12. Dnes máš rudy 1 714 / 2 500.",
      "kde": "Blacksmith → Divine Arms"
     },
     {
      "obr": "k_kolaz_batoh",
-     "popis": "S kusy v batohu, základ druhé S Mythic. Nerozebírat.",
+     "popis": "S kusy v batohu, základ druhé S Mythic zbraně. Nerozebírat.",
      "kde": "Equipment → My Collection"
     }
    ],
@@ -2700,10 +2762,17 @@ export const DATA = {
      "karty": [
       {
        "o": "x_krabice_zbran",
-       "n": "S Epic zbraně",
-       "s": "chybí 2",
-       "t": "Na jednu S Mythic zbraň je potřeba 8 S Epic, ale většinu už máš sloučenou v batohu: Fist i Might v Legendary a Perfect Epic.",
+       "n": "S zbraň v Epic",
+       "s": "chybí 1",
+       "t": "Expedition Fist, nebo Celestial Might. Která chybí, rozhodne až první zbraň z truhel. Druhou si vybereš z krabice.",
        "z": "cil"
+      },
+      {
+       "o": "s_povyseni_zbrane",
+       "n": "Obyčejné zbraně",
+       "s": "chybí 4 Epic a 2 Perfect Epic",
+       "t": "To je dohromady 10 Epic zbraní: 4 libovolné a dvě trojice stejného názvu. V batohu máš jen nižší kvality, dohromady asi za 3,4 Epic.",
+       "z": "ted"
       },
       {
        "o": "i_might",
@@ -2715,36 +2784,67 @@ export const DATA = {
       {
        "o": "m_ruda",
        "n": "Soulsmith Essence",
-       "s": "2 500 podruhé",
-       "t": "První várka padne na SS zbroj. Další nasbíráš asi za 6 až 8 týdnů.",
-       "z": "cil"
-      },
-      {
-       "o": "x_key_prisma",
-       "n": "Prismastone klíče",
-       "s": "199",
-       "t": "Odsud má přijít druhá zbraň. Otevřít až při Prismastone Chest Rebate.",
-       "z": "nechat"
+       "s": "1 714 / 2 500",
+       "t": "Zbytek nebrzdí. V kusech k rozebrání ti v batohu leží i bez zbraní přes 3 000.",
+       "z": "ok"
       }
      ]
     },
     {
-     "nadpis": "Krok za krokem"
+     "nadpis": "Odkud brát obyčejné zbraně"
+    },
+    [
+     "Quick Raid na Hero 60 a Hero 56, oba dávají zbraně.",
+     "Shop → Chests → Wishes: nastav všechna přání na zbraně.",
+     "Expedition v Normal, patra 1 426 až 1 520. Náhodná výbava leží na patrech 1 430, 1 455, 1 470, 1 495, 1 515 (Epic) a 1 440, 1 460, 1 480, 1 500, 1 520 (Perfect Epic).",
+     "Kovárna → Exchange ne. Ze dvou zbraní udělá jednu stejné kvality a ještě stojí gemy. Smysl má až těsně před kováním, když do trojice chybí jeden konkrétní název."
+    ],
+    {
+     "nadpis": "225 Prismastone klíčů"
+    },
+    {
+     "karty": [
+      {
+       "o": "x_key_prisma",
+       "n": "Do 25. 12. 17:00",
+       "s": "neotvírat",
+       "t": "Teď je zvýšená Celestial. Podle pořadí sad má po ní přijít Expedition.",
+       "z": "nechat"
+      },
+      {
+       "o": "x_key_prisma",
+       "n": "Po 17:00 otevřít okno zvýšené šance",
+       "s": "jen se podívat",
+       "t": "Když je tam Expedition Fist, otevírej po deseti. Když přijde jiná sada, nech klíče zavřené.",
+       "z": "ted"
+      },
+      {
+       "o": "x_krabice_zbran",
+       "n": "Po první zbrani přestaň",
+       "s": "šance 61 až 74 %",
+       "t": "Padne Expedition Fist → z krabice vyber Celestial Might. Padne Celestial Might → vyber Expedition Fist. Demon King Spearshield nevybírej.",
+       "z": "cil"
+      },
+      {
+       "o": "x_key_prisma",
+       "n": "Zbylé klíče",
+       "s": "na Rebate",
+       "t": "Prismastone Chest Rebate vrací 10 až 20 % klíčů. Nejspíš přijde mezi 21. 1. a 9. 3.",
+       "z": "nechat"
+      }
+     ],
+     "cislovat": true
+    },
+    "Když zbraň padne, bývá to kolem 91. až 95. otevření. Při otevírání po deseti spotřebuješ průměrně 130 až 149 klíčů (výpočet i s případy, kdy nepadne).",
+    {
+     "nadpis": "Kování krok za krokem"
     },
     [
      "1. Expedition Fist Epic + 2 běžné Epic zbraně → Perfect Epic, s druhou Perfect Epic a běžnou Perfect Epic → Legendary, s druhou Legendary → Ancient Legendary. Stejně Celestial Might.",
      "2. Ancient Legendary Fist + Ancient Legendary Might + běžná Legendary zbraň → druhá S Mythic zbraň.",
-     "3. V den kování: nasazené kladivo M+2 → Quality Down na Mythic (500 gemů, možná 1 000).",
-     "4. Blacksmith → Divine Arms: 2× S Mythic a 2 500 Soulsmith Essence → Divine Insight: Trident."
-    ],
-    {
-     "nadpis": "Krabice za 40 000 gemů"
-    },
-    [
-     "Vybereš z ní Fist, Might nebo Spearshield. Je v nabídce jen jednou.",
-     "Nech ji zavřenou. Když z truhel padne Fist, vyber Might. Když padne Might, vyber Fist.",
-     "Tím je šance dokončit zbraň ze 199 klíčů 55 %, s krabicí otevřenou hned jen 31 %.",
-     "Bez krabice je to 11 %. Stejných 40 000 gemů přímo v Prismastone truhlách dá jednu z potřebných zbraní jen v 38 % případů."
+     "3. V den kování: nasazené kladivo M+2 → Quality Down na Mythic (500 až 1 000 gemů, cenu ukáže okno).",
+     "4. Rozebrat přebytky na 2 500 Soulsmith Essence. Zbraně ne.",
+     "5. Blacksmith → Divine Arms: 2× S Mythic a ruda → Divine Insight: Trident."
     ],
     {
      "nadpis": "Quality Down a Weapon Fuse Material"
@@ -2753,7 +2853,7 @@ export const DATA = {
      "karty": [
       {
        "o": "i_might",
-       "n": "Quality Down červeného kladiva",
+       "n": "Quality Down kladiva",
        "s": "teď ne",
        "t": "Přišel bys o bonusy M+1 a M+2 a nezískal nic. Dává smysl až s druhou S Mythic zbraní.",
        "z": "ne"
@@ -2772,7 +2872,8 @@ export const DATA = {
     },
     [
      "Žádnou S zbraň, ani do oltáře, ani na glyfy.",
-     "Běžné zbraně Epic, Perfect Epic a Legendary. Na recept potřebuješ 4 + 2 + 1."
+     "Žádnou obyčejnou zbraň, ani nízké kvality. Skládáš z nich těch 10 Epic.",
+     "Refine zbraně má lištu 50/50, hra ale nabízí jen S kusy z Tridentu. Nedávej je tam."
     ],
     {
      "nadpis": "Kde brát S zbraně"
@@ -2787,12 +2888,12 @@ export const DATA = {
       [
        "Eventy s výběrem S zbraně",
        "Temple Gift Tower, až se vrátí (S zbraň 32 000 pochodní), velké eventy (Demon King Clash, Legendary Challenge)",
-       "nejlepší – vybereš si přesně kladivo nebo kopí"
+       "nejlepší – vybereš si přesně kladivo nebo pěst"
       ],
       [
        "Prismastone Chest",
        "400 gemů za klíč, 10× za 3 500; jistá S věc každých 60 otevření",
-       "jen při rate-upu Celestial nebo Demon King a v Chest Rebate"
+       "jen klíče, které máš, a při zvýšené Expedition nebo Celestial"
       ],
       [
        "Obsidian Chest",
@@ -2802,7 +2903,7 @@ export const DATA = {
       [
        "Cargo Ship",
        "občas konkrétní S kus za tisíce gemů",
-       "pojistka, když se objeví kladivo nebo kopí"
+       "pojistka, když se objeví kladivo nebo pěst"
       ],
       [
        "Náhodná S truhla v eventu",
@@ -2829,7 +2930,7 @@ export const DATA = {
       [
        "SS zbroj Mythic +1",
        "odolnost podle rychlosti útoku, asi 2 až 5 %",
-       "300 Void Fragment a S zbroj v Ancient Legendary"
+       "Flawless Divinite (máš) a S zbroj v Ancient Legendary (chybí)"
       ]
      ]
     },
@@ -2840,22 +2941,22 @@ export const DATA = {
     {
      "odkaz": [
       [
-       "sszbroj",
-       "SS zbroj je první"
-      ],
-      [
-       "gemy",
-       "Velký nákup"
-      ],
-      [
        "klice",
-       "Klíče"
+       "Klíče a krabice"
+      ],
+      [
+       "sszbroj",
+       "SS zbroj"
+      ],
+      [
+       "posun",
+       "Expedition a kapitoly"
       ]
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
-   "plnaPozn": "První dva texty jsou z 21. 12. Starší počítají ještě se 3 a 4 chybějícími zbraněmi a s cenou 1 000 gemů za Quality Down, podle japonské wiki je to jeden krok za 500."
+   "zdroj": "Zdroj: tvoje video 24. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
+   "plnaPozn": "První text je z 24. 12. Notebook v něm radí otevřít klíče hned, po přepočtu s Astrou platí počkat na zvýšenou Expedition. Ostatní texty jsou starší a počítají ještě se 2 až 4 chybějícími S zbraněmi."
   },
   {
    "id": "drahokamy",
@@ -2871,7 +2972,7 @@ export const DATA = {
      "kde": "Equipment → kus → Jewel"
     }
    ],
-   "kratce": "Přeskládáním kamenů zvedneš Ring 1 i Bracelet na stupeň 28 úplně zadarmo. Ring 1 pak dá Attack Speed +20 % při plném HP. Než začneš slučovat, vyfoť všech devět kusů, sloučení nejde vrátit.",
+   "kratce": "Přeskládáním kamenů zvedneš Ring 1 i Bracelet na stupeň 28 zadarmo. Ring 1 pak dá Attack Speed +20 % při plném HP. Než začneš slučovat, vyfoť všech devět kusů, sloučení nejde vrátit.",
    "bloky": [
     {
      "nadpis": "Přeskládání zdarma"
@@ -2884,12 +2985,12 @@ export const DATA = {
        "Z čeho"
       ],
       [
-       "Ring 1 (24 → 28)",
+       "Ring 1 (25 → 28)",
        "Topaz 7, Topaz 7, Amber 7, Amethyst 7",
-       "Topaz 7 už tam je · 2× Topaz 6 z Ring 2 · Amber 6 z Ring 1 + Amber 6 z Ring 2 · 3× Amethyst 5 → 6, ten s Amethyst 6 z Ring 1"
+       "Topaz 7 už tam je · 2× Topaz 6 z Ring 2 · Amber 6 z Ring 1 + Amber 6 z Ring 2 · 2× Amethyst 6 z Ring 1"
       ],
       [
-       "Bracelet (22 → 28)",
+       "Bracelet (23 → 28)",
        "Calaite 7, Lapis 7, Emerald 7, Emerald 7",
        "Calaite 6 + 6 a Lapis 6 + 6 ze Spirit 2 a Braceletu · Emerald 7 ze Spirit 2 a z Armoru"
       ],
@@ -2899,41 +3000,46 @@ export const DATA = {
        "bonus stupně 28 zůstane"
       ],
       [
-       "Ring 2 a Spirit 2",
-       "co zbude a co je v zásobě",
-       "klesnou na 20 a 17, jejich bonusy jsou slabé"
+       "Ring 2 (23 → 21)",
+       "Topaz 6, Amethyst 5, Amethyst 5, Amber 5",
+       "Topaz 6 a Amethyst 5 z Braceletu · vlastní Amethyst 5 · Amber 5 ze zásoby"
+      ],
+      [
+       "Spirit 2 (25 → 20)",
+       "Calaite 5, Calaite 5, Emerald 5, Lapis 5",
+       "všechno ze zásoby"
       ]
      ]
     },
     {
-     "pozor": "Nejdřív vyfoť všech devět kusů. Dva nasazené kameny naráz sloučit nejde, jeden musíš předtím sundat. Celkový součet klesne z 236 na 234, takže v Infernu bude jewel skóre o kousek nižší."
+     "pozor": "Nejdřív vyfoť všech devět kusů. Dva nasazené kameny naráz sloučit nejde, jeden musíš předtím sundat. Celkový součet zůstane 239 a Ring 2 i Spirit 2 si nechají bonus stupně 16."
     },
-    "Další krok: dva Tourmaline z prahů 3 000 a 6 000 ve Spend Gifts. S tím, co máš, z nich vznikne Tourmaline 7 do zbraně.",
+    "Další velký bonus je stupeň 33. Zbrani k němu chybí 3 levely (Attack +5 %), zbroji po přeskládání 5 (Max HP +5 %).",
     {
      "nadpis": "Tvoje kusy před přeskládáním"
     },
     {
      "karty": [
       {
+       "o": "i_band",
+       "n": "Ring 1 · Celestial Band",
+       "s": "25 · chybí 3",
+       "t": "Při plném HP Attack Speed +20 %. Teď: Topaz 7, Amber 6, Amethyst 6, Amethyst 6.",
+       "z": "ted"
+      },
+      {
        "o": "i_bracer",
        "n": "Bracelet",
-       "s": "22 · chybí 6",
-       "t": "Po critu na chvíli víc útoku. Nejlepší bojový bonus ze zbývajících. Teď: Topaz 5, Lapis 6, Calaite 6, Amethyst 5.",
-       "z": "cil"
+       "s": "23 · chybí 5",
+       "t": "Po critu na chvíli víc útoku. Teď: Topaz 6, Lapis 6, Calaite 6, Amethyst 5.",
+       "z": "ted"
       },
       {
        "o": "i_dring",
        "n": "Ring 2 · Dragon's Ring",
        "s": "23 · chybí 5",
        "t": "Pod 25 % HP Damage Resistance +10 %. Teď: Topaz 6, Amethyst 5, Topaz 6, Amber 6.",
-       "z": "cil"
-      },
-      {
-       "o": "i_band",
-       "n": "Ring 1 · Celestial Band",
-       "s": "24 · chybí 4",
-       "t": "Při plném HP Attack Speed +20 %. Teď: Topaz 7, Amber 6, Amethyst 6, Amethyst 5.",
-       "z": "cil"
+       "z": "nechat"
       },
       {
        "o": "i_bone",
@@ -2945,8 +3051,8 @@ export const DATA = {
       {
        "o": "i_might",
        "n": "Weapon",
-       "s": "29 · hotovo",
-       "t": "Nepřítel nad 75 % HP dostává +50 % poškození. Kunzite 8, Tourmaline 8, Kunzite 7, Tourmaline 6.",
+       "s": "30 · hotovo",
+       "t": "Nepřítel nad 75 % HP dostává +50 % poškození. Kunzite 8, Tourmaline 8, Kunzite 7, Tourmaline 7.",
        "z": "ok"
       },
       {
@@ -2985,7 +3091,7 @@ export const DATA = {
     [
      "Mystery Mine (Út, Čt, So, Ne) je hlavní zdroj.",
      "Clan Shop: Random Lv.7 Jewel za 45 000 bodů nekupuj, druh je náhodný.",
-     "Celestite Chest: každým pátým otevřením jistý Lv.4 nebo Lv.5. Máš 13 klíčů.",
+     "Celestite Chest: Lv.4 nebo Lv.5 máš jistý za 10 otevření. Klíče teď nemáš žádné.",
      "Eventové obchody: Random Lv.5, když zbude měna."
     ],
     {
@@ -3062,11 +3168,11 @@ export const DATA = {
      "Rozložení si vyfoť. „Opravit“ v nastavení nebo chyba hry umí sundat všech 36 kamenů naráz."
     ]
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
+   "zdroj": "Tvoje video 24. 12. 2026, společný plán (Claude, Gemini Notebook a Astra), archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
    "plna": [
     "co_jewely"
    ],
-   "plnaPozn": "Celá odpověď je starší (13. 12.). Dnešní stav a pořadí jsou ve Stručně. Notebook tehdy tvrdil, že ze zásoby žádný kus na 28 nezvedneš. Platí to jen bez přeskládání mezi kusy."
+   "plnaPozn": "Celá odpověď je z 13. 12., počty kamenů a pořadí kusů už neplatí. Že žádný kus na 28 nezvedneš, platí jen bez přeskládání."
   },
   {
    "id": "runy",
@@ -3079,45 +3185,59 @@ export const DATA = {
     "co_runy",
     "runy"
    ],
-   "plnaPozn": "První text je z 21. 12., další dva jsou starší. Notebook by lepší sady hledal až na Lv.15. Astra a Claude: pokusy se stejně počítají do odměn, takže 100 u Recovery a 100 u Saviour nic nestojí navíc.",
+   "plnaPozn": "První text je z 21. 12., další dva jsou starší. Popisují staré sady a větší zásobu Runes, proto z nich neplatí, co zahodit, ani kolik kam točit.",
    "otazka": "Které runy točit a na co čekat?",
-   "kratce": "Nasazené sady neměň, tři čekající zahoď. Toč dál kvůli pevným odměnám za počet pokusů: máš na to asi 1 040 pokusů a ještě ti zbude rezerva 2 000 Runes. Při tom hledej lepší sadu jen u Recovery a Saviour.",
+   "kratce": "Dnešní sady nech, žádná nečeká na Swap. Toč kvůli pevným odměnám za počet pokusů: Power 150×, Courage 100× a Recovery 39×. Stojí to 1 445 z 1 458 Runes a dá natrvalo Attack +150 a HP +100.",
    "obrazky": [
     {
      "obr": "s_runy",
-     "popis": "Runy 21. 12.: Luck Lv.13 a návrh na Swap, 7 219 run.",
+     "popis": "Starší snímek z 21. 12.: takhle vypadá nabídka na Swap. Dnes má Luck jinou sadu a nic nečeká.",
      "kde": "Talent → Rune"
     }
    ],
    "bloky": [
     {
-     "nadpis": "Sady, které čekají na Swap"
+     "nadpis": "V jakém pořadí točit"
     },
     {
-     "karty": [
-      {
-       "o": "r_saviour",
-       "n": "Saviour",
-       "s": "zahodit",
-       "t": "Přišel bys o Projectile Resistance +8,5 %. Dodge +4 % to nevyváží.",
-       "z": "ne"
-      },
-      {
-       "o": "r_courage",
-       "n": "Courage",
-       "s": "zahodit",
-       "t": "Přišel bys o Attack +5,9 %, jediné opravdu silné procento.",
-       "z": "ne"
-      },
-      {
-       "o": "r_luck",
-       "n": "Luck",
-       "s": "zahodit",
-       "t": "Přišel bys o Weapon droprate +10 % a Egg Hatching Speed +30 %.",
-       "z": "ne"
-      }
+     "tab": [
+      [
+       "Krok",
+       "Pokusů",
+       "Co dostaneš natrvalo"
+      ],
+      [
+       "1. Power 850 → 1 000",
+       "150 (750 Runes)",
+       "+90 Attack"
+      ],
+      [
+       "2. Courage 750 → 850",
+       "100 (500 Runes)",
+       "+60 Attack"
+      ],
+      [
+       "3. Recovery 611 → 650",
+       "39 (195 Runes)",
+       "+100 HP"
+      ],
+      [
+       "Celkem",
+       "289 (1 445 Runes a 1,45 mil. zlata)",
+       "+150 Attack a +100 HP"
+      ],
+      [
+       "Až budou další Runes",
+       "Saviour 603 → 650: 47 · Luck 651 → 700: 49",
+       "+100 HP za každou"
+      ]
      ]
     },
+    [
+     "Talent → Rune → Forge. Jeden pokus stojí 5 Runes a 5 000 zlata.",
+     "Od 450 do 1 000 je odměna po 50 pokusech (+30 Attack nebo +100 HP).",
+     "Zbude 13 Runes, to jsou 2 pokusy (výpočet). Nech si je na denní úkol v Daily Quests."
+    ],
     {
      "nadpis": "Tvých 5 run řádek po řádku"
     },
@@ -3126,136 +3246,135 @@ export const DATA = {
       {
        "n": "Luck",
        "z": "ok",
-       "co": "Nechat",
+       "co": "Nechat, teď netočit",
        "r": [
         [
          "sk_hp",
-         "Max HP +2 136",
+         "Max HP +2 375",
          "ok"
         ],
         [
-         "sk_strike",
-         "All Strikes Damage +422",
+         "sk_star",
+         "All Star Skills Damage +293",
          "mozna",
          "Max HP +%"
         ],
         [
-         "sk_strike",
-         "Strike Summon Time −8,1 %",
+         "sk_smart",
+         "Battle XP Gain +10,7 %",
+         "ok"
+        ],
+        [
+         "i_warplate",
+         "Armor droprate +9,2 %",
+         "ok"
+        ],
+        [
+         "sk_meteor",
+         "Frost Meteor chance +43 %",
          "ne",
-         "Battle XP +%"
-        ],
-        [
-         "x_krabice_zbran",
-         "Weapon droprate +10 %",
-         "ok"
-        ],
-        [
-         "x_vejce",
-         "Egg Hatching Speed +30 %",
-         "ok"
+         "Egg Hatching Speed +%"
         ]
        ]
       },
       {
        "n": "Saviour",
        "z": "ok",
-       "co": "Nechat sadu, forge jen k milníku",
+       "co": "Nechat, teď netočit",
        "r": [
         [
          "sk_hp",
-         "Max HP +1 841",
+         "Max HP +2 416",
          "ok"
         ],
         [
          "sk_shield",
-         "Projectile Resistance +251",
+         "Projectile Resistance +380",
          "ok"
         ],
         [
          "sk_shield",
-         "Projectile Resistance +8,5 %",
+         "Projectile Resistance +7,3 %",
          "ok"
         ],
         [
          "sk_shield",
-         "Front Damage Resistance +286",
+         "Rear Damage Resistance +357",
          "ne",
          "Damage Resistance +%"
         ],
         [
-         "sk_hp",
-         "HP Boost chance +42 %",
-         "ne",
-         "Dodge +%"
+         "sk_dodge",
+         "Dodge +6,1 %",
+         "ok"
         ]
        ]
       },
       {
        "n": "Recovery",
-       "z": "mozna",
-       "co": "Forge k milníku, slabý poslední řádek",
+       "z": "ok",
+       "co": "Nechat sadu, forge jen k milníku",
        "r": [
         [
          "sk_strongheart",
-         "Healing Effect of Red Heart +506",
+         "Healing Effect of Red Heart +487",
          "ok"
         ],
         [
-         "sk_side",
-         "Side Arrows chance +24 %",
+         "sk_rear",
+         "Rear Arrow +1 chance +27 %",
          "mozna",
          "Diagonal Arrows"
         ],
         [
          "x_vejce",
-         "Egg Auto Hatching Speed +30 %",
+         "Egg Auto Hatching Speed +53 %",
          "ok"
         ],
         [
-         "sk_shield",
-         "Shield Guard chance +29 %",
+         "sk_hpplus",
+         "HP Recovery Chance 1.5x +7,7 %",
          "mozna",
          "Giant nebo HP Drops"
         ],
         [
-         "sk_headshot",
-         "Headshot: Attack +8 % na 3 s",
-         "ne",
-         "Ricochet, Multishot, Front Arrow, Bloodthirst"
+         "sk_multishot",
+         "Multishot chance +33 %",
+         "ok"
         ]
        ]
       },
       {
        "n": "Power",
        "z": "nechat",
-       "co": "Neměnit",
+       "co": "Nechat sadu, forge jen k milníku",
        "r": [
         [
          "sk_attack",
-         "Attack +514",
+         "Attack +517",
          "ok"
         ],
         [
          "sk_critmaster",
-         "Crit Damage +10,6 %",
+         "Crit Damage +22,2 %",
          "ok"
         ],
         [
          "sk_headshot",
-         "Damage to Ranged Units +2,8 %",
+         "Damage to Airborne Units +5,1 %",
          "mozna",
          "Crit Chance +%"
         ],
         [
          "sk_attack",
-         "All Damage +5,1 %",
+         "All Damage +5 %",
          "ok"
         ],
         [
-         "sk_aspd",
-         "Attack Speed +4,69 %",
-         "ok"
+         "sk_elup",
+         "Element Upgrade chance +32 %",
+         "mozna",
+         "Attack Speed +%"
         ]
        ]
       },
@@ -3295,98 +3414,56 @@ export const DATA = {
     },
     "Zelená = nech, oranžová = ujde, červená = chceš místo toho to za šipkou, šedá = na tom u Courage nezáleží.",
     {
-     "nadpis": "V jakém pořadí točit"
-    },
-    {
-     "tab": [
-      [
-       "Krok",
-       "Pokusů",
-       "Co dostaneš natrvalo"
-      ],
-      [
-       "1. Power na 650",
-       "2",
-       "+30 Attack"
-      ],
-      [
-       "2. Courage na 400",
-       "podle počítadla",
-       "každých 20 pokusů +20 Attack"
-      ],
-      [
-       "3. Recovery, Saviour, Luck na 400",
-       "podle počítadla",
-       "každých 20 pokusů +60 HP"
-      ],
-      [
-       "4. Power na 1 000",
-       "350",
-       "+210 Attack"
-      ],
-      [
-       "Rezerva",
-       "2 000 Runes nechat",
-       "na hledání sad na Lv.15"
-      ]
-     ]
-    },
-    [
-     "Jeden pokus (Forge) stojí 5 Runes a 5 000 zlata.",
-     "Kolik pokusů už která runa má, ukáže okno Forge. Ve videu vidět není, proto mi ho vyfoť.",
-     "Až do 400 je odměna po 20 pokusech, od 450 do 1 000 po 50 pokusech (+30 Attack nebo +100 HP)."
-    ],
-    {
-     "nadpis": "Kdy dát Swap"
+     "nadpis": "Kdy při točení dát Swap"
     },
     {
      "karty": [
       {
+       "o": "r_power",
+       "n": "Power",
+       "s": "150 pokusů",
+       "t": "Jen kdyby padl Crit Chance spolu s All Damage aspoň 5 %.",
+       "z": "ted"
+      },
+      {
+       "o": "r_courage",
+       "n": "Courage",
+       "s": "100 pokusů",
+       "t": "Jen kdyby padl vyšší Attack než +5,9 %.",
+       "z": "ted"
+      },
+      {
        "o": "r_recovery",
        "n": "Recovery",
-       "s": "hledat, nejvýš 100 pokusů",
-       "t": "Chceš Ricochet nebo Multishot a k tomu rychlejší líhnutí nebo víc srdcí. Padne to asi jednou z 69.",
+       "s": "39 pokusů",
+       "t": "Multishot i rychlejší líhnutí už máš. Jen kdyby obojí zůstalo a přibyly Diagonal Arrows.",
        "z": "ted"
       },
       {
        "o": "r_saviour",
        "n": "Saviour",
-       "s": "hledat, nejvýš 100 pokusů",
-       "t": "Projectile Resistance kolem 8,5 % musí zůstat a přidat se Damage Resistance nebo Dodge v procentech. Asi jednou z 55.",
-       "z": "ted"
-      },
-      {
-       "o": "r_power",
-       "n": "Power",
-       "s": "neměnit",
-       "t": "Jen kdyby padl Crit Chance spolu s All Damage aspoň 5 %.",
-       "z": "nechat"
-      },
-      {
-       "o": "r_courage",
-       "n": "Courage",
-       "s": "neměnit",
-       "t": "Jen kdyby padl vyšší Attack než +5,9 %.",
+       "s": "netočit",
+       "t": "Projectile Resistance i Dodge v procentech už máš.",
        "z": "nechat"
       },
       {
        "o": "r_luck",
        "n": "Luck",
-       "s": "neměnit",
-       "t": "Šanci na zbraně a rychlejší líhnutí už máš.",
+       "s": "netočit",
+       "t": "Počká na další Runes.",
        "z": "nechat"
       }
      ]
     },
     {
-     "pozor": "Šance jsou orientační, wiki píše, že některé bonusy padají vzácněji. Pevné číslo na prvním řádku klame, rozhodují procenta."
+     "pozor": "Pevné číslo na prvním řádku klame, rozhodují procenta. Když si nejsi jistý, nabídku zavři křížkem a nech starou sadu."
     },
     {
      "nadpis": "Vyplatí se s točením na něco čekat?"
     },
-    "Ne. Žádná z letošních vánočních akcí za Forge neodměňuje. Jen si nech jeden pokus na každý den kvůli Daily Quests."
+    "Ne. Žádná z letošních vánočních akcí za Forge neodměňuje. Dokonalé sady hledej až na Rune Lv.15, dnes máš všech pět na Lv.13."
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
+   "zdroj": "Tvoje videa 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
   },
   {
    "id": "pvp",
@@ -3397,11 +3474,11 @@ export const DATA = {
    "plna": [
     "runypvp21"
    ],
-   "plnaPozn": "Notebook, Astra i Claude se shodli: samostatný build ne.",
+   "plnaPozn": "Odpověď je z 21. 12. a závěr platí dál: notebook, Astra i Claude se shodli, že samostatný build ne. Počty run a kamenů v ní jsou starší.",
    "otazka": "Mám stavět PvP build?",
    "kratce": "Ne. Samostatný build by stál gemy, runy i materiál, který chybí na Trident. Kladivo je v Hero Duelu samo o sobě špička, takže stačí před zápasem zdarma přehodit hrdinu a dva kusy z batohu.",
    "obrazky": [],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
+   "zdroj": "Tvoje video 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
    "bloky": [
     {
      "nadpis": "Co přehodit před zápasem (zdarma)"
@@ -3441,6 +3518,7 @@ export const DATA = {
     {
      "nadpis": "Za co hrát"
     },
+    "Máš 460 pohárů. Season 154 končí 3. 1. v 17:00.",
     {
      "tab": [
       [
@@ -3481,7 +3559,7 @@ export const DATA = {
     {
      "nadpis": "Proč se PvP vůbec vyplatí hrát"
     },
-    "Kvůli Honor Stones. Nejdřív za 3 000 outfit Shade – Crimson Blade (Attack +120 všem hrdinům, zůstane i po skončení outfitu), potom každý týden 10 Void Fragment za 2 500.",
+    "Kvůli Honor Stones. Teď jich máš 798. Nejdřív za 3 000 outfit Shade – Crimson Blade (Attack +120 všem hrdinům, zůstane i po skončení outfitu), potom každý týden 10 Void Fragment za 2 500.",
     {
      "pozor": "Až vyrobíš Trident, kladivo se spotřebuje. V PvP budeš chvíli slabší, než dáš Trident na Mythic +1. Kvůli tomu výrobu neodkládej, v kapitolách ti dá mnohem víc."
     },
@@ -3514,41 +3592,41 @@ export const DATA = {
     "totemy_krabice"
    ],
    "otazka": "Kam dát popel a co má na kterém totemu být?",
-   "kratce": "Nasaď žlutý Griffin's Heart místo fialového, „Free“ dej na něj a pak všechny čtyři nasazené totemy na +4. Stačí na to 660 popela z 2 412.",
-   "plnaPozn": "Obě odpovědi jsou ze 13. 12., kdy byly krabice s totemy ještě zavřené.",
+   "kratce": "Nejdřív otevři jednu ze 4 krabic a vyber Griffin's Heart. Potom dej tři žluté nasazené totemy na +4 a lepšího žlutého Griffina na +2. Stačí 440 až 500 popela z 3 149.",
+   "plnaPozn": "Obě odpovědi jsou ze 13. 12. Zásoba popela, nasazené kusy a rady ke krabicím v nich už neplatí.",
    "obrazky": [
     {
      "obr": "s_totemy3",
-     "popis": "Nasazené totemy 21. 12.: Hero, Equipment a Relic +3, Jewel fialový. Dragon a Pet jsou zamčené.",
+     "popis": "Starší snímek z 21. 12., fialový Jewel je dnes na +3. Dragon a Pet jsou zamčené.",
      "kde": "Talent → Totem"
     }
    ],
    "bloky": [
     {
-     "nadpis": "Udělat teď"
+     "nadpis": "Udělat teď, v tomhle pořadí"
     },
     {
      "cislovat": true,
      "karty": [
       {
-       "o": "tt_jewel",
-       "n": "Jewel · Griffin's Heart",
-       "s": "žlutý místo fialového",
-       "t": "Attack +3 %, na +4 to bude +6 % a k tomu další řádky. „Free“ dej na něj.",
+       "o": "tt_box",
+       "n": "Jedna krabice: Griffin's Heart",
+       "s": "1 ze 4 · Equipment → Gift Pouch",
+       "t": "Porovnej ho se žlutým +1 z batohu (Jewel Base Stats +15 %, Attack +2,05 %) a vyber lepší řádky.",
        "z": "ted"
       },
       {
        "o": "tt_equip",
        "n": "Equipment · Skyborne Armor",
        "s": "+3 → +4 · 120 popela",
-       "t": "Equipment Base Stats 31,5 → 36 %: asi +391 Attack a +1 324 HP.",
+       "t": "Equipment Base Stats 31,5 → 36 %.",
        "z": "ted"
       },
       {
        "o": "tt_relic",
        "n": "Relic · Earthborne Relic",
        "s": "+3 → +4 · 120 popela",
-       "t": "Relic Base Stats 36,75 → 42 % a nový čtvrtý řádek.",
+       "t": "Relic Base Stats 36,75 → 42 % a nový řádek.",
        "z": "ted"
       },
       {
@@ -3557,13 +3635,19 @@ export const DATA = {
        "s": "+3 → +4 · 120 popela",
        "t": "Hero Skin Stats 36,75 → 42 %.",
        "z": "ted"
+      },
+      {
+       "o": "tt_jewel",
+       "n": "Jewel · lepší žlutý Griffin's Heart",
+       "s": "na +2 · 80 popela z +1, 140 z +0",
+       "t": "Porovnej ho s nasazeným fialovým +3. Nech ten, po kterém je vyšší Attack a HP.",
+       "z": "ted"
       }
      ]
     },
     [
-     "Zlata to stojí asi 2 miliony.",
-     "Dragon totem se otevře po N100-40, Pet totem po N120-20.",
-     "Čtyři žluté Oathblade's Vow +0 v zásobě můžeš rozebrat na popel. Nasazené totemy předtím zamkni."
+     "Zlata to stojí asi 1,3 milionu (?). Zbylé 3 krabice nech zavřené.",
+     "Dragon totem se otevře po N100-40, Pet totem po N120-20."
     ],
     {
      "nadpis": "Základní stat podle vylepšení (žlutý totem)"
@@ -3715,14 +3799,13 @@ export const DATA = {
      ]
     },
     [
-     "Popel dej do nasazených žlutých totemů, na +4 se otevře čtvrtý řádek.",
-     "Clan Shop prodává 3× 10 popela týdně po 1 000 bodech, teď ho nepotřebuješ.",
+     "Popel z Clan Shopu teď nepotřebuješ.",
      "Nasazené totemy zamkni zámečkem, ať je nerozebereš hromadně.",
-     "Žluté totemy padají jen od N81, H76 a i26. U tebe tedy N81 až N92 v Quick Raidu.",
+     "Žluté totemy padají jen od N81, H76 a i26. U tebe tedy N81 až N94 v Quick Raidu.",
      "Reforge jde jen u žlutého na +4."
     ]
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
+   "zdroj": "Tvoje videa 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
   },
   {
    "id": "oltare",
@@ -3733,18 +3816,18 @@ export const DATA = {
    "plna": [
     "co_oltare"
    ],
-   "plnaPozn": "Celá odpověď je starší (13. 12.). Dnešní stav a pořadí jsou ve Stručně.",
+   "plnaPozn": "Celá odpověď je z 13. 12. (level 54). Duchy podle ní neobětuj, dva Laser Bat Perfect Epic patří do Refine.",
    "otazka": "Co dál s oltáři?",
-   "kratce": "Equipment Altar je na 55 z 60. Do dalšího levelu chybí 62 Bloodthirst Stone a ty přijdou samy za pár dní. Nekupuj je za body ani za gemy. Hero Altar na 60 nech.",
+   "kratce": "Equipment Altar je na 56 z 60. Na další level chybí 91 Bloodthirst Stone, nekupuj je za body ani za gemy. Svitky zbroje stačí, 400 jich nech stranou.",
    "obrazky": [
     {
      "obr": "s_equip_altar",
-     "popis": "Equipment Altar 21. 12.: level 55.",
+     "popis": "Starší snímek z 21. 12., dnes je level 56.",
      "kde": "Talent → Altar"
     },
     {
      "obr": "s_hero_altar",
-     "popis": "Hero Altar 60/60. Starší snímek, Bloodthirst Stone máš dnes 288.",
+     "popis": "Hero Altar 60/60. Starší snímek, Bloodthirst Stone máš dnes 259.",
      "kde": "Talent → Altar → Hero Altar → Sacrifice"
     }
    ],
@@ -3754,8 +3837,8 @@ export const DATA = {
       {
        "o": "o_equip",
        "n": "Equipment Altar",
-       "s": "55 / 60",
-       "t": "Každý level stojí 350 Bloodthirst Stone a 400 svitků, dá +21 Attack a +107 HP. Na 60 chybí 1 462 kamenů, tedy asi 4 až 5 týdnů.",
+       "s": "56 / 60",
+       "t": "Level 57: 350 Bloodthirst Stone (máš 259) a 400 svitků zbroje (máš 821). Dá +22 Attack a +108 HP.",
        "z": "ok"
       },
       {
@@ -3769,13 +3852,14 @@ export const DATA = {
        "o": "m_blood",
        "n": "Relic Altar",
        "s": "zamčený",
-       "t": "Otevře se s 5 Radiant relikviemi na ★6. Bloodthirst Stone budeš potřebovat i tam.",
+       "t": "Otevře se s 5 Radiant relikviemi na ★6, máš jednu. Bloodthirst Stone budeš potřebovat i tam.",
        "z": "cil"
       }
      ]
     },
     [
-     "Bloodthirst Stone dává Evil Dungeon, Hero kapitoly a Guard the Crystal, dohromady asi 50 denně.",
+     "Na 60 chybí 1 141 Bloodthirst Stone (výpočet), potom ještě 800 svitků prstenů a 400 duchů. Svitky máš.",
+     "Bloodthirst Stone dává Evil Dungeon, Hero kapitoly a Guard the Crystal.",
      "Nikdy neobětuj S kusy, zbraně, zbroje, náramky ani knihy.",
      "Modlitbu zdarma dělej u obou oltářů a před vybráním Hero Patrolu."
     ],
@@ -3823,7 +3907,7 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
+   "zdroj": "Tvoje video 24. 12. 2026, společný plán (Claude, Gemini Notebook a Astra), archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
   },
   {
    "id": "hrdinove",
@@ -3832,16 +3916,16 @@ export const DATA = {
    "nazev": "Hrdinové – jak dál",
    "znamka": "ted",
    "otazka": "Koho vylepšit a jak pokračovat, aby to dalo co nejvíc Wukongovi?",
-   "kratce": "Hlavní cíl do konce března je Wukong na Bravery Lv.30, úlomky na něj máš 30/60. Hned odemkni Stellu a dej ji na Lv.60, zvedni Atrea, Shingena a Ophelii na ★3 a do Hero Assist dej Raidaru místo Shade. Aquea na Bravery Lv.20 přidá všem Attack +200.",
+   "kratce": "Dnes dej Dragon Girl na ★3, úlomky máš 40/40. Potom šetři na Wukongův Hero Assist Lv.30, chybí mu 28 úlomků a 12 fialových Trialstone. Krabice s úlomky hrdinů zatím neotevírej.",
    "obrazky": [
     {
      "obr": "s_assist",
-     "popis": "Hero Assist u Wukonga 21. 12.: Shari 39, Bobo 39, Shade 19.",
+     "popis": "Starší snímek z 21. 12. Dnes je místo Shade nasazená Raidara: Shari 39, Bobo 39, Raidara 29.",
      "kde": "Hero → Wukong → Hero Assist"
     },
     {
      "obr": "s_box_legend2",
-     "popis": "Druhá Hero Shard Legend Luxury Giftbox: Aquea ×12.",
+     "popis": "Hero Shard Legend Luxury Giftbox: Dragon Girl dá ×10. Zatím ji neotevírej.",
      "kde": "Equipment → Backpack Favorite → Gift Pouch"
     }
    ],
@@ -3853,42 +3937,15 @@ export const DATA = {
      "cislovat": true,
      "karty": [
       {
-       "o": "h_stella",
-       "n": "Stella: odemknout a na Lv.60",
-       "s": "jedna Luxury krabice · 1,6 mil. zlata",
-       "t": "Na Lv.20 dá všem Attack +125, na Lv.60 Attack +6 %.",
-       "z": "ted"
-      },
-      {
-       "o": "h_atreus",
-       "n": "Atreus, Shingen, Ophelia na ★3",
-       "s": "40 úlomků a 50 000 zlata každý",
-       "t": "S nimi budeš mít 20 hrdinů na ★3: medaile Hero base stats +5 %. Kdyby nenaskočila, přidej Iris.",
-       "z": "ted"
-      },
-      {
-       "o": "h_raidara",
-       "n": "Raidara místo Shade",
-       "s": "Hero Assist · zdarma",
-       "t": "+85 Attack a +344 HP.",
-       "z": "ted"
-      },
-      {
-       "o": "h_aquea",
-       "n": "Aquea na Bravery Lv.20",
-       "s": "23 + 12 + 5 = 40/40",
-       "t": "Druhá Luxury krabice (×12) a 5 oranžových (×5). Všem Attack +200. Nejdřív ověř, že chce fialový Eternal Trialstone, máš jich 21 (?).",
-       "z": "ted"
-      },
-      {
-       "o": "h_bonnie",
-       "n": "Bonnie na Bravery Lv.20",
-       "s": "60 úlomků (?)",
-       "t": "Všem Attack +150. Hvězdu jí nedávej, úlomky by nezbyly.",
+       "o": "h_dragongirl",
+       "n": "Dragon Girl na ★3",
+       "s": "40 úlomků · 50 000 zlata",
+       "t": "Hero → Dragon Girl → Evolution. Se ★2 má Hero Assist strop Lv.19, bez ★3 ho dál nezvedneš.",
        "z": "ted"
       }
      ]
     },
+    "Hotovo: Stella na Lv.60, Raidara a Bonnie na ★3, Raidara v Hero Assist i medaile za hrdiny na ★3.",
     {
      "nadpis": "Co z toho má Wukong"
     },
@@ -3900,79 +3957,65 @@ export const DATA = {
        "U tebe"
       ],
       [
-       "Jeho vlastní Bravery",
+       "Jeho vlastní Hero Assist",
        "všechno",
        "Lv.29 mu dává 1 281 Attack"
       ],
       [
        "Tři pomocníci v Hero Assist",
-       "15 až 20 % jejich statů",
-       "Shari, Bobo a Raidara dohromady asi 443 Attack"
+       "16 až 18 % jejich statů",
+       "Shari, Bobo a Raidara; i s Wukongem celkem 1 722 Attack a 6 774 HP"
       ],
       [
        "Bonusy všem hrdinům",
        "celé, i bez nasazení",
-       "Stella na Lv.60 dá asi třikrát víc než všichni tři pomocníci"
+       "proto je dalším cílem Dragon Girl (Attack +260)"
       ]
      ]
     },
     {
-     "nadpis": "Cesta do konce března"
+     "nadpis": "Další cíle v pořadí"
     },
     {
      "tab": [
       [
        "Kdy",
        "Cíl",
-       "Co pro to dělat",
+       "Co chybí",
        "Co to dá"
       ],
       [
-       "Teď",
-       "Stella, Aquea, Bonnie a Raidara",
-       "obě Luxury a 5 oranžových krabic",
-       "všem Attack +6 % a +475"
+       "Leden až únor",
+       "Wukong Hero Assist Lv.30",
+       "28 úlomků a 12 fialových Trialstone (máš 32/60 a 38/50)",
+       "Attack +85, po zásahu vyšší Attack a Dodge"
       ],
       [
-       "Začátek ledna",
-       "Shari Bravery Lv.40",
-       "6× zelený Trialstone týdně, úlomky přijdou samy",
-       "Damage to normal enemies +5 %"
+       "Potom",
+       "Dragon Girl Hero Assist Lv.20",
+       "dalších 40 úlomků a 20 fialových Trialstone",
+       "všem Attack +260"
       ],
       [
-       "Leden až březen",
+       "Průběžně",
+       "Shari Hero Assist Lv.40",
+       "15 úlomků a 67 zelených Trialstone (máš 105/120 a 33/100)",
+       "všem Damage to normal enemies +5 %"
+      ],
+      [
+       "Dlouhodobě",
        "Onir ★7",
-       "15 úlomků týdně za 300 Soulstones",
-       "Projectile Resistance +10 %"
-      ],
-      [
-       "Půlka března",
-       "Wukong Bravery Lv.30, potom levely do 39",
-       "60 jeho úlomků a 50 fialových Trialstone",
-       "asi +350 Attack (?), po zásahu +20 % na 3,5 s"
-      ],
-      [
-       "Podle krabic",
-       "Bobo ★4",
-       "všechny nové krabice, otevřít až na 80 úlomků",
-       "půl cesty k Attack +3 %"
+       "141 úlomků (máš 259/400)",
+       "všem Projectile Resistance +10 %"
       ]
      ]
     },
     [
-     "Úlomky Wukonga jen na Bravery Lv.30. ★5 chce 120 stejných úlomků, počká.",
-     "Fialové Trialstone po Aquee jen pro Wukonga. Přibývá jich asi 7 za 8 dní, takže 50 jich může být v půlce února (?).",
-     "Nové krabice nech zavřené pro Boba: Luxury mu dá 20 úlomků, oranžová i fialová 2.",
-     "Blazo dostane poslední 4 úlomky sám, krabice na něj nedávej.",
-     "Dragon Girl, Melinda, Taiga, Zeus a Raidara na Lv.30 počkají na duben.",
-     "Úlomky Ayany, Meowgika, Helixe a Urasila nech na Hero Assist."
-    ],
-    {
-     "nadpis": "Kde máš být na konci března"
-    },
-    [
-     "Reálně: Stella Lv.60, Aquea a Bonnie Bravery Lv.20, Shari Lv.40, Wukong Lv.30 až 39, Blazo ★2 a Onir ★7 nebo těsně pod ní.",
-     "Bobo ★4, když přijdou aspoň 4 Luxury krabice. Bobo na Bravery Lv.40 je jen optimistický cíl, chce jich 10."
+     "Fialové Trialstone (Eternal) kup po 28. 12. 17:00 v Soulstone Shopu: až 15 kusů za 480 Soulstones. Máš jich 8, takže nejdřív Ancient Maze.",
+     "Taize ani Elaine fialové Trialstone teď nedávej, na Lv.10 pomůžou jen samy sobě.",
+     "Luxury krabici a 2 oranžové nech pro Dragon Girl.",
+     "3 fialové krabice (1 Elite, 2 Choice) nech pro Shari na Lv.40, Dragon Girl v nich není.",
+     "Úlomky Wukonga jen na Hero Assist Lv.30. ★5 chce 120 stejných úlomků, počká."
     ],
     {
      "nadpis": "Všichni tvoji hrdinové"
@@ -3982,9 +4025,9 @@ export const DATA = {
       {
        "o": "h_wukong",
        "n": "Wukong ★4",
-       "s": "Lv.110 · 30/120",
-       "t": "Úlomky šetři na Bravery Lv.30, ★5 až potom.",
-       "z": "ok"
+       "s": "Lv.110 · 32/120",
+       "t": "Úlomky šetři na Hero Assist Lv.30, ★5 až potom.",
+       "z": "cil"
       },
       {
        "o": "h_zeus",
@@ -3996,194 +4039,192 @@ export const DATA = {
       {
        "o": "x_h_onir",
        "n": "Onir ★6",
-       "s": "Lv.80 · 258/400",
+       "s": "Lv.80 · 259/400",
        "t": "★7 dá všem Projectile Resistance +10 %.",
        "z": "cil"
       },
       {
        "o": "h_phoren",
        "n": "Phoren ★5",
-       "s": "Lv.60 · 92/250",
+       "s": "Lv.60 · 93/250",
        "t": "Outfit máš."
       },
       {
        "o": "h_urasil",
-       "n": "Urasil ★4",
-       "s": "Lv.60 · 154/150",
-       "t": "★5 všem nic nedá, úlomky nech.",
+       "n": "Urasil ★5",
+       "s": "Lv.60 · 9/250",
+       "t": "★5 hotová, dál nespěchá.",
+       "z": "nechat"
+      },
+      {
+       "o": "h_helix",
+       "n": "Helix ★5",
+       "s": "Lv.90 · 46/250",
+       "t": "★5 hotová, dál nespěchá.",
+       "z": "nechat"
+      },
+      {
+       "o": "h_meowgik",
+       "n": "Meowgik ★5",
+       "s": "Lv.90 · 15/250",
+       "t": "★5 hotová, dál nespěchá.",
+       "z": "nechat"
+      },
+      {
+       "o": "h_ayana",
+       "n": "Ayana ★5",
+       "s": "Lv.90 · 75/250",
+       "t": "★5 hotová, dál nespěchá.",
        "z": "nechat"
       },
       {
        "o": "h_taranis",
        "n": "Taranis ★4",
-       "s": "Lv.60 · 131/150",
-       "t": "Farmení."
-      },
-      {
-       "o": "h_helix",
-       "n": "Helix ★4",
-       "s": "Lv.90 · 185/150",
-       "t": "Úlomky na Hero Assist.",
-       "z": "nechat"
-      },
-      {
-       "o": "h_meowgik",
-       "n": "Meowgik ★4",
-       "s": "Lv.90 · 163/150",
-       "t": "Úlomky na Hero Assist.",
-       "z": "nechat"
+       "s": "Lv.60 · 133/150",
+       "t": "Farmení. Na ★5 chybí 17 úlomků."
       },
       {
        "o": "h_shari",
        "n": "Shari ★4",
-       "s": "Lv.90 · 101/150",
-       "t": "Do Hero Assist Lv.40 chybí 19 úlomků.",
+       "s": "Lv.90 · 105/150",
+       "t": "Pomocnice Wukonga. Do Hero Assist Lv.40 chybí 15 úlomků.",
        "z": "cil"
-      },
-      {
-       "o": "h_ayana",
-       "n": "Ayana ★4",
-       "s": "Lv.90 · 224/150",
-       "t": "Úlomky na Hero Assist.",
-       "z": "nechat"
       },
       {
        "o": "h_rolla",
        "n": "Rolla ★4",
-       "s": "Lv.60 · 53/150",
+       "s": "Lv.60 · 57/150",
        "t": "Odolnosti pro konec hry."
       },
       {
        "o": "h_bobo",
        "n": "Bobo ★3",
        "s": "Lv.74 · 0/80",
-       "t": "Pomocník Wukonga. Patří mu všechny další krabice s úlomky, nejdřív ★4.",
-       "z": "cil"
+       "t": "Pomocník Wukonga, Hero Assist Lv.39. Krabice kvůli němu neotevírej.",
+       "z": "ok"
       },
       {
        "o": "h_bonnie",
        "n": "Bonnie ★3",
-       "s": "Lv.80 · 89/80",
-       "t": "60 úlomků do Hero Assist Lv.20, ne na hvězdu.",
-       "z": "ted"
+       "s": "Lv.80 · 29/80",
+       "t": "Hero Assist Lv.20 má nejspíš hotový (?).",
+       "z": "ok"
+      },
+      {
+       "o": "h_raidara",
+       "n": "Raidara ★3",
+       "s": "Lv.63 · 28/80",
+       "t": "Nasazená v Hero Assist, Lv.29.",
+       "z": "ok"
       },
       {
        "o": "h_sylvan",
        "n": "Sylvan ★3",
-       "s": "Lv.60 · 37/80",
+       "s": "Lv.60 · 42/80",
+       "t": "Sbírat."
+      },
+      {
+       "o": "h_ophelia",
+       "n": "Ophelia ★3",
+       "s": "Lv.60 · 27/80",
+       "t": "★3 hotová."
+      },
+      {
+       "o": "h_shingen",
+       "n": "Shingen ★3",
+       "s": "Lv.60 · 19/80",
+       "t": "★3 hotová."
+      },
+      {
+       "o": "h_atreus",
+       "n": "Atreus ★3",
+       "s": "Lv.60 · 8/80",
+       "t": "★3 hotová."
+      },
+      {
+       "o": "h_iris",
+       "n": "Iris ★3",
+       "s": "Lv.60 · 7/80",
+       "t": "★3 hotová."
+      },
+      {
+       "o": "h_aquea",
+       "n": "Aquea ★3",
+       "s": "Lv.60 · 23/80",
+       "t": "Hero Assist Lv.20 dá všem Attack +200, chybí 17 úlomků. Fialové Trialstone teď patří Wukongovi.",
+       "z": "nechat"
+      },
+      {
+       "o": "h_ryan",
+       "n": "Ryan ★3",
+       "s": "Lv.80 · 12/80",
        "t": "Sbírat."
       },
       {
        "o": "h_shade",
        "n": "Shade ★3",
        "s": "Lv.80 · 7/80",
-       "t": "Sundat z Hero Assist.",
-       "z": "ne"
+       "t": "Místo Shade je v Hero Assist nasazená Raidara.",
+       "z": "nechat"
       },
       {
-       "o": "h_ryan",
-       "n": "Ryan ★3",
-       "s": "Lv.80 · 11/80",
-       "t": "Sbírat."
-      },
-      {
-       "o": "h_aquea",
-       "n": "Aquea ★3",
-       "s": "Lv.60 · 23/80",
-       "t": "Hero Assist Lv.20: Attack +200 všem.",
+       "o": "h_dragongirl",
+       "n": "Dragon Girl ★2",
+       "s": "Lv.60 · 40/40",
+       "t": "★3 hned, potom Hero Assist Lv.20.",
        "z": "ted"
-      },
-      {
-       "o": "h_raidara",
-       "n": "Raidara ★3",
-       "s": "Lv.63 · 26/80",
-       "t": "Nasadit do Hero Assist.",
-       "z": "ted"
-      },
-      {
-       "o": "h_atreus",
-       "n": "Atreus ★2",
-       "s": "Lv.60 · 48/40",
-       "t": "★3 hned.",
-       "z": "ted"
-      },
-      {
-       "o": "h_ophelia",
-       "n": "Ophelia ★2",
-       "s": "Lv.60 · 62/40",
-       "t": "★3 hned, kvůli medaili.",
-       "z": "ted"
-      },
-      {
-       "o": "h_shingen",
-       "n": "Shingen ★2",
-       "s": "Lv.60 · 59/40",
-       "t": "★3 hned.",
-       "z": "ted"
-      },
-      {
-       "o": "h_gugu",
-       "n": "Gugu ★2",
-       "s": "Lv.80 · 5/40",
-       "t": "Dlouhodobý cíl pro Hero Assist.",
-       "z": "cil"
-      },
-      {
-       "o": "h_iris",
-       "n": "Iris ★2",
-       "s": "Lv.60 · 43/40",
-       "t": "Záloha, kdyby medaile nenaskočila.",
-       "z": "mozna"
       },
       {
        "o": "h_melinda",
        "n": "Melinda ★2",
-       "s": "Lv.61 · 34/40",
-       "t": "Vánoční outfit přijde s prahem 20 000."
+       "s": "Lv.61 · 35/40",
+       "t": "Vánoční outfit už máš."
       },
       {
        "o": "h_elaine",
        "n": "Elaine ★2",
        "s": "Lv.60 · 27/40",
-       "t": "Hero Assist Lv.20: Max HP +770 všem."
+       "t": "Hero Assist Lv.20 dá všem Max HP +770. Teď ne.",
+       "z": "nechat"
       },
       {
        "o": "h_taiga",
        "n": "Taiga ★2",
-       "s": "Lv.80 · 21/40",
-       "t": "Hero Defense od obtížnosti 7."
-      },
-      {
-       "o": "h_dragongirl",
-       "n": "Dragon Girl ★2",
-       "s": "Lv.60 · 29/40",
-       "t": "Počká na duben: ★3, potom Bravery Lv.20 (všem Attack +260).",
+       "s": "Lv.80 · 23/40",
+       "t": "Teď nic, Hero Assist nech být.",
        "z": "nechat"
       },
       {
        "o": "h_lina",
        "n": "Lina ★2",
-       "s": "Lv.60 · 9/40",
+       "s": "Lv.60 · 10/40",
        "t": "Bonus Attack +60 už máš.",
        "z": "ok"
+      },
+      {
+       "o": "h_gugu",
+       "n": "Gugu ★2",
+       "s": "Lv.80 · 7/40",
+       "t": "Dlouhodobý cíl pro Hero Assist.",
+       "z": "cil"
       },
       {
        "o": "h_blazo",
        "n": "Blazo ★1",
        "s": "Lv.80 · 16/20",
-       "t": "★2 dá Damage to Ground Units +80 všem, chybí 4. Přijdou samy.",
+       "t": "★2 dá Damage to Ground Units +80 všem, chybí 4. Krabice na něj nedávej.",
        "z": "cil"
       },
       {
        "o": "h_stella",
-       "n": "Stella",
-       "s": "42/50 + krabice",
-       "t": "Odemknout hned.",
-       "z": "ted"
+       "n": "Stella ★0",
+       "s": "Lv.60 · 2/10",
+       "t": "Lv.60 hotový. ★2 dá všem Rear Damage Resistance +3 %.",
+       "z": "ok"
       }
      ]
     },
-    "King Arthur (7 z 50) a Athena (16 z 50) zatím chybí. Kvůli Atheně gemy neutrácej.",
+    "King Arthur (13 z 50) a Athena (19 z 50) zatím chybí. Kvůli Atheně gemy neutrácej.",
     {
      "odkaz": [
       [
@@ -4201,13 +4242,13 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
+   "zdroj": "Tvoje videa 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
    "plna": [
     "hrdinove21",
     "co_hrdinove",
     "hrdinove"
    ],
-   "plnaPozn": "První text je nový (21. 12.). Notebook v něm radil povýšit všech devět hrdinů, po přepočtu to vzal zpět. Oranžové krabice úlomků v něm dává Blazovi. Při nové kontrole 22. 12. se notebook i Astra shodli na Aquee. Další krabice patří Bobovi, Blazo dostane úlomky sám."
+   "plnaPozn": "První text je z 21. 12., další dva jsou starší. Neplatí z nich pořadí hrdinů ani rady, komu dát krabice s úlomky: teď jsou pro Dragon Girl a Shari."
   },
   {
    "id": "mazlicci",
@@ -4216,15 +4257,16 @@ export const DATA = {
    "nazev": "Mazlíčci",
    "znamka": "ted",
    "otazka": "Které mazlíčky nasadit a do koho dát Pet Snack a Core?",
-   "kratce": "Pet truhly otevři do úterý 22. 12. 17:00. Potom 6 182 Pet Snack v tomhle pořadí: Polar Penguin King 80, Nightstar Cat 40, Thunderworm 40, Amethyne Turtle 40. Core šetři na Penguin Kinga.",
+   "kratce": "Dnes zvedni Polar Penguin King na Lv.80 a dej Nightstar Cat Evolution, materiál máš. Pet truhly otevírej do prvního celého mazlíčka, nespěchají. V Pet Shopu kup jen 2× Fiery Frog.",
    "plna": [
     "co_mazlicci",
     "mazlicci_deploy"
    ],
+   "plnaPozn": "Obě odpovědi jsou ze 13. 12. Levely, počty a nákupy v nich už neplatí.",
    "obrazky": [
     {
      "obr": "s_pety",
-     "popis": "Mazlíčci 21. 12.: nahoře Assist, pod nimi Deploy, dole odpočívající.",
+     "popis": "Starší snímek z 21. 12., sestava platí: nahoře Assist, pod nimi Deploy, dole odpočívající.",
      "kde": "Equipment → Pet"
     }
    ],
@@ -4236,45 +4278,31 @@ export const DATA = {
      "cislovat": true,
      "karty": [
       {
-       "o": "c_pet",
-       "n": "Pet truhly",
-       "s": "9 klíčů + 3 ze Spend Gifts",
-       "t": "Do 22. 12. 17:00 je zvýšená šance. S 12 klíči ti do garance chybí jediný.",
-       "z": "ted"
-      },
-      {
        "o": "p_penguin",
        "n": "Polar Penguin King Lv.79 → 80",
-       "s": "600 Pet Snack · 500 000 zlata",
+       "s": "600 z 4 114 Pet Snack · 500 000 zlata",
        "t": "All Heroes Damage to Mobs +5 %.",
        "z": "ted"
       },
       {
        "o": "p_cat",
-       "n": "Nightstar Cat Lv.40 a Evolution",
-       "s": "asi 300 Snack · 25/25 · 4 Core",
-       "t": "All Heroes Attack +60 a třetí fialový mazlíček: medaile Attack +100 (?).",
+       "n": "Nightstar Cat: Evolution",
+       "s": "25/25 úlomků · 4 z 16 Core",
+       "t": "All Pet Attack +1 %. Ze zbylých 12 Core patří 10 Penguin Kingovi.",
        "z": "ted"
       },
       {
-       "o": "p_worm",
-       "n": "Thunderworm Lv.40 a Evolution",
-       "s": "asi 2 640 Snack · 25/25 · bez Core",
-       "t": "All Heroes Max HP +400.",
-       "z": "ted"
-      },
-      {
-       "o": "p_turtle",
-       "n": "Amethyne Turtle Lv.40",
-       "s": "asi 2 640 Snack",
-       "t": "All Heroes Max HP +400.",
+       "o": "c_pet",
+       "n": "Pet Chest",
+       "s": "13 klíčů · nespěchá",
+       "t": "Celý mazlíček padne nejpozději za 12 otevření, pak přestaň. Zvýšená šance se podle wiki střídá po třech dnech.",
        "z": "ted"
       },
       {
        "o": "p_frog",
-       "n": "Pet Shop: 3× Fiery Frog, 4× Verdafrost Bear",
-       "s": "205 mincí ze 483",
-       "t": "Oběma přidá hvězdu. Zbylých 278 mincí nech na Pet Awakening Core do 27. 12.",
+       "n": "Pet Shop: 2× Fiery Frog",
+       "s": "30 ze 127 mincí · do 27. 12. 17:00",
+       "t": "Bude 30/30, potom mu dej hvězdu: Kindred Skill Pyromaniac.",
        "z": "ted"
       }
      ]
@@ -4287,7 +4315,7 @@ export const DATA = {
       {
        "o": "p_capy",
        "n": "Frothy Capy · S",
-       "s": "Lv.81 · ★4 modrá · 8/40",
+       "s": "Lv.81 · ★4 modrá · 11/40",
        "t": "Nesmrtelnost a Projectile Resistance +3 %.",
        "z": "ok"
       },
@@ -4302,7 +4330,7 @@ export const DATA = {
        "o": "p_penguin",
        "n": "Polar Penguin King · SS",
        "s": "Lv.79 · ★5 zelených · 25/30",
-       "t": "Na modrou hvězdu chce 10 Core. Sem jich 11 patří, chybí mu 5 úlomků.",
+       "t": "Na modrou hvězdu chce 10 Core a chybí mu 5 úlomků.",
        "z": "cil"
       }
      ]
@@ -4329,9 +4357,9 @@ export const DATA = {
       {
        "o": "p_bear",
        "n": "Verdafrost Bear · S",
-       "s": "Lv.40 · ★3 · 23/30",
-       "t": "Hvězda z Pet Shopu.",
-       "z": "ted"
+       "s": "Lv.40 · ★3 modré · 23/30",
+       "t": "Chybí 7 úlomků, v Pet Shopu za 160 mincí. Na to nemáš.",
+       "z": "nechat"
       }
      ]
     },
@@ -4343,14 +4371,28 @@ export const DATA = {
       {
        "o": "p_frog",
        "n": "Fiery Frog · A",
-       "s": "Lv.40 · 25/30",
-       "t": "Hvězda z Pet Shopu. Jeho skill dává Flame Resistance +10 %.",
+       "s": "Lv.40 · ★2 fialové · 26/30",
+       "t": "Hvězda z Pet Shopu.",
        "z": "ted"
+      },
+      {
+       "o": "p_worm",
+       "n": "Thunderworm · A",
+       "s": "Lv.40 · ★5 modrých · 0/25",
+       "t": "Lv.40 hotový.",
+       "z": "ok"
+      },
+      {
+       "o": "p_turtle",
+       "n": "Amethyne Turtle · A",
+       "s": "Lv.40 · ★3 zelené · 9/10",
+       "t": "Lv.40 hotový, na hvězdu chybí 1 úlomek.",
+       "z": "ok"
       },
       {
        "o": "p_butterfly",
        "n": "Spirit Butterfly · A",
-       "s": "Lv.40 · 11/30",
+       "s": "Lv.40 · ★1 fialová · 11/30",
        "t": "Nechat."
       },
       {
@@ -4363,16 +4405,16 @@ export const DATA = {
       {
        "o": "p_phoenix",
        "n": "Firebask Phoenix · SS",
-       "s": "0/80",
+       "s": "3/80",
        "t": "Nemáš."
       }
      ]
     },
     {
-     "pozor": "Mazlíčky nejde resetovat. Přes Lv.40 u těch odpočívajících nejdi, další bonus je až na Lv.60 a stojí mnohem víc."
+     "pozor": "Mazlíčky nejde resetovat. Přes Lv.40 u těch odpočívajících nejdi, další bonus pro všechny hrdiny je až na Lv.80."
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026 (detail všech mazlíčků), Gemini Notebook a Archero Wiki by DQ."
+   "zdroj": "Tvoje videa 24. 12. 2026 (detail všech mazlíčků), Gemini Notebook a Archero Wiki by DQ."
   },
   {
    "id": "draci",
@@ -4385,81 +4427,87 @@ export const DATA = {
     "co_opravy"
    ],
    "otazka": "Které draky sloučit a do koho dávat kameny?",
-   "kratce": "Největší zisk je hned a bez klíčů: Auspicious Mistarion místo Shadexe na Lv.48 dá +2 231 Attack a +4 143 HP. Dragon klíče otevři jen 2 kvůli Lucky Ball, zbytek nech na zvýšenou šanci na Magmara nebo Voideona.",
+   "kratce": "Největší kus síly je teď tady a bez klíčů: Magmara Lv.48 povyš na Perfect Epic a místo Shadexe nasaď Auspicious Mistariona na Lv.48. Dohromady asi +2 500 Attack a +4 900 HP. Dragon truhly teď neotevírej.",
    "obrazky": [
     {
      "obr": "s_drak",
-     "popis": "Nasazení draci 21. 12.: Magmar 48, Shadex 60, Geogon 56.",
+     "popis": "Starší snímek z 21. 12.: Magmar 48, Shadex 60, Geogon 56. Levely jsou zatím stejné.",
      "kde": "Equipment → Dragon Magic"
     },
     {
      "obr": "s_promote",
-     "popis": "Promote: červené tečky u 8 soch. Mistarion (druhá řada vpravo) by chtěl sežrat Necrogony.",
+     "popis": "Promote, starší snímek bez Starrita. Dnes svítí červená tečka u 10 soch.",
      "kde": "Dragon Magic → Promote"
     }
    ],
    "bloky": [
     {
-     "nadpis": "Koho nasadit místo Shadexe"
+     "nadpis": "Udělat teď, v tomhle pořadí"
+    },
+    {
+     "cislovat": true,
+     "karty": [
+      {
+       "o": "x_dr_magmar",
+       "n": "Magmar Lv.48 na Perfect Epic",
+       "s": "zdarma · Magmar Lv.1 + Starrite Lv.1",
+       "t": "Attack +274, HP +779, level zůstane. Když ho seznam v Promote nenabídne, na chvíli ho sundej přes Swap.",
+       "z": "ted"
+      },
+      {
+       "o": "x_dr_mistarion",
+       "n": "Auspicious Mistarion místo Shadexe",
+       "s": "7 900 z 9 791 Balanced Magestone · asi 8,6 mil. zlata",
+       "t": "Swap a hned Upgrade na Lv.48: Attack +2 231, HP +4 143 a medaile Attack +80 (?).",
+       "z": "ted"
+      },
+      {
+       "o": "x_dr_magmar",
+       "n": "Magmar Lv.48 → 49",
+       "s": "400 z 831 Attack Magestone",
+       "t": "Zisk je malý, ale kámen jinam nejde.",
+       "z": "ted"
+      },
+      {
+       "o": "x_dr_geogon",
+       "n": "Geogon Lv.56 → 57",
+       "s": "480 ze 797 Defense Magestone",
+       "t": "Kameny dej jemu, Shadex jde do batohu. S Magmarem to stojí asi 1,4 mil. zlata.",
+       "z": "ted"
+      }
+     ]
+    },
+    {
+     "pozor": "Sloučení je nevratné a materiál nabízí hra sama. Základ musí být Magmar Lv.48 a materiál Magmar Lv.1 a Starrite. Mistariona nepouštěj, budeš ho nasazovat."
+    },
+    [
+     "Shadexe nerozebírej, nech ho v batohu na Lv.60.",
+     "Ztráta 928 Front Damage Resistance je malá: z rány se odečte jen pevná částka a v Inferno platí asi pětina.",
+     "Magii nového draka nepouštěj (500 MP). Manu nech Magmarovi a štítu Geogona.",
+     "N95 zkus až s těmihle draky. Štít Geogona střídej s nesmrtelností Frothy Capy."
+    ],
+    {
+     "nadpis": "Dragon truhly: teď ne"
     },
     {
      "karty": [
       {
        "o": "x_dr_thunderfrost",
        "n": "Thunderfrost Wings",
-       "s": "bílý drak s rohem",
-       "t": "Proti Mistarionovi by na Lv.48 přidal jen asi +300 Attack a +700 HP a na bosse je slabý. Kvůli němu 100 klíčů neutrácej.",
+       "s": "bílý drak s rohem · zvýšená šance do 2. 1.",
+       "t": "Proti Mistarionovi by na Lv.48 přidal jen asi +300 Attack a +700 HP a na bosse je slabý.",
        "z": "ne"
       },
       {
        "o": "x_dr_viridax",
        "n": "Viridax",
-       "s": "šedý drak s parohy",
-       "t": "V boji nepoužitelný, jeho golem blokuje i tvoje střely. Hodí se jen jako materiál pro Magmara.",
+       "s": "šedý drak s parohy · zvýšená šance do 2. 1.",
+       "t": "V boji nepoužitelný, jeho golem blokuje i tvoje střely.",
        "z": "ne"
-      },
-      {
-       "o": "x_dr_mistarion",
-       "n": "Auspicious Mistarion",
-       "s": "máš ho v batohu",
-       "t": "Nasaď ho místo Shadexe a dej mu Lv.48. +2 231 Attack, +4 143 HP a medaile Attack +80 (?).",
-       "z": "ano"
       }
      ]
     },
-    [
-     "Lv.48 stojí 7 900 Balanced Magestone (máš 9 707) a 8,6 mil. zlata.",
-     "Dragon klíče otevři jen 2 (úkol v Lucky Ball). Počítadlo garance se přenáší do další zvýšené šance, otevřené truhly nepropadnou.",
-     "Shadexe nerozebírej, nech ho v batohu na Lv.60. N93 zkus s Mistarionem i se Shadexem.",
-     "Ztráta 926 Front Damage Resistance je malá: z rány se odečte jen pevná částka a v Inferno platí asi pětina.",
-     "Magmar na Perfect Epic až se SS drakem ze SS Grade Dragon Sourcestone (60/60, do 4. 1.): Magmar + druhý Magmar + ten nový. Voideona neobětuj.",
-     "Magii nového draka nepouštěj (500 MP). Manu nech Magmarovi a štítu Geogona.",
-     "Jména obou draků ve zvýšené šanci jsem určil podle vzhledu, ověř je v truhle (?)."
-    ],
-    {
-     "nadpis": "Kameny"
-    },
-    {
-     "karty": [
-      {
-       "o": "x_dr_magmar",
-       "n": "Magmar Lv.48 → 49",
-       "s": "614/400 Attack Magestone",
-       "t": "Jde hned.",
-       "z": "ted"
-      },
-      {
-       "o": "x_dr_geogon",
-       "n": "Geogon Lv.56 → 57",
-       "s": "480 z 671 Defense Magestone",
-       "t": "Kameny dej jemu, Shadex jde do batohu.",
-       "z": "ted"
-      }
-     ]
-    },
-    {
-     "pozor": "Sloučení je nevratné a materiál nabízí hra sama. Před potvrzením zkontroluj, co bere. Kameny, Dragonite a zlato z obětovaných soch se vrátí."
-    },
+    "Všech 168 klíčů nech na zvýšenou šanci na Magmara nebo Voideona. Jména obou draků jsou určená podle vzhledu (?).",
     {
      "nadpis": "Později"
     },
@@ -4469,7 +4517,7 @@ export const DATA = {
        "o": "x_dr_shadex",
        "n": "Shadex · A",
        "s": "cíl Legendary",
-       "t": "Chce 3 Shadexe na Perfect Epic. Potom drží u bosse: chvíle bez kolizí a Crit Chance +50 %.",
+       "t": "Chce 3 Shadexe na Perfect Epic, máš 2. Potom drží u bosse: chvíle bez kolizí a Crit Chance +50 %.",
        "z": "cil"
       },
       {
@@ -4514,8 +4562,8 @@ export const DATA = {
       ],
       [
        "SS",
-       "Starrite, Viridax",
-       "Magmar, Voideon, Thunderfrost Wings, Mistarion (dokud hraje)"
+       "Starrite, Viridax, náhradní Magmar",
+       "nasazený Magmar, Voideon, Thunderfrost Wings, Mistarion (dokud hraje)"
       ]
      ]
     },
@@ -4532,9 +4580,9 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
+   "zdroj": "Tvoje videa 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
    "znamka": "ted",
-   "plnaPozn": "První text je nový (21. 12.), ostatní jsou starší. Notebook tvrdil, že Shadex jde na Legendary hned. Nejde, chybí třetí Shadex na Perfect Epic. Starší rada obětovat Mistariona do Magmara už neplatí. Druhá kontrola 21. 12. večer (notebook, Astra, Claude): Mistarion hned, Dragon klíče jen 2."
+   "plnaPozn": "První text je z 21. 12., další dva ze 13. 12. Neplatí z nich rady otevírat Dragon truhly, obětovat Mistariona do Magmara ani tvrzení, že Shadex jde na Legendary hned."
   },
   {
    "id": "systemy",
@@ -4547,128 +4595,83 @@ export const DATA = {
     "co_sigily"
    ],
    "otazka": "Co s křídly, relikviemi a sigily?",
-   "kratce": "Nocturne Wings zvládnou zhruba jeden level za dva dny. Oracle Chapter dej nejdřív do Frost Strike a Toxic Star. U relikvií ber X'mas Sleigh za 20 zvonků a Lionhead Key z prahu 50 000.",
+   "kratce": "Dnes dej hvězdu relikviím Challenger Headband, Pirate's Shank a Holy Water, teprve potom levely. Jediný Vision Stone patří do Toxic Strike, Winged Breath do Nocturne Wings.",
    "obrazky": [
     {
      "obr": "s_kridla",
-     "popis": "Nocturne Wings 21. 12.: Lv.67, 69/750 Winged Breath.",
+     "popis": "Starší snímek z 21. 12., dnes Lv.70 a 693/825 Winged Breath.",
      "kde": "Equipment → Wings"
     },
     {
      "obr": "s_sigil",
-     "popis": "Strom Faith, level 35, 895/1 600.",
+     "popis": "Strom Faith, starší snímek. Dnes level 36, 1 085/1 650.",
      "kde": "Equipment → Sigil → Faith"
     },
     {
      "obr": "s_relikvie",
-     "popis": "Relikvie 21. 12.: Supreme 1/7, Holy 11/43.",
+     "popis": "Starší snímek z 21. 12., dnes Supreme 2/7, Holy 13/43.",
      "kde": "Talent → Relic"
     }
    ],
    "bloky": [
     {
-     "nadpis": "Křídla"
-    },
-    {
-     "karty": [
-      {
-       "o": "w_nocturne",
-       "n": "Nocturne Wings · S",
-       "s": "Lv.67/120 · ★0",
-       "t": "Všechno Winged Breath sem. Další velký bonus je Lv.90 (Attack +300), asi 8 týdnů.",
-       "z": "ted"
-      },
-      {
-       "o": "w_winter",
-       "n": "Winter Wings · S",
-       "s": "★1 · 6/7",
-       "t": "Nelevluj. V Support slotu jsou správně.",
-       "z": "nechat"
-      },
-      {
-       "o": "x_g15",
-       "n": "Judgment Wings · SS",
-       "s": "12/80",
-       "t": "Dalších 5 úlomků dá konec i12.",
-       "z": "cil"
-      }
-     ]
-    },
-    {
-     "nadpis": "Sigily: 19 průlomů čeká, Oracle Chapter jen 73"
-    },
-    {
-     "cislovat": true,
-     "karty": [
-      {
-       "o": "sk_strike",
-       "n": "Frost Strike",
-       "s": "30 Oracle Chapter",
-       "t": "Hodně bodů Faith za kus.",
-       "z": "ted"
-      },
-      {
-       "o": "sk_star",
-       "n": "Toxic Star",
-       "s": "30 Oracle Chapter",
-       "t": "Totéž.",
-       "z": "ted"
-      },
-      {
-       "o": "sk_strike",
-       "n": "Bolt Strike",
-       "s": "20 Oracle Chapter",
-       "t": "Až budou.",
-       "z": "mozna"
-      },
-      {
-       "o": "sk_agility",
-       "n": "Agility",
-       "s": "20 Oracle Chapter",
-       "t": "Potom.",
-       "z": "mozna"
-      }
-     ]
-    },
-    [
-     "Potom všechny čtyři vytáhni přes Book of Visions, máš jich 69 728. Dohromady asi +310 Faith.",
-     "Krabice zbroje (řádek 6) přidá 150 Oracle Chapter. To má stačit na Faith 36.",
-     "Nerozhazuj Oracle Chapter po Rare sigilech jen proto, že svítí tečka.",
-     "15 Sigil klíčů otevři do 2. 1., Carnival je částečně vrací."
-    ],
-    {
-     "nadpis": "Relikvie"
+     "nadpis": "Relikvie: 2 827 Starlight Stone"
     },
     {
      "tab": [
       [
-       "Relikvie",
+       "Krok",
+       "Cena",
+       "Co dá"
+      ],
+      [
+       "1. Challenger Headband na ★5, potom +8 → +17",
+       "180 z 182 úlomků, nejvýš 840 kamenů",
+       "Attack 3,5 → 4,2 %"
+      ],
+      [
+       "2. Pirate's Shank na ★5, potom +12 → +17",
+       "180 z 197 úlomků, 580 kamenů",
+       "Damage to Mobs 3,5 → 4,2 %"
+      ],
+      [
+       "3. Holy Water na ★3",
+       "60 z 68 úlomků",
+       "Attack po srdci 6,8 → 8,2 %"
+      ],
+      [
+       "4. Spirit Bait Pouch +7 → +12",
+       "390 kamenů",
+       "Attack, Projectile Resistance"
+      ],
+      [
+       "5. Talon Pendant +7 → +12",
+       "390 kamenů",
+       "Attack, poškození létajících"
+      ],
+      [
+       "6. Dragon Eye +7 → +12",
+       "390 kamenů",
+       "Attack, poškození střelců"
+      ]
+     ]
+    },
+    "Nejdřív všechny tři hvězdy, potom levely, dohromady asi 2 590 kamenů. Cenu ukáže okno (Talent → Relic → Advance, Enhance).",
+    {
+     "tab": [
+      [
+       "Další relikvie",
        "Máš",
        "Jak na ni"
       ],
       [
-       "X'mas Sleigh",
-       "–",
-       "Golden Bell Shop za 20 zvonků: Attack +2 %, HP +800"
-      ],
-      [
-       "Lionhead Key (Holy)",
-       "–",
-       "práh 50 000 ve Spend Gifts, druhá volba War God's Axe"
-      ],
-      [
        "náhodná Holy",
-       "10 z 60 Sourcestone",
-       "Inferno 5 dá rovnou celou; práh 15 000 přidá 10 kamenů"
-      ],
-      [
-       "Somersault Cloud (Supreme)",
-       "55/60",
-       "Max HP +6 %, Damage to Mobs +2 %"
+       "37 z 60 Sourcestone",
+       "Golden Bell Shop do 2. 1.: 4 nákupy za 40 zvonků"
       ],
       [
        "Demon King Trove (Holy)",
-       "26/30",
+       "27/30",
        "přijde z truhel a úlomků"
       ],
       [
@@ -4679,9 +4682,62 @@ export const DATA = {
      ]
     },
     [
-     "Starlight Stone (2 069) dávej do kusů, kterým svítí Enhance. Relic klíče (25) nech na jejich vlastní akci.",
-     "Relic Altar se odemkne s 5 Radiant relikviemi na ★6. Goldwish Cudgel dál nežeň, pečeť chce Wukonga ★7."
+     "Relic klíče (34) nech na jejich vlastní akci.",
+     "Goldwish Cudgel dál nežeň, pečeť chce nejspíš Wukonga ★7 (?)."
     ],
+    {
+     "nadpis": "Sigily: 12 čeká na Evolve, Vision Stone je jediný"
+    },
+    {
+     "karty": [
+      {
+       "o": "sk_strike",
+       "n": "Toxic Strike",
+       "s": "30 z 32 úlomků + 1 Vision Stone",
+       "t": "Začne dávat kritické zásahy.",
+       "z": "ted"
+      },
+      {
+       "o": "sk_bouncy",
+       "n": "Bouncy Wall na ★3",
+       "s": "7 z 15 Oracle Chapter",
+       "t": "Zatím nejde, chybí 8.",
+       "z": "cil"
+      }
+     ]
+    },
+    [
+     "Zbylých 11 počká. Další Vision Stone (10 zvonků) a 20 Oracle Chapter (5) ber v Golden Bell Shopu až po Holy relikvii.",
+     "Oracle Chapter nedávej do Rare sigilů jen proto, že svítí tečka."
+    ],
+    {
+     "nadpis": "Křídla"
+    },
+    {
+     "karty": [
+      {
+       "o": "w_nocturne",
+       "n": "Nocturne Wings · S",
+       "s": "Lv.70/120 · ★0",
+       "t": "Všechno Winged Breath sem, na další level chybí 132. Velký bonus je Lv.90 (Attack +300).",
+       "z": "ted"
+      },
+      {
+       "o": "w_winter",
+       "n": "Winter Wings · S",
+       "s": "★1 · 8 úlomků",
+       "t": "Nelevluj, v Support slotu jsou správně. Na hvězdu má stačit 7 úlomků (?).",
+       "z": "nechat"
+      },
+      {
+       "o": "x_g15",
+       "n": "Judgment Wings · SS",
+       "s": "12/80",
+       "t": "Dalších 5 úlomků dá konec Inferna 12.",
+       "z": "cil"
+      }
+     ]
+    },
     {
      "odkaz": [
       [
@@ -4689,8 +4745,8 @@ export const DATA = {
        "Klíče a krabice"
       ],
       [
-       "gemy",
-       "Prahy ve Spend Gifts"
+       "eventy",
+       "Eventy"
       ],
       [
        "draci",
@@ -4699,8 +4755,8 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
-   "plnaPozn": "Celá odpověď je starší (13. 12.). Dnešní stav a pořadí jsou ve Stručně. Notebook v ní má u křídel chybu „5 úlomků do ★1“."
+   "zdroj": "Tvoje video 24. 12. 2026, společný plán (Claude, Gemini Notebook a Astra), archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
+   "plnaPozn": "Celá odpověď je z 13. 12. a relikvie v ní nejsou. Levely, úlomky a ceny už neplatí."
   },
   {
    "id": "kupony",
@@ -4712,9 +4768,9 @@ export const DATA = {
     "hrdinove21",
     "kupony"
    ],
-   "plnaPozn": "První text je nový (21. 12.). Druhý je z 8. 12. a počítá ještě se 157 fialovými kupony, dnes máš 87 fialových, 32 zlatých a 8 červených.",
+   "plnaPozn": "První text je z 21. 12., druhý z 8. 12. Počty kuponů v nich neplatí, dnes máš 94 fialových, 22 zlatých a 8 červených.",
    "otazka": "Které outfity a skiny kupovat, co levelovat a kde šetřit?",
-   "kratce": "Teď kup jediný outfit: Urasil – Royal Knight za 55 fialových (HP +150 všem). Dazzling (červené) šetři na Golden Eyes Lv.30. Podívej se na skiny zbraní, Weapon Modstone na ně máš 2 960. Žádný balíček kvůli skinům nekupuj.",
+   "kratce": "Kup jediný outfit: Urasil – Royal Knight za 55 fialových (Max HP +150 všem). Dazzling (červené) šetři na Golden Eyes Lv.30. Podívej se na skiny zbraní, Weapon Modstone na ně máš 3 050.",
    "obrazky": [
     {
      "obr": "s_outfit",
@@ -4732,14 +4788,14 @@ export const DATA = {
       {
        "o": "h_urasil",
        "n": "Urasil – Royal Knight",
-       "s": "55 z 87 fialových",
+       "s": "55 z 94 fialových (Exquisite)",
        "t": "Max HP +150 všem hrdinům.",
        "z": "ted"
       },
       {
        "o": "x_modstone",
        "n": "Skiny zbraní",
-       "s": "2 960 Weapon Modstone",
+       "s": "3 050 Weapon Modstone",
        "t": "Equipment → zbraň → tričko. Za 2 850 mají jít čtyři skiny s Attack dohromady +660, i když tu zbraň nenosíš (?). Když hra ukáže cenu v gemech, nekupuj.",
        "z": "ted"
       },
@@ -4747,7 +4803,7 @@ export const DATA = {
        "o": "x_kupon_dazzling",
        "n": "Golden Eyes na Lv.30",
        "s": "chce 16 Dazzling, máš 8",
-       "t": "Wukong Attack +3 %. Clan Shop prodává 1 týdně.",
+       "t": "Wukong Attack +3 %. Clan Shop prodává 1 týdně za 3 000 bodů, tenhle kup do 27. 12. 17:00.",
        "z": "cil"
       }
      ]
@@ -4756,9 +4812,10 @@ export const DATA = {
      "nadpis": "Kde šetřit"
     },
     [
-     "Zlaté kupony (32) dej za nový outfit, ne do levelů. Šetři na Rolla – Ice Empress za 70 (Attack +100 všem). Pirate Captain pro Bonnie a Shaman Sacrifice pro Shari už máš.",
+     "Zlaté kupony (22) dej za nový outfit, ne do levelů. Šetři na Rolla – Ice Empress za 70 (Attack +100 všem). Jeden kup za 2 soby v Ball Shopu po posledním hodu, do 30. 12.",
+     "Outfit Essence máš 4 910, levely brzdí kupony. Nekupuj ji.",
      "Vedlejší outfity nelevluj na 10 a 15. Všem hrdinům dávají něco jen levely 5, 20, 40, 60 a 80.",
-     "Vánoční outfit pro Melindu přijde sám s prahem 20 000 ve Spend Gifts.",
+     "Pirate Captain (Bonnie), Shaman Sacrifice (Shari) a vánoční outfit pro Melindu už máš.",
      "Řádek 10 v Discount Gem Pack (skin zbraně za 50 000 gemů) nekupuj, zbraň v něm není."
     ],
     {
@@ -4799,7 +4856,7 @@ export const DATA = {
       [
        "Honor",
        "Shade – Crimson Blade",
-       "3 000 Honor",
+       "3 000 Honor (máš 798)",
        "Attack +120"
       ]
      ]
@@ -4853,7 +4910,7 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
+   "zdroj": "Tvoje videa 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
   },
   {
    "id": "empyrium",
@@ -4865,11 +4922,11 @@ export const DATA = {
     "co_empyrium"
    ],
    "otazka": "Které Empyrium dodělat první?",
-   "kratce": "Stardust Scepter máš celý (30/30). Odemkni ho a nasaď hned. Druhý slot patří Die of Destiny, má 42/60.",
+   "kratce": "Stardust Scepter nech nasazený, na ★1 mu chybí 23 úlomků. Druhý slot patří Die of Destiny, má 45/60. Raidara's Empyrium Power nekupuj, většina úlomků by ležela ladem.",
    "obrazky": [
     {
      "obr": "s_empyrium",
-     "popis": "Empyrium 21. 12.: oba sloty prázdné, Die of Destiny 42/60.",
+     "popis": "Starší snímek z 21. 12., dnes je v prvním slotu Stardust Scepter.",
      "kde": "Equipment → Empyrium"
     }
    ],
@@ -4879,23 +4936,30 @@ export const DATA = {
       {
        "o": "e_scepter",
        "n": "Stardust Scepter · A",
-       "s": "30/30",
-       "t": "Každých 6 s déšť hvězd po celé mapě. K tomu Attack +280, HP +2 240 a Attack +2 %.",
-       "z": "ted"
+       "s": "★0 · 7/30",
+       "t": "★1 přidá Attack +160 a HP +800. Attack +2 % platí jen pro všechna Empyria, ne pro celý účet.",
+       "z": "cil"
       },
       {
        "o": "e_die",
        "n": "Die of Destiny · S",
-       "s": "42/60",
-       "t": "Do druhého slotu. Kostka skáče mezi nepřáteli. Chybí 18 úlomků.",
+       "s": "45/60",
+       "t": "Do druhého slotu. Kostka skáče mezi nepřáteli. Chybí 15 úlomků.",
        "z": "cil"
       },
       {
        "o": "e_lamp",
        "n": "Evernight Lamp · SS",
        "s": "2/90",
-       "t": "Nejlepší ze všech, ale na dlouho. Řádek 7 v Discount Gem Pack (15 000 gemů za 10 úlomků) nekupuj.",
+       "t": "Nejlepší ze všech, ale na dlouho. Úlomky za gemy nekupuj.",
        "z": "cil"
+      },
+      {
+       "o": "e_echo",
+       "n": "Ethereal Echo · S",
+       "s": "11/60",
+       "t": "Nehoň ho.",
+       "z": "nechat"
       },
       {
        "o": "e_globe",
@@ -4903,20 +4967,14 @@ export const DATA = {
        "s": "20/90",
        "t": "Do ★3 slabé, nehoň ho.",
        "z": "nechat"
-      },
-      {
-       "o": "e_echo",
-       "n": "Ethereal Echo · S",
-       "s": "6/60",
-       "t": "Nehoň ho.",
-       "z": "nechat"
       }
      ]
     },
     [
-     "★1 stojí u A 30 úlomků, 2 000 Glittersand a 2,65 mil. zlata. Glittersand máš 6 887.",
-     "Die of Destiny na ★1 chce 60 úlomků, 5 000 Glittersand a 6,6 mil. zlata. Zbytek zásoby proto drž.",
-     "Stardust Scepter na ★2 dá všem Boss Damage +5 %."
+     "Raidara's Empyrium Power by za 3 500 Stellarite dala 7 000 gemů a hlavně úlomky Ethereal Echo a Stardust Scepter. Ethereal Echo používat nechceš, proto ne.",
+     "Stardust Scepter na ★1: 30 úlomků, 2 000 Glittersand a asi 2,65 mil. zlata. Doplatek může být nižší (?).",
+     "Die of Destiny odemkneš za 60 úlomků, chybí 15. Na ★1 pak bude chtít další úlomky, asi 5 000 Glittersand a 6,6 mil. zlata (?). Glittersand máš 7 327, zbytek drž.",
+     "Stardust Scepter na ★2 přidá Damage to Bosses +5 %."
     ],
     {
      "odkaz": [
@@ -4935,36 +4993,96 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
-   "plnaPozn": "Celá odpověď je starší (13. 12.). Dnešní stav a pořadí jsou ve Stručně."
+   "zdroj": "Tvoje video 24. 12. 2026, společný plán (Claude, Gemini Notebook a Astra), archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
+   "plnaPozn": "Celá odpověď je z 13. 12. Počty úlomků v ní už neplatí, pořadí ano."
   },
   {
    "id": "gemy",
    "skupina": "Nákupy a klíče",
    "ikona": "x_g11",
-   "nazev": "Gemy a velký nákup",
+   "nazev": "Gemy a rozpočet",
    "znamka": "ted",
    "plna": [
-    "gemy21",
-    "plangemy21"
+    "nakupy24",
+    "gemy21"
    ],
-   "plnaPozn": "V první odpovědi notebook řadí Trident před SS zbroj a bere obranu nošené zbroje jako 50 %. Podle dat hry je to 50% šance na odolnost +12 % na 4 sekundy. Obě odpovědi vznikly dřív, než jsi potvrdil, že Growth Fund už máš. Platí tabulka nákupu na téhle kartě.",
-   "otazka": "Kde nejlevněji vzít gemy a co za ně teď koupit?",
-   "kratce": "Nejlevnější je Growth Fund a ten už máš. Teď stačí jeden balíček, Inferno 5 za 3 000 Stellarite. Vyjde krabice zbroje, krabice zbraně i práh 50 000 ve Spend Gifts a zbude asi 2 900 gemů.",
-   "zdroj": "Zdroj: tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
+   "plnaPozn": "První text je z 24. 12. Notebook v něm radí koupit Raidara's Empyrium Power a utratit 10 000 gemů za práh 70 000. Obojí jsi zamítl. Druhý text je z 21. 12., popisuje velký nákup, který už máš za sebou.",
+   "otazka": "Co teď s gemy, Stellarite a zlatem?",
+   "kratce": "Velký nákup máš hotový. Teď nekupuj nic. Stellarite nech na příští Growth Fund, ten dá skoro 8 gemů za 1 Stellarite. Začátkem ledna budeš mít asi 9 000 gemů a na levelu 111 přijde dalších 10 500.",
+   "zdroj": "Zdroj: tvoje video 24. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
    "obrazky": [
     {
-     "obr": "s_explorer",
-     "popis": "Inferno 5 (Chapter 5 Value Explorer Pack) za 3 000 Stellarite.",
-     "kde": "World → Packs → Chapter Packs"
-    },
-    {
      "obr": "s_gemy",
-     "popis": "Gemy za Stellarite. Chest of Gems (5 000) dá napoprvé 13 000 gemů.",
+     "popis": "Gemy za Stellarite, snímek z 21. 12. Chest of Gems (5 000) dá napoprvé 13 000 gemů.",
      "kde": "Shop → Gems"
     }
    ],
    "bloky": [
+    {
+     "nadpis": "Raidara's Empyrium Power: nekupovat"
+    },
+    [
+     "Většina obsahu jsou úlomky Empyria. Ethereal Echo ani Radiant Globe používat nebudeš.",
+     "Zbylo by jen 7 000 gemů a ty teď nepotřebuješ. Příští Growth Fund jich za stejný Stellarite dá skoro čtyřikrát víc.",
+     "Přijdeš jen o Stardust Scepter na ★1 hned teď, to je Attack +160 a HP +800."
+    ],
+    {
+     "nadpis": "Kolik zbude začátkem ledna"
+    },
+    {
+     "tab": [
+      [
+       "",
+       "Teď",
+       "Přijde",
+       "Utratíš",
+       "Zbude"
+      ],
+      [
+       "Gemy",
+       "3 867",
+       "1 400 Login Rewards, asi 2 300 předplatné, asi 3 100 passy",
+       "energie 140 denně a Ancient Maze",
+       "asi 9 000"
+      ],
+      [
+       "Stellarite",
+       "5 550",
+       "1 200 Login Rewards",
+       "nic",
+       "6 750"
+      ],
+      [
+       "Zlato",
+       "130,7 mil.",
+       "denní příjem",
+       "asi 15 mil. za kroky z plánu",
+       "45 mil. nech na level 111"
+      ]
+     ]
+    },
+    "Rezerva je na leden a únor: Quality Down v den kování Tridentu, Prismastone Chest Rebate a další zvýšené šance. Na levelu 111 přijde z Growth Fundu dalších 10 500 gemů.",
+    {
+     "nadpis": "Práh 70 000 ve Spend Gifts: ne"
+    },
+    {
+     "karty": [
+      {
+       "o": "x_g29",
+       "n": "Co by dal",
+       "s": "2 náhodné Holy relikvie",
+       "t": "K tomu 15 Prismastone klíčů, 5 Dazzling Coupon, 10 Aegis Shield Shard a 1,56 mil. zlata.",
+       "z": "mozna"
+      },
+      {
+       "o": "x_g11",
+       "n": "Co by stál",
+       "s": "ještě 12 805 gemů",
+       "t": "Do 2. 1. jich tolik mít nebudeš, muselo by se dokupovat.",
+       "z": "ne"
+      }
+     ]
+    },
     {
      "nadpis": "Nejlevnější gemy"
     },
@@ -4973,20 +5091,20 @@ export const DATA = {
       [
        "Zdroj",
        "Cena",
-       "Gemy hned",
+       "Gemy",
        "Gemů za 1 Stellarite"
       ],
       [
-       "Growth Fund menší (máš)",
-       "249 Kč, podle wiki 1 000 Stellarite (?)",
-       "vyzvednuto, na levelu 111 dalších 2 500",
-       "7,9"
+       "Growth Fund (level 101 až 111, máš)",
+       "249 a 699 Kč",
+       "na levelu 111 dalších 2 500 a 8 000",
+       "skoro 8"
       ],
       [
-       "Growth Fund větší (máš)",
-       "699 Kč, podle wiki 2 500 Stellarite (?)",
-       "vyzvednuto, na levelu 111 dalších 8 000",
-       "7,8"
+       "Příští Growth Fund (112 až 122)",
+       "asi 3 500 Stellarite za oba (?)",
+       "objeví se po levelu 111",
+       "skoro 8"
       ],
       [
        "Chest of Gems, první nákup",
@@ -5001,6 +5119,12 @@ export const DATA = {
        "2,5"
       ],
       [
+       "Raidara's Empyrium Power",
+       "3 500 Stellarite",
+       "7 000 a k tomu předměty",
+       "2,0"
+      ],
+      [
        "Balíčky kapitol (Inferno 5 a 10)",
        "3 000 a 5 000 Stellarite",
        "6 000 a 10 000 a k tomu předměty",
@@ -5009,157 +5133,30 @@ export const DATA = {
      ]
     },
     [
-     "Oba fondy jsou podle zásob už započítané: mezi 13. a 21. 12. přibylo 22 000 gemů, 128 Void Fragment a 27 Prismastone klíčů.",
-     "Z 6 850 Stellarite dej 3 000 na Inferno 5. Kromě 6 000 gemů dá celou náhodnou Holy relikvii, 60 Relic klíčů a 6 mil. zlata.",
-     "Zbylých 3 850 nech na příští Growth Fund (level 112 až 122). Dá třikrát víc gemů než kterýkoli balíček.",
-     "Kdyby Stellarite někdy chybělo, na webu Habby Store je o 10 % levnější než ve hře."
+     "S Login Rewards budeš mít 6 750 Stellarite. Na oba příští fondy to stačí a zbude asi 3 250. Level 112 bude nejdřív koncem ledna.",
+     "Na webu Habby Store je Stellarite asi o 10 % levnější než ve hře."
     ],
-    {
-     "nadpis": "Když chceš dát peníze (1 500 až 2 000 Kč, 22. 12.)"
-    },
-    {
-     "tab": [
-      [
-       "Co",
-       "Cena",
-       "Dá",
-       "Verdikt"
-      ],
-      [
-       "Chapter 11 Value Explorer Pack",
-       "1 990 Kč",
-       "14 000 gemů, S Epic výbava na výběr, Lv.9 Dragonblood Stone, 60 Prismastone klíčů",
-       "ano, když je v krabici Expedition Fist nebo Celestial Might"
-      ],
-      [
-       "Chest of Gems, první nákup",
-       "5 000 Stellarite, na Habby Store asi 1 160 Kč",
-       "13 000 gemů, asi 11 za 1 Kč",
-       "ano, když krabice zbraň nemá"
-      ],
-      [
-       "VIP Sub, Value Sub",
-       "259 a 79 Kč měsíčně",
-       "200 a 57 gemů denně a výhody",
-       "jen jako doplněk, obnovuje se samo"
-      ],
-      [
-       "Balíčky kapitol 91 až 93, 61 až 63",
-       "2 790 Kč",
-       "20 000 gemů a předměty",
-       "ne, gemů za korunu skoro stejně jako Chapter 11"
-      ]
-     ]
-    },
-    [
-     "Gemy z balíčku dej do Discount Gem Pack: řádek 5 (10 000) a řádek 3 (3 500), případně řádek 2 (2 000). Spend Gifts tím dojde na 70 000.",
-     "Práh 70 000 dá spolu s řádkem 5 dvě celé náhodné Holy relikvie, 10 Aegis Shield Shard, 15 Prismastone, 20 Dragon a 10 Sigil klíčů.",
-     "Práh 100 000 ne. Chybí 46 640 gemů, na to by nestačilo ani 2 000 Kč.",
-     "Bez peněz plán vyjde taky. Notebook to bere jako nejrozumnější volbu, Astra a Claude by s penězi vzali Chapter 11."
-    ],
-    {
-     "nadpis": "Nákup krok za krokem"
-    },
-    {
-     "tab": [
-      [
-       "Krok",
-       "Cena",
-       "Zbude gemů",
-       "Spend Gifts"
-      ],
-      [
-       "stav z videa",
-       "",
-       "52 872",
-       "1 360"
-      ],
-      [
-       "dnes: zkouška, řádek 1",
-       "300",
-       "52 572",
-       "1 660"
-      ],
-      [
-       "dnes: řádek 6, krabice S zbroje",
-       "12 000",
-       "40 572",
-       "13 660"
-      ],
-      [
-       "Quality Down zbroje v den kování",
-       "500",
-       "40 072",
-       "14 160"
-      ],
-      [
-       "28. 12.: Inferno 5 za 3 000 Stellarite",
-       "+6 000",
-       "46 072",
-       "14 160"
-      ],
-      [
-       "28. 12.: řádek 9, krabice S zbraně, nech zavřenou",
-       "40 000",
-       "6 072",
-       "54 160"
-      ],
-      [
-       "denní věci do 2. 1.",
-       "3 170",
-       "2 902",
-       "57 330"
-      ]
-     ]
-    },
-    "Gemy, které do 28. 12. vyhraješ, v tabulce nejsou. Kdybys jich měl před řádkem 9 aspoň 41 500, Inferno 5 nepotřebuješ.",
-    "Rezerva se začátkem ledna vrátí: asi 5 700 gemů z passů a 10 500 z Growth Fundu na levelu 111.",
-    {
-     "pozor": "Zkouška za 300 gemů je pojistka. Když číslo ve Spend Gifts neskočí na 1 660, Discount Gem Pack se do něj nepočítá a dál nekupuj."
-    },
-    {
-     "nadpis": "Co dají prahy ve Spend Gifts"
-    },
-    {
-     "karty": [
-      {
-       "o": "c_relic",
-       "n": "Práh 50 000",
-       "s": "Holy relikvie na výběr",
-       "t": "Vezmi Lionhead Key, druhá volba je War God's Axe. K tomu 600 Winged Breath.",
-       "z": "ano"
-      },
-      {
-       "o": "c_relic",
-       "n": "Práh 70 000",
-       "s": "tentokrát ne",
-       "t": "Stál by dalších 13 500 gemů a ty teď nemáš.",
-       "z": "ne"
-      }
-     ]
-    },
     {
      "nadpis": "Nekupuj"
     },
     [
-     "Ostatní řádky v Discount Gem Pack (všechny kromě 1, 6 a 9), truhly přímo za gemy ani míčky do Lucky Ball.",
-     "Inferno 10 a samotné gemy za Stellarite. Dají jen 2 až 2,6 gemu za kus.",
-     "Další balíčky za koruny."
+     "Další řádky v Discount Gem Pack, truhly přímo za gemy ani míčky do Lucky Ball.",
+     "Inferno 5, Inferno 10 a samotné gemy za Stellarite.",
+     "Balíčky za koruny. Obyčejné zbraně, které teď brzdí Trident, se za peníze rozumně koupit nedají."
     ],
-    "Do Golden Bell se utracené gemy nepočítají. Ten chce gemy získat.",
     {
      "odkaz": [
       [
-       "sszbroj",
-       "SS zbroj"
-      ],
-      [
-       "trident",
-       "Trident"
+       "empyrium",
+       "Empyrium"
       ],
       [
        "plan",
        "Termíny"
+      ],
+      [
+       "trident",
+       "Trident"
       ],
       [
        "tab:penize",
@@ -5179,13 +5176,13 @@ export const DATA = {
     "co_obchody",
     "obchody"
    ],
-   "plnaPozn": "Obě odpovědi jsou starší (13. 12. a 8. 12.). Stardust Scepter už máš celý, proto má v obchodech přednost něco jiného.",
+   "plnaPozn": "Obě odpovědi jsou starší (13. 12. a 8. 12.). Úlomky Stardust Scepter v nich mají přednost, ten už máš nasazený.",
    "otazka": "Co kupovat v obchodech za herní měnu?",
-   "kratce": "Clan Shop: Dazzling Coupon (3 000) a 3× Manor Key (6 000) z 11 383 bodů. Pet Shop: Fiery Frog a Verdafrost Bear za 205 mincí. Soulstone Shop: zelený Trialstone a Shari.",
+   "kratce": "Do neděle 27. 12. 17:00: Clan Shop Dazzling Coupon a 3× Manor Key, Estate Shop 2× Manor Key, Pet Shop 2× Fiery Frog. Soulstones šetři na fialový Eternal Trialstone, soby utrať až po posledním hodu.",
    "obrazky": [
     {
      "obr": "s_clan_shop",
-     "popis": "Clan Shop 21. 12.: úlomek SS Empyria i Stardust Scepter už koupené.",
+     "popis": "Clan Shop, snímek z 21. 12. Bodů máš teď 14 883.",
      "kde": "World → Clan → Clan Shop"
     }
    ],
@@ -5198,29 +5195,36 @@ export const DATA = {
       {
        "o": "x_kupon_dazzling",
        "n": "Clan Shop: Dazzling Coupon",
-       "s": "3 000 z 11 383",
-       "t": "Krok ke Golden Eyes Lv.30.",
+       "s": "3 000 ze 14 883 bodů",
+       "t": "Krok ke Golden Eyes Lv.30. Nabídka naposledy vidět 21. 12.",
        "z": "ted"
       },
       {
        "o": "c_estate",
-       "n": "Clan Shop: 3× Manor Key",
-       "s": "6 000",
-       "t": "Po třech týdně, 3. 1. jich bude 16 a to je zaručený Epic dělník.",
+       "n": "3× Manor Key v Clan Shopu, 2× v Estate Shopu",
+       "s": "6 000 bodů · 800 z 6 168 mincí",
+       "t": "Máš 9, budeš jich mít 14. Zaručený Epic dělník je za 15.",
        "z": "ted"
       },
       {
        "o": "p_frog",
-       "n": "Pet Shop: 3× Fiery Frog, 4× Verdafrost Bear",
-       "s": "205 ze 483 mincí",
-       "t": "Dvě hvězdy mazlíčků. Zbytek šetři na Pet Awakening Core do 27. 12.",
+       "n": "Pet Shop: 2× Fiery Frog",
+       "s": "30 ze 127 mincí",
+       "t": "Úlomky 30/30 a další hvězda.",
        "z": "ted"
       },
       {
-       "o": "h_shari",
-       "n": "Soulstone Shop: zelený Trialstone",
-       "s": "6× týdně",
-       "t": "Na Shari Bravery Lv.40. Potom každý týden Onir ×15.",
+       "o": "ev_maze",
+       "n": "Soulstone Shop: fialový Eternal Trialstone",
+       "s": "5 za 160, všech 15 za 480 · od 28. 12.",
+       "t": "Máš jen 8 Soulstones, nejdřív Ancient Maze.",
+       "z": "cil"
+      },
+      {
+       "o": "c_pet",
+       "n": "Ball Shop: 5 Pet klíčů a Premium Coupon",
+       "s": "20 + 2 soby ze 22 · do 30. 12.",
+       "t": "Až po posledním hodu. Rukavice jen když přibudou další sobi.",
        "z": "cil"
       }
      ]
@@ -5237,44 +5241,49 @@ export const DATA = {
       ],
       [
        "Clan Shop",
-       "pondělí",
+       "neděle 17:00",
        "Random SS-Grade Empyrium Shard (5 000), Dazzling Coupon (3 000), 3× Manor Key (6 000)"
       ],
       [
-       "Honor Shop",
-       "pondělí",
-       "vajíčko zdarma, jednou Shade – Crimson Blade (3 000, ATK +120 všem), Void Fragment ×10, kupony"
+       "Estate Shop",
+       "neděle 17:00",
+       "2× Manor Key (800)"
       ],
       [
-       "Soulstone Shop",
-       "úterý",
-       "úlomek zdarma, 6× zelený Trialstone pro Shari, potom Onir ×15 (300). Void Fragment ani materiály tu ne"
+       "Honor Shop",
+       "neděle 17:00",
+       "vajíčko zdarma, jednou Shade – Crimson Blade (3 000, ATK +120 všem, máš 798), Void Fragment ×10"
       ],
       [
        "Pet Shop",
-       "týdně",
+       "neděle 17:00",
        "úlomek zdarma, Pet Awakening Core"
       ],
       [
+       "Soulstone Shop",
+       "pondělí 17:00",
+       "úlomek zdarma, fialový Trialstone, potom zelený pro Shari a Onir. Void Fragment ani materiály tu ne"
+      ],
+      [
        "Weekly Quests",
-       "pondělí",
+       "neděle 17:00 (?)",
        "5× Void Fragment, klíče, kupóny"
       ]
      ]
     },
     {
-     "nadpis": "Jednou za měsíc (Clan Shop)"
+     "nadpis": "Jednou za měsíc (Clan Shop, další obnova 31. 12. 17:00)"
     },
     [
      "Goldwish Cudgel Shard (10 000), Random Perfect Epic Equipment (20 000) na fúze, Sunfire Crystal (30 000) na konec.",
-     "Bodů nasbíráš omezeně, takže týdenní nákupy mají přednost."
+     "Týdenní nákupy mají přednost, na měsíční ti po nich body nezbudou."
     ],
     {
      "nadpis": "Eventové obchody"
     },
     [
-     "S zbraň na výběr má přednost, chybí ti na Trident. Potom úlomky Wukonga a úlomky Empyria.",
-     "Golden Bell Shop: nejdřív X'mas Sleigh za 20 zvonků. Zbylou měnu utrať včas, po konci eventu propadne."
+     "Golden Bell Shop: 4× Holy Relic Sourcestone za 40 zvonků (37 → 61, za 60 je Holy relikvie), potom Vision Stone (10) a Oracle Chapter (5).",
+     "Zbylou měnu utrať včas, po konci eventu propadne."
     ],
     {
      "odkaz": [
@@ -5293,7 +5302,7 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
+   "zdroj": "Tvoje video 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
   },
   {
    "id": "klice",
@@ -5302,30 +5311,26 @@ export const DATA = {
    "nazev": "Klíče a krabice",
    "znamka": "ted",
    "plna": [
+    "prisma24",
     "co_klice"
    ],
    "otazka": "Co z klíčů a krabic v batohu otevřít hned a na co čekat?",
-   "kratce": "Otevřít: Pet do 22. 12., 2 Dragon do 29. 12. (Lucky Ball), Sigil a Celestite do 2. 1. Neotvírat: 199 Prismastone klíčů, 25 Relic a krabici zbraně.",
-   "plnaPozn": "Celá odpověď je ze 13. 12., tehdy neběžela zvýšená šance na draky ani Sigil a Celestite Carnival. Garance draka je po 100 otevřeních, ne po 180.",
+   "kratce": "Hned můžeš otevřít Pet truhly do prvního celého mazlíčka. Po 25. 12. 17:00 se podívej na zvýšenou šanci v Prismastone Chest a otevírej jen tehdy, když je tam Expedition. Dragon, Relic i krabice zbraně zůstávají zavřené.",
+   "plnaPozn": "První text je z 24. 12. a radí otevřít Prismastone klíče hned; platí počkat na zvýšenou Expedition. Druhý je ze 13. 12., tehdy neběžela zvýšená šance na draky. Garance draka je po 100 otevřeních, ne po 180.",
    "obrazky": [
     {
      "obr": "s_truhly",
-     "popis": "Truhly a klíče 21. 12.",
+     "popis": "Truhly a klíče, starší snímek z 21. 12.",
      "kde": "Shop → Chests"
     },
     {
-     "obr": "s_box_legend",
-     "popis": "Hero Shard Legend Luxury Giftbox: vyber Stellu ×10.",
-     "kde": "Equipment → Backpack Favorite → Gift Pouch"
-    },
-    {
      "obr": "s_box_legend2",
-     "popis": "Druhá, novější krabice: vyber Aqueu ×12.",
+     "popis": "Hero Shard Legend Luxury Giftbox: zatím neotvírat, je pro Dragon Girl.",
      "kde": "Equipment → Backpack Favorite → Gift Pouch"
     },
     {
      "obr": "s_box_choice",
-     "popis": "Hero Shard Choice Giftbox: pět oranžových dej Aquee.",
+     "popis": "Hero Shard Choice Giftbox: fialové pro Shari, oranžové pro Dragon Girl.",
      "kde": "Equipment → Backpack Favorite → Gift Pouch"
     }
    ],
@@ -5338,37 +5343,37 @@ export const DATA = {
       {
        "o": "c_pet",
        "n": "Pet Chest",
-       "s": "9 + 3 klíče · do 22. 12.",
-       "t": "Zvýšená šance končí v úterý v 17:00.",
+       "s": "13 klíčů · nespěchá",
+       "t": "Celý mazlíček přijde nejpozději za 12 otevření, pak přestaň. Ve zvýšené šanci je podle wiki vždy Penguin King, nebo Unicorn, oběma chybí 5 úlomků.",
        "z": "ted"
       },
       {
-       "o": "x_key_dragon",
-       "n": "Dragon Chest",
-       "s": "157 klíčů · jen 2 do 29. 12.",
-       "t": "Dva otevři kvůli úkolu v Lucky Ball. Zbytek nech na zvýšenou šanci na Magmara nebo Voideona, počítadlo garance se přenáší.",
-       "z": "ted"
+       "o": "x_key_prisma",
+       "n": "Prismastone Chest",
+       "s": "225 klíčů · až 25. 12. po 17:00",
+       "t": "Jen když je zvýšená Expedition. Po deseti, dokud nepadne první Expedition Fist nebo Celestial Might, potom přestaň.",
+       "z": "cil"
+      },
+      {
+       "o": "x_krabice_zbran",
+       "n": "S Grade Epic Weapon Choice Giftbox",
+       "s": "hned po té první zbrani",
+       "t": "Vyber z ní tu druhou. Demon King Spearshield ne.",
+       "z": "cil"
       },
       {
        "o": "c_sigil",
        "n": "Sigil Chest",
-       "s": "15 klíčů · do 2. 1.",
-       "t": "Carnival část klíčů vrací. S krabicí zbraně přijde dalších 60, potom skonči na 90 otevřeních.",
-       "z": "ted"
-      },
-      {
-       "o": "c_celestite",
-       "n": "Celestite Chest",
-       "s": "13 klíčů · do 2. 1.",
-       "t": "S klíči zdarma dojdi na 15, dál podle toho, kolik se vrátí.",
-       "z": "ted"
-      },
-      {
-       "o": "c_golden",
-       "n": "Golden Chest",
-       "s": "10 klíčů",
-       "t": "Není na co čekat.",
+       "s": "2 klíče",
+       "t": "Není na co čekat, nejpozději do 2. 1.",
        "z": "ok"
+      },
+      {
+       "o": "c_estate",
+       "n": "Manor Key",
+       "s": "9 z 15",
+       "t": "Z Clan Shopu 3 a z Estate Shopu 2 do 27. 12., to je 14. Patnácté otevření je zdarma kolem 29. 12. a v něm je zaručený Epic dělník.",
+       "z": "cil"
       }
      ]
     },
@@ -5378,75 +5383,58 @@ export const DATA = {
     {
      "karty": [
       {
-       "o": "x_key_prisma",
-       "n": "Prismastone Chest",
-       "s": "199 klíčů (+35)",
-       "t": "Čekej na Prismastone Chest Rebate, nejspíš kolem poloviny února. Ideálně když běží zvýšená šance na Celestial.",
-       "z": "nechat"
-      },
-      {
-       "o": "x_krabice_zbran",
-       "n": "S Grade Epic Weapon Choice Giftbox",
-       "s": "až ji koupíš",
-       "t": "Otevři ji, až z Prismastone truhel padne první S zbraň. Vybereš tu druhou.",
+       "o": "x_key_dragon",
+       "n": "Dragon Chest",
+       "s": "168 klíčů",
+       "t": "Čekej na zvýšenou šanci na Magmara nebo Voideona. Počítadlo garance se přenáší. Ani 8 truhel kvůli Lucky Ball neotvírej.",
        "z": "nechat"
       },
       {
        "o": "c_relic",
        "n": "Relic Chest",
-       "s": "25 klíčů",
+       "s": "34 klíčů",
        "t": "Čekej na vlastní akci.",
-       "z": "nechat"
-      },
-      {
-       "o": "c_estate",
-       "n": "Manor Key",
-       "s": "7",
-       "t": "Počkej na 16, to je zaručený Epic dělník.",
-       "z": "nechat"
-      },
-      {
-       "o": "c_obsidian",
-       "n": "Obsidian Chest",
-       "s": "11 klíčů",
-       "t": "Na akci s vracením klíčů.",
        "z": "nechat"
       }
      ]
     },
+    {
+     "nadpis": "Krabice totemů"
+    },
+    "Ze čtyř krabic otevři jednu a vyber Griffin's Heart. Tři nech zavřené, dokud nebude jasné, co chybí. Podrobně je to v kartě Totemy.",
     {
      "nadpis": "Krabice s úlomky hrdinů"
     },
     {
      "karty": [
       {
-       "o": "h_stella",
-       "n": "Luxury Giftbox (starší) → Stella",
-       "s": "42 + 10 = 52/50",
-       "t": "Odemknout a rovnou Lv.60.",
-       "z": "ted"
+       "o": "h_dragongirl",
+       "n": "Luxury Giftbox a 2 oranžové",
+       "s": "pro Dragon Girl",
+       "t": "Na Hero Assist Lv.20 bude po ★3 potřebovat dalších 40 úlomků. Otevři je, až Wukong dojde na Lv.30.",
+       "z": "nechat"
       },
       {
-       "o": "h_aquea",
-       "n": "Luxury Giftbox (nová) → Aquea",
-       "s": "23 + 12",
-       "t": "A k tomu 5 oranžových Choice Giftbox po jednom úlomku = 40/40.",
-       "z": "ted"
-      },
-      {
-       "o": "h_bobo",
-       "n": "2 fialové Choice Giftbox",
-       "s": "počkají",
-       "t": "Pro Boba (2× 2). Kdyby Shari při 100 zelených Trialstone chyběly úlomky, dej je jí (2× 4).",
+       "o": "h_shari",
+       "n": "3 fialové (1 Elite, 2 Choice)",
+       "s": "pro Shari",
+       "t": "Na Hero Assist Lv.40 má 105 ze 120 úlomků. Chybí jí i 67 zelených Trialstone, takže nespěchají.",
        "z": "nechat"
       }
      ]
     },
     {
+     "pozor": "Dragon Girl ve fialových krabicích není. Luxury na Shari neutrácej."
+    },
+    {
      "odkaz": [
       [
        "trident",
-       "Proč krabici neotvírat"
+       "Proč čekat na Expedition"
+      ],
+      [
+       "totemy",
+       "Totemy"
       ],
       [
        "draci",
@@ -5459,7 +5447,7 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
+   "zdroj": "Zdroj: tvoje video 24. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
   },
   {
    "id": "nakupy",
@@ -5468,9 +5456,9 @@ export const DATA = {
    "nazev": "Za co platit",
    "znamka": "ano",
    "plna": true,
-   "plnaPozn": "Odpověď je z 8. 12. Obě Privilege Card i oba Return Passy už máš. Dnešní postup je v otázce Gemy a velký nákup.",
+   "plnaPozn": "Odpověď je z 8. 12. Obě Privilege Card, oba Return Passy i Growth Fund už máš. Dnešní postup je v otázce Gemy a rozpočet.",
    "otazka": "Co koupit za peníze a kdy?",
-   "kratce": "Teď nedávej další koruny. Growth Fund už máš a z 6 850 Stellarite stačí koupit Inferno 5 za 3 000. Value Sub za 79 Kč měsíčně je dál nejlepší pravidelná platba.",
+   "kratce": "Koruny teď nedávej a Stellarite si nech na příští Growth Fund. Value Sub za 79 Kč měsíčně je dál nejlepší pravidelná platba a běží do 27. 12.",
    "obrazky": [
     {
      "obr": "s_fund699",
@@ -5479,13 +5467,8 @@ export const DATA = {
     },
     {
      "obr": "s_gemy",
-     "popis": "Gemy za Stellarite 21. 12.",
+     "popis": "Gemy za Stellarite, snímek z 21. 12.",
      "kde": "Shop → Gems"
-    },
-    {
-     "obr": "s_explorer",
-     "popis": "Inferno 5 za 3 000 Stellarite: 6 000 gemů, celá Holy relikvie a Relic klíče.",
-     "kde": "World → Packs → Chapter Packs"
     }
    ],
    "bloky": [
@@ -5499,15 +5482,15 @@ export const DATA = {
      "nadpis": "Kdy kupovat"
     },
     [
-     "Purchase Rewards přijde zhruba jednou za 2–3 měsíce, ve videu z 21. 12. neběžel. Neplést s Total Purchase, ten je slabší. Poslední den už nákupy body nepřidávají.",
-     "Spend Gifts běží do 2. 1. Skonči na prahu 50 000.",
+     "Purchase Rewards přijde zhruba jednou za 2–3 měsíce, ve videu z 24. 12. neběžel. Neplést s Total Purchase, ten je slabší. Poslední den už nákupy body nepřidávají.",
+     "Spend Gifts běží do 2. 1. Na 50 000 už jsi došel, na 70 000 nechoď.",
      "Další velká akce roku je výročí v červnu."
     ],
     {
      "odkaz": [
       [
        "gemy",
-       "Gemy a velký nákup"
+       "Gemy a rozpočet"
       ],
       [
        "tab:penize",
@@ -5516,7 +5499,7 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
+   "zdroj": "Zdroj: tvoje video 24. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
   },
   {
    "id": "dragonklice",
@@ -5527,7 +5510,7 @@ export const DATA = {
    "plna": true,
    "plnaPozn": "Odpověď je z 11. 12. Returnee Pack 3 už neplatí. Garance draka je po 100 otevřeních.",
    "otazka": "Kde a za kolik nakoupit dragon klíče?",
-   "kratce": "Teď žádné nekupuj, máš jich 157 a gemy patří krabicím. Zdarma leží 10 klíčů v Expedition. Nejlevnější je řádek 3 v Discount Gem Pack, 175 gemů za kus.",
+   "kratce": "Teď žádné nekupuj ani neotevírej, máš jich 168. Zvýšená šance do 2. 1. 17:00 je na draky, které nepotřebuješ. Dalších 30 klíčů zbývá v zaplacených passech do 4. 1.",
    "obrazky": [],
    "bloky": [
     {
@@ -5546,7 +5529,7 @@ export const DATA = {
        "o": "x_key_dragon",
        "n": "Expedition (Hero)",
        "s": "0",
-       "t": "Čeká tam 10 klíčů. Hero máš otevřené do patra 1520, naposledy jsi byl na 1410.",
+       "t": "Čeká tam 10 klíčů. Hero máš otevřené do patra 1520, naposledy (13. 12.) jsi byl na 1410.",
        "z": "ano"
       },
       {
@@ -5567,7 +5550,7 @@ export const DATA = {
        "o": "x_key_dragon",
        "n": "Discount Gem Pack, řádek 3",
        "s": "175 gemů · do 29. 12.",
-       "t": "20 klíčů za 3 500. Teď ne, gemy patří krabici zbraně.",
+       "t": "20 klíčů za 3 500. Teď ne, gemy nech na leden a únor.",
        "z": "ne"
       },
       {
@@ -5581,7 +5564,7 @@ export const DATA = {
        "o": "x_g11",
        "n": "Hunt Bounty a podobné",
        "s": "~200 gemů",
-       "t": "Přednost před Prismastone klíči.",
+       "t": "Dražší než Mysterious Mage.",
        "z": "mozna"
       },
       {
@@ -5597,12 +5580,12 @@ export const DATA = {
      "nadpis": "Co s nimi"
     },
     [
-     "Teď otevři jen 2 kvůli úkolu v Lucky Ball (do 29. 12.). Thunderfrost Wings a Viridax za 100 klíčů nestojí.",
-     "Draka ze zvýšené šance zaručí 100 otevření (data hry 8.5.0).",
-     "Zbylé klíče si nech na další zvýšenou šanci, ideálně na Magmara."
+     "Nech je na zvýšenou šanci na Magmara nebo Voideona. Thunderfrost Wings a Viridax (?) za ně nestojí.",
+     "Neotevírej ani 8 truhel kvůli Lucky Ball, na milník 250 to nevyjde.",
+     "Draka ze zvýšené šance zaručí 100 otevření. Zbývá nejspíš 88 (výpočet) a počítadlo se přenáší."
     ]
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
+   "zdroj": "Tvoje videa 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
   },
   {
    "id": "relicklice",
@@ -5714,9 +5697,9 @@ export const DATA = {
    "nazev": "Onir – brát úlomky?",
    "znamka": "ano",
    "plna": true,
-   "plnaPozn": "Notebook v téhle odpovědi ještě nevěděl, že je Onir na ★6. V kontrole z 21. 12. by začal Onirem, Claude s Astrou dávají první Shari, protože je blízko.",
+   "plnaPozn": "Odpověď je z 11. 12. a nevěděla, že je Onir na ★6. Že má v Soulstone Shopu přednost, už neplatí.",
    "otazka": "Brát úlomky Onira v Soulstone Shopu?",
-   "kratce": "Ano, ale až po Shari. Onir je na ★6 a má 258/400. Do ★7 chybí 142 úlomků, tedy nejméně deset týdnů. Na ★7 dostanou všichni hrdinové Projectile Resistance +10 %.",
+   "kratce": "Ano, ale teď ještě ne. Soulstones máš jen 8 a po 28. 12. patří nejdřív fialovým Trialstone pro Wukonga, potom Shari. Onir je na ★6 a má 259/400, do ★7 chybí 141 úlomků.",
    "obrazky": [
     {
      "obr": "x_onir_cely",
@@ -5733,9 +5716,9 @@ export const DATA = {
       {
        "o": "sk_shield",
        "n": "★7: hlavní cíl",
-       "s": "258/400",
+       "s": "259/400",
        "t": "Projectile Resistance +10 % všem hrdinům.",
-       "z": "ted"
+       "z": "cil"
       },
       {
        "o": "sk_attack",
@@ -5759,11 +5742,18 @@ export const DATA = {
     {
      "karty": [
       {
+       "o": "m_trial",
+       "n": "Eternal Trialstone (fialový) ×15",
+       "s": "480 Soulstones",
+       "t": "První v pořadí, od 28. 12. 17:00. Chybí jich 12.",
+       "z": "ano"
+      },
+      {
        "o": "x_h_onir",
        "n": "Onir ×15",
        "s": "300 Soulstones",
-       "t": "Každý týden, jakmile bude Shari hotová.",
-       "z": "ano"
+       "t": "Každý týden, až bude hotový Wukong a Shari.",
+       "z": "cil"
       },
       {
        "o": "x_g57",
@@ -5780,7 +5770,7 @@ export const DATA = {
      "Soulstones ber z Ancient Maze (Misery, Po, St, Pá, Ne), i 2. vstup za 100 gemů."
     ]
    ],
-   "zdroj": "Tvoje video 21. 12. 2026, společná kontrola Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
+   "zdroj": "Tvoje videa 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře."
   },
   {
    "id": "nazvy",
@@ -6050,12 +6040,12 @@ export const DATA = {
  ],
 
   utraceni: {
-    titul: 'Teď jen Inferno 5 za Stellarite, další koruny ne',
+    titul: 'Teď nic nekupuj, Stellarite si nech',
     shrnuti: [
-      'Growth Fund (level 101 až 111) už máš koupený. Na levelu 111 z něj vyzvedneš ještě 10 500 gemů.',
-      'Z 6 850 Stellarite dej 28. 12. 3 000 na Inferno 5: 6 000 gemů, celá náhodná Holy relikvie, 60 Relic klíčů a 6 mil. zlata. Zbylých 3 850 nech na příští Growth Fund (level 112 až 122), ten dá skoro 8 gemů za 1 Stellarite.',
-      'Kupovat Prismastone klíče kvůli Tridentu se nevyplatí: 400 gemů za klíč, S zbraň padá asi s 0,5 % na otevření. Na Trident ti chybí 2 S Epic zbraně. Jednu dá krabice za 40 000 gemů, druhou nejspíš těch 199 klíčů, co už máš.',
-      'Co přesně koupit a v jakém pořadí, je v Poradna → Gemy a velký nákup.'
+      'Raidara\'s Empyrium Power nekupuj. Úlomky Empyria z ní nechceš a gemy teď nepotřebuješ.',
+      'K 5 550 Stellarite přijde z Login Rewards dalších 1 200. Asi 3 500 nech na příští Growth Fund (level 112 až 122), ten dá skoro 8 gemů za 1 Stellarite.',
+      'Kupovat Prismastone klíče kvůli Tridentu se nevyplatí. Na druhou S zbraň chybí jediný S kus a na něj máš 225 klíčů, šance je 61 až 74 %. Obyčejné zbraně se za peníze rozumně koupit nedají.',
+      'Kolik gemů zbude a na co je nechat, je v Poradna → Gemy a rozpočet.'
     ],
     varianty: [
       { nazev: 'Zdarma (0 Kč)', znamka: 'ok', cena: '0 Kč', body: [
@@ -6079,22 +6069,21 @@ export const DATA = {
         'Return Pass / Return Supreme Pass se 100 % návratem (Returnee Pack je jiný balík, bez vrácení).',
         'Ne: samotné gemy, Daily Pack, Chapter packy (6x), kupony.'] },
       { nazev: 'Gemy – na které eventy šetřit', znamka: 'ok', cena: 'rezerva 5–10 tis.', body: [
-        'Spend Gifts (teď do 2. 1.): dojít na 50 000. Mimo Vánoce stačí první prahy.',
-        'Prismastone Chest Rebate – jediný čas na Prismastone klíče.',
+        'Spend Gifts (do 2. 1.): na 50 000 už jsi došel, dál nechoď. Mimo Vánoce stačí první prahy.',
+        'Prismastone klíče: teď jen při zvýšené Expedition do první Expedition Fist nebo Celestial Might, zbytek na Prismastone Chest Rebate.',
         'Dragon rate-up: 100 otevření = jistý drak ze zvýšené šance.',
         'Výročí v červnu – největší akce roku, šetřit na ni.',
         'Mimo eventy viz Poradna → Eventy a gemy.'] }
     ],
     plan: [
-      { co: 'Inferno 5 (Chapter 5 Value Explorer Pack)', cena: '3 000 Stellarite', proc: '6 000 gemů, celá náhodná Holy relikvie, 60 Relic klíčů a 6 mil. zlata. Kup ho 28. 12. před krabicí zbraně.' },
-      { co: 'Příští Growth Fund (level 112 až 122)', cena: 'asi 3 500 Stellarite za oba (?)', proc: 'Objeví se po levelu 111. Skoro 8 gemů za 1 Stellarite, proto si na něj 3 850 Stellarite nech.' },
-      { co: 'Value Sub', cena: '79 Kč / měsíc', proc: '57 gemů denně, +3 Quick Raid, +30 % líhnutí. Jen za koruny.' },
-      { co: 'VIP Sub', cena: '259 Kč / měsíc', proc: '200 gemů denně. Poměr stejný jako u Value Sub, ale teď ho nepotřebuješ.' },
+      { co: 'Příští Growth Fund (level 112 až 122)', cena: 'asi 3 500 Stellarite za oba (?)', proc: 'Objeví se po levelu 111. Skoro 8 gemů za 1 Stellarite, proto si na něj nech asi 3 500 Stellarite.' },
+      { co: 'Value Sub', cena: '79 Kč / měsíc', proc: 'Běží do 27. 12. 57 gemů denně, +3 Quick Raid, +30 % líhnutí a silnější Wish. Jen za koruny.' },
+      { co: 'VIP Sub', cena: '259 Kč / měsíc', proc: 'Běží. 200 gemů denně, poměr stejný jako u Value Sub.' },
       { co: 'BattlePass / Advanced BattlePass', cena: '129 / 499 Kč', proc: 'Jen na začátku sezóny. Sezóna 191 končí 4. 1.' }
     ],
     otazky: [
       { otazka: 'Vyplatí se Prismastone klíče na Trident?', znamka: 'ne',
-        odpoved: ['Kupovat ne. Klíče, které máš, šetři na Prismastone Chest Rebate (vrací klíče) a na zvýšenou šanci Celestial. Každých 60 otevření je jistý S kus, ale druh je náhodný.'],
+        odpoved: ['Kupovat ne. Klíče, které máš, otevírej při zvýšené Expedition do první Expedition Fist nebo Celestial Might. Zbytek nech na Prismastone Chest Rebate (vrací klíče). Každých 60 otevření je jistý S kus, ale druh je náhodný.'],
         nazory: [
           { kdo: 'archero.wiki (JP), stránka Trident', text: 'Nový hráč na Trident čeká roky, pokud neotevře truhly za miliony jenů – hračka pro ty, kdo hru dohráli.', url: 'https://www.archero.wiki/装備/S級装備/神覚・トライデント' },
           { kdo: 'r/Archero, „What did you burn“ (~1/2026)', text: 'You need 8 S weapons for one mythic… You need 16 S weapons.', url: 'https://www.reddit.com/r/Archero/comments/1qha6u3/what_did_you_burn/' },
@@ -6114,7 +6103,7 @@ export const DATA = {
           { kdo: 'r/Archero (2020)', text: "If you just want to buy ONE chapter pack and expect to become much stronger because of it, you'll be disappointed.", url: 'https://www.reddit.com/r/Archero/comments/ggbsft/have_you_bought_chapter_packs_if_so_did_they_seem/' }
         ] },
       { otazka: 'Kdy kupovat?', znamka: 'ok',
-        odpoved: ['Koruny při Purchase Rewards, ve videu z 21. 12. neběžel. Gemy utrácej, když běží Spend Gifts, teď do 2. 1. Nejlepší akce roku je výročí v červnu.'],
+        odpoved: ['Koruny při Purchase Rewards, ve videu z 24. 12. neběžel. Gemy utrácej, když běží Spend Gifts, teď do 2. 1. Nejlepší akce roku je výročí v červnu.'],
         nazory: [
           { kdo: 'r/Archero (~11/2026)', text: 'The only event you should save up for is the archero anniversary every year in the month of June.', url: 'https://www.reddit.com/r/Archero/comments/1y1z35o/is_there_supposed_to_be_a_big_christmas_or_new/' }
         ] }
@@ -6125,11 +6114,11 @@ export const DATA = {
   nabidky: [
     { skupina: 'Vyplatí se', polozky: [
       { id: 'n_fund', nazev: 'Favored Growth Fund (level 101 až 111)', cena: 'koupeno', obr: 's_fund699', znamka: 'ok', kratce: 'Máš, na levelu 111 ještě 10 500 gemů',
-        detail: ['Oba fondy jsou koupené a vyzvednuté do levelu 110. Na levelu 111 dají ještě 8 000 a 2 500 gemů.', 'Další fond bude na level 112 až 122. Nech si na něj 3 850 Stellarite.', 'Kde: World → Packs → Growth Fund.'] },
-      { id: 'n_sleva', konec: '2026-12-29', nazev: 'Discount Gem Pack', cena: 'za gemy, do 29. 12. 17:00', obr: 'x_krabice_zbran', znamka: 'ano', kratce: 'Jen řádky 1, 6 a 9',
-        detail: ['Řádek 1 (300 gemů): 3 Obsidian klíče, zkouška, jestli se počítá do Spend Gifts.', 'Řádek 6 (12 000): krabice S Epic výbavy a 150 Oracle Chapter. Vyber Celestial Warplate.', 'Řádek 9 (40 000): S Grade Epic Weapon Choice Giftbox, 60 Sigil klíčů, Sunfire Crystal. Nech ji zavřenou.', 'Nekupovat: všechny ostatní řádky.'] },
-      { id: 'n_spend', konec: '2027-01-02', nazev: 'Spend Gifts', cena: 'odměny za utracené gemy, do 2. 1. 17:00', obr: 'x_g11', znamka: 'ano', kratce: 'Teď 1 360 · cíl 50 000',
-        detail: ['50 000: Holy relikvie na výběr (Lionhead Key) a 600 Winged Breath.', '70 000 tentokrát ne, stál by dalších 13 500 gemů.', 'Odměny vybírej ručně, po konci propadnou.'] },
+        detail: ['Oba fondy jsou koupené a vyzvednuté do levelu 110. Na levelu 111 dají ještě 8 000 a 2 500 gemů.', 'Další fond bude na level 112 až 122. Nech si na něj asi 3 500 Stellarite.', 'Kde: World → Packs → Growth Fund.'] },
+      { id: 'n_sleva', konec: '2026-12-29', nazev: 'Discount Gem Pack', cena: 'za gemy, do 29. 12. 17:00', obr: 'x_krabice_zbran', znamka: 'ok', kratce: 'Hotovo: řádky 1, 6 a 9',
+        detail: ['Krabici zbroje jsi použil na SS zbroj, krabice zbraně leží zavřená v batohu.', 'Další řádky nekupuj.'] },
+      { id: 'n_spend', konec: '2027-01-02', nazev: 'Spend Gifts', cena: 'odměny za utracené gemy, do 2. 1. 17:00', obr: 'x_g11', znamka: 'ok', kratce: 'Utraceno 57 195 · vybráno do 50 000',
+        detail: ['Na 70 000 chybí 12 805 gemů a do 2. 1. jich tolik mít nebudeš.', 'Dal by 2 náhodné Holy relikvie, 15 Prismastone, 5 Dazzling a 10 Aegis Shield. Astra a Claude radí nechat být, notebook by ho vzal.', 'Běžné denní útraty se počítají dál samy.'] },
       { id: 'n_return', konec: '2026-12-10', nazev: 'Return Pass / Return Supreme Pass', cena: '129 / 499 Kč', obr: 's_return_supreme', znamka: 'ano', kratce: '30x, 100 % zpět ve Stellarite',
         detail: ['Oba passy máš koupené. Cena se vrací ve Stellarite (platidlo na placený obsah).'] },
       { id: 'n_melinda', konec: '2026-12-09', nazev: "Melinda's Empyrium Power", cena: '499 Kč', obr: 's_melinda', znamka: 'ano', kratce: '1300 %, Empyrium úlomky',
@@ -6137,11 +6126,11 @@ export const DATA = {
       { id: 'n_wings', konec: '2026-12-12', nazev: "Wukong's Winged Blessing", cena: '999 Kč', obr: 's_wukong_wings', znamka: 'ano', kratce: '1300 %, křídla + gemy',
         detail: ['Kapitoly 42–50: S úlomky křídel ~40, A ~80, gemy 7 000, peří 7 000, zlato ~1,08 mil.', 'Gemy samy vyjdou lépe než v obchodě s gemy, křídla navrch.'] },
       { id: 'n_value', nazev: 'Value Sub', cena: '79 Kč / měsíc', obr: 's_chapter83', znamka: 'ano', kratce: '57 gemů denně',
-        detail: ['3 dny zdarma, pak se obnovuje (zrušit v App Store). K tomu 3 Quick Raid denně, +30 % líhnutí, +50 % Wish. Za Stellarite koupit nejde.', 'VIP Sub za 259 Kč dá 200 gemů denně. Poměr je stejný, teď ho ale nepotřebuješ.'] },
+        detail: ['3 dny zdarma, pak se obnovuje (zrušit v App Store). K tomu 3 Quick Raid denně, +30 % líhnutí, +50 % Wish. Za Stellarite koupit nejde.', 'Běží do 27. 12. VIP Sub (259 Kč, 200 gemů denně) běží taky.'] },
       { id: 'n_bp', nazev: 'Advanced BattlePass', cena: '499 Kč', znamka: 'ano', kratce: 'Kupovat na začátku sezóny',
         detail: ['Běžný BattlePass stojí 129 Kč. Bonusy platí jen v sezóně, kupuj hned na jejím začátku. Sezóna 191 končí 4. 1. 2027.'] },
-      { id: 'n_explorer', nazev: 'Inferno 5 (Chapter 5 Value Explorer Pack)', cena: '3 000 Stellarite', obr: 's_explorer', znamka: 'ano', kratce: '6 000 gemů a celá Holy relikvie',
-        detail: ['6 000 gemů, celá náhodná Holy relikvie, 60 Relic klíčů, 6 mil. zlata. Kup ho 28. 12., těsně před krabicí zbraně.', 'Inferno 10 (5 000) teď ne. Zbylé Stellarite patří příštímu Growth Fundu.'] }
+      { id: 'n_explorer', nazev: 'Inferno 5 (Chapter 5 Value Explorer Pack)', cena: '3 000 Stellarite', obr: 's_explorer', znamka: 'nechat', kratce: 'Vynechal jsi ho, neuteče',
+        detail: ['6 000 gemů, celá náhodná Holy relikvie, 60 Relic klíčů, 6 mil. zlata.', 'Není časově omezený. Po něm by i s Login Rewards zbylo 3 750 Stellarite, takže by příští Growth Fund (asi 3 500) pořád vyšel. Označil jsi ho 22. 12. jako Nebudu.'] }
     ] },
     { skupina: 'Možná – až po těch nahoře', polozky: [
       { id: 'n_hook', konec: '2026-12-10', nazev: 'Temple Gift Tower – Hook packy', cena: '29–2 790 Kč', obr: 's_hook_packs', znamka: 'mozna', kratce: 'Za ~700 oken skin s ATK +285 všem zbraním',
@@ -6156,22 +6145,24 @@ export const DATA = {
         detail: ['93: 20 000 gemů, 15 krabic úlomků, 80 Manor Key, 5 000 Winged Breath. 62: Pet Chest klíče, 63: Dragon klíče, 64: Prismastone klíče.', 'Jednorázový a nikam neuteče. Teď koruny nedávej, máš Stellarite.'] }
     ] },
     { skupina: 'Nekupovat', polozky: [
+      { id: 'n_raidara', konec: '2026-12-26', utc: 12, nazev: 'Raidara\'s Empyrium Power', cena: '3 500 Stellarite, do 26. 12. asi 13:00', obr: 's_empyrium', znamka: 'ne', kratce: 'Nekupovat, úlomky Empyria nechceš',
+        detail: ['Většina obsahu jsou úlomky Empyria, které používat nebudeš, a gemy teď nepotřebuješ.', 'Dala by 7 000 gemů, 49 úlomků Stardust Scepter (7 → 56, na ★1 stačí 30), 21 Ethereal Echo (32/60), 6 Radiant Globe (26/90), 13 100 Glittersand a 1,28 mil. zlata.', 'Stardust Scepter by šel hned na ★1: Attack +160, HP +800.'] },
       { id: 'n_gemy', nazev: 'Gemy samotné', cena: '100 až 5 000 Stellarite, 2 790 Kč', obr: 's_gemy', znamka: 'ne', kratce: 'Chest of Gems: 5 000 Stellarite → 13 000 napoprvé',
         detail: ['Dá 2,6 gemu za 1 Stellarite, Growth Fund skoro 8. Napoprvé je dvojnásobek, i tak je to horší než fondy.', 'Stellarite si nech na příští fond.'] },
       { id: 'n_daily', nazev: 'Daily Pack', cena: '29–799 Kč', obr: 's_daily', znamka: 'ne', kratce: 'Supreme 799 Kč = 3 000 gemů',
         detail: ['Nízký násobek. Supply Pack zdarma vybírej denně (máš).'] },
       { id: 'n_kupony', nazev: 'Kupony', cena: '200 až 1 300 Stellarite', obr: 's_kupony', znamka: 'ne', kratce: 'Za Stellarite ne',
-        detail: ['Kupony na outfity a skiny. Fialových máš 87, zlatých 32 a Dazzling 8. Nejdřív utrať ty.'] },
-      { id: 'n_prisma', nazev: 'Prismastone Chest za gemy', cena: '400 gemů za klíč, 3 500 za 10', obr: 's_prisma', znamka: 'ne', kratce: 'Máš 199 klíčů, čekají na Rebate',
-        detail: ['S zbraň asi 0,5 % na otevření. Teď běží zvýšená šance na Demon King, ale klíče se nevracejí.'] },
+        detail: ['Kupony na outfity a skiny. Fialových máš 94, zlatých 22 a Dazzling 8. Nejdřív utrať ty.'] },
+      { id: 'n_prisma', nazev: 'Prismastone Chest za gemy', cena: '400 gemů za klíč, 3 500 za 10', obr: 's_prisma', znamka: 'ne', kratce: 'Máš 225 klíčů, ty stačí',
+        detail: ['S zbraň padá asi s 0,5 % na otevření.', 'Do 25. 12. 17:00 je zvýšená Celestial, potom má přijít Expedition. Otevírat až ji, viz Poradna → Klíče a krabice.'] },
       { id: 'n_skylight', konec: '2026-12-08', nazev: 'Skylight Wish (Frostgleam)', cena: '2 400 gemů / tah', obr: 's_skylight', znamka: 'ne', kratce: '16 800 za kolo',
         detail: ['Skin kopí Frostgleam. Hráči hlásí 40 000+ gemů na hlavní cenu. Gemy dej jinam.'] }
     ] },
     { skupina: 'Obchody za herní měnu', polozky: [
       { id: 'n_torch', konec: '2026-12-10', nazev: 'Temple Torch shop', cena: '12 440 pochodní', obr: 's_torch_shop', znamka: 'ano', kratce: 'Random S-Grade Empyrium Shard 8 400',
         detail: ['S zbraň stála 32 000 pochodní. Až se obchod vrátí, má přednost. Celestial Equipment Choice (S výbava na výběr) 18 000. Teď: Empyrium úlomek.'] },
-      { id: 'n_clan', nazev: 'Clan Shop', cena: 'máš 11 383 bodů', obr: 's_clan_shop', znamka: 'ano', kratce: 'Dazzling Coupon 3 000, 3× Manor Key 6 000',
-        detail: ['Úlomek SS Empyria i Stardust Scepter máš tenhle týden koupené. Pořadí: Poradna → Obchody.'] },
+      { id: 'n_clan', konec: '2026-12-27', nazev: 'Clan Shop', cena: 'máš 14 883 bodů', obr: 's_clan_shop', znamka: 'ano', kratce: 'Dazzling Coupon 3 000, 3× Manor Key 6 000',
+        detail: ['Dazzling Coupon 3 000 a 3× Manor Key 6 000 do 27. 12. Nabídka byla naposledy vidět 21. 12. Pořadí: Poradna → Obchody.'] },
       { id: 'n_hunt', konec: '2026-12-13', nazev: 'Hunt Shop', cena: '45 510 mincí', obr: 's_hunt_shop', znamka: 'ano', kratce: 'SS úlomek 20 000, S 8 000',
         detail: ['V Hunt Bounty jsi #1 v Gold lize. Klíče po 4 000, SS úlomek 20 000.'] },
       { id: 'n_apple', konec: '2026-12-10', nazev: 'Apple Coin shop', cena: '969 Apple Coin', obr: 's_apple_shop', znamka: 'mozna', kratce: 'Hook 35, S úlomek 2 000',
@@ -6183,7 +6174,7 @@ export const DATA = {
   kniha: [
     { nazev: 'Priority pro tvůj účet', kratce: 'Pořadí investic na úrovni 110',
       body: ['Podle archero.wiki pro hráče kolem levelu 110 bez velkých plateb, upraveno na tvůj stav:',
-        ['Denně zdarma: Hero Patrol, modlitba u oltáře, Soulstone Shop (úlomky + 3 Void Fragment), Honor Shop (10 VC týdně), Clan Shop, Maze, Mine, Up-close Dangers, Expedition, Hero Duel.',
+        ['Denně zdarma: Hero Patrol, modlitba u oltáře, Soulstone Shop (úlomky zdarma, za Soulstones jen Eternal Trialstone), Honor Shop (10 VC týdně), Clan Shop, Maze, Mine, Up-close Dangers, Expedition, Hero Duel.',
           'Void Fragment (VC) šetřit – je to nejvzácnější surovina nad Mythic (~18 týdně).',
           'Hrdinové: všichni na Lv60 a ★2 (buff všem), pak Hero Assist 40 u „zelených“ hrdinů, Wukong ★4–5.',
           'Oltáře: průlomy Equipment a Hero Altaru na Lv50 / 60 / 80.',
@@ -6212,9 +6203,9 @@ export const DATA = {
         'Refinement a glyfy nezačínat, dokud nejsou hlavní kusy hotové – „žerou“ vybavení bez konce. Nejlepší glyf: kniha „Reborn - Rewind Time“.'] },
     { nazev: 'S výbava, Trident a SS', kratce: 'Kolik kusů je potřeba a proč je to běh na roky',
       body: ['S fúze: PE = S Epic + 2 libovolné Epic · LE = S PE + stejný S PE + libovolný PE · ALE = 2 stejné S LE · M = S ALE + libovolný S ALE stejného slotu + libovolný LE.',
-        ['1 S Mythic zbraň = 8 S Epic zbraní (4× stejná + 4× jakákoli S zbraň) + ~37 běžných Epic jako palivo.',
-          'Trident = 2× S Mythic zbraň + 2 500 Soulsmith Essence (rozbitím: E 27, R 9, G 3, C 1 → ~93 Epic kusů). Ve hře to vidíš jako rudu v Divine Arms (1 692/2 500).',
-          'Další úrovně SS chtějí Flawless Divinite (1 ks = 300 VC): M+1 300 VC … Chaos 6 300 VC.',
+        ['1 S Mythic zbraň = 8 S Epic zbraní (4× jedna S zbraň + 4× druhá stejného druhu, třeba 4× Fist a 4× Might) + ~37 běžných Epic jako palivo.',
+          'Trident = 2× S Mythic zbraň + 2 500 Soulsmith Essence (rozbitím: E 27, R 9, G 3, C 1 → ~93 Epic kusů). Ve hře to vidíš jako rudu v Divine Arms (1 714/2 500).',
+          'Další úrovně SS chtějí Flawless Divinite (1 ks = 300 VC, jeden máš): M+1 300 VC … Chaos 6 300 VC.',
           'S kusy určené na SS nedávej nad Mythic – zpátky to stojí gemy.',
           'Medaile za 7 nasazených S kusů (E/LE/M/Chaos) – jednou si je nasaď, než něco sloučíš.'],
         'SS sada Divine Insight: Trident (7.6, nejlepší PvE zbraň, okamžité zabití pod 20 % HP i u bossů), Warplate (7.9, téměř nejlepší zbroj), Warbracer (8.2, čistě útočný), Warsignet (8.5.0, prsten).',
@@ -6227,7 +6218,7 @@ export const DATA = {
           'Courage: jen ATK % všem hrdinům (slot 2) se počítá.',
           'Luck: HP % + drop knih + rychlost líhnutí vajec.'],
         'Odměny za počet forge: každý typ runy forguj aspoň do 400 (celkem ATK +800, HP +3 600), do 1000 ještě víc.',
-        'Tvoje Power je dobrá: All Damage +5,1 % (slot 4) je nejcennější řádek, ASPD +4,69 % dobrý, Crit dmg +10,6 % v pořádku. Slabý je jen slot 3 (Dmg to Ranged +2,8 %) – ideál Crit Chance.',
+        'Tvoje Power je dobrá: All Damage +5 % (slot 4) je nejcennější řádek a Crit Damage +22,2 % je skoro na stropu 23 %. Slabší je slot 3 (Damage to Airborne Units +5,1 %) – ideál Crit Chance.',
         'Verdikt: nechat. Replace jen za runu s All Damage ≥ ~5 % A ZÁROVEŇ Crit Chance. Horší nové runy hned smaž (×), ať omylem nenahradíš.'] },
     { nazev: 'Oltáře', kratce: 'Equipment, Hero a Relic Altar',
       body: ['„55/60“ = oltář je na Lv55 ze stropu 60. Strop zvedá Ascension: obětuješ vybavení / úlomky hrdinů + Bloodthirst Stone za polovinu bodů (padají jen v Hero, Inferno a Evil Dungeon).',
@@ -6262,7 +6253,7 @@ export const DATA = {
     { nazev: 'Ekonomika a truhly', kratce: 'Zlato, gemy, šance truhel',
       body: ['Zlato je hlavní brzda: hrdina Lv120 96 mil., jeden kus na Mythic Lv120 61 mil. Zdroje: Hero/Inferno kapitoly, Up-close Dangers, Expedition, Hero Patrol, Jade drak, prsteny Bull/Wolf, Mini Atreus.',
         ['Obsidian: 10 otevření = Epic, S 0,76 %.',
-          'Prismastone: 60 otevření = Epic S kus, S celkem 2,26 % (3,9 % s rate-upem). Jen v Chest Rebate.',
+          'Prismastone: 60 otevření = Epic S kus, S celkem 2,26 % (3,9 % s rate-upem). Jen při zvýšené šanci na zbraň, kterou potřebuješ, nebo v Chest Rebate.',
           'Dragon: 20 = Epic drak, při zvýšené šanci 100 = jistý. Relic: 20 = Radiant/Holy. Pet: hotový mazlíček 4,1 %.',
           'Šance ukáže tlačítko „i“ u truhly.'],
         'Lifetime Privilege Card (máš): zámek skillu na ruletě, +1 strop skillu, quick raid na denní eventy.'] },

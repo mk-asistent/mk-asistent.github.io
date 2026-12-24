@@ -22,7 +22,9 @@ function zacatekObdobi(u, ted) {
   if (u.opak === 'tyden') while (new Date(z).getUTCDay() !== u.den) z -= DEN;
   return z;
 }
-const konec = (u) => { const [r, m, d] = u.do.split('-').map(Number); return Date.UTC(r, m - 1, d) + RESET; };
+export const konec = (u) => { const [r, m, d] = u.do.split('-').map(Number); return Date.UTC(r, m - 1, d) + (u.utc != null ? u.utc * H : RESET); }; // utc = konec v jinou hodinu než 17:00
+/** Úkol ještě na něco čeká. `od` = kdy se sám přesune mezi dnešní (ISO čas), bez něj čeká na Michala. */
+const ceka = (u, ted) => !!u.az && !(u.od && ted >= Date.parse(u.od));
 const herniDen = (ted) => new Date(zacatekDne(ted) + DEN).getUTCDay();
 
 export function stavUkolu(u, stavy, ted) {
@@ -32,7 +34,13 @@ export function stavUkolu(u, stavy, ted) {
 }
 /** hotovo | nebudu | pozdeji | skoncilo | nebezi (dnes není) | potom (na něco čeká) | ted */
 export function skupina(u, stavy, ted) {
-  return stavUkolu(u, stavy, ted) || (u.do && ted >= konec(u) ? 'skoncilo' : u.dny && !u.dny.includes(herniDen(ted)) ? 'nebezi' : u.az ? 'potom' : 'ted');
+  const st = stavUkolu(u, stavy, ted), pryc = u.do && ted >= konec(u);
+  return (st === 'pozdeji' && pryc ? '' : st) || (pryc ? 'skoncilo' : u.dny && !u.dny.includes(herniDen(ted)) ? 'nebezi' : ceka(u, ted) ? 'potom' : 'ted');
+}
+/** Kdy se výběr nejblíž změní sám: konec nebo začátek úkolu, nový herní den, `navic` = konce nabídek. */
+export function dalsiZmena(ted, navic) {
+  const casy = FRONTY.flatMap((f) => f.ukoly.flatMap((u) => [u.do ? konec(u) : 0, u.od ? Date.parse(u.od) : 0]));
+  return Math.min(...casy.concat(navic, zacatekDne(ted) + DEN).filter((t) => t > ted));
 }
 
 // ---------------------------------------------------------------- uložení
@@ -103,7 +111,7 @@ function ukolHtml(u, ted, otazka) {
   const st = stavUkolu(u, s.stavy, ted), g = skupina(u, s.stavy, ted);
   const stitky = (u.cena ? '<span class="ar-uk__st ar-uk__st--cena">' + esc(u.cena) + '</span>' : '') + (u.zisk ? '<span class="ar-uk__st ar-uk__st--zisk">' + esc(u.zisk) + '</span>' : '') +
     (g === 'skoncilo' ? '<span class="ar-uk__st">skončilo</span>' : u.do ? termin(u, ted) : '') + (g === 'nebezi' ? '<span class="ar-uk__st">dnes neběží</span>' : '') +
-    (u.az ? '<span class="ar-uk__st ar-uk__st--az">' + esc(u.az) + '</span>' : '');
+    (ceka(u, ted) ? '<span class="ar-uk__st ar-uk__st--az">' + esc(u.az) + '</span>' : '');
   return '<li class="ar-uk' + (st ? ' ar-uk--' + st : '') + '" data-ar-klic="' + u.id + '"><img src="' + obr(u.o) + '" alt="" width="44" height="44"><div class="ar-uk__t"><b>' + esc(u.co) + '</b><p>' + esc(u.jak) + '</p>' +
     (u.kde ? '<small>' + esc(u.kde) + '</small>' : '') + (stitky ? '<div class="ar-uk__stitky">' + stitky + '</div>' : '') +
     '<div class="ar-uk__tl">' + Object.keys(STAVY).map((k) => '<button type="button" class="ar-uk__b ar-uk__b--' + k + '" data-ar-ukol="' + u.id + '" data-ar-stav="' + k + '" aria-pressed="' + (st === k) + '" aria-label="' + esc(STAVY[k] + ': ' + u.co) + '">' + STAVY[k] + '</button>').join('') +
@@ -113,15 +121,15 @@ function ukolHtml(u, ted, otazka) {
 function frontaHtml(f, ted) {
   const sk = (u) => skupina(u, s.stavy, ted);
   const ukaz = (u, g) => (v.filtr === 'vse' || g === (v.filtr === 'zbyva' ? 'ted' : v.filtr) || v.drzene.has(u.id));
-  const potom = v.filtr === 'zbyva' ? f.ukoly.filter((u) => u.az && (sk(u) === 'potom' || v.drzene.has(u.id))) : [];
+  const potom = v.filtr === 'zbyva' ? f.ukoly.filter((u) => ceka(u, ted) && (sk(u) === 'potom' || v.drzene.has(u.id))) : [];
   const hned = f.ukoly.filter((u) => !potom.includes(u) && ukaz(u, sk(u)));
   if (!hned.length && !potom.length && !v.fronta) return '';
   const zbyva = f.ukoly.filter((u) => sk(u) === 'ted').length;
   const nedelat = (v.filtr === 'zbyva' || v.filtr === 'vse') && f.nedelat.length;
-  const ul = (a) => '<ul class="ar-uky">' + a.map((u) => ukolHtml(u, ted, f.otazka)).join('') + '</ul>';
+  const ul = (a, potomni) => '<ul class="ar-uky"' + (potomni ? ' data-ar-potom' : '') + '>' + a.map((u) => ukolHtml(u, ted, f.otazka)).join('') + '</ul>';
   return '<section class="card ar-fr" id="ar-fr-' + f.id + '"><h3 class="ar-h" data-ar-klic="f-' + f.id + '"><img src="' + obr(f.o) + '" alt="" width="32" height="32">' + esc(f.nazev) + '<small>' + (zbyva ? 'zbývá ' + zbyva : 'teď nic nezbývá') + '</small></h3>' +
     '<p class="ar-fr__uvod">' + esc(f.uvod) + '</p>' + (hned.length ? ul(hned) : potom.length ? '' : '<p class="ar-fr__nic">V tomhle výběru tu nic není.</p>') +
-    (potom.length ? '<h4 class="ar-fr__potom">Až potom</h4>' + ul(potom) : '') +
+    (potom.length ? '<h4 class="ar-fr__potom">Až potom</h4>' + ul(potom, true) : '') +
     (nedelat ? '<div class="ar-fr__ne"><b>Nedělat a hlídat</b><ul>' + f.nedelat.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>' : '') +
     '<button type="button" class="ar-uk__vic" data-ar-otazka="' + f.otazka + '">Podrobně v Poradně</button></section>';
 }
@@ -154,11 +162,12 @@ export function prekresli(el, html) {
   const t = document.createElement('template');
   t.innerHTML = html;
   const kusy = (x) => [...x.querySelectorAll('[data-ar-klic]')];
+  const klice = (pole) => pole.map((x) => x.dataset.arKlic + (x.closest('[data-ar-potom]') ? '~' : '')).join(); // ~ = úkol pod „Až potom“
   const vyber = (x) => { const e = x.querySelector('.ar-ukoly'); return e ? e.dataset.arVyber : ''; };
   const pas = () => el.querySelector('.ar-fronty');
   const vlevo = pas() ? pas().scrollLeft : 0;
   const a = kusy(el), b = kusy(t.content);
-  if (!vyber(el) || vyber(el) !== vyber(t.content) || a.map((x) => x.dataset.arKlic).join() !== b.map((x) => x.dataset.arKlic).join()) el.replaceChildren(t.content);
+  if (!vyber(el) || vyber(el) !== vyber(t.content) || klice(a) !== klice(b)) el.replaceChildren(t.content);
   else a.forEach((x, i) => {
     if (x.outerHTML === b[i].outerHTML) return;
     const f = x.contains(document.activeElement) ? document.activeElement.dataset : {};
@@ -172,7 +181,7 @@ export function prekresli(el, html) {
 export function stavText() {
   const ted = Date.now(), r = ['Archero, stav úkolů ' + new Date(ted).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })];
   Object.keys(STAVY).forEach((k) => {
-    const a = FRONTY.flatMap((f) => f.ukoly.filter((u) => stavUkolu(u, s.stavy, ted) === k).map((u) => '- ' + f.nazev + ': ' + u.co + ' [' + u.id + ']'));
+    const a = FRONTY.flatMap((f) => f.ukoly.filter((u) => skupina(u, s.stavy, ted) === k).map((u) => '- ' + f.nazev + ': ' + u.co + ' [' + u.id + ']'));
     if (a.length) r.push('', STAVY[k] + ':', ...a);
   });
   return r.length > 1 ? r.join('\n') : '';
