@@ -5,7 +5,7 @@
 //            opak? 'den' | 'tyden' (+ den = den v týdnu, kdy se v 17:00 obnoví: 0 neděle, 1 pondělí), dny? (herní dny 0–6), otazka? }
 // id se nikdy nemění ani nepoužije znovu na jinou věc – visí na něm Michalovo zaškrtnutí.
 
-export const KDY = '24. 12. 2026 večer';
+export const KDY = '24. 12. 2026 v noci';
 
 export const FRONTY = [
   { id: 'nakup', nazev: 'Gemy a nákupy', o: 'x_g29', otazka: 'gemy',
@@ -48,11 +48,13 @@ export const FRONTY = [
       { id: 'pet-carnival', o: 'c_pet', co: 'Pet klíče otevřít až v Pet Chest Carnival', jak: 'Máš jich 13 a s Lucky Ball jich bude 18. Carnival vrací asi pětinu klíčů. Zvýšená šance je u Pet truhly pořád a klíče nepropadají, takže čekáním o nic nepřijdeš.', kde: 'Shop → Chests → Pet Chest', zisk: '2 až 3 klíče zpátky', az: 'až poběží Pet Chest Carnival, odhadem polovina února až začátek března', otazka: 'klice' },
       { id: 'pet-penguin', o: 'p_penguin', co: 'Polar Penguin King na Lv.80', jak: 'Chybí mu jediný level. Pet Snack dá Pirate Ship za 200. Bonus platí pro všechny hrdiny.', kde: 'Equipment → Pet → Upgrade', cena: '600 Pet Snack a 500 000 zlata', zisk: 'Damage to Mobs +5 %' },
       { id: 'pet-frog', o: 'p_frog', co: 'Fiery Frog: třetí fialová hvězda', jak: 'Nejdřív kup v Pet Shopu 2× Fiery Frog Shard, tím budeš mít 30 ze 30.', kde: 'World → Estate → Pet Shop, potom Equipment → Pet', cena: '30 ze 127 mincí', zisk: 'skill Pyromaniac', do: '2026-12-27' },
-      { id: 'pet-vejce', o: 'x_m_flameghost', co: 'Líhnout 4× Flame Ghost', jak: 'Vejce padají v Hero 27 a Hero 31. Do všech čtyř míst dej stejné vejce, každé zabití se pak počítá všem.', kde: 'World → Estate → Hatchery', zisk: 'Crit Damage', az: 'až se vylíhnou 2× Ice Worm a 2× Queen Bee', otazka: 'petpark' },
+      { id: 'pet-obrana', o: 'xm_wolf', co: 'Monster Arena: upravit obranu', jak: 'Fire Lizarda vyměň za Wolfhounda a dej ho dopředu, Skeleton Archera přesuň dozadu. Rock Puppet, One-eyed Bat a Skeleton Soldier zůstanou. Stačí jednou.', kde: 'World → Estate → Pet Park → Arena → Defense Settings', cena: 'zdarma', otazka: 'petpark' },
+      { id: 'pet-vejce2', o: 'x_m_firedemon', co: 'Líhnout vejce s Crit Damage, která padnou', jak: 'Přednost mají Fire Demon (na další hvězdu chybí jediné vejce), Ice Mage, Skull Wizard a Scarlet Mage. Padají v Normal 87, který stejně raidíš. Když žádné nemáš, líhni Rage Golema do arény.', kde: 'World → Estate → Hatchery', zisk: 'Crit Damage', az: 'až se vylíhnou 2× Ice Worm a 2× Queen Bee', otazka: 'petpark' },
+      { id: 'pet-unicorn90', o: 'p_unicorn', co: 'Empyrean Unicorn na Lv.90', jak: 'Pet Snack ti po Penguinovi zbude a nic lepšího na něj nečeká.', kde: 'Equipment → Pet → Upgrade', cena: '700 Pet Snack a 1 mil. zlata', zisk: 'Attack +60, HP +297', az: 'po Penguinovi na Lv.80' },
       { id: 'pet-penguin-hvezda', o: 'x_g35', co: 'Polar Penguin King: modrá hvězda', jak: 'Máš 25 ze 30 úlomků. Ze 16 Core si 10 nech na něj, je první v pořadí.', kde: 'Equipment → Pet', cena: '10 Core', zisk: 'skill Penguin Sword', az: 'až bude 30 úlomků' },
       { id: 'pet-unicorn', o: 'p_unicorn', co: 'Empyrean Unicorn: další hvězda', jak: 'Máš 45 z 50 úlomků. Přednost má v obchodě Gourmet Feast, až se vrátí.', kde: 'Equipment → Pet', zisk: 'Attack +149 a HP +746', az: 'až bude 50 úlomků' }
     ],
-    nedelat: ['Pet truhly teď neotvírej, zisk z nich nikam neuteče.', 'Nightstar Cat hvězdu nedávej. Stojí 4 Core a ty patří Penguinovi, Unicornovi a Capy.', 'Firebask Phoenix a Starfire Fox nezačínej, máš 3 z 80 úlomků.', 'Odpočívající mazlíčky přes Lv.40 nelevluj.', 'V Pet Parku neplať Lucky Machine, Mystery Chest ani volná vejce.'] },
+    nedelat: ['Pet truhly teď neotvírej, zisk z nich nikam neuteče.', 'Nightstar Cat hvězdu nedávej. Stojí 4 Core a ty patří Penguinovi, Unicornovi a Capy.', 'Firebask Phoenix a Starfire Fox nezačínej, máš 3 z 80 úlomků.', 'Odpočívající mazlíčky přes Lv.40 nelevluj.', 'V Pet Parku neplať Lucky Machine, Mystery Chest ani volná vejce.', 'Hero 27, 24 ani 21 kvůli vejcím nefarmi. Level 111 by se zdržel asi o šest dní.'] },
 
   { id: 'runy', nazev: 'Runy', o: 'm_rune', otazka: 'runy',
     uvod: 'Nasazené sady neměň, jsou dobré. Toč jen k nejbližší pevné odměně, zbytek Runes počká na Rune Lv.15.',
@@ -86,6 +88,8 @@ export const FRONTY = [
   { id: 'vybava', nazev: 'Výbava: další kroky', o: 'i_warplate', otazka: 'vybava',
     uvod: 'Cíl jsou čtyři SS kusy: Warplate (máš), Trident, a potom prsten a náramek podle toho, který složíš dřív. Trident teď brzdí obyčejné zbraně.',
     ukoly: [
+      { id: 'vyb-bracelet104', o: 'i_bracer', co: 'Bracelet na Lv.104', jak: 'Máš 6 086 svitků a nic lepšího na ně nečeká. Kdyby poslední level nevyšel, skonči na 103. Až budeš jednou kovat Warbracer, Downgrade za 500 gemů materiál vrátí.', kde: 'Equipment → Bracelet → Upgrade', cena: 'asi 5 600 svitků a 5 mil. zlata', zisk: 'základní Attack +104', otazka: 'cenik' },
+      { id: 'vyb-locket106', o: 'i_talisman', co: 'Locket na Lv.106', jak: 'Jeden level. Kdyby svitky nestačily, nech to na příště.', kde: 'Equipment → Locket → Upgrade', cena: 'asi 1 700 svitků a 1,5 mil. zlata', zisk: 'základní Max HP +100', otazka: 'cenik' },
       { id: 'vyb-ref-bracelet', o: 'i_bracer', co: 'Refine: Bracelet', jak: 'Lišta je plná a chce obyčejný Perfect Epic náramek. Dva takové ale nejdřív potřebuje Warbracer a jeho záloha. S kus tam nedávej.', kde: 'Equipment → Bracelet → Refine', az: 'až budeš mít obyčejný Perfect Epic náramek navíc, po Warbraceru i záloze' },
       { id: 'vyb-ref-weapon', o: 'i_might', co: 'Refine: Weapon', jak: 'Lišta je plná, hra ale nabízí jen S zbraně z Tridentu. Ty tam nedávej.', kde: 'Equipment → Weapon → Refine', az: 'až po Tridentu, až budeš mít obyčejnou Perfect Epic zbraň navíc' },
       { id: 'vyb-trident', o: 'k_spearS', co: 'Divine Insight: Trident', jak: 'Chybí jediná S zbraň (Expedition Fist nebo Celestial Might, druhou dá krabice) a 10 obyčejných Epic zbraní: 4 libovolné a dvě trojice stejného názvu. V den kování sniž kladivo na Mythic (Quality Down) a rozeber přebytky na rudu.', kde: 'Equipment → Blacksmith → Divine Arms Smithing', cena: '2 500 Soulsmith Essence (máš 1 714) a 500 až 1 000 gemů', az: 'až budou zbraně, odhadem leden až únor', otazka: 'trident' },
@@ -141,13 +145,26 @@ export const FRONTY = [
       { id: 'den-maze', o: 'ev_maze', co: 'Ancient Maze, oba vstupy', jak: 'Druhý vstup kup vždycky. Je to skoro jediný zdroj Soulstones a ty teď chceš na fialové Trialstone.', kde: 'World → Events', cena: '20 energie a 100 gemů', opak: 'den', dny: [1, 3, 5, 0], otazka: 'denni' },
       { id: 'den-duo', o: 'ev_duo', co: 'Hero Duo, 3 hry zdarma', jak: 'Vezmi Iris, Blazo nebo Melindu. Odměna je jen za první tři hry.', kde: 'World → Events', zisk: 'až 30 gemů za hru', opak: 'den', dny: [2, 4, 6, 0], otazka: 'denni' },
       { id: 'den-expedice', o: 'ev_expedition', co: 'Expedition: co nejvíc pater', jak: 'XP je tu zadarmo, do patra 1 520 v Normal i Hero asi 60 mil. To jsou skoro dva dny k levelu 111. Začni v Normal od patra 1 426. Do patra 1 520 tam leží pět kusů Perfect Epic a pět kusů Epic výbavy, může z nich být zbraň na Trident.', kde: 'vpravo od Play', opak: 'den', otazka: 'posun' },
-      { id: 'den-raid2', o: 'x_g58', co: 'Quick Raid: Normal 94 až do levelu 111', jak: 'Zbraní na Trident dá stejně jako Hero 60 a XP o pětinu víc. Vyjde to asi na 5. až 7. ledna. Když raidy dojdou, hraj Normal 95 ručně. Nejdřív ale odehraj, co ten den běží: Flying Bullets (út, čt, so, ne) nebo Up-close Dangers (po, st, pá, ne). Dají za energii dvakrát až třikrát víc XP.', opak: 'den', otazka: 'farmeni' },
-      { id: 'den-estate', o: 'c_estate', co: 'Estate: Collect All a 3 objednávky', jak: 'V Exchange ber jen nabídky ×3.', kde: 'World → Estate', opak: 'den' },
+      { id: 'den-raid87', o: 'x_g58', co: 'Quick Raid: Normal 87 až do levelu 111', jak: 'Proti Normal 94 přijdeš jen o 5 % XP, výbava je stejná a wiki tu uvádí čtyři příšery s Crit Damage. Level 111 vyjde asi na 5. až 7. ledna. Když raidy dojdou, hraj Normal 95 ručně. Nejdřív ale odehraj, co ten den běží: Flying Bullets (út, čt, so, ne) nebo Up-close Dangers (po, st, pá, ne). Dají za energii dvakrát až třikrát víc XP.', opak: 'den', otazka: 'farmeni' },
+      { id: 'den-estate', o: 'c_estate', co: 'Estate: Collect All a 3 objednávky', jak: 'V Exchange ber jen nabídky ×3 a hledej je i u ostatních přes Visit. Plať hlavně šedými ingoty a zlatými medailemi.', kde: 'World → Estate', opak: 'den' },
       { id: 'den-farma', o: 'x_vejce', co: 'Pet Park: vejce, cizí farmy, aréna', jak: 'Dvakrát zrychli vejce reklamou, navštiv 5 cizích farem a odehraj 3 zápasy v Monster Arena zdarma.', kde: 'World → Estate → Hatchery / Pet Park', opak: 'den', otazka: 'petpark' },
       { id: 'den-stage7', o: 'x_g29', co: 'Vybrat 7 Stage Rewards', jak: 'Neber všechny naráz. Je v nich energie a nad 40 se přestane sama doplňovat.', kde: 'World → truhla pod kapitolou', zisk: 'gemy, energie a klíče' },
       { id: 'den-questy', o: 's_week', co: 'Daily Quests: vybrat truhly', jak: 'Stačí 150 Activity. Úkol s nákupem vynech.', kde: 'Quests', opak: 'den' }
     ],
-    nedelat: ['Fialové desky (Special Alchemist Stone, máš 56) v Estate šetři na Exchange ★2.'] },
+    nedelat: ['Quick Raid nejezdi v Hero 27 ani 24 kvůli vejcím, dají jen asi 40 % XP.'] },
+
+  { id: 'estate', nazev: 'Estate', o: 'c_estate', otazka: 'estate',
+    uvod: 'Přírůstky jsou malé, ale skoro zadarmo. Materiál na ně ti leží ladem. Nejvíc dají nová místa na dělníky.',
+    ukoly: [
+      { id: 'est-desert2', o: 'es_desert', co: 'Desert Ruins: Promote na ★★', jak: 'Modré kameny stačí jen na jednu budovu. Desert Ruins má přednost před Blacksmithem, protože otevře místo na dělníka.', kde: 'World → Estate → Desert Ruins → Promote', cena: '80 modrých Alchemist Stone (máš 80)', zisk: 'místo na dělníka, Damage to Ranged Units 1 → 2 %' },
+      { id: 'est-richard', o: 'ew_richard', co: 'Richard do Desert Ruins', jak: 'Je to jeho budova, takže přidá i výrobu. Mia, Jessica, Kevin a Lily zůstanou, kde jsou.', kde: 'World → Estate → Desert Ruins → místo na dělníka', zisk: 'Max HP +1 130', az: 'po Promote na ★★' },
+      { id: 'est-plany', o: 'es_design', co: 'Estate Shop: 10× Random Estate Building Design', jak: 'Padne asi 120 zelených plánků. Na Desert Ruins Lv.40 jich chybí 104.', kde: 'World → Estate → Estate Shop', cena: '2 000 z 6 168 mincí', do: '2026-12-27' },
+      { id: 'est-s-epic', o: 'o_equip', co: 'Šetřit mince na Random S Grade Epic equipment', jak: 'Po pláncích už kupuj jen Manor Key, a to do 15 kusů. Přibývá asi 210 mincí denně, takže 16 000 bude asi začátkem března. Zboží se po dvou týdnech střídá, teď tam výbava není.', kde: 'World → Estate → Estate Shop', cena: '16 000 mincí', zisk: 'náhodný S kus výbavy', az: 'až bude 16 000 mincí a výbava v nabídce' },
+      { id: 'est-desert40', o: 'es_desert', co: 'Desert Ruins na Lv.40 a dál na 49', jak: 'Plánky chce jen level 40. Další až do 49 stojí jen Iron a Leather, kterých máš dost.', kde: 'World → Estate → Desert Ruins', cena: '400 zelených plánků (máš 296), 13 600 Iron, 9 650 Leather', zisk: 'do Lv.49 asi +2 200 Max HP', az: 'až bude 400 zelených plánků' },
+      { id: 'est-jewel2', o: 'es_jewel', co: 'Jewel Tower: Promote na ★★', jak: 'Na nové místo dej Johna, je to jeho budova. Starší rada šetřit fialové kameny na Exchange neplatí.', kde: 'World → Estate → Jewel Tower → Promote', cena: '80 fialových Alchemist Stone (máš 56)', zisk: 'další místo na dělníka, Jewel Base Stats 1 → 2,5 %', az: 'až bude 80 fialových kamenů' },
+      { id: 'est-blacksmith2', o: 'es_blacksmith', co: 'Blacksmith: Promote na ★★', jak: 'Místo na dělníka už má, dá jen procento navíc.', kde: 'World → Estate → Blacksmith → Promote', cena: '80 modrých Alchemist Stone', zisk: 'Damage to Ground Units 1 → 2 %', az: 'až se znovu nasbírá 80 modrých kamenů' }
+    ],
+    nedelat: ['Exchange dál nelevluj. 42 000 Wood a 42 000 Amethyst dá jen Max HP +93.', 'Random Alchemist Stone za 1 000 mincí nekupuj, padnou z něj jen asi 3 modré a 1 fialový.', 'Manor klíče neotvírej, počkají na Estate Hiring Rebate.'] },
 
   { id: 'kapitoly', nazev: 'Kapitoly', o: 'x_g58', otazka: 'posun',
     uvod: 'Sílu z draků, relikvií, totemů a Refine už máš, takže zkus znovu Normal 95. Golden Bell do 2. 1. ubírá příšerám v Normal 17 % útoku i HP.',
@@ -164,7 +181,7 @@ export const FRONTY = [
     uvod: 'Samy se odškrtnou zpátky, když se obchod obnoví.',
     ukoly: [
       { id: 'ob-clan', o: 'x_kupon_dazzling', co: 'Clan Shop', jak: 'Každý týden v tomhle pořadí: Dazzling Coupon na Golden Eyes (3 000), 5 úlomků Stardust Scepter (5 000) a co zbude, šetři na úlomky Goldwish Cudgel (10 000). Nabídku jsem naposledy viděl 21. 12., koukni, co zbývá.', kde: 'World → Clan → Clan Shop', cena: '8 000 z 14 883 bodů', opak: 'tyden', den: 0 },
-      { id: 'ob-estate', o: 'c_estate', co: 'Estate Shop: 2× Manor Key', jak: 'Zbytek mincí nech ležet.', kde: 'World → Estate → Estate Shop', cena: '800 z 6 168 mincí', opak: 'tyden', den: 0 },
+      { id: 'ob-estate', o: 'c_estate', co: 'Estate Shop: 2× Manor Key', jak: 'K tomu 10× plánky, ty jsou ve frontě Estate.', kde: 'World → Estate → Estate Shop', cena: '800 z 6 168 mincí', opak: 'tyden', den: 0 },
       { id: 'ob-soul-fialove', o: 'm_trial', co: 'Soulstone Shop: 15 fialových Eternal Trialstone', jak: 'Patří Wukongovi. Máš jen 8 Soulstones, takže nejdřív Ancient Maze. Kup je i po částech, 5 stojí 160.', kde: 'World → Cargo Ship → Soulstone Shop', cena: '480 Soulstones', az: 'až po pondělní obnově 28. 12.', od: '2026-12-28T16:00Z' },
       { id: 'ob-honor', o: 'ev_duel', co: 'Honor Shop', jak: 'Vajíčko zdarma. Honor Stones máš 798, šetři je na Shade – Crimson Blade, potom Void Fragment ×10 za 2 500. Každý týden na něj nevyjde, při polovině výher přibude asi 1 750 Honor Stones.', opak: 'tyden', den: 0 },
       { id: 'ob-weekly', o: 'x_void_fragment', co: 'Weekly Quests: vybrat', jak: 'Je v nich 5 Void Fragment, klíče a kupony.', kde: 'Quests', opak: 'tyden', den: 0 }

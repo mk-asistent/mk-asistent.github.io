@@ -101,9 +101,9 @@ export const DATA = {
     "Cíl je Wukong se čtyřmi SS kusy a draci Shadex, Swordian a jeden SS. Celý plán je v záložce Cíl.",
     "Raidara's Empyrium Power nekupuj, úlomky z ní nechceš. Z Pirate Ship ber balíčky za 200 a 700 Stellarite, 3 500 nech na příští Growth Fund.",
     "Prismastone, Pet, Relic, Manor i Sigil klíče počkají na akci, která něco vrátí.",
-    "Trident teď brzdí obyčejné zbraně. Sbírej je v Quick Raid Normal 94, ve Wish a v Expedition. Žádnou nerozebírej.",
+    "Trident teď brzdí obyčejné zbraně. Sbírej je v Quick Raid Normal 87, ve Wish a v Expedition. Žádnou nerozebírej.",
     "Kapitoly v pořadí N95 do 2. 1., potom N96 a dál k N100-40, pak H63 a i12.",
-    "Level 111 co nejdřív: Hero Duo, Expedition a denní eventy, zbytek energie do Normal 94.",
+    "Level 111 co nejdřív: Hero Duo, Expedition a denní eventy, zbytek energie do Normal 87.",
     "Zlato: 45 mil. nech ležet na level 111."
   ],
 
@@ -252,7 +252,7 @@ export const DATA = {
       [
        "ne 27. 12. 17:00",
        "Clan Shop, Pet Shop, Estate Shop, Monster Arena",
-       "Dazzling Coupon, 2 Manor klíče, 2× Fiery Frog"
+       "Dazzling Coupon, 2 Manor klíče, 10× plánky do Estate, 2× Fiery Frog"
       ],
       [
        "po 28. 12. 17:00",
@@ -329,7 +329,7 @@ export const DATA = {
     [
      "160 energie: stačí jedno dokoupení za 60 gemů. Druhé za 80 jen tehdy, když ti ještě zbývají raidy.",
      "Hero Defense 2× a k tomu, co ten den běží: v úterý, čtvrtek a sobotu Hero Duo (3 hry), v pondělí, středu a pátek Ancient Maze i s druhým vstupem, v neděli oboje.",
-     "Zbytek energie do Quick Raidu Normal 94, dokud nebudeš na levelu 111.",
+     "Zbytek energie do Quick Raidu Normal 87, dokud nebudeš na levelu 111.",
      "Expedition, co nejvíc pater. Energii nestojí, dá hodně XP a v Normal od patra 1 426 i výbavu na Trident."
     ],
     {
@@ -436,7 +436,7 @@ export const DATA = {
    "nazev": "Stage – co kde padá",
    "znamka": "ted",
    "otazka": "Co padá v N / H / I kolem mého postupu a co nového mě čeká?",
-   "kratce": "Normal 93 i 94 máš hotové a stojíš na Normal 95, vlna 39 ze 40. Dokonči ho jako první: do 2. 1. mají příšery v Normal díky Golden Bell o 17 % nižší útok i HP. Do Quick Raidu dávej Normal 94: zbraně na Trident dá stejně jako Hero 60 a XP víc.",
+   "kratce": "Normal 93 i 94 máš hotové a stojíš na Normal 95, vlna 39 ze 40. Dokonči ho jako první: do 2. 1. mají příšery v Normal díky Golden Bell o 17 % nižší útok i HP. Do Quick Raidu dávej Normal 87: XP a zbraně skoro jako Normal 94 a padají v něm vejce s Crit Damage.",
    "plna": [
     "stage"
    ],
@@ -637,7 +637,7 @@ export const DATA = {
    "plna": true,
    "plnaPozn": "Odpověď je z 8. 12. pro N83 / H58 / i10. Dvě věci v ní neplatí: i9 dává Balanced a i10 Defense Magestone, a peří i Glittersand padají také v Normal.",
    "otazka": "Kam dávat energii, aby to pomáhalo cíli?",
-   "kratce": "Do levelu 111 dej všechno do XP: Hero Duo, denní eventy, Expedition a zbytek energie do Normal 94. Vyjde to asi na 5. až 7. ledna. Trident tím nezdržíš, Normal 94 dává zbraní stejně jako Hero 60.",
+   "kratce": "Do levelu 111 dej všechno do XP: Hero Duo, denní eventy, Expedition a zbytek energie do Normal 87. Vyjde to asi na 5. až 7. ledna. Proti Normal 94 přijdeš jen o 5 % XP a wiki v něm uvádí čtyři příšery s Crit Damage. U Normal 94 to ověřené není.",
    "obrazky": [],
    "zdroj": "Zdroj: tvoje video 24. 12. 2026, archero.wiki, Archero Wiki by DQ (data hry 8.5.0), Gemini Notebook a Astra. (?) = ověřit ve hře.",
    "bloky": [
@@ -669,8 +669,8 @@ export const DATA = {
       },
       {
        "o": "x_g58",
-       "n": "4. Quick Raid Normal 94",
-       "s": "123 000 XP za energii",
+       "n": "4. Quick Raid Normal 87",
+       "s": "117 000 XP za energii",
        "t": "Všechna zbylá energie, dokud máš raidy.",
        "z": "ted"
       },
@@ -694,9 +694,14 @@ export const DATA = {
        "Bez ní"
       ],
       [
-       "Normal 94",
+       "Normal 87 nebo 94",
        "5. až 6. ledna",
-       "8. až 9. ledna"
+       "8. až 10. ledna"
+      ],
+      [
+       "Hero 27 (vejce)",
+       "11. až 12. ledna",
+       "16. až 17. ledna"
       ],
       [
        "Hero 60",
@@ -745,9 +750,9 @@ export const DATA = {
      "karty": [
       {
        "o": "st_w",
-       "n": "Normal 94",
+       "n": "Normal 87",
        "s": "teď, do levelu 111",
-       "t": "Zbraň a náramek jako Hero 60, o pětinu víc XP a nejvíc Winged Breath a Glittersand.",
+       "t": "Zbraň a náramek jako Normal 94 a Hero 60. Padá v něm Ice Mage, Skull Wizard, Scarlet Mage i Fire Demon.",
        "z": "ted"
       },
       {
@@ -771,7 +776,7 @@ export const DATA = {
     },
     [
      "Odjeď 10× Hero 60 a 10× Inferno 11 a zapiš si zbraně podle barvy.",
-     "Padne-li v Infernu 11 aspoň jedna modrá zbraň na pět raidů, jezdi zbraně tam. Jinak zůstaň u Hero 60 a Normal 94.",
+     "Padne-li v Infernu 11 aspoň jedna modrá zbraň na pět raidů, jezdi zbraně tam. Jinak zůstaň u Hero 60 a Normal 87.",
      "Na 10 Epic zbraní počítej jeden až dva týdny."
     ],
     {
@@ -785,7 +790,7 @@ export const DATA = {
       ],
       [
        "co nejrychleji level 111",
-       "Normal 94"
+       "Normal 94, Normal 87 dá o 5 % XP míň"
       ],
       [
        "zbroje na Warplate",
@@ -804,8 +809,8 @@ export const DATA = {
        "Normal 94 a 90"
       ],
       [
-       "vejce Flame Ghost",
-       "Hero 27 nebo Hero 31"
+       "vejce s Crit Damage",
+       "Normal 87, ne Hero 27 ani 24"
       ]
      ]
     },
@@ -920,8 +925,8 @@ export const DATA = {
        "170 000"
       ],
       [
-       "Quick Raid Normal 94",
-       "123 000"
+       "Quick Raid Normal 94 a 87",
+       "123 000 a 117 000"
       ],
       [
        "Quick Raid Hero 62 a 60",
@@ -960,7 +965,7 @@ export const DATA = {
       ]
      ]
     },
-    "Level sám dává málo síly. Do 111 ho hnát můžeš, Normal 94 dá zbraní na Trident stejně jako Hero 60.",
+    "Level sám dává málo síly. Do 111 ho hnát můžeš, Normal 87 dá zbraní na Trident stejně jako Hero 60.",
     {
      "odkaz": [
       [
@@ -1522,7 +1527,7 @@ export const DATA = {
    "nazev": "Denní rutina",
    "znamka": "ted",
    "plna": true,
-   "plnaPozn": "Celá odpověď je z 10. 12. Neplatí z ní Quick Raid (teď Normal 94), stav Equipment Altaru ani rozpočet gemů.",
+   "plnaPozn": "Celá odpověď je z 10. 12. Neplatí z ní Quick Raid (teď Normal 87), stav Equipment Altaru ani rozpočet gemů.",
    "otazka": "Co mám každý den odjet a udělat?",
    "kratce": "Klan → odměny a karty → modlitba → Hero Patrol → Estate a Monster Farm, potom denní režimy, Expedition a Quick Raidy. Den ve hře končí v 17:00. Do 2. 1. přidej jedno dokoupení energie a Hero Defense.",
    "obrazky": [
@@ -1680,7 +1685,7 @@ export const DATA = {
     },
     [
      "Energii dokup každý den jednou za 60 gemů. Podruhé za 80 jen tehdy, když ti ještě zbývají raidy.",
-     "Quick Raid máš teď asi 26× denně (?), po konci Value Sub 27. 12. asi 23× a po konci sezony 4. 1. asi 13×. Přesný počet ukáže okno Quick Raid. Do levelu 111 všechno do Normal 94.",
+     "Quick Raid máš teď asi 26× denně (?), po konci Value Sub 27. 12. asi 23× a po konci sezony 4. 1. asi 13×. Přesný počet ukáže okno Quick Raid. Do levelu 111 všechno do Normal 87.",
      "Expedition (0 energie): do levelu 111 co nejvíc pater. Před resetem měj pod 10 lahviček, jinak nedostaneš denní.",
      "Úlomky relikvií padají denně jen do ~65 kusů – potom už nic do resetu."
     ],
@@ -1714,7 +1719,7 @@ export const DATA = {
       [
        "ne 27. 12. 17:00",
        "Estate a Pet Shop",
-       "2× Manor Key za 800 mincí, 2× Fiery Frog za 30"
+       "2× Manor Key za 800 a 10× plánky za 2 000 mincí, 2× Fiery Frog za 30"
       ],
       [
        "ne 27. 12. 17:00",
@@ -1925,7 +1930,7 @@ export const DATA = {
    "nazev": "Hero Defense – hrdinové a postup (do 2. 1.)",
    "znamka": "ted",
    "otazka": "Jaké hrdiny dát do Hero Defense a jak postupovat?",
-   "kratce": "Nasaď Taranis, Shingen, Helix a Rolla. Proti tvé sestavě je to jediná změna: Bonnie ven, Rolla dovnitř. Od Stage 7 zkus Wukonga místo Helixe. Reálný cíl je 40 000 až 50 000 bodů, ne jen nejbližší truhla za 11 000.",
+   "kratce": "Nasaď Taranis, Shingen, Helix a Rolla. Proti tvé sestavě je to jediná změna: Bonnie ven, Rolla dovnitř. V zápase měj co nejvíc hrdinů: přidávej (Add), dokud je to levnější než Enhance, a slučuj až při posledních dvou volných místech. Od Stage 7 zkus Wukonga místo Helixe. Reálný cíl je 40 000 až 50 000 bodů, ne jen nejbližší truhla za 11 000.",
    "obrazky": [
     {
      "obr": "s_defense_sestava",
@@ -2689,79 +2694,542 @@ export const DATA = {
    "zdroj": "Zdroj: tvůj Gemini Notebook (archero.wiki: Tower Defense, denní eventy), 10. 12. 2026."
   },
   {
-   "id": "petpark",
+   "id": "estate",
    "skupina": "Každý den a eventy",
-   "ikona": "x_m_flameghost",
-   "nazev": "Pet Park – která vejce",
-   "znamka": "ok",
-   "plna": true,
-   "otazka": "Která vejce líhnout v Pet Parku a co tam dělat každý den?",
-   "kratce": "Teď se líhnou 2× Ice Worm a 2× Queen Bee. Potom líhni monstra s Crit Damage. Pět takových dá dohromady asi +150 až +290 % Crit Damage.",
-   "obrazky": [],
+   "ikona": "c_estate",
+   "nazev": "Estate – budovy a dělníci",
+   "znamka": "ted",
+   "otazka": "Co v Estate vylepšit, kolik to stojí a kterého dělníka kam dát?",
+   "kratce": "Hned povyš Desert Ruins na ★★ za 80 modrých Alchemist Stone, máš jich přesně tolik. Otevře se místo na dělníka a patří tam Richard. Potom kup 10× Random Estate Building Design, na Desert Ruins Lv.40 ti chybí 104 zelených plánků.",
+   "obrazky": [
+    {
+     "obr": "es_sipky",
+     "popis": "Zelená šipka = jde Promote. Svítí u Blacksmith a Desert Ruins, modré kameny ale stačí jen na jednu z nich.",
+     "kde": "World → Estate"
+    }
+   ],
    "bloky": [
     {
-     "nadpis": "Teď líhneš"
-    },
-    [
-     "2× Ice Worm: 98 z 250. Na další hvězdu mu chybí jediný kus.",
-     "2× Queen Bee: 97 a 86 z 200.",
-     "Nech je dolíhnout, místa uvolní pro monstra s Crit Damage."
-    ],
-    {
-     "nadpis": "Potom chceš těchto 6 (Crit Damage)"
+     "nadpis": "Hned, v tomhle pořadí"
     },
     {
+     "cislovat": true,
      "karty": [
       {
-       "o": "x_m_flameghost",
-       "n": "Flame Ghost *",
-       "s": "+15 až +50 % od ★5",
-       "t": "H27 a H31. Nejlepší na Quick Raid, padá i zbraň a kniha.",
+       "o": "es_desert",
+       "n": "Desert Ruins: Promote na ★★",
+       "s": "80 z 80 modrých Alchemist Stone",
+       "t": "Otevře místo na dalšího dělníka a Damage to Ranged Units zvedne z 1 na 2 %. Blacksmith místo na dělníka už má, proto až druhý.",
        "z": "ted"
       },
       {
-       "o": "x_m_firedemon",
-       "n": "Fire Demon * (boss)",
-       "s": "+8 až +70 % hned od ★0",
-       "t": "H21, H24, Ancient Maze.",
-       "z": "ano"
+       "o": "ew_richard",
+       "n": "Richard do Desert Ruins",
+       "s": "Max HP +1 130",
+       "t": "Je to jeho budova, takže přidá i výrobu. Na druhou hvězdu mu chybí 3 úlomky, pak dá 1 490.",
+       "z": "ted"
       },
       {
-       "o": "x_m_scarlet",
-       "n": "Scarlet Mage *",
-       "s": "+7 až +70 % hned od ★0",
-       "t": "H21, H16, H24.",
-       "z": "ano"
+       "o": "es_design",
+       "n": "10× Random Estate Building Design",
+       "s": "2 000 z 6 168 mincí · do 27. 12. 17:00",
+       "t": "Vyjde z toho asi 120 zelených, 60 modrých a 20 fialových plánků. Jednou stačí, další mince už šetři.",
+       "z": "ted"
       },
       {
-       "o": "x_m_icemage",
-       "n": "Ice Mage *",
-       "s": "+15 až +50 % od ★5",
-       "t": "Vyšší kapitoly po H27.",
-       "z": "mozna"
+       "o": "c_estate",
+       "n": "2× Manor Key",
+       "s": "800 mincí",
+       "t": "Klíče nech zavřené do příští Estate Hiring Rebate, odhadem v únoru.",
+       "z": "ted"
       },
       {
-       "o": "x_m_fallenbat",
-       "n": "Fallen Bat *",
-       "s": "+15 až +50 % od ★5",
-       "t": "H16, H24, Inferno 11, 13, 16, 18.",
-       "z": "mozna"
+       "o": "es_desert",
+       "n": "Desert Ruins na Lv.40",
+       "s": "400 zelených plánků, máš 296",
+       "t": "K tomu 13 600 Iron a 9 650 Leather, to máš. Levely 41 až 49 pak plánky nechtějí a do Lv.49 z nich je asi +2 200 Max HP.",
+       "z": "cil"
+      }
+     ]
+    },
+    "Zásoby Iron a Leather ti teď leží ladem, tady mají konečně využití. Proti tvým 1,47 mil. HP je to malý přírůstek, ale skoro zadarmo.",
+    {
+     "nadpis": "Kterého dělníka kam"
+    },
+    "Útok a Max HP dává dělník v kterékoli budově. Bonus k výrobě jen v té své. Nasazuj proto nejdřív ty nejsilnější, a když je to skoro stejné, rozhodne budova.",
+    {
+     "karty": [
+      {
+       "o": "ew_mia",
+       "n": "Mia · Mythic",
+       "s": "Furnace · nech",
+       "t": "Attack +560, nejvíc ze všech. Vlastní budovu nemá, platí všude. Na hvězdu 6 z 10 úlomků.",
+       "z": "ok"
       },
       {
-       "o": "x_m_skull",
-       "n": "Skull Wizard *",
-       "s": "+15 až +50 % od ★5",
-       "t": "H16, H24 a vyšší kapitoly.",
+       "o": "ew_jessica",
+       "n": "Jessica · Legend ★★★",
+       "s": "Altar · nech",
+       "t": "Je ve své budově, dává Attack a navíc Damage +2 %.",
+       "z": "ok"
+      },
+      {
+       "o": "ew_kevin",
+       "n": "Kevin · Legend ★",
+       "s": "Castle · nech",
+       "t": "Max HP +1 590. Doma je v Jewel Tower, Max HP ale dává všude stejné.",
+       "z": "ok"
+      },
+      {
+       "o": "ew_lily",
+       "n": "Lily · Epic ★",
+       "s": "Blacksmith · nech",
+       "t": "Attack +300. Její budova je Altar, tam je ale Jessica silnější.",
+       "z": "ok"
+      },
+      {
+       "o": "ew_richard",
+       "n": "Richard · Epic ★",
+       "s": "Desert Ruins, po Promote",
+       "t": "Max HP +1 130.",
+       "z": "ted"
+      },
+      {
+       "o": "ew_john",
+       "n": "John · Epic",
+       "s": "do Jewel Tower, až bude ★★",
+       "t": "Attack +300. Je to i jeho budova, takže Kevina nemusíš stěhovat.",
        "z": "mozna"
       }
      ]
     },
-    "* Anglický název jen podle názvu obrázku na wiki. Poznáš je podle obrázku.",
+    {
+     "tab": [
+      [
+       "Budova",
+       "Komu patří",
+       "Místo od",
+       "U tebe"
+      ],
+      [
+       "Blacksmith",
+       "Brian, Emma",
+       "★",
+       "Lily"
+      ],
+      [
+       "Castle",
+       "Eason, Liam",
+       "★",
+       "Kevin"
+      ],
+      [
+       "Altar",
+       "Jessica, Lily",
+       "★★",
+       "Jessica"
+      ],
+      [
+       "Furnace",
+       "James, Noah",
+       "★★",
+       "Mia"
+      ],
+      [
+       "Desert Ruins",
+       "Richard",
+       "★★",
+       "Richard, hned po Promote"
+      ],
+      [
+       "Jewel Tower",
+       "Kevin, John",
+       "★★",
+       "zatím zavřené"
+      ],
+      [
+       "Dragon Ruins",
+       "Robert, Ivan",
+       "★★",
+       "zatím zavřené"
+      ],
+      [
+       "kterákoli",
+       "Mia, Sebu, Adam",
+       "",
+       ""
+      ]
+     ]
+    },
+    {
+     "nadpis": "Ostatní Epic dělníci"
+    },
+    {
+     "karty": [
+      {
+       "o": "ew_robert",
+       "n": "Robert",
+       "s": "Dragon Ruins · 3/10",
+       "t": "Max HP +1 130."
+      },
+      {
+       "o": "ew_james",
+       "n": "James",
+       "s": "Furnace · 3/10",
+       "t": "Damage +450 proti jednomu druhu nepřátel."
+      },
+      {
+       "o": "ew_eason",
+       "n": "Eason",
+       "s": "Castle · 2/10",
+       "t": "Damage +450 proti jednomu druhu nepřátel."
+      },
+      {
+       "o": "ew_liam",
+       "n": "Liam",
+       "s": "Castle · 1/10",
+       "t": "Damage +450 proti jednomu druhu nepřátel."
+      },
+      {
+       "o": "ew_brian",
+       "n": "Brian",
+       "s": "Blacksmith · 0/10",
+       "t": "Damage +450 proti jednomu druhu nepřátel."
+      }
+     ]
+    },
+    "Čísla jsou pro dělníka bez hvězdy a s první hvězdou. Emmu, Ivana a Sebu ještě nemáš (1, 13 a 5 z 30 úlomků).",
+    {
+     "nadpis": "Kolik co stojí a co máš"
+    },
+    {
+     "karty": [
+      {
+       "o": "es_desert",
+       "n": "Desert Ruins 39 · ★",
+       "s": "★★ za 80 modrých kamenů, máš 80",
+       "t": "Nové místo na dělníka. Potom Lv.40 za 400 zelených plánků, máš 296.",
+       "z": "ted"
+      },
+      {
+       "o": "es_blacksmith",
+       "n": "Blacksmith 49 · ★",
+       "s": "★★ za 80 modrých kamenů, po Desert Ruins máš 0",
+       "t": "Damage to Ground Units z 1 na 2 %.",
+       "z": "cil"
+      },
+      {
+       "o": "es_jewel",
+       "n": "Jewel Tower 49 · ★",
+       "s": "★★ za 80 fialových kamenů, máš 56",
+       "t": "Místo pro Johna a Jewel Base Stats z 1 na 2,5 %.",
+       "z": "cil"
+      },
+      {
+       "o": "es_furnace",
+       "n": "Furnace 49 · ★★",
+       "s": "Lv.50 za 700 zelených plánků",
+       "t": "Levely 51 až 59 pak stojí jen Iron a Leather, na Lv.60 je potřeba dalších 1 000 zelených. Celkem asi +2 370 Max HP.",
+       "z": "cil"
+      },
+      {
+       "o": "es_amethyst",
+       "n": "Amethyst Mine 59 · ★★",
+       "s": "Lv.60 za 1 000 modrých plánků, máš 373",
+       "t": "Víc ametystu, toho máš ze všeho nejmíň.",
+       "z": "cil"
+      },
+      {
+       "o": "es_fountain",
+       "n": "Fountain 59 · ★★",
+       "s": "Lv.60 za 1 000 fialových plánků, máš 507",
+       "t": "Attack +32 a víc krádeží v cizích Exchange.",
+       "z": "cil"
+      },
+      {
+       "o": "es_dragon",
+       "n": "Dragon Ruins 49 · ★",
+       "s": "★★ za 80 fialových kamenů",
+       "t": "Místo na dělníka a Max MP z 1 na 2,5 %. Až po Jewel Tower.",
+       "z": "mozna"
+      },
+      {
+       "o": "es_altar",
+       "n": "Altar 49 · ★★",
+       "s": "★★★ za 150 fialových kamenů",
+       "t": "Jen procenta navíc, je to daleko.",
+       "z": "nechat"
+      },
+      {
+       "o": "es_castle",
+       "n": "Castle 49 · ★★",
+       "s": "★★★ za 150 modrých kamenů",
+       "t": "Jen procenta navíc, je to daleko.",
+       "z": "nechat"
+      },
+      {
+       "o": "es_exchange",
+       "n": "Exchange 57 · ★",
+       "s": "42 000 Wood a 42 000 Amethyst za level",
+       "t": "Dá jen Max HP +93. Nezvedej.",
+       "z": "ne"
+      }
+     ]
+    },
+    {
+     "nadpis": "Co potom, v tomhle pořadí"
+    },
+    [
+     "Fialové kameny (56 z 80) na Jewel Tower ★★ a na nové místo John. Dřív jsem ti radil šetřit je na Exchange, Jewel Tower je ale lepší kvůli místu na dělníka.",
+     "Modré kameny znovu na 80 a Blacksmith ★★.",
+     "Zelené plánky na Furnace Lv.50. Chybí ti jich hodně, vyjde to na měsíce.",
+     "Modré plánky na Amethyst Mine Lv.60. Ametystu máš nejmíň ze všeho."
+    ],
+    {
+     "nadpis": "Estate Shop"
+    },
+    {
+     "karty": [
+      {
+       "o": "es_design",
+       "n": "Random Building Design ×20",
+       "s": "200 mincí · nejvýš 10×",
+       "t": "Teď ano, chybí ti na Desert Ruins Lv.40. Zelených padá nejvíc, asi 12 z 20.",
+       "z": "ano"
+      },
+      {
+       "o": "c_estate",
+       "n": "Manor Key",
+       "s": "400 mincí · nejvýš 2×",
+       "t": "Máš 9, do Rebate chceš 15.",
+       "z": "ano"
+      },
+      {
+       "o": "o_equip",
+       "n": "Random S Grade Epic equipment",
+       "s": "16 000 mincí · velký cíl",
+       "t": "S kus výbavy, druh je náhodný. Z Prismastone vyjde jeden v průměru asi na 15 500 gemů. Proti tomu dají další plánky jen pár tisíc HP.",
+       "z": "cil"
+      },
+      {
+       "o": "es_stone",
+       "n": "Random Alchemist Stone ×10",
+       "s": "1 000 mincí",
+       "t": "Jen asi 3 modré a 1 fialový. Moc drahé.",
+       "z": "ne"
+      }
+     ]
+    },
+    "Po pláncích a klíčích ti zbude 3 368 mincí a denně jich přibude asi 210. Dál kupuj jen klíče do 15 kusů a šetři na 16 000: bude to asi začátkem března. Zboží se po dvou týdnech střídá, výbava v něm teď není.",
+    {
+     "nadpis": "Exchange"
+    },
+    [
+     "Ber jen objednávky ×3. Hledej je i u ostatních přes Visit.",
+     "Nejvýhodnější je platit šedými ingoty a zlatými medailemi, mají nejnižší hodnotu. Zelené krystaly a tyrkysové si nech, mají nejvyšší.",
+     "Budovu Exchange dál nezvedej, ametyst patří jinam."
+    ],
+    {
+     "odkaz": [
+      [
+       "cenik",
+       "Co kolik stojí jinde"
+      ],
+      [
+       "petpark",
+       "Pet Park a aréna"
+      ],
+      [
+       "klice",
+       "Klíče a krabice"
+      ],
+      [
+       "obchody",
+       "Obchody"
+      ]
+     ]
+    }
+   ],
+   "zdroj": "Zdroj: tvoje video 24. 12. 2026, archero.wiki a Archero Wiki by DQ (data hry 8.5.0). (?) = ověřit ve hře. Dělníci jsou určení podle obrázků na DQ. Počty z náhodných plánků jsou průměr."
+  },
+  {
+   "id": "petpark",
+   "skupina": "Každý den a eventy",
+   "ikona": "x_m_flameghost",
+   "nazev": "Pet Park – vejce a obrana v aréně",
+   "znamka": "ted",
+   "plna": true,
+   "plnaPozn": "Celá odpověď je z 11. 12. Farmit vejce v Hero 21 až 31 už neplatí.",
+   "otazka": "Vyplatí se farmit vejce a koho dát do obrany v Monster Areně?",
+   "kratce": "Hero 27 ani 24 kvůli vejcím nefarmi, dají jen asi 40 % XP a level 111 by se posunul zhruba o šest dní. Jezdi Normal 87: XP a zbraně skoro jako 94 a podle wiki v něm padají čtyři příšery s Crit Damage. V obraně vyměň Fire Lizarda za Wolfhounda a Archera postav dozadu.",
+   "obrazky": [
+    {
+     "obr": "s_obrana",
+     "popis": "Tvoje obrana 24. 12.: vpředu Skeleton Archer, Skeleton Soldier a Rock Puppet, vzadu Fire Lizard a One-eyed Bat.",
+     "kde": "World → Estate → Pet Park → Arena → Defense Settings"
+    }
+   ],
+   "bloky": [
+    {
+     "nadpis": "Kde raidit, když chceš i vejce"
+    },
+    {
+     "tab": [
+      [
+       "Quick Raid",
+       "XP za raid",
+       "Level 111",
+       "Příšery s Crit Damage podle wiki"
+      ],
+      [
+       "Normal 87",
+       "asi 587 000",
+       "6. ledna",
+       "Ice Mage, Skull Wizard, Scarlet Mage, Fire Demon"
+      ],
+      [
+       "Normal 94",
+       "asi 617 000",
+       "6. ledna",
+       "wiki ji neuvádí"
+      ],
+      [
+       "Hero 27",
+       "asi 258 000",
+       "12. ledna",
+       "Flame Ghost"
+      ],
+      [
+       "Hero 24",
+       "asi 233 000",
+       "12. ledna",
+       "Scarlet Mage, Fire Demon, Skull Wizard, Fallen Bat"
+      ]
+     ]
+    },
+    [
+     "Termíny počítají s celou Expedition a jedním dokoupením energie denně.",
+     "Vejce padá jen občas a není jisté které. Kvůli tomu nemá cenu jít do slabé kapitoly.",
+     "Náhodná vejce máš i bez farmení: aréna, Honor Shop, Weekly Quests a cizí farmy."
+    ],
+    {
+     "nadpis": "Co máš v In Use"
+    },
+    "Crit Damage platí jen u pěti příšer v In Use. Teď máš dohromady asi +56 %. Pět dobrých dá zhruba +150 %, úplné maximum je +290 %.",
+    {
+     "karty": [
+      {
+       "o": "x_m_scarlet",
+       "n": "Scarlet Mage · 5★",
+       "s": "Crit Damage +22 % · 0/4",
+       "t": "Roste až na +70 %. Nech.",
+       "z": "ok"
+      },
+      {
+       "o": "x_m_firedemon",
+       "n": "Fire Demon · 3★",
+       "s": "Crit Damage +19 % · 1/2",
+       "t": "Na další hvězdu chybí jediné vejce. Padá i v Ancient Maze.",
+       "z": "ted"
+      },
+      {
+       "o": "x_m_skull",
+       "n": "Skull Wizard · 5★",
+       "s": "Crit Damage +15 % · 0/4",
+       "t": "Roste až na +50 %. Nech.",
+       "z": "ok"
+      }
+     ]
+    },
+    {
+     "nadpis": "Kdo nahradí Queen Bee a Ice Worma"
+    },
+    {
+     "karty": [
+      {
+       "o": "x_m_icemage",
+       "n": "Ice Mage · 2★",
+       "s": "do ★5 chybí 6 vajec",
+       "t": "Padá v Normal 87. Od ★5 dá +15 %.",
+       "z": "cil"
+      },
+      {
+       "o": "x_m_flameghost",
+       "n": "Flame Ghost · 3★",
+       "s": "do ★5 chybí 4 vejce",
+       "t": "Naposledy padá v kapitole 27, takže spoléhej na náhodná vejce. Wiki radí později stejně přejít na Ice Mage.",
+       "z": "mozna"
+      },
+      {
+       "o": "x_m_fallenbat",
+       "n": "Fallen Bat · 3★",
+       "s": "0/2",
+       "t": "Inferno 11, 13, 16 a 18. Jen když tam půjdeš kvůli něčemu jinému.",
+       "z": "mozna"
+      }
+     ]
+    },
+    {
+     "nadpis": "Hatchery"
+    },
+    [
+     "Nech dolíhnout 2× Ice Worm a 2× Queen Bee.",
+     "Potom dávej přednost vejcím s Crit Damage, jakmile nějaké padne: Fire Demon, Ice Mage, Skull Wizard, Scarlet Mage.",
+     "Když žádné nemáš, líhni Rage Golema. Máš 7 vajec a do arény ho wiki chválí.",
+     "Do všech čtyř míst dej stejné vejce, každé zabití se počítá všem."
+    ],
+    {
+     "nadpis": "Monster Arena: obrana (Defense Settings)"
+    },
+    {
+     "karty": [
+      {
+       "o": "xm_puppet",
+       "n": "Vpředu: Rock Puppet · 6★",
+       "s": "2 místa · nech",
+       "t": "Drží přední řadu.",
+       "z": "ok"
+      },
+      {
+       "o": "xm_wolf",
+       "n": "Vpředu: Wolfhound · 6★",
+       "s": "2 místa · místo Fire Lizarda",
+       "t": "Wiki ho doporučuje dopředu, Fire Lizarda mezi osvědčenými neuvádí.",
+       "z": "vymenit"
+      },
+      {
+       "o": "xm_archer",
+       "n": "Vzadu: Skeleton Archer · 7★",
+       "s": "2 místa · přesuň dozadu",
+       "t": "Teď ti stojí vpředu. Střílí na dálku, takže patří za ostatní.",
+       "z": "vymenit"
+      },
+      {
+       "o": "xm_bat",
+       "n": "Vzadu: One-eyed Bat · 5★",
+       "s": "2 místa · nech",
+       "t": "Taky střelec dozadu.",
+       "z": "ok"
+      },
+      {
+       "o": "xm_soldier",
+       "n": "Deváté místo: Skeleton Soldier · 8★",
+       "s": "1 místo · nech",
+       "t": "Probíjí se dozadu k soupeřovým střelcům.",
+       "z": "ok"
+      }
+     ]
+    },
+    [
+     "Dohromady 9 z 9 míst, čtyři vpředu, čtyři vzadu a jedno navíc. Tak to wiki doporučuje.",
+     "Víc času obraně nevěnuj. Podle wiki v ní body nezískáš ani neztratíš, měň ji jen po hodně prohrách.",
+     "V útoku nasazuj Reward Monsters: +5 bodů za zápas a dalších +5 za výhru.",
+     "Do truhly za 35 zápasů ti chybí 2. Stihneš je zdarma do neděle 27. 12. 17:00, denně máš 3."
+    ],
     {
      "nadpis": "Každý den"
     },
     [
-     "Do všech 4 slotů dej stejné vejce: každé zabití se počítá všem čtyřem.",
      "U nového vejce klepni na podání ruky, klan zkrátí líhnutí asi o 30 %.",
      "2× denně zrychli vejce reklamou, po 6 hodinách.",
      "Posbírej kameny a exkrementy, vykopej Symbol (zlato zdarma).",
@@ -2770,9 +3238,21 @@ export const DATA = {
     ],
     {
      "pozor": "Neplať: Lucky Machine za 100 gemů, Mystery Chest za 100, volné vejce za 50."
+    },
+    {
+     "odkaz": [
+      [
+       "farmeni",
+       "Farmení"
+      ],
+      [
+       "estate",
+       "Estate"
+      ]
+     ]
     }
    ],
-   "zdroj": "Notebook 11. 12. 2026, obrázky monster z archero.wiki."
+   "zdroj": "Zdroj: tvoje video 24. 12. 2026, archero.wiki (Ranch, Arena a tabulka vajec s Crit Damage), Archero Wiki by DQ a vlastní výpočet termínů. Rage Golem je určený podle obrázku."
   },
   {
    "id": "vybava",
@@ -3201,7 +3681,7 @@ export const DATA = {
      "nadpis": "Odkud brát obyčejné zbraně"
     },
     [
-     "Quick Raid na Normal 94, po levelu 111 klidně i Hero 60. Jestli není lepší Inferno 11, ukáže zkouška v kartě Farmení.",
+     "Quick Raid na Normal 87, po levelu 111 klidně i Hero 60. Jestli není lepší Inferno 11, ukáže zkouška v kartě Farmení.",
      "Shop → Chests → Wishes: na zbraně jde nastavit jen jeden kus. Dej tam Stalker Staff místo Bone Warriora.",
      "Expedition v Normal, patra 1 426 až 1 520. Náhodná výbava leží na patrech 1 430, 1 455, 1 470, 1 495, 1 515 (Epic) a 1 440, 1 460, 1 480, 1 500, 1 520 (Perfect Epic).",
      "Kovárna → Exchange ne. Ze dvou zbraní udělá jednu stejné kvality a ještě stojí gemy. Smysl má až těsně před kováním, když do trojice chybí jeden konkrétní název."
@@ -4837,7 +5317,7 @@ export const DATA = {
    "nazev": "Mazlíčci",
    "znamka": "ted",
    "otazka": "Které mazlíčky nasadit a do koho dát Pet Snack a Core?",
-   "kratce": "Cíl je dnešní trojice Capy, Unicorn a Penguin až do Mythic. Teď zvedni jen Penguina na Lv.80 a kup 2× Fiery Frog. Pet truhly nech na Pet Chest Carnival a Core nedávej nikomu jinému.",
+   "kratce": "Cíl je dnešní trojice Capy, Unicorn a Penguin až do Mythic. Teď zvedni Penguina na Lv.80, zbylý Pet Snack dej Unicornovi a kup 2× Fiery Frog. Pet truhly nech na Pet Chest Carnival a Core nedávej nikomu jinému.",
    "plna": [
     "co_mazlicci",
     "mazlicci_deploy"
@@ -5824,6 +6304,363 @@ export const DATA = {
    "plnaPozn": "Celá odpověď je z 13. 12. Počty úlomků v ní už neplatí, pořadí ano."
   },
   {
+   "id": "cenik",
+   "skupina": "Nákupy a klíče",
+   "ikona": "x_zlato",
+   "nazev": "Co kolik stojí – ceník upgradů",
+   "znamka": "ted",
+   "otazka": "Co jde vylepšit hned, kolik to stojí a co mi na zbytek chybí?",
+   "kratce": "Hned a levně: Desert Ruins ★★, Bracelet na Lv.104, Locket na Lv.106, Penguin King na Lv.80, Power na 900 a Courage na 800. Dohromady asi 7,5 mil. zlata, s Unicornem na Lv.90 asi 8,5 mil. Rezerva 45 mil. na level 111 zůstane.",
+   "obrazky": [],
+   "bloky": [
+    {
+     "nadpis": "Jde hned"
+    },
+    {
+     "cislovat": true,
+     "karty": [
+      {
+       "o": "i_bracer",
+       "n": "Bracelet Lv.100 → 104",
+       "s": "asi 5 600 z 6 086 svitků · asi 5 mil. zlata",
+       "t": "Základní Attack +104, k tomu se přičítají procenta. Svitky na nic lepšího nečekají. Kdyby na poslední level nevyšly, skonči na 103. Až budeš jednou kovat Warbracer, Downgrade za 500 gemů je vrátí.",
+       "z": "ted"
+      },
+      {
+       "o": "i_talisman",
+       "n": "Locket Lv.105 → 106",
+       "s": "asi 1 700 svitků, máš kolem 1 900 · asi 1,5 mil. zlata",
+       "t": "Základní Max HP +100.",
+       "z": "ted"
+      },
+      {
+       "o": "es_desert",
+       "n": "Desert Ruins na ★★",
+       "s": "80 z 80 modrých Alchemist Stone",
+       "t": "Nové místo na dělníka.",
+       "z": "ted"
+      },
+      {
+       "o": "p_penguin",
+       "n": "Polar Penguin King Lv.79 → 80",
+       "s": "600 z 4 114 Pet Snack · 500 000 zlata",
+       "t": "Všem hrdinům Damage to Mobs +5 %.",
+       "z": "ted"
+      },
+      {
+       "o": "r_power",
+       "n": "Power 850 → 900",
+       "s": "250 z 1 458 Runes · 250 000 zlata",
+       "t": "50 pokusů. Dál už ne, zbytek patří na Rune Lv.15.",
+       "z": "ted"
+      },
+      {
+       "o": "r_courage",
+       "n": "Courage 750 → 800",
+       "s": "250 Runes · 250 000 zlata",
+       "t": "50 pokusů.",
+       "z": "ted"
+      },
+      {
+       "o": "x_g47",
+       "n": "Ring 1 a Bracelet na stupeň 28",
+       "s": "zdarma",
+       "t": "Jen přeskládat drahokamy mezi kusy. Nejdřív všechno vyfoť.",
+       "z": "ted"
+      },
+      {
+       "o": "p_unicorn",
+       "n": "Empyrean Unicorn Lv.89 → 90",
+       "s": "700 Pet Snack · 1 mil. zlata",
+       "t": "Attack +60 a HP +297. Až po Penguinovi, Snack ti zbude.",
+       "z": "ano"
+      }
+     ]
+    },
+    {
+     "nadpis": "Chybí málo"
+    },
+    {
+     "tab": [
+      [
+       "Co",
+       "Máš",
+       "Chybí",
+       "Co to dá"
+      ],
+      [
+       "Fiery Frog, další hvězda",
+       "26/30",
+       "4 úlomky = 30 mincí v Pet Shopu",
+       "skill Pyromaniac"
+      ],
+      [
+       "Desert Ruins Lv.40",
+       "296/400",
+       "104 zelených plánků",
+       "levely za Iron a Leather"
+      ],
+      [
+       "Penguin King, modrá hvězda",
+       "25/30 a 16 Core",
+       "5 úlomků",
+       "skill Penguin Sword"
+      ],
+      [
+       "Unicorn, další hvězda",
+       "45/50",
+       "5 úlomků",
+       "Attack +149, HP +746"
+      ],
+      [
+       "Bouncy Wall ★3",
+       "7/15",
+       "8 Oracle Chapter, dá je Pirate Ship za 700",
+       "Damage to Mobs +150, HP +140"
+      ],
+      [
+       "Blazo ★2",
+       "16/20",
+       "4 úlomky a 30 000 zlata",
+       "všem Damage to Ground +80"
+      ],
+      [
+       "Melinda ★3",
+       "35/40",
+       "5 úlomků a 50 000 zlata",
+       "jen vlastní skill"
+      ],
+      [
+       "Stella ★1",
+       "2/10",
+       "8 úlomků a 10 000 zlata",
+       "bonus k Patrol (?)"
+      ],
+      [
+       "Nocturne Wings Lv.71",
+       "693/825",
+       "132 Winged Breath a 1,24 mil. zlata",
+       "HP +624, Attack +78"
+      ],
+      [
+       "Equipment Altar 57",
+       "259/350",
+       "91 Bloodthirst Stone a 400 svitků zbroje",
+       "síla výbavy"
+      ]
+     ]
+    },
+    "Luxury krabici s úlomky kvůli Blazovi neotvírej, patří Dragon Girl.",
+    {
+     "nadpis": "Velké kroky, na které se šetří"
+    },
+    {
+     "tab": [
+      [
+       "Co",
+       "Stojí",
+       "Chybí"
+      ],
+      [
+       "Level 111: dva talenty",
+       "39 mil. zlata (19 a 20)",
+       "level, vyjde asi 5. až 7. ledna"
+      ],
+      [
+       "Level 111: Wukong na Lv.111",
+       "500 Sapphire a 3,2 mil. zlata",
+       "level"
+      ],
+      [
+       "Wukong v Hero Assist Lv.30",
+       "60 úlomků, 50 fialových Trialstone, 60 000 zlata",
+       "28 úlomků a 12 Trialstone"
+      ],
+      [
+       "Dragon Girl v Hero Assist Lv.20",
+       "40 úlomků, 20 fialových Trialstone",
+       "všechno, jde po Wukongovi"
+      ],
+      [
+       "Trident",
+       "2 S zbraně, 10 Epic zbraní, 2 500 Soulsmith Essence",
+       "1 S zbraň, 10 Epic zbraní, 786 Essence"
+      ],
+      [
+       "Zbraň Lv.104",
+       "1 500 svitků a 1,4 mil. zlata",
+       "1 215 svitků"
+      ],
+      [
+       "Stardust Scepter ★1",
+       "30 úlomků",
+       "23 úlomků"
+      ],
+      [
+       "Taranis ★5",
+       "150 úlomků a 200 000 zlata",
+       "17 úlomků"
+      ],
+      [
+       "Wukong ★5",
+       "120 úlomků a 300 000 zlata",
+       "88 úlomků"
+      ]
+     ]
+    },
+    {
+     "nadpis": "Může počkat nebo to nech být"
+    },
+    {
+     "karty": [
+      {
+       "o": "i_bat",
+       "n": "Oba spirity a Spellbook",
+       "s": "svítí šipka, svitky máš",
+       "t": "Až po levelu 111, ať nejdřív zůstane zlato na talenty.",
+       "z": "nechat"
+      },
+      {
+       "o": "i_dring",
+       "n": "Dragon's Ring",
+       "s": "svítí šipka",
+       "t": "Svitky na prsten nech, až půjde levelovat Celestial Band.",
+       "z": "nechat"
+      },
+      {
+       "o": "r_recovery",
+       "n": "Recovery 611 → 650",
+       "s": "195 Runes",
+       "t": "Dá jen Max HP +100. Runes nech na Rune Lv.15.",
+       "z": "nechat"
+      },
+      {
+       "o": "p_cat",
+       "n": "Nightstar Cat, hvězda",
+       "s": "4 Core",
+       "t": "Core patří trojici Penguin, Unicorn a Capy.",
+       "z": "ne"
+      },
+      {
+       "o": "h_zeus",
+       "n": "Zeus",
+       "s": "další level i hvězda",
+       "t": "Safíry patří Wukongovi.",
+       "z": "ne"
+      },
+      {
+       "o": "w_winter",
+       "n": "Winter a Irridescent Wings",
+       "s": "svítí šipka",
+       "t": "Winged Breath patří jen do Nocturne.",
+       "z": "ne"
+      }
+     ]
+    },
+    {
+     "nadpis": "Ceny pro vlastní počítání"
+    },
+    {
+     "tab": [
+      [
+       "Hvězda hrdiny",
+       "Úlomky",
+       "Zlato"
+      ],
+      [
+       "★1",
+       "10",
+       "10 000"
+      ],
+      [
+       "★2",
+       "20",
+       "30 000"
+      ],
+      [
+       "★3",
+       "40",
+       "50 000"
+      ],
+      [
+       "★4",
+       "80",
+       "100 000"
+      ],
+      [
+       "★5",
+       "150",
+       "200 000"
+      ],
+      [
+       "★6",
+       "250",
+       "350 000"
+      ],
+      [
+       "★7",
+       "400",
+       "500 000"
+      ]
+     ]
+    },
+    "Hrdinové S mají jiné ceny: ★3 stojí 50 úlomků a 75 000 zlata, ★5 stojí 120 úlomků a 300 000 zlata.",
+    {
+     "tab": [
+      [
+       "Levely jednoho kusu výbavy",
+       "Svitky",
+       "Zlato"
+      ],
+      [
+       "91 → 101",
+       "11 500",
+       "8,3 mil."
+      ],
+      [
+       "101 → 111",
+       "18 500",
+       "16,6 mil."
+      ],
+      [
+       "111 → 121",
+       "28 100",
+       "33 mil."
+      ]
+     ]
+    },
+    {
+     "odkaz": [
+      [
+       "estate",
+       "Estate"
+      ],
+      [
+       "mazlicci",
+       "Mazlíčci"
+      ],
+      [
+       "drahokamy",
+       "Drahokamy"
+      ],
+      [
+       "runy",
+       "Runy"
+      ],
+      [
+       "trident",
+       "Trident"
+      ],
+      [
+       "hrdinove",
+       "Hrdinové"
+      ]
+     ]
+    }
+   ],
+   "zdroj": "Zdroj: tvoje video 24. 12. 2026, archero.wiki a Archero Wiki by DQ (data hry 8.5.0). (?) = ověřit ve hře. Ceny jednotlivých levelů výbavy jsou dopočítané ze součtu za deset levelů, přesnou ukáže okno kusu."
+  },
+  {
    "id": "ship",
    "skupina": "Nákupy a klíče",
    "ikona": "s_ship_ik",
@@ -6182,7 +7019,7 @@ export const DATA = {
    ],
    "plnaPozn": "Obě odpovědi jsou starší (13. 12. a 8. 12.), dnešní pořadí je v téhle kartě.",
    "otazka": "Co kupovat v obchodech za herní měnu?",
-   "kratce": "Do neděle 27. 12. 17:00: Clan Shop Dazzling Coupon, Estate Shop 2× Manor Key, Pet Shop 2× Fiery Frog. Soulstones šetři na fialový Eternal Trialstone, soby utrať až po posledním hodu.",
+   "kratce": "Do neděle 27. 12. 17:00: Clan Shop Dazzling Coupon, Estate Shop 2× Manor Key a 10× plánky, Pet Shop 2× Fiery Frog. Soulstones šetři na fialový Eternal Trialstone, soby utrať až po posledním hodu.",
    "obrazky": [
     {
      "obr": "s_clan_shop",
@@ -6212,9 +7049,9 @@ export const DATA = {
       },
       {
        "o": "c_estate",
-       "n": "Estate Shop: 2× Manor Key",
-       "s": "800 z 6 168 mincí",
-       "t": "Máš 9 a do únorové Estate Hiring Rebate stačí 15. V Clan Shopu je proto kupovat nemusíš.",
+       "n": "Estate Shop: 2× Manor Key a 10× plánky",
+       "s": "2 800 z 6 168 mincí",
+       "t": "Klíčů máš 9 a do příští Estate Hiring Rebate (odhadem v únoru) stačí 15. Plánky (Random Estate Building Design) jsou na Desert Ruins.",
        "z": "ted"
       },
       {
@@ -6258,7 +7095,7 @@ export const DATA = {
       [
        "Estate Shop",
        "neděle 17:00",
-       "2× Manor Key (800)"
+       "2× Manor Key (800) a 10× Random Estate Building Design (2 000)"
       ],
       [
        "Honor Shop",
