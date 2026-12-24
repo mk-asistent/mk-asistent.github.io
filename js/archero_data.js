@@ -267,7 +267,7 @@ export const DATA = {
       [
        "so 2. 1. 17:00",
        "Golden Bell, Hero Defense, Login Rewards, zvýšená šance na draky",
-       "Normal 95, 11 000 bodů, všechny odměny vybrat ručně"
+       "Normal 95, v Hero Defense 40 000 až 50 000 bodů, všechny odměny vybrat ručně"
       ],
       [
        "po 4. 1. 17:00",
@@ -1620,7 +1620,7 @@ export const DATA = {
        "Denně do 2. 1.",
        "Hero Defense (2×)",
        "2× 5 energie",
-       "máš 9 155 bodů, další truhla je za 11 000"
+       "cíl 40 000 až 50 000 bodů, hrdinové a postup jsou v kartě Hero Defense"
       ],
       [
        "Denně",
@@ -1919,6 +1919,209 @@ export const DATA = {
    "zdroj": "Dny, vstupy a ceny: archero.wiki (stránka denních eventů z 11. 12. 2026). Výstřižky: tvoje video ze 7. 12. Zavřené eventy jsou ve hře ztmavené, proto jsem je zesvětlil."
   },
   {
+   "id": "defense",
+   "skupina": "Každý den a eventy",
+   "ikona": "ev_defense",
+   "nazev": "Hero Defense – hrdinové a postup (do 2. 1.)",
+   "znamka": "ted",
+   "otazka": "Jaké hrdiny dát do Hero Defense a jak postupovat?",
+   "kratce": "Nasaď Taranis, Shingen, Helix a Rolla. Proti tvé sestavě je to jediná změna: Bonnie ven, Rolla dovnitř. Od Stage 7 zkus Wukonga místo Helixe. Reálný cíl je 40 000 až 50 000 bodů, ne jen nejbližší truhla za 11 000.",
+   "obrazky": [
+    {
+     "obr": "s_defense_sestava",
+     "popis": "Tvoje sestava z 24. 12.: Helix, Taranis, Shingen, Bonnie. Bonnie vyměň za Rollu, je v nabídce první vlevo.",
+     "kde": "World → Events → Hero Defense → Pre-Battle Setup"
+    },
+    {
+     "obr": "s_defense_truhly",
+     "popis": "Truhly za body. 24. 12. dopoledne jsi měl 9 155 bodů.",
+     "kde": "World → Events → Hero Defense → Event Rewards"
+    }
+   ],
+   "zdroj": "Zdroj: archero.wiki (stránka eventu z 24. 12. 2026), rozbor hráče na Redditu ze záznamů hry (sám píše, že ho dělala AI a část je odhad) a tvoje video. Event je nový, měření je zatím málo. (?) = ověřit ve hře.",
+   "bloky": [
+    {
+     "nadpis": "Koho nasadit"
+    },
+    {
+     "karty": [
+      {
+       "o": "hdf_taranis",
+       "n": "Taranis ★4",
+       "s": "základ 32,7 poškození za sekundu",
+       "t": "Nejjistější volba. Kolem něj stav zbytek.",
+       "z": "ano"
+      },
+      {
+       "o": "hdf_shingen",
+       "n": "Shingen ★3",
+       "s": "zhruba jako Taranis",
+       "t": "Blesky zasahují nepřátele po celé obrazovce, takže útočí i zdálky.",
+       "z": "ano"
+      },
+      {
+       "o": "hdf_helix",
+       "n": "Helix ★5",
+       "s": "38,6, když trefí obě střely",
+       "t": "Tvůj hrdina s nejvíc hvězdami. Za překážkami část střel mine.",
+       "z": "ano"
+      },
+      {
+       "o": "hdf_rolla",
+       "n": "Rolla ★4",
+       "s": "28,7, nově místo Bonnie",
+       "t": "Střely si nepřítele samy najdou. Zpomaluje jeho útoky a občas shodí ledový meteor.",
+       "z": "ano"
+      }
+     ]
+    },
+    "Čísla jsou změřená na modrém stupni bez vylepšení: Helix ★6, ostatní ★5. Hrdinové ti v boji chodí náhodně, takže jeden slabý ve čtveřici zkazí zhruba každé čtvrté přidání.",
+    {
+     "nadpis": "Koho nechat a na koho počkat"
+    },
+    {
+     "karty": [
+      {
+       "o": "hdf_bonnie",
+       "n": "Bonnie ★3",
+       "s": "15,1",
+       "t": "Asi poloviční poškození proti ostatním a krátký dosah.",
+       "z": "ne"
+      },
+      {
+       "o": "hdf_melinda",
+       "n": "Melinda ★2",
+       "s": "zhruba jako Helix",
+       "t": "Šikmé šípy využije nejlíp blízko cesty. Máš ji ale jen na dvou hvězdách.",
+       "z": "ne"
+      },
+      {
+       "o": "hdf_wukong",
+       "n": "Wukong ★4",
+       "s": "od Stage 7",
+       "t": "Zabitý nepřítel zraní ty kolem sebe. V úzké cestě to dává smysl, čísla ale zatím nikdo nemá. Zkus ho místo Helixe.",
+       "z": "mozna"
+      },
+      {
+       "o": "hdf_athena",
+       "n": "Athena",
+       "s": "od Stage 10",
+       "t": "Ve Fortress Frontline měla silný útok a omráčení okolí. Nevlastníš ji, takže uvidíš, jestli ji hra pustí (?).",
+       "z": "mozna"
+      }
+     ]
+    },
+    "Level hrdinů ani výbava se nejspíš nepočítají a hvězdy přidají jen trochu. Kvůli tomuhle eventu nic nevylepšuj.",
+    {
+     "nadpis": "Jak hrát jeden zápas"
+    },
+    [
+     "Na začátku jen přidávej hrdiny (Add). Cena jde 10, 20, 30, 45, 60, 80, 100 a pak vždy o 20 nahoru až na 500 (?).",
+     "Jakmile stojí vylepšení (Enhance) míň než další hrdina, je lepší koupit ho. Stojí 100, 200, 400, 600 (?).",
+     "Slučuj, až když zbývá jedno nebo dvě volná místa. Útok roste podle stupně 1,7×, 2× a 1,47×, takže z osmi základních hrdinů vznikne jeden asi pětkrát silnější. Dokud je kam stavět, je lepší mít jich víc.",
+     "Po sloučení vyjde náhodný hrdina. Slučuj proto ty bez skillů a toho, který jich má nejvíc, nech být.",
+     "Skilly dávej do jednoho hrdiny, nejlíp do Taranise nebo Shingena.",
+     "Když je pole plné silných hrdinů, už jen vylepšuj."
+    ],
+    {
+     "nadpis": "Kam je postavit"
+    },
+    [
+     "Dopředu k cestě, ne ke krystalu. Co dojde až ke krystalu, už se špatně dohání.",
+     "Taranis a Rolla k zatáčce nebo zúžení, kudy musí projít všichni.",
+     "Helix tam, kde má před sebou rovný kus cesty bez překážek.",
+     "Shingen na místo, které zbude. Jeho blesky berou celou obrazovku. Jak si povede na pozdějších mapách s překážkami, se zatím neví.",
+     "Hrdiny přesuneš tažením. Hráči si stěžují, že to občas chytne až napotřetí."
+    ],
+    {
+     "nadpis": "Které skilly brát"
+    },
+    {
+     "karty": [
+      {
+       "o": "sk_attack",
+       "n": "Attack Boost",
+       "s": "útok +50 %",
+       "t": "V tomhle režimu víc než v kapitolách.",
+       "z": "ano"
+      },
+      {
+       "o": "sk_dark",
+       "n": "Dark Touch",
+       "s": "stačí jednou",
+       "t": "Výbuch po zásahu bere okolí. Komukoli, podruhé už nepomůže.",
+       "z": "ano"
+      },
+      {
+       "o": "sk_headshot",
+       "n": "Headshot",
+       "s": "útok +20 %",
+       "t": "Navíc občas zabije slabšího nepřítele hned.",
+       "z": "ano"
+      },
+      {
+       "o": "sk_ricochet",
+       "n": "Ricochet",
+       "s": "odraz na další",
+       "t": "Dobré, když jdou nepřátelé ve skupině.",
+       "z": "ano"
+      }
+     ]
+    },
+    "Dobrý je i delší dosah, přidá také 25 % útoku. Hodnoty skillů i ceny Add a Enhance jsou z příbuzného eventu Fortress Frontline. Ten má podle wiki téměř stejná pravidla, v Hero Defense je ale ještě nikdo nepotvrdil.",
+    {
+     "nadpis": "Kolik bodů z toho vyjde"
+    },
+    {
+     "tab": [
+      [
+       "Nejvyšší Stage, kterou vyhráváš",
+       "Body 2. 1.",
+       "Kam dosáhneš"
+      ],
+      [
+       "6",
+       "asi 41 900",
+       "40 000: 2 Prismastone klíče a úlomek S hrdiny"
+      ],
+      [
+       "7",
+       "asi 46 400",
+       "45 000: 5× Legendary Sigil Sourcestone (?), 20 Soulfire Embers, Premium Coupon (?)"
+      ],
+      [
+       "8",
+       "asi 49 300",
+       "do 50 000 chybí asi 700 bodů"
+      ],
+      [
+       "9",
+       "asi 56 200",
+       "50 000: 300 gemů a 5 úlomků hrdinů"
+      ],
+      [
+       "11",
+       "asi 61 300",
+       "60 000: 5 Void Fragment a Premium Coupon"
+      ]
+     ]
+    },
+    "Můj výpočet: 9 155 bodů a k tomu všech 18 zápasů od večera 24. 12. vyhraných, vždy na nejvyšší otevřené Stage do uvedeného stropu. S prohrami to bude míň. Body za Stage 7 a výš jsou i na wiki s otazníkem.",
+    {
+     "nadpis": "Jak vybírat Stage"
+    },
+    [
+     "Každý den v 17:00 se otevře další: Stage 7 od 25. 12., 8 od 26. 12., 9 od 27. 12., 10 od 28. 12. (?)",
+     "První pokus dne dej nejvyšší otevřené Stage. Když vyhraješ, druhý hraj tam taky.",
+     "Když prohraješ, druhý pokus odehraj na té, kterou vyhráváš jistě. Sousední Stage se liší jen o 7 až 25 % bodů.",
+     "Třetí pokus za 200 gemů nekupuj. Výjimka je poslední den, když ti do 50 000 chybí jediná výhra. Truhla vrátí 300 gemů."
+    ],
+    {
+     "pozor": "V posledních vlnách aplikaci nezavírej. V příbuzném eventu zavření vrátí zápas na první vlnu a pád hry těsně po výhře znamená 0 bodů."
+    }
+   ]
+  },
+  {
    "id": "eventy",
    "skupina": "Každý den a eventy",
    "ikona": "x_g29",
@@ -1931,7 +2134,7 @@ export const DATA = {
    ],
    "plnaPozn": "První text je z 21. 12., před velkým nákupem: krabici zbraně i práh 50 000 už máš. Další dva jsou z 10. a 13. 12., počty gemů v nich neplatí.",
    "otazka": "Kolik gemů dávat do kterého eventu a co se vyplatí?",
-   "kratce": "Do 2. 1. dávej gemy jen do energie (60 denně, nejvýš 140) a do druhého vstupu Ancient Maze. Stellarite jen do Pirate Ship za 200 a 700. Dragon truhly máš otevřené, ostatní klíče počkají na akci, která za ně něco vrátí.",
+   "kratce": "Do 2. 1. dávej gemy jen do energie (60 denně, nejvýš 140) a do druhého vstupu Ancient Maze. Jediná výjimka je poslední den Hero Defense: třetí pokus za 200, když ti jedna výhra chybí do 50 000 bodů. Stellarite jen do Pirate Ship za 200 a 700. Dragon truhly máš otevřené, ostatní klíče počkají na akci, která za ně něco vrátí.",
    "obrazky": [
     {
      "obr": "s_eventy",
@@ -1983,7 +2186,7 @@ export const DATA = {
       [
        "Hero Defense",
        "2. 1.",
-       "2× denně, 9 155 → 11 000 bodů"
+       "2× denně, cíl 40 000 až 50 000 bodů, sestava v kartě Hero Defense"
       ],
       [
        "Spend Gifts",
