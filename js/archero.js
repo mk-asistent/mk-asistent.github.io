@@ -11,11 +11,12 @@ import { IKONY } from './ikony.js';
 import { DATA } from './archero_data.js';
 import { STAGE } from './archero_stage.js';
 import { hledejArchero, norm } from './archero_hledat.js';
+import { cilHtml, postavaHtml } from './archero_cil.js';
 import { ukolyHtml, prekresli, klikUkoly, najdiUkol, dalsiZmena, konec as konecDne } from './archero_ukoly.js';
 
 const VOLBY = 'asistent.volby.archero';
 const OKNO = 'ar-detail';
-const ZALOZKY = [['ucet', 'Účet'], ['poradna', 'Poradna'], ['ted', 'Co teď'], ['penize', 'Peníze'], ['kniha', 'Kniha znalostí'], ['zdroje', 'Zdroje']];
+const ZALOZKY = [['cil', 'Cíl'], ['ucet', 'Účet'], ['poradna', 'Poradna'], ['ted', 'Co teď'], ['penize', 'Peníze'], ['kniha', 'Kniha znalostí'], ['zdroje', 'Zdroje']];
 const ulozene = uloziste.cti(VOLBY) || {};
 const c = { zalozka: ulozene.zalozka || 'ucet', otazka: ulozene.otazka || null, verze: ulozene.verze === 'plne' ? 'plne' : 'kratce', obl: Array.isArray(ulozene.obl) ? ulozene.obl : [],
   mod: STAGE[ulozene.mod] ? ulozene.mod : 'H', kus: '', hledat: '', detail: null };
@@ -176,7 +177,7 @@ function blokHtml(b) {
   if (b && b.eventyMimo) return '<div class="ar-evy">' + b.eventyMimo.map((e) => eventKarta(e)).join('') + '</div>';
   if (b && b.tyden) return tydenHtml();
   if (b && b.foto) return '<figure class="ar-foto"><img src="' + obr(b.foto) + '" alt="" loading="lazy" width="640" height="452"><figcaption>' + esc(b.popis) + '</figcaption></figure>';
-  if (b && b.karty) return '<div class="ar-karty">' + b.karty.map((k, i) => '<div class="ar-karta' + (k.z ? ' ar-karta--' + k.z : '') + '"><img src="' + obr(k.o) + '" alt="" loading="lazy" width="64" height="64">' +
+  if (b && b.karty) return '<div class="ar-karty">' + b.karty.map((k, i) => '<div class="ar-karta' + (k.z ? ' ar-karta--' + k.z : '') + '">' + (k.o ? '<img src="' + obr(k.o) + '" alt="" loading="lazy" width="64" height="64">' : '<span class="ar-karta__bez" aria-hidden="true">' + esc(k.n[0]) + '</span>') +
     '<div class="ar-karta__t"><b>' + (b.cislovat ? '<span class="ar-karta__c cisla">' + (i + 1) + '</span>' : '') + esc(k.n) + '</b>' + (k.s ? '<span class="ar-karta__s cisla">' + esc(k.s) + '</span>' : '') +
     '<small>' + esc(k.t) + '</small></div>' + znamka(k.z) + '</div>').join('') + '</div>';
   if (b && b.runy) return '<div class="ar-runy">' + b.runy.map((x) => '<section class="ar-runa"><header><b>' + esc(x.n) + '</b><span>' + esc(x.co) + '</span></header>' +
@@ -184,6 +185,8 @@ function blokHtml(b) {
   if (b && b.schody) return '<div class="ar-schody">' + b.schody.map((s) => '<span class="ar-schod ar-schod--' + s[1] + ' cisla"><img src="' + obr('x_g11') + '" alt="" width="28" height="28">' + esc(String(s[0])) + '</span>').join('') + '</div><p>' + esc(b.text) + '</p>';
   if (b && b.tiery) return b.tiery.map((x, i) => '<section class="ar-tier ar-tier--' + (i + 1) + '"><header><b>' + esc(x.t) + '</b><span>' + esc(x.popis) + '</span></header><div class="ar-tier__m">' +
     x.s.map(skillIkona).join('') + '</div></section>').join('');
+  if (b && b.postava) return postavaHtml(b.postava);
+  if (b && b.tierKarty) return b.tierKarty.map((x, i) => '<section class="ar-tier ar-tier--' + (i + 1) + ' ar-tier--karty"><header><b>' + esc(x.t) + '</b><span>' + esc(x.popis) + '</span></header>' + blokHtml({ karty: x.k }) + '</section>').join('');
   if (b && b.rada) return '<div class="ar-kombo"><p>' + esc(b.text) + '</p>' + skillRada(b.rada, b.volne ? '' : '›') + '</div>';
   if (b && b.kombo) return '<div class="ar-komba">' + b.kombo.map((x) => '<div class="ar-kombo' + (x.ne ? ' ar-kombo--ne' : '') + '">' + skillRada(x.s, x.ne ? '×' : '+') + '<p>' + esc(x.text) + '</p></div>').join('') + '</div>';
   if (Array.isArray(b)) return seznam(b);
@@ -322,7 +325,7 @@ function zdrojeHtml() {
     '</ul></section>').join('');
 }
 
-const OBSAH = { ucet: ucetHtml, poradna: poradnaHtml, ted: tedHtml, penize: penizeHtml, kniha: knihaHtml, zdroje: zdrojeHtml };
+const OBSAH = { cil: cilHtml, ucet: ucetHtml, poradna: poradnaHtml, ted: tedHtml, penize: penizeHtml, kniha: knihaHtml, zdroje: zdrojeHtml };
 
 // Hledání na stránce: výsledky nahradí obsah záložky, dokud je v poli text. Pole leží v hlavičce, která se při psaní nepřekresluje.
 let vysledky = [];

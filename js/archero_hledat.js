@@ -4,6 +4,7 @@
 
 import { esc } from './pomocne.js';
 import { DATA } from './archero_data.js';
+import { CIL } from './archero_cil_data.js';
 import { STAGE } from './archero_stage.js';
 import { FRONTY } from './archero_ukoly_data.js';
 
@@ -29,6 +30,8 @@ function zaznamy() {
   if (rejstrik) return rejstrik;
   const r = [];
   const pridej = (skupina, nazev, kusy, cil, obr) => { const text = kusy.join(' · '); r.push({ skupina, nazev, text, cil, obr, nn: norm(nazev), nt: norm(text) }); };
+  CIL.systemy.forEach((s) => pridej('Cíl', s.n, [s.cil, s.ted, s.krok, s.chybi, s.nech, s.krmivo].filter(Boolean), { zalozka: 'cil' }, s.o));
+  CIL.setri.forEach((k) => pridej('Cíl', k.n, [k.mam, k.az, k.proc, k.pojistka].filter(Boolean), { zalozka: 'cil' }, k.o));
   for (const o of DATA.poradna) pridej('Poradna', o.nazev, [o.otazka, o.kratce || ''].concat(texty(o.bloky), (o.obrazky || []).map((f) => f.popis)), { zalozka: 'poradna', otazka: o.id, verze: 'kratce' }, o.ikona);
   Object.entries(DATA.skilly).forEach(([id, s]) => pridej('Skilly', s[0], [s[2], s[3]], { zalozka: 'poradna', otazka: 'skilly', verze: 'kratce', detail: 'k:' + id }, 'sk_' + id));
   FRONTY.forEach((f) => {
