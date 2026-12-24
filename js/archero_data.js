@@ -2761,43 +2761,43 @@ export const DATA = {
      "karty": [
       {
        "o": "ew_mia",
-       "n": "Mia · Mythic",
-       "s": "Furnace · nech",
+       "n": "Mia",
+       "s": "Mythic · Furnace · nech",
        "t": "Attack +560, nejvíc ze všech. Vlastní budovu nemá, platí všude. Na hvězdu 6 z 10 úlomků.",
        "z": "ok"
       },
       {
        "o": "ew_jessica",
-       "n": "Jessica · Legend ★★★",
-       "s": "Altar · nech",
+       "n": "Jessica ★★★",
+       "s": "Legend · Altar · nech",
        "t": "Je ve své budově, dává Attack a navíc Damage +2 %.",
        "z": "ok"
       },
       {
        "o": "ew_kevin",
-       "n": "Kevin · Legend ★",
-       "s": "Castle · nech",
+       "n": "Kevin ★",
+       "s": "Legend · Castle · nech",
        "t": "Max HP +1 590. Doma je v Jewel Tower, Max HP ale dává všude stejné.",
        "z": "ok"
       },
       {
        "o": "ew_lily",
-       "n": "Lily · Epic ★",
-       "s": "Blacksmith · nech",
+       "n": "Lily ★",
+       "s": "Epic · Blacksmith · nech",
        "t": "Attack +300. Její budova je Altar, tam je ale Jessica silnější.",
        "z": "ok"
       },
       {
        "o": "ew_richard",
-       "n": "Richard · Epic ★",
-       "s": "Desert Ruins, po Promote",
+       "n": "Richard ★",
+       "s": "Epic · Desert Ruins, po Promote",
        "t": "Max HP +1 130.",
        "z": "ted"
       },
       {
        "o": "ew_john",
-       "n": "John · Epic",
-       "s": "do Jewel Tower, až bude ★★",
+       "n": "John",
+       "s": "Epic · do Jewel Tower, až bude ★★",
        "t": "Attack +300. Je to i jeho budova, takže Kevina nemusíš stěhovat.",
        "z": "mozna"
       }
