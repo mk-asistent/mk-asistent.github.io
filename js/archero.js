@@ -65,7 +65,7 @@ function penizeHtml() {
   const otazky = u.otazky.map((o) => '<section class="card"><h3 class="ar-h">' + esc(o.otazka) + ' ' + znamka(o.znamka) + '</h3>' + odstavce(o.odpoved) + nazoryHtml(o.nazory) + '</section>').join('');
   const varianty = (u.varianty || []).map((v) => '<section class="card"><h3 class="ar-h">' + esc(v.nazev) + ' ' + znamka(v.znamka) + '</h3>' +
     '<p class="ar-nab__cena cisla">' + esc(v.cena) + '</p>' + seznam(v.body) + '</section>').join('');
-  return '<section class="card"><h3 class="ar-h">Co koupit v tomhle pořadí</h3>' + planHtml() + '</section>' +
+  return '<section class="card"><h3 class="ar-h">Plán a aktivní předplatná</h3>' + planHtml() + '</section>' +
     '<section class="card ar-tmava"><h3 class="ar-h">' + esc(u.titul) + '</h3>' + odstavce(u.shrnuti) + '</section>' +
     (varianty ? '<h3 class="ar-h">Varianty podle rozpočtu</h3><div class="ar-mrizka ar-mrizka--var">' + varianty + '</div>' : '') +
     '<div class="ar-dva">' + otazky + '</div>' + nabidkyHtml();
