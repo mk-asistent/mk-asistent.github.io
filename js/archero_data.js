@@ -218,7 +218,7 @@ export const DATA = {
     a_summon: ["Master Summoner", "", "2 klony při vstupu do místnosti", "Když přivolaný pomocník zanikne, vybuchne. Plně se vyplatí jen s dalšími přivolávači."],
     a_frigid: ["Frigid Frost", "", "štíty zraňují a střílejí mrazivý paprsek", "Potřebuje Spinning Shield. Začátkem roku 2026 ho hra oslabila."],
     a_shower: ["Arrow Shower", "", "zásah občas spustí déšť šípů", "Plošné poškození. Sigil potřebuje 30 úlomků, máš 2."],
-    a_swift: ["Swift Counter", "", "úhyb +15 %, po úhybu 5 mečů", "Desátý Arcana skill z verze 8.3. Data hry 8.5.0 uvádějí úhyb +10 % a po úhybu útok +10 % na 5 s (?)."],
+    a_swift: ["Swift Counter", "", "vyšší úhyb, po úhybu 5 mečů", "Meče nejvýš jednou za 5 s. Úhyb je podle japonské wiki +15 %, podle dat hry 8.5.1 +10 %. Potřebuje 30 úlomků, máš 0."],
     a_rim: ["Spinning Rim", "", "2 kotouče, Circle se změní na kotouče", "Smysl má jen tehdy, když bereš skilly Circle. Ty ti notebook radí vynechat."],
     a_fel: ["Felflare Descent", "", "ohnivý démon, klony +20 % poškození", "Bez sestavy s přivolávači podle notebooku spíš překáží."],
     sstrong: ["Strong Strong Heart", "", "rychlost útoku +2 % za srdíčko", "Funguje až s dalším Strong Heart mimo anděla, v praxi nic."]
@@ -1682,12 +1682,14 @@ export const DATA = {
       {
        "o": "sk_a_swift",
        "n": "Swift Counter",
-       "s": "bez hodnocení · máš 0/30",
-       "t": "Úhyb +15 %, po úhybu 5 mečů. Desátý Arcana skill z verze 8.3. Data hry 8.5.0 uvádějí úhyb +10 % a po úhybu útok +10 % na 5 s (?).",
+       "s": "nikdo ho nehodnotí · máš 0/30",
+       "t": "Úhyb +10 až 15 % (zdroje se liší). Po úhybu vyletí 5 mečů a na chvíli máš vyšší poškození, nejvýš jednou za 5 s. Odemkne se přímo za 30 úlomků. Zdarma jsem k nim cestu nenašel, viděl jsem je jen v balíčku za 1 990 Kč. Kvůli sigilu ho nekupuj.",
        "z": "nechat"
       }
      ]
     },
+    "Pořadí pro Wukonga s kladivem v Normal 97 a dál: Cryocharge → Infinite Swordlight → Swift Counter → Master Summoner → Spinning Rim. Je to odhad můj a Astry, nikdo to nezměřil. War Frenzy a Destruction Aura jsou nad nimi, ale ještě daleko.",
+    "Úlomky Arcana na výběr dávej na Cryocharge, chybí jich 8. Kdyby ti Swift Counter někdy padl celý, vlož ho místo Felflare Descent. S War Frenzy se bije, ta úhyb o 20 % snižuje. Do Hero Duel ho nepočítej, japonská wiki tam z Arcana uvádí jen War Frenzy, Destruction Aura a Master Summoner.",
     {
      "nadpis": "Co k sobě sedí"
     },
@@ -7635,7 +7637,7 @@ export const DATA = {
        "o": "x_swift",
        "n": "Za 1 990 Kč",
        "s": "14 000 gemů, celý Swift Counter, 120 Prismastone klíčů",
-       "t": "Nejlepší balíček za koruny, jaký jsem u tebe viděl. Koruny jsi ale 22. 12. odmítl a cíl na něm nestojí.",
+       "t": "Nejlepší balíček za koruny, jaký jsem u tebe viděl. Koruny jsi ale 22. 12. odmítl a cíl na něm nestojí. Swift Counter důvod ke koupi není.",
        "z": "nechat"
       },
       {
