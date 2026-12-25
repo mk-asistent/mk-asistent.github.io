@@ -368,14 +368,25 @@
 .ar-st__f img { width: 26px; height: 26px; border-radius: 6px; }
 .ar-st__n { margin: 14px 0 6px !important; font-size: 13px; font-weight: 700; color: var(--muted); }
 .ar-sty { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.ar-st { display: grid; grid-template-columns: minmax(130px, 1.1fr) minmax(170px, 1.2fr) minmax(190px, 1.5fr) minmax(220px, 1.5fr); gap: 4px 12px; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; }
+.ar-st { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(170px, 1.1fr) minmax(170px, 1.2fr) minmax(220px, 1.4fr) minmax(170px, 1.2fr); gap: 4px 12px; align-items: center; padding: 7px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; }
 .ar-st--ted { border: 2px solid var(--o); background: color-mix(in srgb, var(--o) 9%, transparent); }
 .ar-st--ok { border-left: 4px solid #2f7d46; }
 .ar-st__k { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; } .ar-st__k b { font-size: 16px; } .ar-st__k small { color: var(--muted); }
 .ar-st__v { display: flex; flex-wrap: wrap; gap: 4px 12px; } .ar-st__v span { display: inline-flex; align-items: center; gap: 5px; }
 .ar-st__v img { flex: none; width: 26px; height: 26px; border-radius: 6px; } .ar-st__nic { color: var(--muted); }
 .ar-st > p { grid-column: 1 / -1; margin: 0; font-size: 12.5px; color: var(--muted); }
+@media (min-width: 760px) and (max-width: 1239px) { .ar-st { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 759px) { .ar-hledat { flex-basis: 100%; max-width: none; } .ar-st { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 9px 11px; } }
+
+.ar-st__dal { margin-top: 6px; } .ar-st__dal > summary { padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; } .ar-st__dal[open] > summary { margin-bottom: 6px; }
+/* Síla příšer po kapitolách a vejce s Crit Damage (25. 12. 2026) */
+.ar-sila { width: 100%; max-width: 640px; margin-bottom: 12px; border-collapse: collapse; font-size: 13.5px; }
+.ar-sila caption { padding-bottom: 6px; text-align: left; font-size: 13px; color: var(--muted); }
+.ar-sila th, .ar-sila td { padding: 3px 10px 3px 0; text-align: left; vertical-align: middle; } .ar-sila th { white-space: nowrap; font-weight: 600; } .ar-sila thead th, .ar-sila small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.ar-sila td { white-space: nowrap; } .ar-sila td:nth-child(2) { width: 100%; } .ar-sila td b { font-weight: 600; } .ar-sila__s { display: inline-block; width: calc(100% - 52px); margin-right: 8px; vertical-align: middle; }
+.ar-sila__s i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--ink, currentColor) 34%, transparent); }
+.ar-sila--tezka .ar-sila__s i { background: var(--o); }
+.ar-vejce { max-width: 860px; } .ar-vejce small { color: var(--muted); } .ar-vejce td { white-space: nowrap; } .ar-vejce__o { display: inline-flex; gap: 4px; } .ar-vejce__o img { width: 28px; height: 28px; border-radius: 6px; } .ar-vejce tbody > tr > * { vertical-align: middle; }
 
 /* Cíl (24. 12. 2026, js/archero_cil.js) a pohled na postavu: sloty kolem hrdiny jako obrazovka Equipment ve hře.
    Široko: ikona u postavy a popis vedle; úzko (telefon, .ar-po je container): jen ikona a název, důvody jsou v kartách pod tím. */

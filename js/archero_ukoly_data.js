@@ -5,7 +5,7 @@
 //            opak? 'den' | 'tyden' (+ den = den v týdnu, kdy se v 17:00 obnoví: 0 neděle, 1 pondělí), dny? (herní dny 0–6), otazka? }
 // id se nikdy nemění ani nepoužije znovu na jinou věc – visí na něm Michalovo zaškrtnutí.
 
-export const KDY = '24. 12. 2026 v noci';
+export const KDY = '25. 12. 2026 večer';
 
 export const FRONTY = [
   { id: 'nakup', nazev: 'Gemy a nákupy', o: 'x_g29', otazka: 'gemy',
@@ -23,7 +23,7 @@ export const FRONTY = [
   { id: 'eventy', nazev: 'Akce, které končí', o: 'x_g55', otazka: 'eventy',
     uvod: 'Konce jsou v 17:00. Co nevybereš ručně, propadne.',
     ukoly: [
-      { id: 'ev-energie', o: 'x_g55', co: 'Utratit 160 energie', jak: 'Dokup energii za 60 gemů. Podruhé za 80 jen tehdy, když ti ještě zbývají raidy nebo chceš hrát Normal 95 ručně. Počítá se do několika akcí naráz. Pozor, úkol v Champions\' Christmas se nuluje až o půlnoci.', cena: '60 až 140 gemů denně', opak: 'den', do: '2027-01-02', otazka: 'farmeni' },
+      { id: 'ev-energie', o: 'x_g55', co: 'Utratit 160 energie', jak: 'Dokup energii za 60 gemů. Podruhé za 80 jen tehdy, když ti ještě zbývají raidy nebo chceš hrát Normal 97 ručně. Počítá se do několika akcí naráz. Pozor, úkol v Champions\' Christmas se nuluje až o půlnoci.', cena: '60 až 140 gemů denně', opak: 'den', do: '2027-01-02', otazka: 'farmeni' },
       { id: 'ev-defense', o: 'ev_defense', co: 'Hero Defense 2×', jak: 'V Pre-Battle Setup vyměň Bonnie za Rollu, ostatní nech. První pokus dej nejvyšší otevřené Stage, od Stage 7 zkus Wukonga místo Helixe.', kde: 'World → Events → Hero Defense', zisk: 'cíl 40 000 až 50 000 bodů: Prismastone klíče, gemy, úlomky hrdinů', cena: '2× 5 energie', opak: 'den', do: '2027-01-02', otazka: 'defense' },
       { id: 'ev-login', o: 'x_g46', co: 'Login Rewards: vybrat denní odměnu', jak: 'Stačí se každý den přihlásit. Sedmý den vychází na 30. 12.', kde: 'World → Events', zisk: 'ještě 1 000 Stellarite, gemy a Prismastone klíče', opak: 'den', do: '2027-01-02' },
       { id: 'ev-christmas900', o: 'x_g21', co: 'Champions\' Christmas: ze 675 na 900 XP', jak: 'Plň denní úkoly. Na 900 XP si vybereš Memoir kartu, hned ji zapni tlačítkem Activate.', kde: 'World → Events', do: '2026-12-28' },
@@ -49,12 +49,12 @@ export const FRONTY = [
       { id: 'pet-penguin', o: 'p_penguin', co: 'Polar Penguin King na Lv.80', jak: 'Chybí mu jediný level. Pet Snack dá Pirate Ship za 200. Bonus platí pro všechny hrdiny.', kde: 'Equipment → Pet → Upgrade', cena: '600 Pet Snack a 500 000 zlata', zisk: 'Damage to Mobs +5 %' },
       { id: 'pet-frog', o: 'p_frog', co: 'Fiery Frog: třetí fialová hvězda', jak: 'Nejdřív kup v Pet Shopu 2× Fiery Frog Shard, tím budeš mít 30 ze 30.', kde: 'World → Estate → Pet Shop, potom Equipment → Pet', cena: '30 ze 127 mincí', zisk: 'skill Pyromaniac', do: '2026-12-27' },
       { id: 'pet-obrana', o: 'xm_wolf', co: 'Monster Arena: upravit obranu', jak: 'Fire Lizarda vyměň za Wolfhounda a dej ho dopředu, Skeleton Archera přesuň dozadu. Rock Puppet, One-eyed Bat a Skeleton Soldier zůstanou. Stačí jednou.', kde: 'World → Estate → Pet Park → Arena → Defense Settings', cena: 'zdarma', otazka: 'petpark' },
-      { id: 'pet-vejce2', o: 'x_m_firedemon', co: 'Líhnout vejce s Crit Damage, která padnou', jak: 'Přednost mají Fire Demon (na další hvězdu chybí jediné vejce), Ice Mage, Skull Wizard a Scarlet Mage. Padají v Normal 87, který stejně raidíš. Když žádné nemáš, líhni Rage Golema do arény.', kde: 'World → Estate → Hatchery', zisk: 'Crit Damage', az: 'až se vylíhnou 2× Ice Worm a 2× Queen Bee', otazka: 'petpark' },
+      { id: 'pet-vejce2', o: 'x_m_firedemon', co: 'Líhnout vejce s Crit Damage, která padnou', jak: 'Přednost mají Fire Demon (na další hvězdu chybí jediné vejce), Ice Mage, Skull Wizard a Scarlet Mage. Nejspíš přijdou z náhodných vajec, odhadem jednou za tři až čtyři dny. Z raidů Normal 94 zhruba jednou za dva týdny, v Normal 101 nepadají. Když žádné nemáš, líhni Rage Golema do arény.', kde: 'World → Estate → Hatchery', zisk: 'Crit Damage', az: 'až se vylíhnou 2× Ice Worm a 2× Queen Bee', otazka: 'petpark' },
       { id: 'pet-unicorn90', o: 'p_unicorn', co: 'Empyrean Unicorn na Lv.90', jak: 'Pet Snack ti po Penguinovi zbude a nic lepšího na něj nečeká.', kde: 'Equipment → Pet → Upgrade', cena: '700 Pet Snack a 1 mil. zlata', zisk: 'Attack +60, HP +297', az: 'po Penguinovi na Lv.80' },
       { id: 'pet-penguin-hvezda', o: 'x_g35', co: 'Polar Penguin King: modrá hvězda', jak: 'Máš 25 ze 30 úlomků. Ze 16 Core si 10 nech na něj, je první v pořadí.', kde: 'Equipment → Pet', cena: '10 Core', zisk: 'skill Penguin Sword', az: 'až bude 30 úlomků' },
       { id: 'pet-unicorn', o: 'p_unicorn', co: 'Empyrean Unicorn: další hvězda', jak: 'Máš 45 z 50 úlomků. Přednost má v obchodě Gourmet Feast, až se vrátí.', kde: 'Equipment → Pet', zisk: 'Attack +149 a HP +746', az: 'až bude 50 úlomků' }
     ],
-    nedelat: ['Pet truhly teď neotvírej, zisk z nich nikam neuteče.', 'Nightstar Cat hvězdu nedávej. Stojí 4 Core a ty patří Penguinovi, Unicornovi a Capy.', 'Firebask Phoenix a Starfire Fox nezačínej, máš 3 z 80 úlomků.', 'Odpočívající mazlíčky přes Lv.40 nelevluj.', 'V Pet Parku neplať Lucky Machine, Mystery Chest ani volná vejce.', 'Hero 27, 24 ani 21 kvůli vejcím nefarmi. Level 111 by se zdržel asi o šest dní.'] },
+    nedelat: ['Pet truhly teď neotvírej, zisk z nich nikam neuteče.', 'Nightstar Cat hvězdu nedávej. Stojí 4 Core a ty patří Penguinovi, Unicornovi a Capy.', 'Firebask Phoenix a Starfire Fox nezačínej, máš 3 z 80 úlomků.', 'Odpočívající mazlíčky přes Lv.40 nelevluj.', 'V Pet Parku neplať Lucky Machine, Mystery Chest ani volná vejce.', 'Hero 27, 24 ani 21 kvůli vejcím nefarmi. Level 111 by se zdržel asi o šest dní a šance je podobná jako v Normal 90.'] },
 
   { id: 'runy', nazev: 'Runy', o: 'm_rune', otazka: 'runy',
     uvod: 'Nasazené sady neměň, jsou dobré. Toč jen k nejbližší pevné odměně, zbytek Runes počká na Rune Lv.15.',
@@ -145,7 +145,7 @@ export const FRONTY = [
       { id: 'den-maze', o: 'ev_maze', co: 'Ancient Maze, oba vstupy', jak: 'Druhý vstup kup vždycky. Je to skoro jediný zdroj Soulstones a ty teď chceš na fialové Trialstone.', kde: 'World → Events', cena: '20 energie a 100 gemů', opak: 'den', dny: [1, 3, 5, 0], otazka: 'denni' },
       { id: 'den-duo', o: 'ev_duo', co: 'Hero Duo, 3 hry zdarma', jak: 'Vezmi Iris, Blazo nebo Melindu. Odměna je jen za první tři hry.', kde: 'World → Events', zisk: 'až 30 gemů za hru', opak: 'den', dny: [2, 4, 6, 0], otazka: 'denni' },
       { id: 'den-expedice', o: 'ev_expedition', co: 'Expedition: co nejvíc pater', jak: 'XP je tu zadarmo, do patra 1 520 v Normal i Hero asi 60 mil. To jsou skoro dva dny k levelu 111. Začni v Normal od patra 1 426. Do patra 1 520 tam leží pět kusů Perfect Epic a pět kusů Epic výbavy, může z nich být zbraň na Trident.', kde: 'vpravo od Play', opak: 'den', otazka: 'posun' },
-      { id: 'den-raid87', o: 'x_g58', co: 'Quick Raid: Normal 87 až do levelu 111', jak: 'Proti Normal 94 přijdeš jen o 5 % XP, výbava je stejná a wiki tu uvádí čtyři příšery s Crit Damage. Level 111 vyjde asi na 5. až 7. ledna. Když raidy dojdou, hraj Normal 95 ručně. Nejdřív ale odehraj, co ten den běží: Flying Bullets (út, čt, so, ne) nebo Up-close Dangers (po, st, pá, ne). Dají za energii dvakrát až třikrát víc XP.', opak: 'den', otazka: 'farmeni' },
+      { id: 'den-raid94', o: 'x_g58', co: 'Quick Raid: Normal 94', jak: 'Rada se změnila z Normal 87: N94 dá o 5 % víc XP, stejnou zbraň a náramek a vejce s Crit Damage v ní padají taky. Jakmile dohraješ Normal 101, přepni na ni. Level 111 vyjde asi na 5. až 7. ledna. Když raidy dojdou, hraj ručně nejvyšší kapitolu. Nejdřív ale odehraj, co ten den běží: Flying Bullets (út, čt, so, ne) nebo Up-close Dangers (po, st, pá, ne). Dají za energii dvakrát až třikrát víc XP.', opak: 'den', otazka: 'farmeni' },
       { id: 'den-estate', o: 'c_estate', co: 'Estate: Collect All a 3 objednávky', jak: 'V Exchange ber jen nabídky ×3 a hledej je i u ostatních přes Visit. Plať hlavně šedými ingoty a zlatými medailemi.', kde: 'World → Estate', opak: 'den' },
       { id: 'den-farma', o: 'x_vejce', co: 'Pet Park: vejce, cizí farmy, aréna', jak: 'Dvakrát zrychli vejce reklamou, navštiv 5 cizích farem a odehraj 3 zápasy v Monster Arena zdarma.', kde: 'World → Estate → Hatchery / Pet Park', opak: 'den', otazka: 'petpark' },
       { id: 'den-stage7', o: 'x_g29', co: 'Vybrat 7 Stage Rewards', jak: 'Neber všechny naráz. Je v nich energie a nad 40 se přestane sama doplňovat.', kde: 'World → truhla pod kapitolou', zisk: 'gemy, energie a klíče' },
@@ -167,15 +167,17 @@ export const FRONTY = [
     nedelat: ['Exchange dál nelevluj. 42 000 Wood a 42 000 Amethyst dá jen Max HP +93.', 'Random Alchemist Stone za 1 000 mincí nekupuj, padnou z něj jen asi 3 modré a 1 fialový.', 'Manor klíče neotvírej, počkají na Estate Hiring Rebate.'] },
 
   { id: 'kapitoly', nazev: 'Kapitoly', o: 'x_g58', otazka: 'posun',
-    uvod: 'Sílu z draků, relikvií, totemů a Refine už máš, takže zkus znovu Normal 95. Golden Bell do 2. 1. ubírá příšerám v Normal 17 % útoku i HP.',
+    uvod: 'Cíl je do 2. 1. Normal 100, místnost 40. Do té doby Golden Bell ubírá příšerám v Normal 17 % útoku i HP. Nejtěžší jsou N99 a N100. Za nimi mají příšery míň HP, ale útok do N107 roste na 139 % proti N95, takže pokračuj, dokud to půjde.',
     ukoly: [
-      { id: 'kap-n95', o: 'st_tL', co: 'Normal 95', jak: 'Každý pokus dá asi o dvě třetiny víc XP než raid za stejnou energii. Všech 40 vln je v jedné místnosti a chybí ti jen poslední. Před pokusem hru restartuj. Magii Shadexe střídej s nesmrtelností Frothy Capy. Ber Ricochet, Attack Speed, Multishot a nezranitelnost.', do: '2027-01-02' },
-      { id: 'kap-n100', o: 'st_tL', co: 'Normal 96 a dál k N100', jak: 'N96 má jen 20 vln. Po N100-40 se otevře pátý totem.', az: 'po Normal 95' },
+      { id: 'kap-n97', o: 'st_tL', co: 'Normal 97 a 98', jak: 'N97 má 50 místností a je podobně silná jako N95, N98 je jen 10 bossů. Každý pokus dá asi o dvě třetiny víc XP než raid za stejnou energii. Magii Shadexe střídej s nesmrtelností Frothy Capy. Ber Ricochet, Attack Speed, Multishot a nezranitelnost.', do: '2027-01-02' },
+      { id: 'kap-n100-totem', o: 'tt_dragon', co: 'Normal 99 a 100: pátý totem', jak: 'Nejtěžší dvě kapitoly na cestě. N100 má proti N95 dvojnásobné HP i útok. Stačí dojít do místnosti 40, pátý totem si pak vyber z připravené krabice. Když to do 2. 1. nepůjde, nech to být a vrať se po dalším vylepšení.', zisk: 'pátá pozice na totem', do: '2027-01-02', az: 'po Normal 98' },
+      { id: 'kap-n101', o: 'st_w', co: 'Normal 101 a přepnout Quick Raid', jak: 'Deset bossů s třetinovými HP proti N95. Potom do ní dávej Quick Raid místo Normal 94.', zisk: '300 gemů, raid se zbraní a náramkem a o 5 % víc XP', az: 'po Normal 100', otazka: 'farmeni' },
+      { id: 'kap-n107', o: 'x_g29', co: 'Normal 102 až 107', jak: 'Jdi, dokud to jde samo. HP mají příšery menší než v N95, útok pomalu roste.', zisk: '200 až 300 gemů za kapitolu', az: 'po Normal 101', otazka: 'posun' },
       { id: 'kap-h63-po', o: 'st_k', co: 'Hero 63', jak: 'Naposledy 5/10 (21. 12.). Bonus z Golden Bell tu neplatí.', az: 'po 2. 1.', od: '2027-01-02T16:00Z' },
       { id: 'kap-i12-po', o: 'st_pisek', co: 'Dohrát Inferno 12', jak: 'Zbývá 10 místností. Místo Dragon\'s Ring zkus Bull Ring z batohu a u ďábla ber Through the Wall. Hru během Inferna nevypínej.', zisk: '5 úlomků Judgment Wings', az: 'po 2. 1.', od: '2027-01-02T16:00Z' },
       { id: 'kap-zkouska-raid', o: 'k_kolaz_batoh', co: 'Zkouška: 10× Hero 60 a 10× Inferno 11', jak: 'Zapiš, kolik padne zbraní a v jaké kvalitě. Inferno umí i Rare. Když jich bude aspoň jedna na pět raidů, farmíme zbraně na Trident tam. Než začneš, vyfoť mi okno Quick Raidu.', kde: 'World → kapitola → Quick Raid', cena: '100 energie, klidně na dva dny', zisk: 'víme, kde se Trident nasbírá nejrychleji', az: 'po levelu 111, do té doby má přednost XP', otazka: 'farmeni' }
     ],
-    nedelat: ['Oživovat za gemy se vyplatí jen těsně před koncem kapitoly.', 'Sestavu na odolnost proti střelám teď nestav, příšery kolem N93 ji zčásti ignorují.'] },
+    nedelat: ['Oživovat za gemy se vyplatí jen těsně před koncem kapitoly.', 'Sestavu na odolnost proti střelám teď nestav, příšery v N97 z ní 30 % ignorují.'] },
 
   { id: 'obchody', nazev: 'Obchody každý týden', o: 's_clan_shop', otazka: 'obchody',
     uvod: 'Samy se odškrtnou zpátky, když se obchod obnoví.',

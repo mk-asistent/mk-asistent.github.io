@@ -4,10 +4,10 @@
 
 export const DATA = {
   stav: {
-    kdy: 'Stav 24. 12. 2026 (video dopoledne, snímky večer)',
+    kdy: 'Stav 24. 12. 2026 (video dopoledne, snímky večer), kapitola Normal 25. 12.',
     titul: 'Wukong ★★★★ v Golden Eyes',
-    podnadpis: 'Level 110 · N95 · H63 · i12',
-    postup: { N: [95, '39/40'], H: [63, '5/10'], I: [12, '20/30'] }, // rozdělaná kapitola; podle ní se počítá přehled kapitol i „kterou do Quick Raidu“
+    podnadpis: 'Level 110 · N97 · H63 · i12',
+    postup: { N: [97, ''], H: [63, '5/10'], I: [12, '20/30'] }, // rozdělaná kapitola; podle ní se počítá přehled kapitol i „kterou do Quick Raidu“
     shrnuti: 'Za tři dny přibylo 22 tisíc útoku a 254 tisíc HP, hlavně díky SS zbroji. Od teď všechno míří k cíli v záložce Cíl: nejdřív Trident, k němu Shadex, Swordian a jeden SS drak. Dragon truhly máš otevřené, ostatní klíče počkají na akci.',
     cisla: [
       ["Úroveň účtu", "110", "29 % do 111, odhad 5. až 7. 1."],
@@ -16,7 +16,7 @@ export const DATA = {
       ["Gemy", "5 180", "Stellarite 5 750"],
       ["Zlato", "113,2 mil.", "45 mil. nech na level 111"],
       ["Klíče", "225 Prismastone", "asi 80 Dragon · 34 Relic · 13 Pet · 9 Manor · 2 Sigil"],
-      ["Kapitoly", "N95 · H63 · i12", "39/40, 5/10 a 20/30; Hero naposledy ověřeno 21. 12."],
+      ["Kapitoly", "N97 · H63 · i12", "N95 i N96 hotové; H63 5/10 a i12 20/30 z 21. 12."],
       ["Expedition", "N 1425 · H 1410", "naposledy ověřeno 13. 12., otevřeno je do 1520"],
       ["Faith (Sigil)", "36", "1 085 / 1 650 bodů"],
       ["Mazlíčci", "ATK 13 695", "HP 61 888"],
@@ -101,9 +101,9 @@ export const DATA = {
     "Cíl je Wukong se čtyřmi SS kusy a draci Shadex, Swordian a jeden SS. Celý plán je v záložce Cíl.",
     "Raidara's Empyrium Power nekupuj, úlomky z ní nechceš. Z Pirate Ship ber balíčky za 200 a 700 Stellarite, 3 500 nech na příští Growth Fund.",
     "Prismastone, Pet, Relic, Manor i Sigil klíče počkají na akci, která něco vrátí.",
-    "Trident teď brzdí obyčejné zbraně. Sbírej je v Quick Raid Normal 87, ve Wish a v Expedition. Žádnou nerozebírej.",
-    "Kapitoly v pořadí N95 do 2. 1., potom N96 a dál k N100-40, pak H63 a i12.",
-    "Level 111 co nejdřív: Hero Duo, Expedition a denní eventy, zbytek energie do Normal 87.",
+    "Trident teď brzdí obyčejné zbraně. Sbírej je v Quick Raidu Normal 94, po dohrání v Normal 101, ve Wish a v Expedition. Žádnou nerozebírej.",
+    "Kapitoly: do 2. 1. přes N97 až na N100-40 a hned za ní N101, potom H63 a i12.",
+    "Level 111: Hero Duo, Expedition a denní eventy, zbytek energie do Quick Raidu Normal 94. Dá XP i zbraně a náramky; Normal 96 má XP jen o 1 % víc.",
     "Zlato: 45 mil. nech ležet na level 111."
   ],
 
@@ -230,7 +230,7 @@ export const DATA = {
    ],
    "plnaPozn": "První text je cíl účtu podle notebooku. Druhý je kontrola staršího plánu z 24. 12. dopoledne a radí otevřít Prismastone klíče hned a jít na práh 70 000. Ani jedno neplatí.",
    "otazka": "Co dělat v jakém pořadí do 4. ledna?",
-   "kratce": "Teď hlavně level 111, Pirate Ship do neděle a Normal 95 do 2. 1. Draky, relikvie, totemy i Refine už máš hotové. Ostatní klíče a SS sochy nech být. Kam to celé míří, je v záložce Cíl.",
+   "kratce": "Teď hlavně level 111, Pirate Ship do neděle a v Normal do 2. 1. až na N100-40. Draky, relikvie, totemy i Refine už máš hotové. Ostatní klíče a SS sochy nech být. Kam to celé míří, je v záložce Cíl.",
    "obrazky": [],
    "zdroj": "Zdroj: tvoje video 24. 12. 2026, archero.wiki, Archero Wiki by DQ (data hry 8.5.0), Gemini Notebook a Astra. (?) = ověřit ve hře.",
    "bloky": [
@@ -267,7 +267,7 @@ export const DATA = {
       [
        "so 2. 1. 17:00",
        "Golden Bell, Hero Defense, Login Rewards, zvýšená šance na draky",
-       "Normal 95, v Hero Defense 40 000 až 50 000 bodů, všechny odměny vybrat ručně"
+       "v Normal dojít na N100-40, v Hero Defense 40 000 až 50 000 bodů, všechny odměny vybrat ručně"
       ],
       [
        "po 4. 1. 17:00",
@@ -308,9 +308,9 @@ export const DATA = {
       },
       {
        "o": "st_tL",
-       "n": "Normal 95",
-       "s": "39 ze 40 vln · do 2. 1.",
-       "t": "Teď máš víc síly než minule a každý pokus dá víc XP než raid.",
+       "n": "Normal 97 a dál k N100-40",
+       "s": "do 2. 1., dokud běží Golden Bell",
+       "t": "Nejtěžší jsou N99 a N100. Za N100-40 je pátý totem, potom krátká N101 s třetinovými HP.",
        "z": "ted"
       },
       {
@@ -329,7 +329,7 @@ export const DATA = {
     [
      "160 energie: stačí jedno dokoupení za 60 gemů. Druhé za 80 jen tehdy, když ti ještě zbývají raidy.",
      "Hero Defense 2× a k tomu, co ten den běží: v úterý, čtvrtek a sobotu Hero Duo (3 hry), v pondělí, středu a pátek Ancient Maze i s druhým vstupem, v neděli oboje.",
-     "Zbytek energie do Quick Raidu Normal 87, dokud nebudeš na levelu 111.",
+     "Zbytek energie do Quick Raidu Normal 94. Po dohrání N101 přepni na ni.",
      "Expedition, co nejvíc pater. Energii nestojí, dá hodně XP a v Normal od patra 1 426 i výbavu na Trident."
     ],
     {
@@ -436,7 +436,7 @@ export const DATA = {
    "nazev": "Stage – co kde padá",
    "znamka": "ted",
    "otazka": "Co padá v N / H / I kolem mého postupu a co nového mě čeká?",
-   "kratce": "Normal 93 i 94 máš hotové a stojíš na Normal 95, vlna 39 ze 40. Dokonči ho jako první: do 2. 1. mají příšery v Normal díky Golden Bell o 17 % nižší útok i HP. Do Quick Raidu dávej Normal 87: XP a zbraně skoro jako Normal 94 a padají v něm vejce s Crit Damage.",
+   "kratce": "Stojíš na Normal 97. Do Quick Raidu dávej Normal 94, po dohrání Normal 101. Seznam níž jde v Normal až po 120: výbava, XP, suroviny, vejce s Crit Damage, gemy za první průchod a jak silné jsou příšery proti tomu, co už máš hotové.",
    "plna": [
     "stage"
    ],
@@ -449,9 +449,9 @@ export const DATA = {
      "karty": [
       {
        "o": "st_tL",
-       "n": "Normal 95 · 39/40",
-       "s": "40 vln v jedné místnosti",
-       "t": "Chybí už jen poslední vlna. Potom N96 (20 vln), N97 (50 místností), N98 (10 bossů), N99 (30) a N100 (40). Za N100-40 se otevře pátý totem.",
+       "n": "Normal 97",
+       "s": "50 místností · do 2. 1.",
+       "t": "Potom N98 (10 bossů), N99 (30) a N100 (40). Za N100-40 se otevře pátý totem, za N120-20 šestý.",
        "z": "ted"
       },
       {
@@ -477,13 +477,18 @@ export const DATA = {
      "farma": true
     },
     {
+     "nadpis": "Co padá v každém Quick Raidu stejně"
+    },
+    "V Normal kolem N94 až N101 je to vždycky 17 až 26 Sapphire, 1 Rune, 11 až 17 Evolution Chip, 10 až 15 Starlight Stone, 2 jewely Lv.1, 15 až 19 Pet Snack, 18 až 22 Book of Visions a pár Dew, Gold Leaf a Outfit Essence. Kvůli nim kapitolu nevybírej. Liší se výbava, XP, vejce a trochu peří a písek.",
+    {
      "nadpis": "Všechny kapitoly kolem tebe"
     },
+    "Klepni na kus výbavy nebo na příšeru a zůstanou jen kapitoly, kde padá. Vejce jsou podle Monster Book, který režimy nerozlišuje. V Infernu padají podle wiki mnohem hůř.",
     {
      "stage": true
     },
     {
-     "pozor": "Čísla platí pro jeden Quick Raid. Ruční běh dá podle notebooku víc surovin (Quick Raid asi 60 %). XP, peří a písek od N92 výš wiki ještě nemá."
+     "pozor": "Čísla platí pro jeden Quick Raid. Ruční běh dá podle notebooku víc surovin (Quick Raid asi 60 %). XP, peří a písek od N92 výš jsou z dat hry na DQ, zvednuté o 25 % jako u nižších kapitol (?)."
     },
     {
      "odkaz": [
@@ -493,21 +498,25 @@ export const DATA = {
       ],
       [
        "posun",
-       "Jak se posunout dál"
+       "Kam se zkusit dostat"
+      ],
+      [
+       "petpark",
+       "Šance na vejce"
       ]
      ]
     }
    ],
-   "zdroj": "Tabulky archero.wiki a Archero Wiki by DQ, stav z videa 24. 12. 2026."
+   "zdroj": "Tabulky archero.wiki a Archero Wiki by DQ (data hry 8.5.0), postup podle tebe 25. 12. 2026."
   },
   {
    "id": "posun",
    "skupina": "Kapitoly a farmení",
    "ikona": "sk_life",
-   "nazev": "Zaseknutý postup",
+   "nazev": "Kam se zkusit dostat",
    "znamka": "ted",
-   "otazka": "Stojím na N95 (39 ze 40 vln), H63 5/10 a i12 20/30. Co změnit a jak se posunout?",
-   "kratce": "Nejdřív Normal 95, chybí ti poslední vlna a do 2. 1. jsou příšery v Normal díky Golden Bell o 17 % slabší. Potom N96 a dál k N100, teprve po 2. 1. H63 a i12. Od posledního pokusu máš silnější draky, relikvie, totemy i Refine.",
+   "otazka": "Stojím na N97, H63 5/10 a i12 20/30. Kam se zkusit dostat a co cestou změnit?",
+   "kratce": "Miř na Normal 100, místnost 40, a to do 2. 1., dokud Golden Bell ubírá příšerám v Normal 17 % útoku i HP. Otevře pátý totem. Hned za ní je krátká Normal 101 s třetinovými HP a lepším raidem na Trident. Nejtěžší jsou N99 a N100. N101 až N107 mají HP pod tvojí hotovou N95, útok ale roste až na 139 %.",
    "plna": [
     "uniklo21",
     "posun"
@@ -522,16 +531,30 @@ export const DATA = {
      "karty": [
       {
        "o": "st_tL",
-       "n": "Normal 95",
-       "s": "39/40 · do 2. 1.",
-       "t": "Všech 40 vln je v jedné místnosti. Předtím hru restartuj, kapitola se umí sekat. I nepovedený pokus dá za stejnou energii víc XP než raid.",
+       "n": "Normal 97 a 98",
+       "s": "50 místností a 10 bossů",
+       "t": "Podobně silné jako N95, kterou máš hotovou. V N97 příšery ignorují 30 % odolnosti proti střelám.",
        "z": "ted"
       },
       {
        "o": "tt_dragon",
-       "n": "Normal 96 až 100",
-       "s": "N96 má 20 vln",
-       "t": "Dokud běží Golden Bell. Za N100-40 se otevře pátý totem.",
+       "n": "Normal 99 a 100",
+       "s": "30 a 40 místností · do 2. 1.",
+       "t": "Tady je stěna: N100 má dvojnásobné HP i útok proti N95. Za N100-40 je pátý totem, máš na něj připravenou krabici.",
+       "z": "cil"
+      },
+      {
+       "o": "st_w",
+       "n": "Normal 101",
+       "s": "10 bossů · 300 gemů",
+       "t": "HP jen třetina N95. Po dohrání sem přepni Quick Raid, padá v něm zbraň i náramek.",
+       "z": "cil"
+      },
+      {
+       "o": "x_g29",
+       "n": "Normal 102 až 107",
+       "s": "200 až 300 gemů za každou",
+       "t": "HP pod N95, útok ale pomalu roste. Jdi, dokud to jde samo. Dohromady s N101 je to 1 900 gemů.",
        "z": "cil"
       },
       {
@@ -550,6 +573,13 @@ export const DATA = {
       }
      ]
     },
+    {
+     "nadpis": "Jak těžké jsou kapitoly dál"
+    },
+    {
+     "silaKapitol": true
+    },
+    "Je to síla příšer na posledním patře podle dat hry. Podle poznámek k verzím letos vývojáři obtížnost Normal po kapitole 100 snížili a pak ještě jednou ubrali příšerám útok. Jak ti to půjde, ukáže až pokus. Další velký milník je N120-20 se šestým totemem, tam už mají příšery trojnásobný útok.",
     {
      "nadpis": "Síla, která ti leží na účtu"
     },
@@ -583,7 +613,7 @@ export const DATA = {
     },
     [
      "Magii Shadexe (nebo štít Geogona, když je nasazený on) střídej s nesmrtelností Frothy Capy, ať se kryjí za sebou.",
-     "Odolnost proti střelám nestačí, příšery v N95 z ní pětinu ignorují. Spoléhej na rychlé zabití, nezranitelnost a srdce.",
+     "Odolnost proti střelám nestačí. Příšery v N95 z ní ignorují pětinu, v N97 už 30 %. Spoléhej na rychlé zabití, nezranitelnost a srdce.",
      "Bonus Golden Bell platí jen v Normal, v Infernu ho video neukázalo (?)."
     ],
     {
@@ -593,7 +623,7 @@ export const DATA = {
       "multishot",
       "invincible"
      ],
-     "text": "Na N95 ber Ricochet, Attack Speed, Multishot a nezranitelnost."
+     "text": "Ber Ricochet, Attack Speed, Multishot a nezranitelnost."
     },
     {
      "nadpis": "Expedition"
@@ -619,7 +649,7 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Tvoje video 24. 12. 2026, společný plán Claude, Gemini Notebook a Astra, archero.wiki a Archero Wiki by DQ. (?) = ověřit ve hře.",
+   "zdroj": "Tvoje zpráva z 25. 12. a video 24. 12. 2026, Archero Wiki by DQ (síla příšer, data hry 8.5.0), poznámky k verzím v App Store, archero.wiki, Gemini Notebook a Astra. (?) = ověřit ve hře.",
    "obrazky": [
     {
      "obr": "s_expedition",
@@ -637,12 +667,12 @@ export const DATA = {
    "plna": true,
    "plnaPozn": "Odpověď je z 8. 12. pro N83 / H58 / i10. Dvě věci v ní neplatí: i9 dává Balanced a i10 Defense Magestone, a peří i Glittersand padají také v Normal.",
    "otazka": "Kam dávat energii, aby to pomáhalo cíli?",
-   "kratce": "Do levelu 111 dej všechno do XP: Hero Duo, denní eventy, Expedition a zbytek energie do Normal 87. Vyjde to asi na 5. až 7. ledna. Proti Normal 94 přijdeš jen o 5 % XP a wiki v něm uvádí čtyři příšery s Crit Damage. U Normal 94 to ověřené není.",
+   "kratce": "Do Quick Raidu teď dávej Normal 94, ne Normal 87. Dá o 5 % víc XP, stejnou zbraň a náramek a nově vím, že v něm padají i vejce s Crit Damage. Až dohraješ Normal 101, přepni na ni. Normal 97 do raidu nedávej, místo náramku má spirit. Level 111 vyjde asi na 5. až 7. ledna.",
    "obrazky": [],
    "zdroj": "Zdroj: tvoje video 24. 12. 2026, archero.wiki, Archero Wiki by DQ (data hry 8.5.0), Gemini Notebook a Astra. (?) = ověřit ve hře.",
    "bloky": [
     {
-     "nadpis": "Co nejdřív level 111: pořadí každý den"
+     "nadpis": "Level 111 a výbava na Trident: pořadí každý den"
     },
     {
      "karty": [
@@ -669,14 +699,14 @@ export const DATA = {
       },
       {
        "o": "x_g58",
-       "n": "4. Quick Raid Normal 87",
-       "s": "117 000 XP za energii",
-       "t": "Všechna zbylá energie, dokud máš raidy.",
+       "n": "4. Quick Raid Normal 94",
+       "s": "123 000 XP za energii",
+       "t": "Všechna zbylá energie. N96 dá XP jen o 1 % víc, ale bez zbraní. Po dohrání N101 raidi tu.",
        "z": "ted"
       },
       {
        "o": "st_tL",
-       "n": "5. Normal 95 ručně",
+       "n": "5. Normal 97 a dál ručně",
        "s": "asi o dvě třetiny víc XP než raid",
        "t": "Když dojdou raidy nebo máš čas. Quick Raid dává jen asi 60 % odměn běžné hry.",
        "z": "ted"
@@ -694,8 +724,8 @@ export const DATA = {
        "Bez ní"
       ],
       [
-       "Normal 87 nebo 94",
-       "5. až 6. ledna",
+       "Normal 87 až 101",
+       "5. až 7. ledna",
        "8. až 10. ledna"
       ],
       [
@@ -750,10 +780,24 @@ export const DATA = {
      "karty": [
       {
        "o": "st_w",
-       "n": "Normal 87",
-       "s": "teď, do levelu 111",
-       "t": "Zbraň a náramek jako Normal 94 a Hero 60. Padá v něm Ice Mage, Skull Wizard, Scarlet Mage i Fire Demon.",
+       "n": "Normal 94",
+       "s": "teď · asi 617 000 XP",
+       "t": "Zbraň na Trident a náramek na Warbracer. K tomu vejce Scarlet Mage, Skull Wizard a Fallen Bat.",
        "z": "ted"
+      },
+      {
+       "o": "st_n",
+       "n": "Normal 101",
+       "s": "až ji dohraješ · asi 650 000 XP",
+       "t": "Zase zbraň a náramek, o 5 % víc XP. Vejce s Crit Damage v ní nejsou, čekej je z náhodných. Další stejná je N108.",
+       "z": "cil"
+      },
+      {
+       "o": "st_s",
+       "n": "Normal 97",
+       "s": "ne · asi 629 000 XP",
+       "t": "XP jen o 2 % víc než N94 a místo náramku dává spirit. Ty máš hotové, náramky na Warbracer chybí.",
+       "z": "ne"
       },
       {
        "o": "st_w",
@@ -776,7 +820,7 @@ export const DATA = {
     },
     [
      "Odjeď 10× Hero 60 a 10× Inferno 11 a zapiš si zbraně podle barvy.",
-     "Padne-li v Infernu 11 aspoň jedna modrá zbraň na pět raidů, jezdi zbraně tam. Jinak zůstaň u Hero 60 a Normal 87.",
+     "Padne-li v Infernu 11 aspoň jedna modrá zbraň na pět raidů, jezdi zbraně tam. Jinak zůstaň u Hero 60 a Normal 94 nebo 101.",
      "Na 10 Epic zbraní počítej jeden až dva týdny."
     ],
     {
@@ -790,7 +834,7 @@ export const DATA = {
       ],
       [
        "co nejrychleji level 111",
-       "Normal 94, Normal 87 dá o 5 % XP míň"
+       "Normal 96 dá o 1 % víc XP než 94, ale prsten a knihu; po dohrání Normal 101"
       ],
       [
        "zbroje na Warplate",
@@ -806,11 +850,11 @@ export const DATA = {
       ],
       [
        "Winged Breath a Glittersand",
-       "Normal 94 a 90"
+       "nejvyšší hotová, od N94 dál je rozdíl malý"
       ],
       [
        "vejce s Crit Damage",
-       "Normal 87, ne Hero 27 ani 24"
+       "Normal 90 nebo 94, jen na Fire Demona Normal 88"
       ]
      ]
     },
@@ -832,6 +876,10 @@ export const DATA = {
       [
        "stage",
        "Celý přehled kapitol"
+      ],
+      [
+       "petpark",
+       "Šance na vejce"
       ],
       [
        "trident",
@@ -925,8 +973,8 @@ export const DATA = {
        "170 000"
       ],
       [
-       "Quick Raid Normal 94 a 87",
-       "123 000 a 117 000"
+       "Quick Raid Normal 101 a 94",
+       "130 000 a 123 000"
       ],
       [
        "Quick Raid Hero 62 a 60",
@@ -965,7 +1013,7 @@ export const DATA = {
       ]
      ]
     },
-    "Level sám dává málo síly. Do 111 ho hnát můžeš, Normal 87 dá zbraní na Trident stejně jako Hero 60.",
+    "Level sám dává málo síly. Do 111 ho hnát můžeš, Normal 94 dá zbraní na Trident stejně jako Hero 60.",
     {
      "odkaz": [
       [
@@ -988,7 +1036,7 @@ export const DATA = {
    "plna": true,
    "plnaPozn": "Text obsahuje čtyři odpovědi: tier list, jeho doplnění, Smart a skilly ze sigilů a kladiva. V doplnění notebook po mém upozornění opravil pořadí (Diagonal Arrows z S+ na S, Side Arrows z A na B, Wingman z C na B). Ve stručné verzi už je opravené pořadí.",
    "otazka": "Které skilly v běhu jsou nejlepší a jak vybírat?",
-   "kratce": "Nejdřív víc zásahů (Multishot, Ricochet), potom Crit Master a Attack Boost zhruba 1 : 1, rychlost útoku stačí 1–2×. Seřazeno pro Wukonga s Celestial Might, postup N95 / H63 / i12.",
+   "kratce": "Nejdřív víc zásahů (Multishot, Ricochet), potom Crit Master a Attack Boost zhruba 1 : 1, rychlost útoku stačí 1–2×. Seřazeno pro Wukonga s Celestial Might, postup N97 / H63 / i12.",
    "bloky": [
     {
      "nadpis": "Když máš na výběr ze tří"
@@ -1527,7 +1575,7 @@ export const DATA = {
    "nazev": "Denní rutina",
    "znamka": "ted",
    "plna": true,
-   "plnaPozn": "Celá odpověď je z 10. 12. Neplatí z ní Quick Raid (teď Normal 87), stav Equipment Altaru ani rozpočet gemů.",
+   "plnaPozn": "Celá odpověď je z 10. 12. Neplatí z ní Quick Raid (teď Normal 94), stav Equipment Altaru ani rozpočet gemů.",
    "otazka": "Co mám každý den odjet a udělat?",
    "kratce": "Klan → odměny a karty → modlitba → Hero Patrol → Estate a Monster Farm, potom denní režimy, Expedition a Quick Raidy. Den ve hře končí v 17:00. Do 2. 1. přidej jedno dokoupení energie a Hero Defense.",
    "obrazky": [
@@ -1685,7 +1733,7 @@ export const DATA = {
     },
     [
      "Energii dokup každý den jednou za 60 gemů. Podruhé za 80 jen tehdy, když ti ještě zbývají raidy.",
-     "Quick Raid máš teď asi 26× denně (?), po konci Value Sub 27. 12. asi 23× a po konci sezony 4. 1. asi 13×. Přesný počet ukáže okno Quick Raid. Do levelu 111 všechno do Normal 87.",
+     "Quick Raid máš teď asi 26× denně (?), po konci Value Sub 27. 12. asi 23× a po konci sezony 4. 1. asi 13×. Přesný počet ukáže okno Quick Raid. Všechno do Normal 94, po dohrání do Normal 101.",
      "Expedition (0 energie): do levelu 111 co nejvíc pater. Před resetem měj pod 10 lahviček, jinak nedostaneš denní.",
      "Úlomky relikvií padají denně jen do ~65 kusů – potom už nic do resetu."
     ],
@@ -3061,7 +3109,7 @@ export const DATA = {
    "plna": true,
    "plnaPozn": "Celá odpověď je z 11. 12. Farmit vejce v Hero 21 až 31 už neplatí.",
    "otazka": "Vyplatí se farmit vejce a koho dát do obrany v Monster Areně?",
-   "kratce": "Hero 27 ani 24 kvůli vejcím nefarmi, dají jen asi 40 % XP a level 111 by se posunul zhruba o šest dní. Jezdi Normal 87: XP a zbraně skoro jako 94 a podle wiki v něm padají čtyři příšery s Crit Damage. V obraně vyměň Fire Lizarda za Wolfhounda a Archera postav dozadu.",
+   "kratce": "Kvůli vejcím kapitolu nevybírej. Vejce s Crit Damage čekej z raidů zhruba jednou za dva týdny, ať jezdíš Normal 90, 94, nebo 97. Spíš ti padne z náhodných vajec, tam je to asi jednou za tři až čtyři dny. Do nízkých Hero 24 a 27 nechoď, dají jen asi 40 % XP. V obraně vyměň Fire Lizarda za Wolfhounda a Archera postav dozadu.",
    "obrazky": [
     {
      "obr": "s_obrana",
@@ -3071,46 +3119,68 @@ export const DATA = {
    ],
    "bloky": [
     {
-     "nadpis": "Kde raidit, když chceš i vejce"
+     "nadpis": "S jakou šancí vejce padne"
     },
+    "Přesná procenta hra nikde neukazuje a nemá je ani jedna wiki. Tohle je odhad: autor japonské wiki píše, že takhle daleko ve hře padne jakékoli vejce jednou za dva až tři dny. Díl s Crit Damage počítám tak, že všechny druhy mají stejnou šanci, v kapitole i u náhodných vajec (?). Není to šance na jeden raid, ale díl z vajec, která padnou.",
     {
      "tab": [
       [
-       "Quick Raid",
-       "XP za raid",
-       "Level 111",
-       "Příšery s Crit Damage podle wiki"
+       "Odkud",
+       "Jak často",
+       "Kolik z toho má Crit Damage",
+       "Vejce s Crit Damage zhruba"
       ],
       [
-       "Normal 87",
-       "asi 587 000",
-       "6. ledna",
-       "Ice Mage, Skull Wizard, Scarlet Mage, Fire Demon"
+       "Quick Raid Normal 90",
+       "1 vejce za 2 až 3 dny",
+       "4 z 19 druhů",
+       "za 10 až 14 dní"
       ],
       [
-       "Normal 94",
-       "asi 617 000",
-       "6. ledna",
-       "wiki ji neuvádí"
+       "Quick Raid Normal 94 a 97",
+       "1 za 2 až 3 dny",
+       "3 ze 17",
+       "za 11 až 17 dní"
       ],
       [
-       "Hero 27",
-       "asi 258 000",
-       "12. ledna",
-       "Flame Ghost"
+       "Quick Raid Normal 87",
+       "1 za 2 až 3 dny",
+       "5 z 33",
+       "za 13 až 20 dní"
       ],
       [
-       "Hero 24",
-       "asi 233 000",
-       "12. ledna",
-       "Scarlet Mage, Fire Demon, Skull Wizard, Fallen Bat"
+       "Quick Raid Normal 101",
+       "1 za 2 až 3 dny",
+       "0 z 12",
+       "nikdy"
+      ],
+      [
+       "náhodná vejce",
+       "2 až 3 denně",
+       "6 ze 47 druhů, co máš",
+       "za 3 až 4 dny"
+      ],
+      [
+       "jen Fire Demon, Normal 88",
+       "1 za 2 až 3 dny",
+       "1 z 10",
+       "za 20 až 30 dní"
       ]
      ]
     },
     [
-     "Termíny počítají s celou Expedition a jedním dokoupením energie denně.",
-     "Vejce padá jen občas a není jisté které. Kvůli tomu nemá cenu jít do slabé kapitoly.",
-     "Náhodná vejce máš i bez farmení: aréna, Honor Shop, Weekly Quests a cizí farmy."
+     "Náhodné vejce dá aréna, Honor Shop, Weekly Quests, cizí farmy, patra 5, 10, 15 a dál v Hero Expedition a jednou denně vlastní farma za 50 gemů. Padají z něj jen druhy, které už máš, a ty máš všech šest s Crit Damage.",
+     "Po každém vejci má hra podle hráčů pauzu, kdy několik kapitol nepadne nic. Čím víc vajec jsi celkem získal, tím je delší. Quick Raid ji prý zkracuje na polovinu a pomáhá jet raidy za sebou.",
+     "Odhad zpřesní tvoje čísla. Vyfoť zásobu vajec teď a pak po padesáti raidech Normal 94."
+    ],
+    {
+     "vejceKapitol": true
+    },
+    [
+     "Flame Ghost je jen v kapitolách 4 až 27, spoléhej u něj na náhodná vejce.",
+     "Hero 24 má Crit Damage u 3 z 15 druhů a Hero 27 u 4 z 28. Šance je tedy podobná jako v Normal 90 a XP jsou míň než polovina.",
+     "Všech pět naráz padá dál před tebou až v Normal 128.",
+     "V Monster Book klepni u příšery na lupu, ukáže její kapitoly. Ty doporučené dávají její vejce častěji, takhle vysoko ale wiki u Crit Damage žádnou doporučenou neuvádí."
     ],
     {
      "nadpis": "Co máš v In Use"
@@ -3129,7 +3199,7 @@ export const DATA = {
        "o": "x_m_firedemon",
        "n": "Fire Demon · 3★",
        "s": "Crit Damage +19 % · 1/2",
-       "t": "Na další hvězdu chybí jediné vejce. Padá i v Ancient Maze.",
+       "t": "Na další hvězdu chybí jediné vejce. Největší díl má v Normal 88, padá i v Ancient Maze.",
        "z": "ted"
       },
       {
@@ -3150,7 +3220,7 @@ export const DATA = {
        "o": "x_m_icemage",
        "n": "Ice Mage · 2★",
        "s": "do ★5 chybí 6 vajec",
-       "t": "Padá v Normal 87. Od ★5 dá +15 %.",
+       "t": "Padá v Normal 87, 92, 93, 95 a 97. Od ★5 dá +15 %.",
        "z": "cil"
       },
       {
@@ -3164,7 +3234,7 @@ export const DATA = {
        "o": "x_m_fallenbat",
        "n": "Fallen Bat · 3★",
        "s": "0/2",
-       "t": "Inferno 11, 13, 16 a 18. Jen když tam půjdeš kvůli něčemu jinému.",
+       "t": "Padá v Normal 90, 94 a 95, takže ho můžeš chytit při běžném raidu.",
        "z": "mozna"
       }
      ]
@@ -3237,7 +3307,7 @@ export const DATA = {
      "3 zápasy v Monster Areně zdarma."
     ],
     {
-     "pozor": "Neplať: Lucky Machine za 100 gemů, Mystery Chest za 100, volné vejce za 50."
+     "pozor": "Neplať: Lucky Machine za 100 gemů a Mystery Chest za 100. Volné vejce za 50 gemů je nejlevnější, jaké jde koupit. Když mají všechny druhy stejnou šanci (?), stálo by tě jedno s Crit Damage v průměru asi 400 gemů. Teď ho nech být."
     },
     {
      "odkaz": [
@@ -3252,7 +3322,7 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Zdroj: tvoje video 24. 12. 2026, archero.wiki (Ranch, Arena a tabulka vajec s Crit Damage), Archero Wiki by DQ a vlastní výpočet termínů. Rage Golem je určený podle obrázku."
+   "zdroj": "Zdroj: tvoje video 24. 12. 2026, Archero Wiki by DQ (vejce v kapitolách podle Monster Book), archero.wiki (Ranch: jak často vejce padají, Arena) a vlastní výpočet. Rage Golem je určený podle obrázku. (?) = předpoklad, hra to neukazuje."
   },
   {
    "id": "vybava",
@@ -3681,7 +3751,7 @@ export const DATA = {
      "nadpis": "Odkud brát obyčejné zbraně"
     },
     [
-     "Quick Raid na Normal 87, po levelu 111 klidně i Hero 60. Jestli není lepší Inferno 11, ukáže zkouška v kartě Farmení.",
+     "Quick Raid na Normal 94, po dohrání Normal 101. Po levelu 111 klidně i Hero 60. Jestli není lepší Inferno 11, ukáže zkouška v kartě Farmení.",
      "Shop → Chests → Wishes: na zbraně jde nastavit jen jeden kus. Dej tam Stalker Staff místo Bone Warriora.",
      "Expedition v Normal, patra 1 426 až 1 520. Náhodná výbava leží na patrech 1 430, 1 455, 1 470, 1 495, 1 515 (Epic) a 1 440, 1 460, 1 480, 1 500, 1 520 (Perfect Epic).",
      "Kovárna → Exchange ne. Ze dvou zbraní udělá jednu stejné kvality a ještě stojí gemy. Smysl má až těsně před kováním, když do trojice chybí jeden konkrétní název."
@@ -4862,7 +4932,7 @@ export const DATA = {
     [
      "Popel z Clan Shopu teď nepotřebuješ.",
      "Nasazené totemy zamkni zámečkem, ať je nerozebereš hromadně.",
-     "Žluté totemy padají jen od N81, H76 a i26. U tebe tedy N81 až N94 v Quick Raidu.",
+     "Žluté totemy padají jen od N81, H76 a i26. U tebe tedy N81 až N96 v Quick Raidu.",
      "Reforge jde jen u žlutého na +4."
     ]
    ],

@@ -9,7 +9,7 @@ import { segment } from './ui.js';
 import { otevriPanel, obnovPanel, jeOtevreny, zavriAPak } from './panely.js';
 import { IKONY } from './ikony.js';
 import { DATA } from './archero_data.js';
-import { STAGE } from './archero_stage.js';
+import { STAGE, VEJCE, SILA, TRUHLY } from './archero_stage.js';
 import { hledejArchero, norm } from './archero_hledat.js';
 import { cilHtml, postavaHtml } from './archero_cil.js';
 import { ukolyHtml, prekresli, klikUkoly, najdiUkol, dalsiZmena, konec as konecDne } from './archero_ukoly.js';
@@ -19,7 +19,7 @@ const OKNO = 'ar-detail';
 const ZALOZKY = [['cil', 'Cíl'], ['ucet', 'Účet'], ['poradna', 'Poradna'], ['ted', 'Co teď'], ['penize', 'Peníze'], ['kniha', 'Kniha znalostí'], ['zdroje', 'Zdroje']];
 const ulozene = uloziste.cti(VOLBY) || {};
 const c = { zalozka: ulozene.zalozka || 'ucet', otazka: ulozene.otazka || null, verze: ulozene.verze === 'plne' ? 'plne' : 'kratce', obl: Array.isArray(ulozene.obl) ? ulozene.obl : [],
-  mod: STAGE[ulozene.mod] ? ulozene.mod : 'H', kus: '', hledat: '', detail: null };
+  mod: STAGE[ulozene.mod] ? ulozene.mod : 'N', kus: '', vejce: '', hledat: '', detail: null };
 if (!ZALOZKY.some((z) => z[0] === c.zalozka)) c.zalozka = 'ucet';
 const ulozVolby = () => uloziste.pis(VOLBY, { zalozka: c.zalozka, otazka: c.otazka, verze: c.verze, obl: c.obl, mod: c.mod });
 
@@ -92,26 +92,65 @@ const KAMENY = { A: 'Attack Magestone', D: 'Defense Magestone', B: 'Balanced Mag
 const TOTEMY = { G: 'Great', R: 'Rare', E: 'Epic', L: 'Legendary' };
 const stIk = (o, popis) => '<img src="' + obr('st_' + o) + '" alt="' + esc(popis) + '" title="' + esc(popis) + '" loading="lazy" width="30" height="30">';
 const nejisty = (m, r) => m === 'H' && r[0] >= 62 && r[4] !== 'A'; // tabulka a pravidlo wiki si tu odporují
+// Vejce příšer s Crit Damage (25. 12. 2026): které padají v které kapitole a jak silné jsou příšery proti tomu, co už je hotové.
+const PRISERY = { d: ['x_m_firedemon', 'Fire Demon'], r: ['x_m_scarlet', 'Scarlet Mage'], s: ['x_m_skull', 'Skull Wizard'], i: ['x_m_icemage', 'Ice Mage'], b: ['x_m_fallenbat', 'Fallen Bat'], g: ['x_m_flameghost', 'Flame Ghost'] };
+const RADKU = 12; // kolik kapitol je vidět, zbytek je sbalený
+const vejIk = (x) => '<img src="' + obr(PRISERY[x][0]) + '" alt="' + PRISERY[x][1] + '" title="' + PRISERY[x][1] + '" loading="lazy" width="30" height="30">';
+const vejceKap = (n) => VEJCE[n] || ['', 0];
+const podil = (n) => { const v = vejceKap(n); return v[1] ? 100 * v[0].length / v[1] : 0; };
+const proc = (x) => Math.round(100 * x) + '\u00a0%';
+/** Nejsilnější hotová kapitola v Normal = měřítko síly. */
+const meritko = () => Object.keys(SILA).map(Number).filter((n) => n < DATA.stav.postup.N[0]).reduce((a, n) => (!a || SILA[n][0] > SILA[a][0] ? n : a), 0);
+const silaKap = (n) => { const k = meritko(); return k && SILA[n] ? [SILA[n][0] / SILA[k][0], SILA[n][1] / SILA[k][1]] : null; };
 function stageRadek(m, r, stav) {
   const cis = (ik, popis, v) => '<span class="cisla" title="' + popis + '">' + stIk(ik, popis) + esc(v) + '</span>';
+  const v = vejceKap(r[0]); const t = m !== 'I' && stav !== 'ok' && TRUHLY[m][r[0]]; const s = m === 'N' && stav !== 'ok' && silaKap(r[0]);
+  const truhla = t ? 'První průchod: ' + [t[0] + ' gemů', t[1] && t[1] + ' energie', t[2] && t[2] + '× Golden key', t[3] && t[3] + '× Obsidian key'].filter(Boolean).join(', ') + (m === 'H' ? ' a scrolly' : '') + '.' : '';
   return '<li class="ar-st' + (stav ? ' ar-st--' + stav : '') + '" data-st="' + m + r[0] + '"><div class="ar-st__k"><b class="cisla">' + m + r[0] + '</b><small>' + r[1] + ' místností' + (TYPY[r[2]] ? ' · ' + TYPY[r[2]] : '') + '</small>' +
-      (stav === 'ted' ? '<span class="ar-zn ar-zn--ano">Jsi tady · ' + esc(DATA.stav.postup[m][1]) + '</span>' : '') + '</div>' +
+      (stav === 'ted' ? '<span class="ar-zn ar-zn--ano">Jsi tady' + (DATA.stav.postup[m][1] ? ' · ' + esc(DATA.stav.postup[m][1]) : '') + '</span>' : '') + '</div>' +
     '<div class="ar-st__v">' + r[3].split('').map((k) => '<span>' + stIk(k, KUSY[k]) + KUSY[k] + '</span>').join('') + '</div>' +
     '<div class="ar-st__v">' + (r[4] ? '<span>' + stIk('d' + r[4], KAMENY[r[4]]) + KAMENY[r[4]].split(' ')[0] + (nejisty(m, r) ? ' ?' : '') + '</span>' : '') +
       (r[5] ? '<span>' + r[5].split('').map((x) => stIk('t' + x, TOTEMY[x] + ' totem')).join('') + r[5].split('').map((x) => TOTEMY[x]).join(' + ') + '</span>' : '') + '</div>' +
     '<div class="ar-st__v">' + (r[6] ? '<span class="cisla">' + esc(r[6]) + ' tis. XP</span>' + cis('pero', 'Winged Breath', r[7]) + cis('pisek', 'Glittersand', r[8]) : '<span class="ar-st__nic">množství wiki nemá</span>') + '</div>' +
+    '<div class="ar-st__v">' + (v[0] ? '<span class="cisla">' + v[0].split('').map(vejIk).join('') + v[0].length + ' z ' + v[1] + ' vajec</span>' : '<span class="ar-st__nic">' + (v[1] ? 'vejce bez Crit Damage' : 'vejce tu žádná uvedená') + '</span>') + '</div>' +
+    (truhla || s ? '<p>' + truhla + (s ? ' Příšery na konci proti N' + meritko() + ': HP ' + proc(s[0]) + ', útok ' + proc(s[1]) + '.' : '') + '</p>' : '') +
     (m === 'I' ? '<p>Síla ' + esc(r[9]) + ' · požehnání ' + esc(r[10]) + ' · brání ' + esc(r[11]) + '. První průchod: ' + r[12] + ' gemů' + (r[13] ? ', ' + esc(r[13]) : '') + ', na konci ' + esc(r[14]) + '.</p>' : '') + '</li>';
 }
 function stageHtml() {
   const m = c.mod; const ja = DATA.stav.postup[m][0];
-  const radky = STAGE[m].filter((r) => !c.kus || r[3].includes(c.kus));
+  const radky = STAGE[m].filter((r) => (!c.kus || r[3].includes(c.kus)) && (!c.vejce || vejceKap(r[0])[0].includes(c.vejce)));
   const dal = radky.filter((r) => r[0] >= ja); const hotove = radky.filter((r) => r[0] < ja).reverse();
+  const seznam = (pole, popis, stav) => { // dlouhý seznam: zbytek sbalený
+    const li = (x) => '<ul class="ar-sty">' + x.map((r) => stageRadek(m, r, stav(r))).join('') + '</ul>'; const zb = pole.slice(RADKU);
+    return li(pole.slice(0, RADKU)) + (zb.length ? '<details class="ar-st__dal"><summary>' + popis + ' ' + m + zb[0][0] + ' až ' + m + zb[zb.length - 1][0] + ' (' + zb.length + ')</summary>' + li(zb) + '</details>' : '');
+  };
   const filtr = '<div class="ar-st__f" role="group" aria-label="Jen kapitoly s výbavou">' + Object.entries(KUSY).map(([k, n]) =>
-    '<button type="button" data-ar-kus="' + k + '" aria-pressed="' + (c.kus === k) + '">' + stIk(k, n) + n + '</button>').join('') + '</div>';
+    '<button type="button" data-ar-kus="' + k + '" aria-pressed="' + (c.kus === k) + '">' + stIk(k, n) + n + '</button>').join('') + '</div>' +
+    '<div class="ar-st__f" role="group" aria-label="Jen kapitoly s vejcem">' + Object.entries(PRISERY).map(([k, p]) =>
+    '<button type="button" data-ar-vejce="' + k + '" aria-pressed="' + (c.vejce === k) + '">' + vejIk(k) + p[1] + '</button>').join('') + '</div>';
   return '<div class="ar-st__h">' + segment(Object.entries(MODY), m, 'data-ar-mod', 'Režim') + filtr + '</div>' +
-    (dal.length ? '<p class="ar-st__n">Před tebou</p><ul class="ar-sty">' + dal.map((r) => stageRadek(m, r, r[0] === ja ? 'ted' : '')).join('') + '</ul>' : '') +
-    (hotove.length ? '<p class="ar-st__n">Hotové – jde v nich Quick Raid</p><ul class="ar-sty">' + hotove.map((r) => stageRadek(m, r, 'ok')).join('') + '</ul>' : '') +
+    (radky.length ? '' : '<p class="ar-st__n">V téhle části kapitol to nepadá.' + (c.vejce === 'g' ? ' Flame Ghost je v Normal i Hero jen v kapitolách 4 až 27.' : '') + '</p>') +
+    (dal.length ? '<p class="ar-st__n">Před tebou</p>' + seznam(dal, 'Ještě dál:', (r) => (r[0] === ja ? 'ted' : '')) : '') +
+    (hotove.length ? '<p class="ar-st__n">Hotové – jde v nich Quick Raid</p>' + seznam(hotove, 'Starší:', () => 'ok') : '') +
     (m === 'H' ? '<p class="ar-por__zdroj">? = u Defense a Balanced si wiki odporuje, podívej se před Quick Raidem do náhledu odměn.</p>' : '');
+}
+/** Sloupce: jak silné jsou příšery na konci kapitol před tebou (HP proti nejsilnější hotové). */
+function silaHtml() {
+  const ja = DATA.stav.postup.N[0]; const k = meritko(); const kap = Object.keys(SILA).map(Number).filter((n) => n >= ja - 3 && n <= ja + 13);
+  const max = Math.max(...kap.map((n) => silaKap(n)[0]));
+  return '<table class="ar-sila"><caption>HP a útok příšer na konci kapitoly, Normal ' + k + ' = 100 %</caption><thead><tr><th scope="col">Kapitola</th><th scope="col">HP</th><th scope="col">Útok</th></tr></thead><tbody>' + kap.map((n) => {
+    const s = silaKap(n);
+    return '<tr' + (s[0] >= 1.3 ? ' class="ar-sila--tezka"' : '') + '><th scope="row" class="cisla">N' + n + (n === ja ? ' <small>teď</small>' : '') + '</th><td><span class="ar-sila__s"><i style="width:' + Math.max(2, Math.round(100 * s[0] / max)) + '%"></i></span><b class="cisla">' + proc(s[0]) + '</b></td><td class="cisla">' + proc(s[1]) + '</td></tr>';
+  }).join('') + '</tbody></table>';
+}
+/** Kapitoly podle toho, jaký díl jejich vajec má Crit Damage. */
+function vejceHtml() {
+  const ja = DATA.stav.postup.N[0];
+  const dni = (n) => { const v = vejceKap(n); return [2, 3].map((d) => Math.round(d * v[1] / v[0].length)).join(' až ') + ' dní'; }; // jedno jakékoli vejce padne za 2 až 3 dny (archero.wiki, Ranch)
+  const tab = (nadpis, pole) => '<h4 class="ar-por__nadpis">' + nadpis + '</h4><div class="tabulka-obal"><table class="ar-tab ar-vejce"><thead><tr><th>Quick Raid</th><th>Vejce s Crit Damage</th><th>Díl</th><th>Zhruba jedno za</th><th>XP</th><th>Výbava</th></tr></thead><tbody>' +
+    pole.map((r) => '<tr><th scope="row" class="cisla">N' + r[0] + '</th><td><span class="ar-vejce__o">' + vejceKap(r[0])[0].split('').map(vejIk).join('') + '</span></td><td class="cisla">' + Math.round(podil(r[0])) + '\u00a0% <small>(' + vejceKap(r[0])[0].length + ' z ' + vejceKap(r[0])[1] + ')</small></td><td class="cisla">' + dni(r[0]) + '</td><td class="cisla">' + esc(r[6]) + ' tis.</td><td>' + r[3].split('').map((x) => KUSY[x]).join(' + ') + '</td></tr>').join('') + '</tbody></table></div>';
+  const radit = (od, po) => STAGE.N.filter((r) => r[0] >= od && r[0] <= po && podil(r[0]) >= 10).sort((a, b) => podil(b[0]) - podil(a[0]) || b[0] - a[0]);
+  return tab('Kde co padá: hotové kapitoly, raid jde hned', radit(85, ja - 1)) + tab('Kde co padá: až je dohraješ', radit(ja, 120));
 }
 /** Nejvyšší hotová kapitola pro každý druh výbavy a kamene – počítá se z postupu. */
 function farmaHtml() {
@@ -171,6 +210,8 @@ function tydenHtml() {
 function blokHtml(b) {
   if (b && b.stage) return stageHtml();
   if (b && b.farma) return farmaHtml();
+  if (b && b.silaKapitol) return silaHtml();
+  if (b && b.vejceKapitol) return vejceHtml();
   if (b && b.plan) return planHtml();
   if (b && b.odkaz) return '<p class="ar-odkazy">' + b.odkaz.map(([id, t]) => '<button type="button" class="btn btn--ghost btn--sm" ' + (id.startsWith('tab:') ? 'data-ar-zalozka="' + esc(id.slice(4)) : 'data-ar-otazka="' + esc(id)) + '">' + esc(t) + '</button>').join('') + '</p>';
   if (b && b.eventy) return eventyHtml(b.eventy);
@@ -346,7 +387,7 @@ function hledaniHtml() {
 
 /** Otevře výsledek hledání (i ze společného Ctrl K): záložka, otázka, okno detailu, a v textu najde hledané místo. */
 export function otevriVysledek(cil) {
-  c.zalozka = cil.zalozka; c.hledat = ''; c.kus = '';
+  c.zalozka = cil.zalozka; c.hledat = ''; c.kus = ''; c.vejce = '';
   if (cil.otazka) c.otazka = cil.otazka;
   if (cil.verze) c.verze = cil.verze;
   if (cil.mod) c.mod = cil.mod;
@@ -460,7 +501,7 @@ function otevriDetail(id) {
 }
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail], [data-ar-otazka], [data-ar-verze], [data-ar-obl], [data-ar-mod], [data-ar-kus], [data-ar-vysledek], [data-ar-vic], [data-ar-ukol], [data-ar-filtr], [data-ar-fronta], [data-ar-kopie]');
+  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail], [data-ar-otazka], [data-ar-verze], [data-ar-obl], [data-ar-mod], [data-ar-kus], [data-ar-vejce], [data-ar-vysledek], [data-ar-vic], [data-ar-ukol], [data-ar-filtr], [data-ar-fronta], [data-ar-kopie]');
   if (!el || !el.closest('#p-archero, [data-panel^="ar-"]')) return;
   const d = el.dataset;
   if (klikUkoly(d)) return;
@@ -468,6 +509,7 @@ document.addEventListener('click', (e) => {
   if (d.arVic) { vVysledcich[d.arVic] = true; zmeneno(); return; }
   if (d.arMod) { c.mod = d.arMod; ulozVolby(); zmeneno(); return; }
   if (d.arKus) { c.kus = c.kus === d.arKus ? '' : d.arKus; zmeneno(); return; }
+  if (d.arVejce) { c.vejce = c.vejce === d.arVejce ? '' : d.arVejce; zmeneno(); return; }
   if (d.arZalozka) { c.zalozka = d.arZalozka; c.hledat = ''; ulozVolby(); zmeneno(); window.scrollTo(0, 0); requestAnimationFrame(ukazVybranou); return; }
   if (d.arObl) { c.obl = c.obl.includes(d.arObl) ? c.obl.filter((x) => x !== d.arObl) : c.obl.concat(d.arObl); ulozVolby(); zmeneno(); return; }
   if (d.arVerze) { c.verze = d.arVerze === 'plne' ? 'plne' : 'kratce'; if (plneStav === 'chyba') plneStav = ''; ulozVolby(); zmeneno(); return; }
