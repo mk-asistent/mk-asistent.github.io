@@ -144,6 +144,8 @@
 .ar-nazor { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--o); background: var(--bg-soft); border-radius: 0 10px 10px 0; }
 .ar-nazor p { margin: 0 0 4px; font-size: 13.5px; }
 .ar-nazor cite { font-size: 12px; font-style: normal; color: var(--muted); }
+.ar-nazory { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); margin: 10px 0 14px; }
+.ar-nazory .ar-nazor { margin: 0; }
 .ar-snimek-mini { float: right; width: 110px; margin: 0 0 8px 12px; border-radius: 10px; }
 .ar-kap summary { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
 .ar-kap summary small { color: var(--muted); }

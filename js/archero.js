@@ -95,6 +95,8 @@ const nejisty = (m, r) => m === 'H' && r[0] >= 62 && r[4] !== 'A'; // tabulka a 
 // Vejce příšer s Crit Damage (25. 12. 2026): které padají v které kapitole a jak silné jsou příšery proti tomu, co už je hotové.
 const PRISERY = { d: ['x_m_firedemon', 'Fire Demon'], r: ['x_m_scarlet', 'Scarlet Mage'], s: ['x_m_skull', 'Skull Wizard'], i: ['x_m_icemage', 'Ice Mage'], b: ['x_m_fallenbat', 'Fallen Bat'], g: ['x_m_flameghost', 'Flame Ghost'] };
 const RADKU = 12; // kolik kapitol je vidět, zbytek je sbalený
+/** Quick Raid jde až po druhém dohrání; stav.zamceno = dohrané jen jednou nebo nejisté. */
+const raidJde = (m, n) => n < DATA.stav.postup[m][0] && !((DATA.stav.zamceno || {})[m] || []).includes(n);
 const vejIk = (x) => '<img src="' + obr(PRISERY[x][0]) + '" alt="' + PRISERY[x][1] + '" title="' + PRISERY[x][1] + '" loading="lazy" width="30" height="30">';
 const vejceKap = (n) => VEJCE[n] || ['', 0];
 const podil = (n) => { const v = vejceKap(n); return v[1] ? 100 * v[0].length / v[1] : 0; };
@@ -119,7 +121,7 @@ function stageRadek(m, r, stav) {
 function stageHtml() {
   const m = c.mod; const ja = DATA.stav.postup[m][0];
   const radky = STAGE[m].filter((r) => (!c.kus || r[3].includes(c.kus)) && (!c.vejce || vejceKap(r[0])[0].includes(c.vejce)));
-  const dal = radky.filter((r) => r[0] >= ja); const hotove = radky.filter((r) => r[0] < ja).reverse();
+  const dal = radky.filter((r) => r[0] >= ja); const hotove = radky.filter((r) => raidJde(m, r[0])).reverse(); const jednou = radky.filter((r) => r[0] < ja && !raidJde(m, r[0])).reverse();
   const seznam = (pole, popis, stav) => { // dlouhý seznam: zbytek sbalený
     const li = (x) => '<ul class="ar-sty">' + x.map((r) => stageRadek(m, r, stav(r))).join('') + '</ul>'; const zb = pole.slice(RADKU);
     return li(pole.slice(0, RADKU)) + (zb.length ? '<details class="ar-st__dal"><summary>' + popis + ' ' + m + zb[0][0] + ' až ' + m + zb[zb.length - 1][0] + ' (' + zb.length + ')</summary>' + li(zb) + '</details>' : '');
@@ -131,6 +133,7 @@ function stageHtml() {
   return '<div class="ar-st__h">' + segment(Object.entries(MODY), m, 'data-ar-mod', 'Režim') + filtr + '</div>' +
     (radky.length ? '' : '<p class="ar-st__n">V téhle části kapitol to nepadá.' + (c.vejce === 'g' ? ' Flame Ghost je v Normal i Hero jen v kapitolách 4 až 27.' : '') + '</p>') +
     (dal.length ? '<p class="ar-st__n">Před tebou</p>' + seznam(dal, 'Ještě dál:', (r) => (r[0] === ja ? 'ted' : '')) : '') +
+    (jednou.length ? '<p class="ar-st__n">Dohrané, ale Quick Raid tu nejspíš ještě nejde – odemkne ho druhé dohrání</p>' + seznam(jednou, 'Starší:', () => 'ok') : '') +
     (hotove.length ? '<p class="ar-st__n">Hotové – jde v nich Quick Raid</p>' + seznam(hotove, 'Starší:', () => 'ok') : '') +
     (m === 'H' ? '<p class="ar-por__zdroj">? = u Defense a Balanced si wiki odporuje, podívej se před Quick Raidem do náhledu odměn.</p>' : '');
 }
@@ -145,16 +148,14 @@ function silaHtml() {
 }
 /** Kapitoly podle toho, jaký díl jejich vajec má Crit Damage. */
 function vejceHtml() {
-  const ja = DATA.stav.postup.N[0];
-  const dni = (n) => { const v = vejceKap(n); return [2, 3].map((d) => Math.round(d * v[1] / v[0].length)).join(' až ') + ' dní'; }; // jedno jakékoli vejce padne za 2 až 3 dny (archero.wiki, Ranch)
-  const tab = (nadpis, pole) => '<h4 class="ar-por__nadpis">' + nadpis + '</h4><div class="tabulka-obal"><table class="ar-tab ar-vejce"><thead><tr><th>Quick Raid</th><th>Vejce s Crit Damage</th><th>Díl</th><th>Zhruba jedno za</th><th>XP</th><th>Výbava</th></tr></thead><tbody>' +
-    pole.map((r) => '<tr><th scope="row" class="cisla">N' + r[0] + '</th><td><span class="ar-vejce__o">' + vejceKap(r[0])[0].split('').map(vejIk).join('') + '</span></td><td class="cisla">' + Math.round(podil(r[0])) + '\u00a0% <small>(' + vejceKap(r[0])[0].length + ' z ' + vejceKap(r[0])[1] + ')</small></td><td class="cisla">' + dni(r[0]) + '</td><td class="cisla">' + esc(r[6]) + ' tis.</td><td>' + r[3].split('').map((x) => KUSY[x]).join(' + ') + '</td></tr>').join('') + '</tbody></table></div>';
-  const radit = (od, po) => STAGE.N.filter((r) => r[0] >= od && r[0] <= po && podil(r[0]) >= 10).sort((a, b) => podil(b[0]) - podil(a[0]) || b[0] - a[0]);
-  return tab('Kde co padá: hotové kapitoly, raid jde hned', radit(85, ja - 1)) + tab('Kde co padá: až je dohraješ', radit(ja, 120));
+  const tab = (nadpis, pole) => '<h4 class="ar-por__nadpis">' + nadpis + '</h4><div class="tabulka-obal"><table class="ar-tab ar-vejce"><thead><tr><th>Quick Raid</th><th>Vejce s Crit Damage</th><th>Druhů s Crit Damage</th><th>XP</th><th>Výbava</th></tr></thead><tbody>' +
+    pole.map((r) => '<tr><th scope="row" class="cisla">N' + r[0] + '</th><td><span class="ar-vejce__o">' + vejceKap(r[0])[0].split('').map(vejIk).join('') + '</span></td><td class="cisla">' + Math.round(podil(r[0])) + '\u00a0% <small>(' + vejceKap(r[0])[0].length + ' z ' + vejceKap(r[0])[1] + ')</small></td><td class="cisla">' + esc(r[6]) + ' tis.</td><td>' + r[3].split('').map((x) => KUSY[x]).join(' + ') + '</td></tr>').join('') + '</tbody></table></div>';
+  const radit = (jde) => STAGE.N.filter((r) => r[0] >= 85 && jde(r[0]) && podil(r[0]) >= 10).sort((a, b) => podil(b[0]) - podil(a[0]) || b[0] - a[0]);
+  return tab('Kde co padá: raid jde hned', radit((n) => raidJde('N', n))) + tab('Kde co padá: až je dohraješ dvakrát', radit((n) => !raidJde('N', n)));
 }
-/** Nejvyšší hotová kapitola pro každý druh výbavy a kamene – počítá se z postupu. */
+/** Nejvyšší kapitola, ve které jde Quick Raid, pro každý druh výbavy a kamene – počítá se z postupu. */
 function farmaHtml() {
-  const nej = (m, jde) => { const r = STAGE[m].filter((x) => x[0] < DATA.stav.postup[m][0] && jde(x)).pop(); return r ? m + r[0] : '–'; };
+  const nej = (m, jde) => { const r = STAGE[m].filter((x) => raidJde(m, x[0]) && jde(x)).pop(); return r ? m + r[0] : '–'; };
   const radek = (ik, n, jde, kde) => '<tr><th scope="row"><span class="ar-ik">' + stIk(ik, n) + n + '</span></th>' + ['N', 'H', 'I'].map((m) => '<td class="cisla">' + (kde.includes(m) ? nej(m, jde) : '–') + '</td>').join('') + '</tr>';
   return '<div class="tabulka-obal"><table class="ar-tab ar-farma"><thead><tr><th>Chci</th><th>Normal</th><th>Hero</th><th>Inferno</th></tr></thead><tbody>' +
     Object.entries(KUSY).map(([k, n]) => radek(k, n, (r) => r[3].includes(k), 'NHI')).join('') +
@@ -214,6 +215,7 @@ function blokHtml(b) {
   if (b && b.vejceKapitol) return vejceHtml();
   if (b && b.plan) return planHtml();
   if (b && b.odkaz) return '<p class="ar-odkazy">' + b.odkaz.map(([id, t]) => '<button type="button" class="btn btn--ghost btn--sm" ' + (id.startsWith('tab:') ? 'data-ar-zalozka="' + esc(id.slice(4)) : 'data-ar-otazka="' + esc(id)) + '">' + esc(t) + '</button>').join('') + '</p>';
+  if (b && b.nazory) return '<div class="ar-nazory">' + nazoryHtml(b.nazory) + '</div>';
   if (b && b.eventy) return eventyHtml(b.eventy);
   if (b && b.eventyMimo) return '<div class="ar-evy">' + b.eventyMimo.map((e) => eventKarta(e)).join('') + '</div>';
   if (b && b.tyden) return tydenHtml();
