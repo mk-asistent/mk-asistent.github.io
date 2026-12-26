@@ -7480,7 +7480,7 @@ export const DATA = {
      ]
     },
     {
-     "pozor": "Před koupí balíčku za 700 klepni na fialovou krabici. Gold Bunny (Attack +1,8 %) má přednost, když ho ještě nemáš. Jinak vezmi Fright Box (Damage to Mobs +1,5 %). Když tam není ani jedno, vyber relikvii, které chybí nejmíň do hvězdy."
+     "pozor": "Před koupí balíčku za 700 klepni na fialovou krabici. Gold Bunny (Attack +1,8 %) má přednost, když ho ještě nemáš. Jinak vezmi Fright Box (Damage to Mobs +1,5 %). Když tam není ani jedno, vyber Ancient Stele: druhý kus dá 30 úlomků, máš 40 z 60, takže hned dostane ★3 a Attack +0,6 %. Z druhé krabice Mithril Flux Mail, padá vzácně a do ★3 mu pak budou chybět 3 úlomky."
     },
     {
      "nadpis": "Nech být"
@@ -8816,7 +8816,7 @@ export const DATA = {
   nabidky: [
     { skupina: 'Vyplatí se', polozky: [
       { id: 'n_ship', konec: '2026-12-27', nazev: 'Pirate Ship: 200 a 700 Stellarite', cena: 'ještě jednou 200 a jednou 700, od so 26. do ne 27. 12. 17:00', obr: 's_ship', znamka: 'ano', kratce: 'Zbývá 900 Stellarite, na fond zbude dost',
-        detail: ['Za 200: 500 gemů, 3 Relic klíče, 1 000 Pet Snack a 300 000 zlata.', 'Za 700: 10 Prismastone klíčů, Radiant relikvie na výběr (Gold Bunny, když ho ještě nemáš, jinak Fright Box, jinak ta, které chybí nejmíň do hvězdy), 100 Oracle Chapter a 1,5 mil. zlata.', 'Porovnání všech osmi balíčků je v Poradna → Pirate Ship.'] },
+        detail: ['Za 200: 500 gemů, 3 Relic klíče, 1 000 Pet Snack a 300 000 zlata.', 'Za 700: 10 Prismastone klíčů, Radiant relikvie na výběr (Gold Bunny, když ho ještě nemáš, jinak Fright Box, jinak Ancient Stele), 100 Oracle Chapter a 1,5 mil. zlata.', 'Porovnání všech osmi balíčků je v Poradna → Pirate Ship.'] },
       { id: 'n_fund', nazev: 'Favored Growth Fund (level 101 až 111)', cena: 'koupeno', obr: 's_fund699', znamka: 'ok', kratce: 'Máš, na levelu 111 ještě 11 000 gemů',
         detail: ['Oba fondy jsou koupené a vyzvednuté do levelu 110. Na levelu 111 dají ještě 8 000 a 2 500 gemů a 500 řada zdarma.', 'Další fond bude na level 112 až 122. Nech si na něj asi 3 500 Stellarite.', 'Kde: World → Packs → Growth Fund.'] },
       { id: 'n_lucky', konec: '2026-12-29', nazev: 'Lucky Ball Pack', cena: '100 Stellarite denně, do 29. 12. 17:00', obr: 'x_sleigh', znamka: 'ano', kratce: 'každý den: 10 míčků, 2 Prismastone klíče a 200 gemů',
