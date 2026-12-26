@@ -14,7 +14,7 @@ export const DATA = {
       ["Úroveň účtu", "110", "hotovo 41 %, na 111 odhad 31. 12. až 4. 1."],
       ["ATK", "300 278", "+8 747 za den"],
       ["HP", "1 510 806", "+38 247 za den"],
-      ["Gemy", "9 305", "Stellarite 4 850 · po Pirate Ship 25. 12."],
+      ["Gemy", "asi 11 300", "Stellarite asi 5 050 · i s balíčkem za 499 Kč z 26. 12."],
       ["Zlato", "132,2 mil.", "45 mil. nech na level 111"],
       ["Klíče", "246 Prismastone", "106 Dragon · 40 Relic · 13 Pet · 10 Manor · 3 Sigil"],
       ["Kapitoly", "N97 · H63 · i12", "N97 39/50 · H63 9/10 · i12 20/30"],
@@ -83,13 +83,13 @@ export const DATA = {
     {"obr": "m_trial", "nazev": "Eternal Trialstone", "co": "38 / 50 · Wukong v Hero Assist"},
     {"obr": "m_emblem", "nazev": "Brave Emblem", "co": "7 210 · Hero Assist"},
     {"obr": "x_oracle", "nazev": "Oracle Chapter", "co": "142 · 60 hned na Pain Suppression a Frost Strike"},
-    {"obr": "x_vision", "nazev": "Vision Stone", "co": "1 · druhý dá 300. hod v Lucky Ball"}
+    {"obr": "x_vision", "nazev": "Vision Stone", "co": "2 (?) · druhý byl za 300 hodů v Lucky Ball"}
   ],
 
   systemy: [
     {"nazev":"SS zbroj", "obr":"i_kolaz_vybava", "ikona":"i_warplate", "otazka":"sszbroj", "znamka":"ok", "stav":"Hotová, Mythic, Lv.100", "tip":"Další stupeň Mythic +1 počká, chybí S zbroj v Ancient Legendary."},
     {"nazev":"Trident", "obr":"s_trident", "ikona":"x_krabice_zbran", "otazka":"trident", "znamka":"cil", "stav":"Chybí 1 S zbraň a 6 obyčejných Epic zbraní", "tip":"Sbírej obyčejné zbraně, Wish dej na Stalker Staff. Prismastone klíče počkají na Rebate."},
-    {"nazev":"Empyrium", "obr":"s_empyrium", "ikona":"e_scepter", "otazka":"empyrium", "znamka":"cil", "stav":"Stardust Scepter ★0 nasazený, 8/30", "tip":"Do druhého slotu míří Die of Destiny, chybí jí 9 úlomků (51/60)."},
+    {"nazev":"Empyrium", "obr":"s_empyrium", "ikona":"e_scepter", "otazka":"empyrium", "znamka":"cil", "stav":"Stardust Scepter ★0 nasazený, 8/30", "tip":"Die of Destiny do druhého slotu: úlomky za 750 rukavic v Ball Shopu, máš jich 623. Do 30. 12. 17:00."},
     {"nazev":"Hrdinové", "obr":"s_assist", "ikona":"h_wukong", "otazka":"hrdinove", "znamka":"ted", "stav":"30 z 32 · Wukong ★4, 35/120", "tip":"Úlomky na výběr dál Wukongovi, do Hero Assist Lv.30 chybí 25. Hned po něm odemknout Athenu."},
     {"nazev":"Draci (Dragon Magic)", "obr":"s_drak", "ikona":"x_dr_shadex", "otazka":"draci", "znamka":"ted", "stav":"Shadex 76 · Magmar 50 · Necrogon 57", "tip":"Shadex je Ancient Legendary. Další je Swordian, chybí mu 2 S sochy v Epic."},
     {"nazev":"Mazlíčci", "obr":"s_pety", "ikona":"p_penguin", "otazka":"mazlicci", "znamka":"ted", "stav":"Unicorn 89 · Penguin King 79 · Capy 81", "tip":"Penguin King na 80. Pet truhly i Core drž pro trojici Capy, Unicorn a Penguin."},
@@ -282,12 +282,12 @@ export const DATA = {
       [
        "út 29. 12. 17:00",
        "Lucky Ball",
-       "300 hodů (máš 271) a k tomu aspoň dvakrát balíček za 100 Stellarite"
+       "balíček za 100 Stellarite každý den a všechny míčky zdarma"
       ],
       [
        "st 30. 12. 17:00",
        "Ball Shop",
-       "2× náhodná Epic zbraň po 200 rukavicích, potom utratit soby"
+       "Die of Destiny ×15 za 750 rukavic, potom Critical Hit za 50 sobů"
       ],
       [
        "so 2. 1. 17:00",
@@ -323,10 +323,10 @@ export const DATA = {
        "z": "ted"
       },
       {
-       "o": "x_sleigh",
-       "n": "Ball Shop: 2× náhodná Epic zbraň",
-       "s": "200 rukavic za kus, máš 205",
-       "t": "První kup hned. Na Trident ti pak po druhé budou chybět 4 Epic zbraně místo 6.",
+       "o": "e_die",
+       "n": "Ball Shop: Die of Destiny ×15",
+       "s": "750 rukavic, máš 623 · do 30. 12. 17:00",
+       "t": "Odemkne se a půjde do druhého slotu Empyria. Kup ji až po posledním hodu 29. 12., ušetříš tím asi 25 sobů.",
        "z": "ted"
       },
       {
@@ -427,7 +427,7 @@ export const DATA = {
       [
        "hned potom",
        "Athena na Lv.60 (všem Attack +8 %)",
-       "41 úlomků, zlato a Sapphire"
+       "35 úlomků, zlato a Sapphire"
       ],
       [
        "potom",
@@ -1208,7 +1208,7 @@ export const DATA = {
     [
      "Odjeď 10× Hero 60 a 10× Inferno 11 a zapiš si zbraně podle barvy.",
      "Padne-li v Infernu 11 aspoň jedna modrá (Rare) nebo lepší zbraň na pět raidů, jezdi zbraně tam. Jinak zůstaň u Hero 60 a Normal 87, 94 nebo 101.",
-     "Na 6 Epic zbraní, které chybí, počítej asi týden. Dvě z nich dá Ball Shop."
+     "Na 6 Epic zbraní, které chybí, počítej asi týden."
     ],
     {
      "nadpis": "Když potřebuješ něco jiného"
@@ -1686,7 +1686,7 @@ export const DATA = {
      ]
     },
     "Pořadí pro Wukonga s kladivem v Normal 97 a dál: Cryocharge → Infinite Swordlight → Swift Counter → Master Summoner → Spinning Rim. Je to odhad můj a Astry, nikdo to nezměřil. War Frenzy a Destruction Aura jsou nad nimi, ale ještě daleko.",
-    "Úlomky Arcana na výběr dávej na Cryocharge, chybí jich 8. Swift Counter neřeš. Jen kdyby ti jednou padl celý zdarma, dej ho do slotu po Felflare Descent, který stejně radím vyndat. S War Frenzy se bije, ta úhyb o 20 % snižuje. Do Hero Duel ho nepočítej, japonská wiki tam z Arcana uvádí jen War Frenzy, Destruction Aura a Master Summoner.",
+    "Cryocharge chybí 8 úlomků, padá ale jen náhodně: v krabici Arcana Sigil Shard Giftbox na výběr není. Z té ber War Frenzy. Swift Counter neřeš. Jen kdyby ti jednou padl celý zdarma, dej ho do slotu po Felflare Descent, který stejně radím vyndat. S War Frenzy se bije, ta úhyb o 20 % snižuje. Do Hero Duel ho nepočítej, japonská wiki tam z Arcana uvádí jen War Frenzy, Destruction Aura a Master Summoner.",
     {
      "nadpis": "Co k sobě sedí"
     },
@@ -2164,7 +2164,7 @@ export const DATA = {
       [
        "st 30. 12. 17:00",
        "Ball Shop",
-       "2× náhodná Epic zbraň po 200 rukavicích, potom utratit soby"
+       "Die of Destiny ×15 za 750 rukavic, potom Critical Hit za 50 sobů"
       ]
      ]
     },
@@ -2595,12 +2595,12 @@ export const DATA = {
       [
        "Lucky Ball",
        "29. 12.",
-       "300 hodů (Vision Stone), aspoň dvakrát balíček za 100 Stellarite"
+       "balíček za 100 Stellarite každý den, míčky zdarma"
       ],
       [
        "Ball Shop",
        "30. 12.",
-       "2× náhodná Epic zbraň po 200 rukavicích, potom 5 Pet klíčů a kupony za soby"
+       "Die of Destiny ×15 za 750 rukavic, potom Critical Hit a Legendary Sigil Sourcestone za soby"
       ],
       [
        "Login Rewards",
@@ -4252,7 +4252,7 @@ export const DATA = {
    "nazev": "Trident a SS výbava",
    "znamka": "cil",
    "otazka": "Kolik S zbraní chybí na Trident a co s červeným kladivem?",
-   "kratce": "Chybí ti jediná S zbraň: Expedition Fist, nebo Celestial Might. Druhou dá zavřená krabice. Skutečná brzda jsou obyčejné zbraně: po Tornadech z batohu jich chybí ještě 6 v Epic kvalitě a dvě dá Ball Shop, jednu hned a druhou po posledním hodu. Klíče proto v klidu počkají na Rebate.",
+   "kratce": "Chybí ti jediná S zbraň: Expedition Fist, nebo Celestial Might. Druhou dá zavřená krabice. Skutečná brzda jsou obyčejné zbraně: po Tornadech z batohu jich chybí ještě 6 v Epic kvalitě. Rukavice z Ball Shopu jdou na Die of Destiny, takže zbraně nasbírej farmením. Klíče proto v klidu počkají na Rebate.",
    "obrazky": [
     {
      "obr": "s_povyseni_zbrane",
@@ -4287,7 +4287,7 @@ export const DATA = {
        "o": "s_povyseni_zbrane",
        "n": "Obyčejné zbraně",
        "s": "chybí 6 Epic",
-       "t": "3 libovolné a jedna trojice stejného názvu. Tornado v Epic i Perfect Epic už máš. Nejblíž je Stalker Staff, má 25 z 27. Dvě zbraně dá Ball Shop, pak zbudou 4.",
+       "t": "3 libovolné a jedna trojice stejného názvu. Tornado v Epic i Perfect Epic už máš. Nejblíž je Stalker Staff, má 25 z 27.",
        "z": "ted"
       },
       {
@@ -4310,7 +4310,6 @@ export const DATA = {
      "nadpis": "Odkud brát obyčejné zbraně"
     },
     [
-     "Do 30. 12. 17:00 Ball Shop: 2× náhodná Epic zbraň po 200 rukavicích. Máš 205, takže první hned.",
      "Quick Raid na Normal 87, po druhém dohrání Normal 94 a potom Normal 101. Jestli není lepší Inferno 11, ukáže zkouška v kartě Farmení.",
      "Shop → Chests → Wishes: na zbraně jde nastavit jen jeden kus. Dej tam Stalker Staff místo Laser Bat.",
      "Expedition v Normal: do konce, tedy do patra 1 560, ti zbývá pár pater. Hned potom to nech být.",
@@ -5692,7 +5691,7 @@ export const DATA = {
       [
        "Hned potom",
        "Athena odemknout a na Lv.60",
-       "41 úlomků (máš 19/60), potom asi 1,6 mil. zlata a 2 120 Sapphire (?)",
+       "35 úlomků (máš 25/60), potom asi 1,6 mil. zlata a 2 120 Sapphire (?)",
        "všem Attack +8 %, na Lv.120 ještě Max HP +10 %"
       ],
       [
@@ -5941,7 +5940,7 @@ export const DATA = {
       }
      ]
     },
-    "Zatím zamčení: Athena 19 z 60 a King Arthur 13 z 60. Athena je další cíl hned po Wukongovi, Arthur až dlouho po ní. Proč, je v kartě Athena a King Arthur.",
+    "Zatím zamčení: Athena 25 z 60 a King Arthur 13 z 60. Athena je další cíl hned po Wukongovi, Arthur až dlouho po ní. Proč, je v kartě Athena a King Arthur.",
     {
      "odkaz": [
       [
@@ -5993,7 +5992,7 @@ export const DATA = {
       {
        "o": "hdf_athena",
        "n": "2. Athena",
-       "s": "19/60, chybí 41",
+       "s": "25/60, chybí 35",
        "t": "Odemknout a zvednout na Lv.60. Hrát s ní nemusíš.",
        "z": "cil"
       },
@@ -6045,12 +6044,12 @@ export const DATA = {
      "nadpis": "Kolik stojí Athena na Lv.60"
     },
     [
-     "60 úlomků, máš 19.",
+     "60 úlomků, máš 25.",
      "Asi 1,6 mil. zlata a 2 120 Sapphire (?). Obojí máš.",
-     "Úlomky ber z eventů. Než otevřeš krabici S hrdinů, podívej se, jestli Athenu nabízí, nikde jsem to nedohledal."
+     "Úlomky ber z eventů. Krabice S hrdinů má tři varianty a Athena je jen ve třetí. Než ji otevřeš, klepni na ni."
     ],
     {
-     "pozor": "Balíček Athena ×15 za 20 000 gemů nekupuj. Do odemčení by ti stejně chybělo 26 úlomků."
+     "pozor": "Balíček Athena ×15 za 20 000 gemů nekupuj. Do odemčení by ti stejně chybělo 20 úlomků."
     },
     {
      "nadpis": "Co o ní říkají ostatní"
@@ -6084,7 +6083,7 @@ export const DATA = {
       }
      ]
     },
-    "Pořadí Wukong Assist 30 → Athena → Wukong Assist 40 je moje a Astra s ním souhlasí: Athena stojí 41 úlomků proti asi 90 a bonus dostane i Wukong. Assist 40 dá +15 % proti bossům.",
+    "Pořadí Wukong Assist 30 → Athena → Wukong Assist 40 je moje a Astra s ním souhlasí: Athena stojí 35 úlomků proti asi 90 a bonus dostane i Wukong. Assist 40 dá +15 % proti bossům.",
     {
      "odkaz": [
       [
@@ -6143,7 +6142,7 @@ export const DATA = {
       {
        "o": "c_pet",
        "n": "Pet Chest",
-       "s": "13 klíčů, s Lucky Ball 18",
+       "s": "13 klíčů",
        "t": "Nech zavřené do Pet Chest Carnival, odhadem polovina února až začátek března. Zvýšená šance je u Pet truhly pořád, čekáním o nic nepřijdeš.",
        "z": "nechat"
       },
@@ -6783,7 +6782,7 @@ export const DATA = {
       {
        "o": "x_vision",
        "n": "Vision Stone: zatím nepoužívat",
-       "s": "máš 1, druhý dá 300. hod v Lucky Ball",
+       "s": "máš 2 (?), chybí jeden",
        "t": "Sbírej je na Infinite Swordlight. Chybí k němu tři sigily (Toxic, Bolt a Blazing Strike), každý za jeden kámen. Povyš je, až budeš mít tři kameny a 30 úlomků Blazing Strike. Astra a notebook dřív radili Toxic Strike hned, demi z archero.wiki radí držet. Vrátit se to nedá.",
        "z": "nechat"
       },
@@ -6900,7 +6899,7 @@ export const DATA = {
      "nadpis": "Kde šetřit"
     },
     [
-     "Zlaté kupony (23) dej za nový outfit, ne do levelů. Šetři na Rolla – Ice Empress za 70, chybí 47 (Attack +100 všem). Dva kup po 2 sobech v Ball Shopu po posledním hodu, do 30. 12.",
+     "Zlaté kupony (23) dej za nový outfit, ne do levelů. Šetři na Rolla – Ice Empress za 70, chybí 47 (Attack +100 všem). Dva jsou v Ball Shopu po 2 sobech, když po Critical Hit a Sourcestone nějaké zbydou.",
      "Outfit Essence máš 5 132, levely brzdí kupony. Nekupuj ji.",
      "Vedlejší outfity nelevluj na 10 a 15. Všem hrdinům dávají něco jen levely 5, 20, 40, 60 a 80.",
      "Pirate Captain (Bonnie), Shaman Sacrifice (Shari) a vánoční outfit pro Melindu už máš.",
@@ -7007,7 +7006,7 @@ export const DATA = {
    "nazev": "Empyrium",
    "znamka": "ted",
    "otazka": "Které Empyrium dodělat první?",
-   "kratce": "Do druhého slotu patří Die of Destiny, chybí jí 9 úlomků. Stardust Scepter nech nasazený, na ★1 mu chybí 22. Raidara's Empyrium Power nekupuj, většina úlomků by ležela ladem.",
+   "kratce": "Die of Destiny odemkneš teď v Ball Shopu: ×15 úlomků za 750 rukavic, do 30. 12. 17:00. Patří do druhého slotu. Stardust Scepter nech nasazený, na ★1 mu chybí 22 úlomků. Raidara's Empyrium Power nekupuj, většina úlomků by ležela ladem.",
    "obrazky": [
     {
      "obr": "s_empyrium",
@@ -7029,8 +7028,8 @@ export const DATA = {
        "o": "e_die",
        "n": "Die of Destiny · S",
        "s": "51/60",
-       "t": "Do druhého slotu. Kostka skáče mezi nepřáteli. Chybí 9 úlomků: 2 může dát Magic Tile, zbytek Empyrium Trial a eventové obchody.",
-       "z": "cil"
+       "t": "Do druhého slotu. Kostka skáče mezi nepřáteli. Chybí 9 úlomků a ×15 je v Ball Shopu za 750 rukavic. Na ★1 navíc každý zásah kostkou zvýší poškození, které nepřítel dostává, o 5 % (nejvýš 5×).",
+       "z": "ted"
       },
       {
        "o": "e_lamp",
@@ -7058,7 +7057,7 @@ export const DATA = {
     [
      "Raidara's Empyrium Power by za 3 500 Stellarite dala 7 000 gemů a hlavně úlomky Ethereal Echo a Stardust Scepter. Ethereal Echo používat nechceš, proto ne.",
      "Stardust Scepter na ★1: 30 úlomků, 2 000 Glittersand a asi 2,65 mil. zlata. Doplatek může být nižší (?).",
-     "Die of Destiny odemkneš za 60 úlomků. Na ★1 pak bude chtít další úlomky, asi 5 000 Glittersand a 6,6 mil. zlata (?). Glittersand máš 8 426, zbytek drž.",
+     "Po nákupu budeš mít 66 úlomků: 60 stojí odemčení a 6 zbude na ★1. Ta bude chtít další úlomky, asi 5 000 Glittersand a 6,6 mil. zlata (?). Glittersand máš 8 426, zbytek drž.",
      "Stardust Scepter na ★2 přidá Damage to Bosses +5 %.",
      "Náhodný úlomek za 5 000 bodů v Clan Shopu je třídy SS, tedy jen na Evernight Lamp nebo Radiant Globe. Na Die of Destiny nepomůže, ber ho, až když ti body zbydou."
     ],
@@ -7215,7 +7214,7 @@ export const DATA = {
       [
        "Die of Destiny",
        "51/60",
-       "9 úlomků",
+       "750 rukavic v Ball Shopu, máš 623",
        "druhý slot Empyria"
       ]
      ]
@@ -7249,7 +7248,7 @@ export const DATA = {
       [
        "Athena na Lv.60",
        "60 úlomků, asi 1,6 mil. zlata a 2 120 Sapphire (?)",
-       "41 úlomků, jde po Wukongovi"
+       "35 úlomků, jde po Wukongovi"
       ],
       [
        "Dragon Girl v Hero Assist Lv.20",
@@ -7449,7 +7448,7 @@ export const DATA = {
    "nazev": "Pirate Ship",
    "znamka": "ted",
    "otazka": "Pirate Ship: co koupit a co ne?",
-   "kratce": "Podle odškrtnutí jsi 25. 12. večer koupil balíček za 200 i první za 700. Od soboty 17:00 do neděle 27. 12. 17:00 kup oba ještě jednou. Ostatní nech být. Máš 4 850 Stellarite, po druhé dvojici zbude 3 950 a dalších 800 dají Login Rewards.",
+   "kratce": "Podle odškrtnutí jsi 25. 12. večer koupil balíček za 200 i první za 700. Od soboty 17:00 do neděle 27. 12. 17:00 kup oba ještě jednou. Ostatní nech být. Máš asi 5 050 Stellarite, po druhé dvojici zbude asi 4 150 a dalších 800 dají Login Rewards.",
    "zdroj": "Zdroj: tvoje snímky 24. 12. a video 25. 12. 2026, obsah krabic podle Archero Wiki by DQ (data hry 8.5.0), kontrola Astra a Gemini Notebook. (?) = ověřit ve hře.",
    "obrazky": [
     {
@@ -7492,7 +7491,7 @@ export const DATA = {
        "o": "x_vision",
        "n": "Za 1 000",
        "s": "2 000 gemů, Vision Stone, 15 Pet klíčů, 4 mil. zlata",
-       "t": "Dobrý, ale nic teď neodemkne. Na Infinite Swordlight chybí i 27 úlomků Blazing Strike. S rezervou na fond by se vešel jen při dvou nákupech Lucky Ball (zbude 3 550 Stellarite).",
+       "t": "Dobrý, ale nic teď neodemkne. Na Infinite Swordlight chybí i 27 úlomků Blazing Strike. Rezerva na fond by zbyla jen těsná (asi 3 650 Stellarite).",
        "z": "mozna"
       },
       {
@@ -7626,7 +7625,7 @@ export const DATA = {
    "nazev": "Gemy a rozpočet",
    "znamka": "ted",
    "otazka": "Co teď s gemy, Stellarite a zlatem?",
-   "kratce": "Z Pirate Ship vezmi od soboty 17:00 do neděle ještě jednou balíčky za 200 a 700 Stellarite a v Lucky Ball aspoň dva balíčky za 100. 3 500 nech na příští Growth Fund, ten dá asi 11 gemů za 1 Stellarite (?). Gemy teď sypou samy, máš jich 9 305. Na levelu 111 přijde dalších 11 000.",
+   "kratce": "Z Pirate Ship vezmi od soboty 17:00 do neděle ještě jednou balíčky za 200 a 700 Stellarite a v Lucky Ball každý den balíček za 100. 3 500 nech na příští Growth Fund, ten dá asi 11 gemů za 1 Stellarite (?). Gemy teď sypou samy, s balíčkem z Habby Store jich máš asi 11 300. Na levelu 111 přijde dalších 11 000.",
    "zdroj": "Zdroj: tvoje video 25. 12. 2026, archero.wiki, Archero Wiki by DQ (data hry 8.5.0), Gemini Notebook, rady hráčů z karty Co kdo doporučuje a Astra. (?) = ověřit ve hře.",
    "obrazky": [
     {
@@ -7658,17 +7657,17 @@ export const DATA = {
       ],
       [
        "Gemy",
-       "9 305",
-       "500 Pirate Ship, 400 až 800 Lucky Ball, zbytek Login Rewards, předplatné a passy",
+       "asi 11 300",
+       "500 Pirate Ship, až 600 Lucky Ball, zbytek Login Rewards, předplatné a passy",
        "energie 60 až 140 denně, Ancient Maze a nejvýš 600 Magic Tile",
-       "asi 11 000"
+       "asi 13 000"
       ],
       [
        "Stellarite",
-       "4 850",
+       "asi 5 050",
        "800 Login Rewards",
-       "900 Pirate Ship a 200 až 400 Lucky Ball",
-       "4 350 až 4 550, z toho 3 500 na fond"
+       "900 Pirate Ship a až 300 Lucky Ball",
+       "asi 4 650, z toho 3 500 na fond"
       ],
       [
        "Zlato",
@@ -7763,8 +7762,8 @@ export const DATA = {
      ]
     },
     [
-     "Po nákupech v Pirate Ship a Lucky Ball ti s Login Rewards zůstane 4 350 až 4 550 Stellarite. Na oba příští fondy to stačí a zbytek je rezerva, kdyby byly dražší. Level 112 bude nejdřív koncem ledna.",
-     "Na webu Habby Store je Stellarite asi o 10 % levnější než ve hře."
+     "Po nákupech v Pirate Ship a Lucky Ball ti s Login Rewards zůstane asi 4 650 Stellarite. Na oba příští fondy to stačí a zbytek je rezerva, kdyby byly dražší. Level 112 bude nejdřív koncem ledna.",
+     "Na webu Habby Store je ke Stellarite stálý bonus 10 %, větší jsem nenašel. Nejvýhodnější jsou balíčky za 249 a 499 Kč. Největší za 2 790 Kč vyjde na kus asi o 12 % dráž."
     ],
     {
      "nadpis": "Nekupuj"
@@ -7773,7 +7772,7 @@ export const DATA = {
      "Další řádky v Discount Gem Pack, truhly přímo za gemy ani míčky do Lucky Ball.",
      "Inferno 5, Inferno 10 a samotné gemy za Stellarite.",
      "Balíčky za koruny. Obyčejné zbraně, které teď brzdí Trident, se za peníze rozumně koupit nedají.",
-     "Athena ×15 za 20 000 gemů. Do odemčení by ti stejně chybělo 26 úlomků."
+     "Athena ×15 za 20 000 gemů. Do odemčení by ti stejně chybělo 20 úlomků."
     ],
     {
      "odkaz": [
@@ -7808,7 +7807,7 @@ export const DATA = {
    "nazev": "Obchody – co brát",
    "znamka": "ted",
    "otazka": "Co kupovat v obchodech za herní měnu?",
-   "kratce": "Do neděle 27. 12. 17:00: Clan Shop Dazzling Coupon, Estate Shop 2× Manor Key a 10× plánky, Pet Shop 4× Verdafrost Bear. Do středy 30. 12. Ball Shop: dvě náhodné Epic zbraně za rukavice. Od pondělí Soulstone Shop: první pětice fialových Trialstone.",
+   "kratce": "Do neděle 27. 12. 17:00: Clan Shop Dazzling Coupon, Estate Shop 2× Manor Key a 10× plánky, Pet Shop 4× Verdafrost Bear. Do středy 30. 12. 17:00 Ball Shop: Die of Destiny za rukavice a Critical Hit za soby. Od pondělí Soulstone Shop: první pětice fialových Trialstone.",
    "obrazky": [
     {
      "obr": "s_clan_shop",
@@ -7858,18 +7857,18 @@ export const DATA = {
        "z": "ted"
       },
       {
-       "o": "x_sleigh",
-       "n": "Ball Shop: 2× náhodná Epic zbraň",
-       "s": "200 rukavic za kus, máš 205 · do 30. 12.",
-       "t": "První hned, druhou po dalších hodech. Zbytek rukavic do Random Magestone ×100 za 20.",
+       "o": "e_die",
+       "n": "Ball Shop: Die of Destiny ×15",
+       "s": "750 rukavic, máš 623 · do 30. 12. 17:00",
+       "t": "Nejdřív dohrej všechny míčky (do 29. 12. 17:00). Co bude chybět, vyměň ze sobů, 5 sobů za 25 rukavic. Dnes by to bylo 6 výměn, po posledním hodu nejspíš jen jedna. Zbytek rukavic do Random Magestone ×100 za 20.",
        "z": "ted"
       },
       {
-       "o": "c_pet",
-       "n": "Ball Shop: 5 Pet klíčů a kupony",
-       "s": "26 sobů z 36 · do 30. 12.",
-       "t": "Pet klíče 20, dva Premium Coupon 4, dva fialové 2. Až po posledním hodu. Kdyby na druhou zbraň chyběly rukavice, vyměň na ně soby (5 za 25 rukavic), ale 20 nech na Pet klíče.",
-       "z": "cil"
+       "o": "sk_critmaster",
+       "n": "Ball Shop: Critical Hit ×30",
+       "s": "50 sobů, máš 86 · do 30. 12. 17:00",
+       "t": "Oranžová krabice se znakem War Frenzy. Vyber z ní Critical Hit ×30, máš 3 z 30, takže sigil hned odemkneš. Potom Legendary Sigil Sourcestone ×30 za 40 a dva zlaté kupony po 2. Až po Die of Destiny.",
+       "z": "ted"
       }
      ]
     },
@@ -8020,7 +8019,7 @@ export const DATA = {
       ],
       [
        "Pet",
-       "13, s Ball Shopem 18",
+       "13",
        "Pet Chest Carnival, vrátí 2 až 3 klíče",
        "polovina února až začátek března"
       ],
@@ -8125,7 +8124,7 @@ export const DATA = {
    "nazev": "Za co platit",
    "znamka": "ano",
    "otazka": "Co koupit za peníze a kdy?",
-   "kratce": "Koruny teď nedávej. Za Stellarite ber jen Pirate Ship za 200 a 700 a balíček za 100 v Lucky Ball, zbytek nech na příští Growth Fund. Value Sub za 79 Kč měsíčně je dál nejlepší pravidelná platba a běží do 26. nebo 27. 12.",
+   "kratce": "Další koruny teď nedávej, balíček Lucky Ball za 499 Kč na Die of Destiny stačí. Za Stellarite ber jen Pirate Ship za 200 a 700 a balíček za 100 v Lucky Ball, zbytek nech na příští Growth Fund. Value Sub za 79 Kč měsíčně je dál nejlepší pravidelná platba a běží do 26. nebo 27. 12.",
    "obrazky": [
     {
      "obr": "s_fund699",
@@ -8744,7 +8743,7 @@ export const DATA = {
     shrnuti: [
       'Pirate Ship od soboty 17:00 do neděle 27. 12. 17:00: ještě jednou balíček za 200 a za 700 Stellarite. Ostatní nech být. Porovnání je v Poradna → Pirate Ship.',
       'Raidara\'s Empyrium Power nekupuj. Úlomky Empyria z ní nechceš a gemy teď nepotřebuješ.',
-      'Máš 4 850 Stellarite a 800 přijde z Login Rewards. Po Pirate Ship a dvou až čtyřech balíčcích za 100 v Lucky Ball zbude 4 350 až 4 550. Asi 3 500 nech na příští Growth Fund (level 112 až 122), ten dá asi 11 gemů za 1 Stellarite (?).',
+      'Máš asi 5 050 Stellarite a 800 přijde z Login Rewards. Po Pirate Ship a třech balíčcích za 100 v Lucky Ball zbude asi 4 650. Asi 3 500 nech na příští Growth Fund (level 112 až 122), ten dá asi 11 gemů za 1 Stellarite (?).',
       'Kupovat Prismastone klíče kvůli Tridentu se nevyplatí. Na druhou S zbraň chybí jediný S kus a na něj máš 246 klíčů, s akcemi asi 266. Šance je asi 75 %. Obyčejné zbraně se za peníze rozumně koupit nedají.',
       'Kolik gemů zbude a na co je nechat, je v Poradna → Gemy a rozpočet.'
     ],
@@ -8778,7 +8777,7 @@ export const DATA = {
     ],
     plan: [
       { co: 'Pirate Ship', cena: 'ještě jednou 200 a jednou 700 Stellarite', proc: 'Od soboty 26. 12. 17:00 do neděle 27. 12. 17:00. První dvojici sis 25. 12. večer odškrtl.' },
-      { co: 'Lucky Ball Pack', cena: '100 Stellarite denně, 2× až 4×', proc: 'Do 29. 12. 17:00. Pokaždé 10 míčků, 2 Prismastone klíče a 200 gemů. Dojdeš s nimi na 300. hod a k Vision Stone.' },
+      { co: 'Lucky Ball Pack', cena: '100 Stellarite denně', proc: 'Do 29. 12. 17:00. Pokaždé 10 míčků, 2 Prismastone klíče a 200 gemů. Každý balíček ti ušetří asi 9 sobů při nákupu Die of Destiny.' },
       { co: 'Příští Growth Fund (level 112 až 122)', cena: 'asi 3 500 Stellarite za oba (?)', proc: 'Objeví se po levelu 111. Asi 11 gemů za 1 Stellarite (?), proto si na něj nech asi 3 500 Stellarite.' },
       { co: 'Value Sub', cena: '79 Kč / měsíc', proc: 'Končí 26. nebo 27. 12. 57 gemů denně, +3 Quick Raid, +30 % líhnutí a silnější Wish. Jen za koruny, prodlužovat nemusíš.' },
       { co: 'VIP Sub', cena: '259 Kč / měsíc', proc: 'Běží. 200 gemů denně, poměr stejný jako u Value Sub. Prodlužovat nemusíš.' },
@@ -8820,8 +8819,8 @@ export const DATA = {
         detail: ['Za 200: 500 gemů, 3 Relic klíče, 1 000 Pet Snack a 300 000 zlata.', 'Za 700: 10 Prismastone klíčů, Radiant relikvie na výběr (Gold Bunny, když ho ještě nemáš, jinak Fright Box, jinak ta, které chybí nejmíň do hvězdy), 100 Oracle Chapter a 1,5 mil. zlata.', 'Porovnání všech osmi balíčků je v Poradna → Pirate Ship.'] },
       { id: 'n_fund', nazev: 'Favored Growth Fund (level 101 až 111)', cena: 'koupeno', obr: 's_fund699', znamka: 'ok', kratce: 'Máš, na levelu 111 ještě 11 000 gemů',
         detail: ['Oba fondy jsou koupené a vyzvednuté do levelu 110. Na levelu 111 dají ještě 8 000 a 2 500 gemů a 500 řada zdarma.', 'Další fond bude na level 112 až 122. Nech si na něj asi 3 500 Stellarite.', 'Kde: World → Packs → Growth Fund.'] },
-      { id: 'n_lucky', konec: '2026-12-29', nazev: 'Lucky Ball Pack', cena: '100 Stellarite denně, do 29. 12. 17:00', obr: 'x_sleigh', znamka: 'ano', kratce: '2× až 4×: 10 míčků, 2 Prismastone klíče a 200 gemů',
-        detail: ['Máš 271 hodů. Na 300 dojdeš po dvou až čtyřech balíčcích, tam je Vision Stone.', 'Míčky za gemy ani balíčky za 1 000, 2 000 a 5 000 Stellarite nekupuj.', 'Podrobně Poradna → Eventy.'] },
+      { id: 'n_lucky', konec: '2026-12-29', nazev: 'Lucky Ball Pack', cena: '100 Stellarite denně, do 29. 12. 17:00', obr: 'x_sleigh', znamka: 'ano', kratce: 'každý den: 10 míčků, 2 Prismastone klíče a 200 gemů',
+        detail: ['Máš 623 rukavic a na Die of Destiny jich potřebuješ 750. Každý balíček přidá asi 30.', 'Míčky za gemy, balíčky za 1 000, 2 000 a 5 000 Stellarite ani druhý balíček za 499 Kč nekupuj.', 'Podrobně Poradna → Eventy.'] },
       { id: 'n_sleva', konec: '2026-12-29', nazev: 'Discount Gem Pack', cena: 'za gemy, do 29. 12. 17:00', obr: 'x_krabice_zbran', znamka: 'ok', kratce: 'Hotovo: řádky 6 a 9',
         detail: ['Krabici zbroje jsi použil na SS zbroj, krabice zbraně leží zavřená v batohu.', 'Další řádky nekupuj. Řádek 1 (3 Obsidian klíče za 300 gemů) se vrací každý den, taky ho nech.'] },
       { id: 'n_spend', konec: '2027-01-02', nazev: 'Spend Gifts', cena: 'odměny za utracené gemy, do 2. 1. 17:00', obr: 'x_g11', znamka: 'ok', kratce: 'Utraceno 58 725 · vybráno do 50 000',
@@ -8841,7 +8840,7 @@ export const DATA = {
     ] },
     { skupina: 'Nekupovat', polozky: [
       { id: 'n_ship_ne', konec: '2026-12-27', nazev: 'Pirate Ship: ostatní balíčky', cena: '1 000 až 5 000 Stellarite, 1 990 a 2 790 Kč', obr: 's_ship', znamka: 'ne', kratce: 'Stellarite patří na Growth Fund',
-        detail: ['Za 1 000: s rezervou na fond by se vešel jen při dvou nákupech Lucky Ball (zbude 3 550 Stellarite). Vision Stone ani 15 Pet klíčů teď nic neodemknou.', 'Za 2 000: náhodný S Epic kus, zbraň padne jen v 5,6 %.', 'Za 5 000: vánoční outfit a 10 000 gemů, na fond by nezbylo.', 'Za 1 990 Kč je nejlepší z balíčků za koruny, ty jsi ale 22. 12. odmítl.'] },
+        detail: ['Za 1 000: rezerva na fond by zbyla jen těsná (asi 3 650 Stellarite). Vision Stone ani 15 Pet klíčů teď nic neodemknou.', 'Za 2 000: náhodný S Epic kus, zbraň padne jen v 5,6 %.', 'Za 5 000: vánoční outfit a 10 000 gemů, na fond by nezbylo.', 'Za 1 990 Kč je nejlepší z balíčků za koruny, ty jsi ale 22. 12. odmítl.'] },
       { id: 'n_raidara', konec: '2026-12-26', utc: 12, nazev: 'Raidara\'s Empyrium Power', cena: '3 500 Stellarite, do 26. 12. asi 13:00', obr: 's_empyrium', znamka: 'ne', kratce: 'Nekupovat, úlomky Empyria nechceš',
         detail: ['Většina obsahu jsou úlomky Empyria, které používat nebudeš, a gemy teď nepotřebuješ.', 'Dala by 7 000 gemů, 49 úlomků Stardust Scepter (8 → 57, na ★1 stačí 30), 21 Ethereal Echo (32/60), 6 Radiant Globe (26/90), 13 100 Glittersand a 1,28 mil. zlata.', 'Stardust Scepter by šel hned na ★1: Attack +160, HP +800.'] },
       { id: 'n_gemy', nazev: 'Gemy samotné', cena: '100 až 5 000 Stellarite, 2 790 Kč', obr: 's_gemy', znamka: 'ne', kratce: 'Chest of Gems: 5 000 Stellarite → 13 000 napoprvé',
