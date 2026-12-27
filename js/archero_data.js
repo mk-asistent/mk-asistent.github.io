@@ -5672,6 +5672,34 @@ export const DATA = {
      ]
     },
     {
+     "nadpis": "Kdy se u hrdiny otevře Hero Assist"
+    },
+    {
+     "tab": [
+      [
+       "Co se otevře",
+       "Co musí mít hlavní hrdina"
+      ],
+      [
+       "Tlačítko Hero Assist a první pomocník",
+       "Lv.50 a ★2"
+      ],
+      [
+       "Druhý pomocník",
+       "Lv.70"
+      ],
+      [
+       "Třetí pomocník",
+       "Lv.90"
+      ]
+     ]
+    },
+    [
+     "Hvězdy určují i strop Hero Assist: ★2 pustí na Lv.19, ★3 na 39 a ★4 na 59.",
+     "Z tvých hrdinů ho nemají jen Blazo (★1, do ★2 chybí 3 úlomky) a Stella (★0, do ★2 chybí 25). Level už stačí oběma. Krabice kvůli tomu neotvírej, Wukongovi to nepomůže.",
+     "Athena ho otevře taky až na ★2. Po odemčení to je dalších 50 úlomků (20 na ★1 a 30 na ★2)."
+    ],
+    {
      "nadpis": "Další cíle v pořadí"
     },
     {
@@ -6080,15 +6108,10 @@ export const DATA = {
        "Krabice S hrdinů",
        "1 za krabici",
        "bývá v balíčcích Age of Voyages a Clash, Athena je jen ve třetí variantě"
-      ],
-      [
-       "Shard Exchange",
-       "neznámé",
-       "výměna za přebytečné úlomky jiných hrdinů, od Hero Altaru Lv.50 (?)"
       ]
      ]
     },
-    "Stálý obchod s jejími úlomky ve hře není. Než něco kvůli ní koupíš, podívej se na Shard Exchange, Hero Altar máš na 60.",
+    "Stálý obchod s jejími úlomky ve hře není.",
     {
      "nadpis": "Co o ní říkají ostatní"
     },

@@ -225,7 +225,6 @@ export const FRONTY = [
     uvod: 'Nic z toho nespěchá. Tyhle obrazovky ve videu z 25. 12. chyběly a pomohly by mi zpřesnit rady.',
     ukoly: [
       { id: 'foto-s-hrdinove', o: 'hdf_athena', co: 'Krabice s úlomky S hrdinů', jak: 'Až zase nějakou dostaneš, vyfoť seznam, ze kterého se vybírá. Potřebuju vědět, jestli v něm je Athena. Fotka její karty s bonusem na Lv.60 pomůže taky.', kde: 'Equipment → Gift Pouch, a Hero → Athena' },
-      { id: 'foto-shard-exchange', o: 'o_hero', co: 'Hero Altar: Shard Exchange', jak: 'Výměna přebytečných úlomků za úlomky jiného hrdiny, podle dat hry i za Athenu. Vyfoť, kteří hrdinové jdou dát, kolik jich to stojí a jaký je týdenní limit. Nic zatím neměň.', kde: 'Hero Altar (?)', otazka: 'athena' },
       { id: 'foto-medaile', o: 's_week', co: 'Medal → Equipment', jak: 'Wiki píše o medaili za 7 Mythic S kusů s trvalým bonusem. Dvě S zbraně se do Tridentu spotřebují, proto to chci vidět před kováním.', kde: 'World → Medal → Equipment' },
       { id: 'foto-bell', o: 'x_sleigh', co: 'Golden Bell: Blessing Effect na Lv.9', jak: 'Kolik procent ubírá příšerám teď.', kde: 'World → Events → Golden Bell' },
       { id: 'foto-tile', o: 'ev_tile', co: 'Magic Tile: obsah truhel', jak: 'Klepni na truhly za 25 a 40 losů. Kdyby v nich bylo něco velkého, přepočítám, kolik lístků se vyplatí.', kde: 'World → Events → Magic Tile', do: '2027-01-02' },
