@@ -5971,7 +5971,7 @@ export const DATA = {
    "nazev": "Athena a King Arthur",
    "znamka": "cil",
    "otazka": "Dávat úlomky Atheně nebo King Arthurovi?",
-   "kratce": "Teď ne, úlomky na výběr dávej dál Wukongovi, chybí mu 25 do Hero Assist Lv.30. Hned potom je na řadě Athena, chybí jí 41 do odemčení a všem hrdinům přidá Attack. King Arthur (chybí 47) až dlouho po ní.",
+   "kratce": "Teď ne, úlomky na výběr dávej dál Wukongovi, chybí mu 25 do Hero Assist Lv.30. Hned potom je na řadě Athena, chybí jí 35 do odemčení a všem hrdinům přidá Attack. King Arthur (chybí 47) až dlouho po ní.",
    "obrazky": [
     {
      "obr": "s_arthur_athena",
@@ -6051,6 +6051,44 @@ export const DATA = {
     {
      "pozor": "Balíček Athena ×15 za 20 000 gemů nekupuj. Do odemčení by ti stejně chybělo 20 úlomků."
     },
+    {
+     "nadpis": "Kde se její úlomky daly sehnat"
+    },
+    {
+     "tab": [
+      [
+       "Kde",
+       "Kolik",
+       "Cena"
+      ],
+      [
+       "Discount Gem Pack, do 29. 12.",
+       "15",
+       "20 000 gemů, navíc 40 Dragon klíčů, 10 Dazzling Coupon a 2 mil. zlata"
+      ],
+      [
+       "Lucky Ball Pack v Habby Store, do 29. 12.",
+       "6",
+       "499 Kč, jeden už máš"
+      ],
+      [
+       "Spend Gifts",
+       "3",
+       "za utracených 10 000 gemů, vybráno"
+      ],
+      [
+       "Krabice S hrdinů",
+       "1 za krabici",
+       "bývá v balíčcích Age of Voyages a Clash, Athena je jen ve třetí variantě"
+      ],
+      [
+       "Shard Exchange",
+       "neznámé",
+       "výměna za přebytečné úlomky jiných hrdinů, od Hero Altaru Lv.50 (?)"
+      ]
+     ]
+    },
+    "Stálý obchod s jejími úlomky ve hře není. Než něco kvůli ní koupíš, podívej se na Shard Exchange, Hero Altar máš na 60.",
     {
      "nadpis": "Co o ní říkají ostatní"
     },
