@@ -9,7 +9,7 @@ export const CIL = {
   uvod: 'Wukong se čtyřmi SS kusy: Trident, Warplate, prsten Warsignet a až nakonec náramek Warbracer. Je to cesta na víc než rok. Nejvíc ji brzdí S kusy, proto žádný nepadne za krátkodobý zisk.',
   etapy: [
     { kdy: 'do konce ledna', n: 'Sbírat a neutrácet', t: 'Level 111 a příští Growth Fund, 6 Epic zbraní na Trident, klíče nechat na eventy. Zvednout Penguina na Lv.80, materiál na to máš. Do 2. 1. co nejdál v Normal, dokud Golden Bell oslabuje příšery.' },
-    { kdy: 'únor a březen', n: 'Trident', t: 'Prismastone klíče v Rebate: první Expedition Fist nebo Celestial Might z truhly, druhá z krabice, kterou už máš. Dřív ji může dát Age of Voyages, když se vrátí.' },
+    { kdy: 'únor a březen', n: 'Trident', t: 'Jednu S zbraň koupit v Age of Voyages (start podle tabulky hráčů 31. 12., přihlásit se předem), druhou vybrat z krabice, kterou už máš. Když tam nebude, otevřít Prismastone klíče v Rebate.' },
     { kdy: 'do léta', n: 'Wukong Assist 30, Athena, Assist 40 a Warsignet', t: 'Athenu jen odemknout a dát na Lv.60, bonus platí všem. Prsten nestojí Void Fragment, chybí dva Demon King Ring. Gemy šetřit na výročí, letos v něm byly konkrétní S zbraně.' },
     { kdy: 'do konce roku 2027', n: 'Trident M+1, potom Warplate M+1', t: 'Flawless Divinite na první už máš. Swordian na Legendary a oltář výbavy na 80 jdou cestou.' },
     { kdy: 'dál než rok', n: 'Dokončit zbytek', t: 'Warbracer, SS drak na Legendary, Judgment Wings, Evernight Lamp, šest žlutých totemů a Wukong ★8.' }
@@ -50,10 +50,10 @@ export const CIL = {
     { o: 'x_key_prisma', n: 'Prismastone klíče', mam: '246, s akcemi asi 266', az: 'Prismastone Rebate, odhad 20. 1. až 8. 3.', proc: 'Vrátí asi pětinu klíčů. Shodne se na tom wiki, ARCHERO PLAY i notebook.', pojistka: 'Bez Rebate do poloviny března otevři v nejbližším okně Expedition nebo Celestial.', z: 'cekat' },
     { o: 'x_krabice_zbran', n: 'Krabice S zbraně', mam: '1', az: 'po první Expedition Fist nebo Celestial Might z truhly', proc: 'Vybereš z ní tu druhou a Trident má S kusy pohromadě.', z: 'cekat' },
     { o: 'c_pet', n: 'Pet klíče', mam: '13, brzy 18', az: 'Pet Chest Carnival, odhad 14. 2. až 8. 3.', proc: 'Vrátí 2 až 3 klíče. Zvýšená šance je u Pet truhly pořád, čekáním nic neztratíš.', pojistka: 'Nejpozději konec května.', z: 'cekat' },
-    { o: 'c_relic', n: 'Relic klíče', mam: '40, po druhém nákupu 43', az: 'Relic Rebate, odhad 1. až 5. 2.', proc: 'Za 40 otevření v něm bývá Radiant relikvie.', pojistka: 'Co je nad 40, do Surprise Cache nebo Mystarium.', z: 'cekat' },
+    { o: 'c_relic', n: 'Relic klíče', mam: '40 až 43', az: 'Relic Rebate, odhad 1. až 5. 2.', proc: 'Za 40 otevření v něm bývá Radiant relikvie.', pojistka: 'V Mystariu (od 29. 12.) otevři 5, do února je doplníš.', z: 'cekat' },
     { o: 'c_estate', n: 'Manor klíče', mam: '10', az: '15 klíčů a Estate Rebate, odhad 1. až 5. 2.', proc: 'Za 15 otevření je jistý Epic dělník a část klíčů se vrátí.', pojistka: 'Nejpozději konec března.', z: 'cekat' },
     { o: 'c_sigil', n: 'Sigil klíče', mam: '3', az: 'Sigil Carnival, odhad 23. 2. až 28. 3.', proc: 'Odměna je za každých pár otevření, proto po pěti.', z: 'cekat' },
-    { o: 'x_g11', n: 'Stellarite', mam: 'asi 5 050', az: 'Growth Fund 112 až 122, po levelu 111', proc: 'Nejmíň 3 500 musí zůstat. Do té doby jen Pirate Ship za 200 a 700 a Lucky Ball za 100. Fond dá asi 11 gemů za 1 Stellarite (?), nic lepšího ve hře není.', z: 'cekat' },
+    { o: 'x_g11', n: 'Stellarite', mam: 'asi 4 150 až 5 050', az: 'Growth Fund 112 až 122, po levelu 111', proc: 'Nejmíň 3 500 musí zůstat. Do té doby jen Lucky Ball za 100. Fond dá asi 11 gemů za 1 Stellarite (?), nic lepšího ve hře není.', z: 'cekat' },
     { o: 'x_g29', n: 'Gemy', mam: 'asi 11 300', az: 'rezerva 5 000 až 10 000, od jara šetřit na výročí v červnu', proc: 'Letos byly v obchodech Sea Adventure a výročí konkrétní S zbraně (podle ARCHERO PLAY). Že se to zopakuje, je odhad.', z: 'cekat' },
     { o: 'tt_box', n: 'Krabice totemů', mam: '2', az: 'N100-40 a N120-20', proc: 'Otevře se pátá a šestá pozice a vybereš si rovnou správný kus.', z: 'cekat' },
     { o: 'h_dragongirl', n: 'Krabice s úlomky hrdinů', mam: '1 Luxury, 12 oranžových, 2 fialové, 1 Elite', az: 'Dragon Girl po Wukongově Assist 30, fialové pro Shari', proc: 'Otevřené dřív by se rozdrobily mezi hrdiny, kteří nic nedají.', z: 'cekat' }
@@ -116,7 +116,7 @@ export const CIL = {
       nech: 'Glittersand na hvězdy: Die ★1 stojí 5 000. Scepteru teď k ★1 chybějí jen úlomky',
       krmivo: 'Do Radiant Globe a Ethereal Echo nic nedávej.', odkaz: 'empyrium' },
     { id: 'relikvie', o: 'x_sleigh', n: 'Relikvie', cil: 'Sword in Stone, Goldwish Cudgel a útočné Holy', z: 'mezikrok',
-      ted: 'Supreme 2 ze 7, Holy 13 ze 43', krok: 'Gold Bunny z Pirate Ship (když ho krabice nabízí) a Holy relikvie ze Sourcestone (60)',
+      ted: 'Supreme 2 ze 7, Holy 13 ze 43', krok: 'Gold Bunny z Radiant krabice (když ho nabízí) a Holy relikvie ze Sourcestone (60)',
       chybi: 'Demon King Trove 3 úlomky, 22 Holy Relic Sourcestone, Goldwish Cudgel ★1 54 úlomků',
       nech: 'úlomky Supreme a výběrové krabice na útočné kusy', odkaz: 'systemy' },
     { id: 'sigily', o: 'sk_a_sword', n: 'Sigily', cil: 'Destruction Aura a War Frenzy', z: 'mezikrok',

@@ -88,7 +88,7 @@ export const DATA = {
 
   systemy: [
     {"nazev":"SS zbroj", "obr":"i_kolaz_vybava", "ikona":"i_warplate", "otazka":"sszbroj", "znamka":"ok", "stav":"Hotová, Mythic, Lv.100", "tip":"Další stupeň Mythic +1 počká, chybí S zbroj v Ancient Legendary."},
-    {"nazev":"Trident", "obr":"s_trident", "ikona":"x_krabice_zbran", "otazka":"trident", "znamka":"cil", "stav":"Chybí 1 S zbraň a 6 obyčejných Epic zbraní", "tip":"Sbírej obyčejné zbraně, Wish dej na Stalker Staff. Prismastone klíče počkají na Rebate."},
+    {"nazev":"Trident", "obr":"s_trident", "ikona":"x_krabice_zbran", "otazka":"trident", "znamka":"cil", "stav":"Chybí 1 S zbraň a 6 obyčejných Epic zbraní", "tip":"Přihlas se do Age of Voyages, v jejím obchodě bývá S zbraň. Obyčejné zbraně sbírej farmením, Wish dej na Stalker Staff."},
     {"nazev":"Empyrium", "obr":"s_empyrium", "ikona":"e_scepter", "otazka":"empyrium", "znamka":"cil", "stav":"Stardust Scepter ★0 nasazený, 8/30", "tip":"Die of Destiny do druhého slotu: úlomky za 750 rukavic v Ball Shopu, máš jich 623. Do 30. 12. 17:00."},
     {"nazev":"Hrdinové", "obr":"s_assist", "ikona":"h_wukong", "otazka":"hrdinove", "znamka":"ted", "stav":"30 z 32 · Wukong ★4, 35/120", "tip":"Úlomky na výběr dál Wukongovi, do Hero Assist Lv.30 chybí 25. Hned po něm odemknout Athenu."},
     {"nazev":"Draci (Dragon Magic)", "obr":"s_drak", "ikona":"x_dr_shadex", "otazka":"draci", "znamka":"ted", "stav":"Shadex 76 · Magmar 50 · Necrogon 57", "tip":"Shadex je Ancient Legendary. Další je Swordian, chybí mu 2 S sochy v Epic."},
@@ -97,7 +97,7 @@ export const DATA = {
     {"nazev":"Drahokamy", "obr":"s_jewel_levely", "ikona":"x_g47", "otazka":"drahokamy", "znamka":"ted", "stav":"5 kusů z 9 má součet 28+", "tip":"Přeskládáním zvedneš Ring 1 i Bracelet na 28. Nejdřív všechno vyfoť."},
     {"nazev":"Runy", "obr":"s_runy", "ikona":"r_power", "otazka":"runy", "znamka":"ted", "stav":"1 613 run · všech pět na Lv.13", "tip":"Teď Power na 900 a Courage na 800 pokusů. Stojí to 500 Runes, zbylých 1 113 nech na Rune Lv.15."},
     {"nazev":"Sigily", "obr":"s_sigil", "ikona":"c_sigil", "otazka":"systemy", "znamka":"ted", "stav":"Faith 36 · 13 sigilů čeká na Vision Stone", "tip":"Bouncy Wall je na ★3. Teď Pain Suppression a Frost Strike, každý za 30 Oracle Chapter. Máš jich 142."},
-    {"nazev":"Relikvie", "obr":"s_relikvie", "ikona":"c_relic", "otazka":"systemy", "znamka":"ted", "stav":"Supreme 2/7 · Holy 13/43", "tip":"Tři hvězdy máš hotové. V Pirate Ship je Radiant relikvie na výběr."},
+    {"nazev":"Relikvie", "obr":"s_relikvie", "ikona":"c_relic", "otazka":"systemy", "znamka":"ted", "stav":"Supreme 2/7 · Holy 13/43", "tip":"Tři hvězdy máš hotové. Z krabice z Pirate Ship vyber Gold Bunny, když ho nabízí."},
     {"nazev":"Křídla", "obr":"s_kridla", "ikona":"w_nocturne", "otazka":"systemy", "znamka":"ok", "stav":"Nocturne Lv.72/120 · ★0", "tip":"Všechno Winged Breath sem. U Winter Wings zkus Star Up."},
     {"nazev":"Outfity a skiny", "obr":"s_outfit", "ikona":"x_kupon_dazzling", "otazka":"kupony", "znamka":"ted", "stav":"Kupony 98 / 23 / 9", "tip":"Urasil – Royal Knight za 55 fialových. Dazzling jen na Golden Eyes Lv.40."},
     {"nazev":"Equipment Altar", "obr":"s_equip_altar", "ikona":"o_equip", "otazka":"oltare", "znamka":"ok", "stav":"56/60 · Bloodthirst Stone 391/350", "tip":"Na level 57 chybí už jen 55 svitků zbroje."},
@@ -107,8 +107,8 @@ export const DATA = {
 
   smer: [
     "Cíl je Wukong se čtyřmi SS kusy a draci Shadex, Swordian a jeden SS. Pořadí SS kusů: Trident, Warsignet a Warbracer až nakonec. Celý plán je v záložce Cíl.",
-    "Raidara's Empyrium Power nekupuj, úlomky z ní nechceš. Z Pirate Ship ber balíčky za 200 a 700 Stellarite, 3 500 nech na příští Growth Fund.",
-    "Prismastone, Pet, Relic, Manor i Sigil klíče počkají na akci, která něco vrátí.",
+    "Přihlas se do Age of Voyages ještě před startem 31. 12. v 17:00 (podle tabulky hráčů). V jejím obchodě bývá poslední S zbraň na Trident.",
+    "Prismastone, Pet, Relic, Manor i Sigil klíče počkají na akci, která něco vrátí. Asi 3 500 Stellarite nech na příští Growth Fund.",
     "Trident teď brzdí obyčejné zbraně. Sbírej je v Quick Raidu Normal 87, ve Wish a v truhlách. Žádnou nerozebírej.",
     "Kapitoly: do 2. 1. přes N97 až na N100-40 a hned za ní N101, potom H63 a i12.",
     "Quick Raid jen Normal 87. Normal 94 a výš se otevřou až po druhém ručním dohrání, to jsem dřív radil špatně.",
@@ -255,7 +255,7 @@ export const DATA = {
    "nazev": "Plán do 4. ledna",
    "znamka": "ted",
    "otazka": "Co dělat v jakém pořadí do 4. ledna?",
-   "kratce": "Do 2. 1. tlač Normal co nejdál, dokud Golden Bell oslabuje příšery. Pirate Ship a Ball Shop stihni v termínu. Potom level 111, Wukong v Hero Assist, Athena a Trident. Klíče a SS sochy nech být. Kam to celé míří, je v záložce Cíl.",
+   "kratce": "Do 2. 1. tlač Normal co nejdál, dokud Golden Bell oslabuje příšery. Hned se přihlas do Age of Voyages, podle tabulky hráčů začíná 31. 12. v 17:00. Ball Shop stihni do 30. 12. Potom level 111, Wukong v Hero Assist, Athena a Trident. Klíče a SS sochy nech být. Kam to celé míří, je v záložce Cíl.",
    "obrazky": [],
    "zdroj": "Zdroj: tvoje video 25. 12. 2026, archero.wiki, Archero Wiki by DQ (data hry 8.5.0), Gemini Notebook, rady hráčů z karty Co kdo doporučuje a Astra. (?) = ověřit ve hře.",
    "bloky": [
@@ -270,14 +270,9 @@ export const DATA = {
        "Co stihnout"
       ],
       [
-       "ne 27. 12. 17:00",
-       "Pirate Ship",
-       "od soboty 17:00 druhý balíček za 700 a poslední za 200"
-      ],
-      [
-       "ne 27. 12. 17:00",
-       "Clan Shop, Pet Shop, Estate Shop, Monster Arena",
-       "Dazzling Coupon, 4× Verdafrost Bear, 2 Manor klíče a 10× plánky, ještě 2 zápasy v aréně"
+       "asi 29. až 30. 12. (?)",
+       "přihlášení do Age of Voyages",
+       "bez něj se od 31. 12. hrát nedá, udělej to hned"
       ],
       [
        "út 29. 12. 17:00",
@@ -316,10 +311,10 @@ export const DATA = {
      "cislovat": true,
      "karty": [
       {
-       "o": "s_ship_ik",
-       "n": "Pirate Ship",
-       "s": "ještě jednou za 200 a za 700 Stellarite",
-       "t": "První dvojici máš, druhou kup od soboty 17:00 do neděle 17:00. Ostatní balíčky ne.",
+       "o": "k_fistS",
+       "n": "Přihlásit se do Age of Voyages",
+       "s": "co nejdřív, start asi 31. 12. 17:00",
+       "t": "V obchodě té akce bývá Expedition Fist i Celestial Might, tedy poslední S zbraň na Trident.",
        "z": "ted"
       },
       {
@@ -437,7 +432,7 @@ export const DATA = {
       [
        "únor až březen",
        "Trident",
-       "1 S zbraň a 6 obyčejných Epic zbraní"
+       "1 S zbraň (Age of Voyages, jinak klíče) a 6 obyčejných Epic zbraní"
       ],
       [
        "úplně nakonec",
@@ -461,8 +456,12 @@ export const DATA = {
        "Co kdo doporučuje"
       ],
       [
-       "ship",
-       "Pirate Ship"
+       "voyages",
+       "Age of Voyages"
+      ],
+      [
+       "kalendar",
+       "Kdy přijde jaký event"
       ],
       [
        "draci",
@@ -1250,7 +1249,7 @@ export const DATA = {
     },
     [
      "Zdarma máš asi 156 denně. První dokoupení (60 gemů) dělej každý den. Druhé (80 gemů) hlavně v pondělí, středu, pátek a neděli, v ostatní dny ti dřív dojdou raidy.",
-     "Než dokoupíš, podívej se, kolik Quick Raidů ti ještě zbývá. Až skončí Value Sub (26. nebo 27. 12.), bude jich o tři méně, pokud ho neprodloužíš, a po 4. 1. bez nového passu asi o deset (?).",
+     "Než dokoupíš, podívej se, kolik Quick Raidů ti ještě zbývá. Bez Value Sub (měl skončit 26. nebo 27. 12.) jich je o tři méně a po 4. 1. bez nového passu asi o deset (?).",
      "Wish (Shop → Chests → Wishes) nastavíš jen na jednu zbraň. Dej tam Stalker Staff místo Laser Bat, do Epic mu chybí nejméně. Laser Bat už nepotřebuješ.",
      "Zbraně nerozebírej ani nedávej do Refine, slučuj je po třech.",
      "Extra Earnings u Hero Patrolu stojí 10 energie a dá 468 864 XP a asi 200 náhodných svitků. XP je to méně než polovina raidu, ber je jen kvůli svitkům."
@@ -2115,7 +2114,7 @@ export const DATA = {
     },
     [
      "Energii dokup každý den jednou za 60 gemů. Podruhé za 80 jen tehdy, když ti ještě zbývají raidy.",
-     "Quick Raid máš teď 26× denně, po konci Value Sub (26. nebo 27. 12.) asi 23× a po konci sezony 4. 1. asi 13×. Všechno do Normal 87. Normal 94 a 101 až po druhém ručním dohrání.",
+     "Quick Raid máš teď 26× denně, bez Value Sub (měl skončit 26. nebo 27. 12.) asi 23× a po konci sezony 4. 1. asi 13×. Všechno do Normal 87. Normal 94 a 101 až po druhém ručním dohrání.",
      "Expedition (0 energie): zbývá pár pater v Normal a asi 20 v Hero, dál zatím hra patra nemá.",
      "Úlomky relikvií padají denně jen do ~65 kusů – potom už nic do resetu."
     ],
@@ -2137,24 +2136,19 @@ export const DATA = {
        "Co"
       ],
       [
-       "so 26. až ne 27. 12. 17:00",
-       "Pirate Ship",
-       "poslední balíček za 200 a druhý za 700 Stellarite"
-      ],
-      [
-       "ne 27. 12. 17:00",
+       "ne 3. 1. 17:00",
        "Clan Shop",
-       "Dazzling Coupon za 3 000 ze 17 397 bodů"
+       "Dazzling Coupon za 3 000, potom 5 úlomků Stardust Scepter za 5 000 bodů"
       ],
       [
-       "ne 27. 12. 17:00",
-       "Estate a Pet Shop",
-       "2× Manor Key za 800 a 10× plánky za 2 000 mincí, 4× Verdafrost Bear za 160"
+       "ne 3. 1. 17:00",
+       "Estate Shop",
+       "2× Manor Key za 800 mincí"
       ],
       [
-       "ne 27. 12. 17:00",
+       "ne 3. 1. 17:00",
        "Monster Arena",
-       "ještě 2 souboje do truhly za 35"
+       "35 soubojů na týdenní truhlu, denně máš 3 zdarma"
       ],
       [
        "až po 28. 12. 17:00",
@@ -2546,7 +2540,7 @@ export const DATA = {
       ]
      ]
     },
-    "Můj výpočet: 17 580 bodů a k tomu 14 vyhraných zápasů od 26. 12. večer, vždy na nejvyšší otevřené Stage do uvedeného stropu. S prohrami to bude míň. Body za Stage 7 a výš jsou i na wiki s otazníkem.",
+    "Můj výpočet: 17 580 bodů a k tomu 14 vyhraných zápasů počítaných od 26. 12. večer, vždy na nejvyšší otevřené Stage do uvedeného stropu. S prohrami to bude míň. Body za Stage 7 a výš jsou i na wiki s otazníkem.",
     {
      "nadpis": "Jak vybírat Stage"
     },
@@ -2562,13 +2556,280 @@ export const DATA = {
    ]
   },
   {
+   "id": "kalendar",
+   "skupina": "Každý den a eventy",
+   "ikona": "x_g55",
+   "nazev": "Kdy přijde jaký event",
+   "znamka": "ted",
+   "otazka": "Jaké eventy přijdou v lednu a co si na ně nechat?",
+   "kratce": "V úterý 29. 12. v 17:00 střídá Lucky Ball Mystarium Treasure Hunt a ve čtvrtek 31. 12. v 17:00 má začít Age of Voyages, na kterou se musíš přihlásit předem. Obojí je z tabulky, kterou jsi našel. Ostatní termíny jsou odhad podle roku 2026.",
+   "obrazky": [],
+   "bloky": [
+    {
+     "nadpis": "Co přijde"
+    },
+    {
+     "tab": [
+      [
+       "Kdy",
+       "Akce",
+       "Co udělat",
+       "Odkud to vím"
+      ],
+      [
+       "út 29. 12. 17:00",
+       "Mystarium Treasure Hunt",
+       "vyzvednout v něm gemy, otevřít 5 Relic truhel, Quick Raid jako vždycky",
+       "tabulka hráčů"
+      ],
+      [
+       "čt 31. 12. 17:00",
+       "Age of Voyages, 4. sezona",
+       "přihlásit se hned, nejpozději 29. 12.",
+       "tabulka hráčů; wiki ji uvádí jako chystanou, bez data"
+      ],
+      [
+       "kolem 6. 1.",
+       "Surprise Cache",
+       "Relic truhly a získané gemy, kdyby nevyšlo Mystarium",
+       "odhad podle pořadí"
+      ],
+      [
+       "kolem 14. 1.",
+       "Gift Tower",
+       "podívat se na S zbraň v obchodě",
+       "odhad podle pořadí"
+      ],
+      [
+       "kolem 22. 1.",
+       "Gourmet Feast",
+       "má úkol na 10 Dragon truhel",
+       "odhad podle pořadí"
+      ],
+      [
+       "20. 1. až 8. 3.",
+       "Prismastone Rebate",
+       "klíče, když ještě chybí S zbraň nebo na sadu Demon King",
+       "odhad podle rozestupů"
+      ],
+      [
+       "1. až 5. 2.",
+       "Relic a Estate Rebate",
+       "40 Relic klíčů a 15 Manor klíčů",
+       "odhad podle lunárního Nového roku"
+      ],
+      [
+       "polovina února až začátek března",
+       "Pet Chest Carnival",
+       "Pet klíče",
+       "odhad podle rozestupů"
+      ]
+     ]
+    },
+    {
+     "nadpis": "Mystarium: co do něj nechat"
+    },
+    {
+     "karty": [
+      {
+       "o": "x_g11",
+       "n": "Získané gemy",
+       "s": "za 10 000 gemů 19 tokenů",
+       "t": "Proto si 5 Stage Rewards a 11 000 gemů za level 111 vyzvedni až v něm. Jestli hra počítá i gemy z Growth Fundu, nikde napsané není (?).",
+       "z": "ted"
+      },
+      {
+       "o": "c_relic",
+       "n": "Relic truhly",
+       "s": "2 a 5 truhel, pokaždé 2 tokeny",
+       "t": "Dalších 5 klíčů by dalo jen 3 tokeny. Zbytek nech na Relic Rebate.",
+       "z": "ano"
+      },
+      {
+       "o": "ev_bullets",
+       "n": "Quick Raid",
+       "s": "2, 5, 8, 12, 20, 30 a 40 raidů, vždy 2 tokeny",
+       "t": "Splní se samo, když denně raiduješ Normal 87.",
+       "z": "ok"
+      },
+      {
+       "o": "x_g29",
+       "n": "Token za 200 gemů",
+       "s": "nejvýš 20 denně",
+       "t": "Nekupuj. Bez placení vyjde asi 71 tokenů.",
+       "z": "ne"
+      }
+     ]
+    },
+    "Vybírá se z deseti odměn ve dvou řadách, horní řada je dvojnásobná. Tahy postupně zdražují z 1 na 6 tokenů. Dotáhni jeden sloupec a potom dej reset, tahy budou zase levné. Odměny předem známé nejsou, v srpnu 2026 to byly skiny a relikvie.",
+    {
+     "nadpis": "Co v tabulce není"
+    },
+    [
+     "Shard Exchange v ní není vůbec, stejně jako Hero Assist. Kdy se Shard Exchange objeví, proto nevím.",
+     "Termíny Rebate a Carnivalů na leden a dál zatím nemá. Obvykle se doplní až pár dní předem.",
+     "Má japonská data. „30. 12.“ znamená u nás 29. 12. v 17:00.",
+     "Upravit ji může kdokoli, takže když hra ukáže něco jiného, platí hra."
+    ],
+    {
+     "odkaz": [
+      [
+       "voyages",
+       "Age of Voyages"
+      ],
+      [
+       "eventy",
+       "Eventy a gemy"
+      ],
+      [
+       "klice",
+       "Klíče a krabice"
+      ],
+      [
+       "trident",
+       "Trident"
+      ]
+     ]
+    }
+   ],
+   "zdroj": "Zdroj: Archero Event Missions & History, tabulka hráčů na Google (list Event History, čteno 28. 12. 2026), archero.wiki. Odhady jsou moje podle termínů v roce 2026. Astra kartu zkontrolovala a souhlasí, notebook ne."
+  },
+  {
+   "id": "voyages",
+   "skupina": "Každý den a eventy",
+   "ikona": "k_fistS",
+   "nazev": "Age of Voyages",
+   "znamka": "ted",
+   "otazka": "Age of Voyages: jak se dostat dovnitř a na co šetřit?",
+   "kratce": "Přihlas se hned, bez přihlášení předem se hrát nedá. Podle tabulky hráčů začíná ve čtvrtek 31. 12. v 17:00 a trvá asi do 28. 1. V obchodě šetři na S zbraň, která ti chybí na Trident: Celestial Might, nebo Expedition Fist. Druhou dá krabice, kterou už máš.",
+   "obrazky": [],
+   "bloky": [
+    {
+     "nadpis": "Přihlášení"
+    },
+    [
+     "Hledej ve World → Events, nebo ikonu lodi přímo na World. Tlačítko pro přihlášení je na úvodní obrazovce akce.",
+     "Minulé dvě sezony skončilo přihlašování jeden až dva dny před startem. Pro start 31. 12. to vychází na 29. až 30. 12. (?). Kdo se opozdí, nedostane se tam vůbec.",
+     "Do skupiny tě hra zařadí hned při přihlášení. Podle wiki bývají ti, kdo se hlásí mezi prvními, silnější. Kvůli tomu ale nečekej.",
+     "Ještě před startem běží úkoly „Ready to Set Sail“: dohromady 600 gemů a 12 náhodných úlomků hrdinů (?)."
+    ],
+    {
+     "nadpis": "Co koupit"
+    },
+    {
+     "tab": [
+      [
+       "Věc",
+       "Cena",
+       "Kolikrát",
+       "Pro tebe"
+      ],
+      [
+       "Celestial Might (S, Epic)",
+       "100 zlatých, další po 200",
+       "1× a 2×",
+       "první volba: dokončí S zbraně na Trident"
+      ],
+      [
+       "Expedition Fist (S, Epic)",
+       "18 000 stříbrných, nebo 200 zlatých",
+       "1× a 3×",
+       "když Celestial Might nebude; radši za zlaté, ať stříbrné zbudou na sochy"
+      ],
+      [
+       "náhodná S socha draka (Epic)",
+       "8 000 stříbrných",
+       "5×",
+       "druhá v pořadí: Swordianovi chybí dvě, před nákupem zkontroluj, jestli mezitím nepřibyly"
+      ],
+      [
+       "Demon King Spearshield (S, Epic)",
+       "200 zlatých",
+       "3×",
+       "až po Tridentu, na M+1"
+      ],
+      [
+       "Prismastone klíč",
+       "4 zlaté",
+       "40×",
+       "za zbytek zlatých mincí"
+      ]
+     ]
+    },
+    {
+     "pozor": "Ceny jsou z obchodu v listopadu 2025, předměty jsem určil podle ikon. V červnu 2026 tam Expedition Fist za 18 000 stála znovu. Nová nabídka může být jiná, proto mi obchod po startu vyfoť."
+    },
+    {
+     "karty": [
+      {
+       "o": "k_mightS",
+       "n": "Koupíš Celestial Might",
+       "s": "z krabice Expedition Fist",
+       "t": "Stříbrné mince pak nech na dvě S sochy draka.",
+       "z": "cil"
+      },
+      {
+       "o": "k_fistS",
+       "n": "Koupíš Expedition Fist",
+       "s": "z krabice Celestial Might",
+       "t": "Za 200 zlatých ti zbudou stříbrné na sochy draka, za 18 000 stříbrných už nejspíš ne.",
+       "z": "cil"
+      },
+      {
+       "o": "hdf_athena",
+       "n": "Úlomky Atheny",
+       "s": "podívej se po nich",
+       "t": "V listopadu 2025 ještě neexistovala. Kdyby v nabídce byla, napiš mi a pořadí přepočítám.",
+       "z": "mozna"
+      }
+     ]
+    },
+    "Bez placení si hráči v první sezoně vydělali asi 23 000 až 25 000 stříbrných a 130 až 340 zlatých mincí. Na S zbraň by to tedy mělo stačit. Co neutratíš, přejde do další sezony.",
+    {
+     "nadpis": "Jak hrát"
+    },
+    [
+     "Denně dostaneš 50 akčních bodů a dvakrát 5 za reklamu. Do dalšího dne se jich přenese jen 20, tak je dohraj.",
+     "Od druhého dne odehraj každý den arénu, je z ní nejvíc Super lahví.",
+     "Technologie zvedej nejdřív u lodi. Magické střely utrácej na kraby.",
+     "První dokoupení 10 bodů za 100 gemů je v pořádku. Druhé stojí 300 a další ještě víc.",
+     "Nakupuj až po konci akce. Obchod zůstane otevřený ještě asi 3 dny a odměny z žebříčků přijdou až na konci."
+    ],
+    {
+     "nadpis": "Proč se to vyplatí"
+    },
+    "Jedna S zbraň z truhel padne polovině hráčů až do 149 otevření. Jestli ji obchod nabídne i teď, máš ji tady jistou. Navíc podle hráčů vyjde i bez placení asi 10 000 až 20 000 gemů za akci. Šest obyčejných Epic zbraní na Trident ale musíš pořád nafarmit.",
+    {
+     "odkaz": [
+      [
+       "trident",
+       "Trident"
+      ],
+      [
+       "kalendar",
+       "Kdy přijde jaký event"
+      ],
+      [
+       "draci",
+       "Draci"
+      ],
+      [
+       "klice",
+       "Klíče a krabice"
+      ]
+     ]
+    }
+   ],
+   "zdroj": "Zdroj: archero.wiki (stránka Age of Voyages, obchod 11/2025), Archero Wiki by DQ (termíny sezon), video z června 2026, tabulka hráčů Archero Event Missions & History (start 31. 12.). (?) = ověřit ve hře. Astra kartu zkontrolovala a souhlasí, notebook ne."
+  },
+  {
    "id": "eventy",
    "skupina": "Každý den a eventy",
    "ikona": "x_g29",
    "nazev": "Eventy a gemy",
    "znamka": "ted",
    "otazka": "Kolik gemů dávat do kterého eventu a co se vyplatí?",
-   "kratce": "Do 2. 1. dávej gemy jen do energie (60 denně, nejvýš 140) a do druhého vstupu Ancient Maze. Celestite Open x10 za 850 gemů není nutné. Dvě malé výjimky: poslední den Hero Defense třetí pokus za 200, když ti jedna výhra chybí do 50 000, a poslední den Magic Tile nejvýš 3 lístky do třetí hlavní ceny. Stellarite jen do Pirate Ship (200 a 700) a do balíčku za 100 v Lucky Ball. Klíče počkají na akci, která za ně něco vrátí.",
+   "kratce": "Do 2. 1. dávej gemy jen do energie (60 denně, nejvýš 140) a do druhého vstupu Ancient Maze. Celestite Open x10 za 850 gemů není nutné. Dvě malé výjimky: poslední den Hero Defense třetí pokus za 200, když ti jedna výhra chybí do 50 000, a poslední den Magic Tile nejvýš 3 lístky do třetí hlavní ceny. Stellarite jen do balíčku za 100 v Lucky Ball. Klíče počkají na akci, která za ně něco vrátí. Co přijde potom, je v kartě Kdy přijde jaký event.",
    "obrazky": [
     {
      "obr": "s_eventy",
@@ -2588,9 +2849,9 @@ export const DATA = {
        "Co udělat"
       ],
       [
-       "Pirate Ship",
-       "27. 12.",
-       "ještě jednou za 200 a za 700 Stellarite"
+       "přihlášení do Age of Voyages",
+       "asi 29. až 30. 12. (?)",
+       "udělej hned; bez něj se od 31. 12. hrát nedá"
       ],
       [
        "Lucky Ball",
@@ -2696,7 +2957,7 @@ export const DATA = {
        "Age of Voyages (když běží)",
        "280–560",
        "1",
-       "přihlas se předem, jinak se hrát nedá. V červnu tam stála Expedition Fist 18 000 mincí, jednou za sezonu. Body akcí nech na konci dne nejvýš na 20"
+       "přihlas se předem, jinak se hrát nedá. V obchodě bývá S zbraň na Trident, podrobně v kartě Age of Voyages"
       ],
       [
        "Sea Adventure a letní výročí (6. až 8. měsíc)",
@@ -2825,8 +3086,12 @@ export const DATA = {
     {
      "odkaz": [
       [
-       "ship",
-       "Pirate Ship"
+       "kalendar",
+       "Kdy přijde jaký event"
+      ],
+      [
+       "voyages",
+       "Age of Voyages"
       ],
       [
        "magictile",
@@ -3345,7 +3610,7 @@ export const DATA = {
       {
        "o": "es_design",
        "n": "10× Random Estate Building Design",
-       "s": "2 000 z 6 652 mincí · do 27. 12. 17:00",
+       "s": "2 000 mincí · každý týden jednou",
        "t": "Vyjde z toho asi 120 zelených, 60 modrých a 20 fialových plánků. Jednou stačí, další mince už šetři.",
        "z": "ted"
       },
@@ -3847,7 +4112,7 @@ export const DATA = {
      "Dohromady 9 z 9 míst, čtyři vpředu, čtyři vzadu a jedno navíc. Tak to wiki doporučuje.",
      "Víc času obraně nevěnuj. Podle wiki v ní body nezískáš ani neztratíš, měň ji jen po hodně prohrách.",
      "V útoku nasazuj Reward Monsters: +5 bodů za zápas a dalších +5 za výhru.",
-     "Do truhly za 35 zápasů ti chybí 2. Stihneš je zdarma do neděle 27. 12. 17:00, denně máš 3."
+     "Truhla za 35 zápasů se počítá znovu každý týden od neděle 17:00. Zdarma máš 3 zápasy denně."
     ],
     {
      "nadpis": "Každý den"
@@ -4252,7 +4517,7 @@ export const DATA = {
    "nazev": "Trident a SS výbava",
    "znamka": "cil",
    "otazka": "Kolik S zbraní chybí na Trident a co s červeným kladivem?",
-   "kratce": "Chybí ti jediná S zbraň: Expedition Fist, nebo Celestial Might. Druhou dá zavřená krabice. Skutečná brzda jsou obyčejné zbraně: po Tornadech z batohu jich chybí ještě 6 v Epic kvalitě. Rukavice z Ball Shopu jdou na Die of Destiny, takže zbraně nasbírej farmením. Klíče proto v klidu počkají na Rebate.",
+   "kratce": "Chybí ti jediná S zbraň: Expedition Fist, nebo Celestial Might. Druhou dá zavřená krabice. Skutečná brzda jsou obyčejné zbraně: po Tornadech z batohu jich chybí ještě 6 v Epic kvalitě. Rukavice z Ball Shopu jdou na Die of Destiny, takže zbraně nasbírej farmením. S zbraň zkus nejdřív koupit v Age of Voyages (start asi 31. 12., přihlas se předem). Prismastone klíče počkají.",
    "obrazky": [
     {
      "obr": "s_povyseni_zbrane",
@@ -4280,7 +4545,7 @@ export const DATA = {
        "o": "x_krabice_zbran",
        "n": "S zbraň v Epic",
        "s": "chybí 1",
-       "t": "Expedition Fist, nebo Celestial Might. Která chybí, rozhodne až první zbraň z truhel. Druhou si vybereš z krabice.",
+       "t": "Expedition Fist, nebo Celestial Might. Kterou koupíš v Age of Voyages nebo ti padne z truhly dřív, tu máš. Druhou si vybereš z krabice.",
        "z": "cil"
       },
       {
@@ -4401,14 +4666,14 @@ export const DATA = {
        "Verdikt"
       ],
       [
-       "Eventy s výběrem S zbraně",
-       "Temple Gift Tower, až se vrátí (S zbraň 32 000 pochodní, S výbava na výběr 18 000), velké eventy (Demon King Clash, Legendary Challenge)",
-       "nejlepší – vybereš si přesně kladivo nebo pěst"
+       "Age of Voyages",
+       "11/2025: Celestial Might 100 zlatých (první kus), Expedition Fist 200 zlatých nebo 18 000 stříbrných; 6/2026 znovu Expedition Fist 18 000",
+       "první volba, přihlas se předem"
       ],
       [
-       "Age of Voyages",
-       "v červnu 2026 tam stála Expedition Fist 18 000 mincí, jednou za sezonu; wiki další sezonu chystá",
-       "přihlas se předem, může to být nejlevnější cesta (?)"
+       "Eventy s výběrem S zbraně",
+       "Temple Gift Tower, až se vrátí (S zbraň 32 000 pochodní, S výbava na výběr 18 000), velké eventy (Demon King Clash, Legendary Challenge)",
+       "taky dobré, vybereš si přesně kladivo nebo pěst"
       ],
       [
        "Sea Adventure a letní výročí",
@@ -4479,6 +4744,10 @@ export const DATA = {
     "Čínský hráč, který došel na Normal 141, ukázal při výměně kladiva za Trident Attack z 638 537 na 696 183, tedy asi o 9 %. Trident podle něj navíc unese dvakrát Multishot. V Hero Duel je kladivo pořád špička, Trident se tam podle wiki dorovná až na M+1.",
     {
      "odkaz": [
+      [
+       "voyages",
+       "Age of Voyages"
+      ],
       [
        "tab:cil",
        "Cíl účtu"
@@ -6190,7 +6459,7 @@ export const DATA = {
        "o": "p_penguin",
        "n": "Polar Penguin King Lv.79 → 80",
        "s": "600 ze 7 474 Pet Snack · 500 000 zlata",
-       "t": "All Heroes Damage to Mobs +5 %. Dalších 1 000 Pet Snack dá v sobotu Pirate Ship za 200.",
+       "t": "All Heroes Damage to Mobs +5 %. Pet Snack z Pirate Ship dej sem.",
        "z": "ted"
       },
       {
@@ -6210,7 +6479,7 @@ export const DATA = {
       {
        "o": "p_bear",
        "n": "Pet Shop: 4× Verdafrost Bear",
-       "s": "160 z 219 mincí · do 27. 12. 17:00",
+       "s": "160 mincí, když ho obchod nabízí",
        "t": "Bude 31/30, potom hvězda: Attack +67 a HP +342. Core by chtít neměla (?). Kdyby chtěla i jediné, nech hvězdu být, Core patří Penguinovi, Capy a Unicornovi.",
        "z": "ted"
       },
@@ -6813,12 +7082,12 @@ export const DATA = {
       [
        "Gold Bunny (Radiant)",
        "zatím ne",
-       "Pirate Ship za 700, jen když ji fialová krabice nabízí; Attack +1,8 %"
+       "z Radiant krabice (Pirate Ship za 700), jen když ji nabízí; Attack +1,8 %"
       ]
      ]
     },
     [
-     "Relic klíče (40, po druhém nákupu v Pirate Ship 43) nech na Relic Chest Rebate.",
+     "Relic klíče (40 až 43) nech na Relic Chest Rebate, v Mystariu jich otevři 5.",
      "Goldwish Cudgel dál nežeň, pečeť chce nejspíš Wukonga ★7 (?)."
     ],
     {
@@ -6951,7 +7220,7 @@ export const DATA = {
        "o": "x_kupon_dazzling",
        "n": "Golden Eyes Lv.39 → 40",
        "s": "chce 22 Dazzling, máš 9 · 380 000 zlata",
-       "t": "Front Damage Resistance +2 % všem hrdinům. Clan Shop prodává 1 týdně za 3 000 bodů, tenhle kup do 27. 12. 17:00.",
+       "t": "Front Damage Resistance +2 % všem hrdinům. Clan Shop prodává 1 týdně za 3 000 bodů.",
        "z": "cil"
       }
      ]
@@ -7067,7 +7336,7 @@ export const DATA = {
    "nazev": "Empyrium",
    "znamka": "ted",
    "otazka": "Které Empyrium dodělat první?",
-   "kratce": "Die of Destiny odemkneš teď v Ball Shopu: ×15 úlomků za 750 rukavic, do 30. 12. 17:00. Patří do druhého slotu. Stardust Scepter nech nasazený, na ★1 mu chybí 22 úlomků. Raidara's Empyrium Power nekupuj, většina úlomků by ležela ladem.",
+   "kratce": "Die of Destiny odemkneš teď v Ball Shopu: ×15 úlomků za 750 rukavic, do 30. 12. 17:00. Patří do druhého slotu. Stardust Scepter nech nasazený, na ★1 mu chybí 22 úlomků.",
    "obrazky": [
     {
      "obr": "s_empyrium",
@@ -7116,7 +7385,6 @@ export const DATA = {
      ]
     },
     [
-     "Raidara's Empyrium Power by za 3 500 Stellarite dala 7 000 gemů a hlavně úlomky Ethereal Echo a Stardust Scepter. Ethereal Echo používat nechceš, proto ne.",
      "Stardust Scepter na ★1: 30 úlomků, 2 000 Glittersand a asi 2,65 mil. zlata. Doplatek může být nižší (?).",
      "Po nákupu budeš mít 66 úlomků: 60 stojí odemčení a 6 zbude na ★1. Ta bude chtít další úlomky, asi 5 000 Glittersand a 6,6 mil. zlata (?). Glittersand máš 8 426, zbytek drž.",
      "Stardust Scepter na ★2 přidá Damage to Bosses +5 %.",
@@ -7506,10 +7774,10 @@ export const DATA = {
    "id": "ship",
    "skupina": "Nákupy a klíče",
    "ikona": "s_ship_ik",
-   "nazev": "Pirate Ship",
-   "znamka": "ted",
-   "otazka": "Pirate Ship: co koupit a co ne?",
-   "kratce": "Podle odškrtnutí jsi 25. 12. večer koupil balíček za 200 i první za 700. Od soboty 17:00 do neděle 27. 12. 17:00 kup oba ještě jednou. Ostatní nech být. Máš asi 5 050 Stellarite, po druhé dvojici zbude asi 4 150 a dalších 800 dají Login Rewards.",
+   "nazev": "Pirate Ship (skončil)",
+   "znamka": "ok",
+   "otazka": "Pirate Ship: co koupit, až se vrátí?",
+   "kratce": "Akce skončila v neděli 27. 12. Vyplatily se jen balíčky za 200 a 700 Stellarite. Až se vrátí, začni u nich a na příští Growth Fund nech vždycky aspoň 3 500 Stellarite.",
    "zdroj": "Zdroj: tvoje snímky 24. 12. a video 25. 12. 2026, obsah krabic podle Archero Wiki by DQ (data hry 8.5.0), kontrola Astra a Gemini Notebook. (?) = ověřit ve hře.",
    "obrazky": [
     {
@@ -7527,14 +7795,14 @@ export const DATA = {
       {
        "o": "x_snack",
        "n": "Za 200, každý den",
-       "s": "ještě jednou, od soboty 17:00",
-       "t": "500 gemů, 3 Relic klíče, 1 000 Pet Snack a 300 000 zlata. Relic klíčů pak budeš mít 43 na Rebate.",
+       "s": "první volba",
+       "t": "500 gemů, 3 Relic klíče, 1 000 Pet Snack a 300 000 zlata.",
        "z": "ano"
       },
       {
        "o": "x_key_prisma",
        "n": "Za 700, dvakrát",
-       "s": "první máš, druhý od soboty 17:00",
+       "s": "druhá volba",
        "t": "10 Prismastone klíčů, Radiant relikvie na výběr, 100 Oracle Chapter a 1,5 mil. zlata. Klíč vyjde na 70 Stellarite, v Lucky Ball ve velkém balíčku na 83.",
        "z": "ano"
       }
@@ -7657,7 +7925,7 @@ export const DATA = {
     },
     [
      "Největší hodnotu má Growth Fund, proto na něj 3 500 zůstane vždycky. Cenu zatím neznáme, 1 250 navíc je rezerva.",
-     "Prismastone klíče jsou hlavní cesta k S zbrani na Trident a později k M+1. Druhá je Age of Voyages, když se vrátí. Neotvírej je, nech je na Rebate jako ostatní.",
+     "Prismastone klíče jsou hlavní cesta k S zbrani na Trident a později k M+1. Dřív ji ale zkus koupit v Age of Voyages. Klíče neotvírej, nech je na Rebate jako ostatní.",
      "Dvacet klíčů zvedne šanci na zbraň jen asi o 1 až 2 procenta. Hlavní užitek přijde až u M+1, proto stačí dva balíčky.",
      "Astra s nákupem za 200 a 700 souhlasí. Notebook by nekoupil nic, protože Trident teď brzdí obyčejné zbraně."
     ],
@@ -7686,7 +7954,7 @@ export const DATA = {
    "nazev": "Gemy a rozpočet",
    "znamka": "ted",
    "otazka": "Co teď s gemy, Stellarite a zlatem?",
-   "kratce": "Z Pirate Ship vezmi od soboty 17:00 do neděle ještě jednou balíčky za 200 a 700 Stellarite a v Lucky Ball každý den balíček za 100. 3 500 nech na příští Growth Fund, ten dá asi 11 gemů za 1 Stellarite (?). Gemy teď sypou samy, s balíčkem z Habby Store jich máš asi 11 300. Na levelu 111 přijde dalších 11 000.",
+   "kratce": "Stellarite dávej jen do balíčku za 100 v Lucky Ball, do 29. 12. každý den. 3 500 nech na příští Growth Fund, ten dá asi 11 gemů za 1 Stellarite (?). Gemy teď sypou samy, s balíčkem z Habby Store jich máš asi 11 300. Na levelu 111 přijde dalších 11 000, vyzvedni je v Mystariu. Další gemy dá Age of Voyages.",
    "zdroj": "Zdroj: tvoje video 25. 12. 2026, archero.wiki, Archero Wiki by DQ (data hry 8.5.0), Gemini Notebook, rady hráčů z karty Co kdo doporučuje a Astra. (?) = ověřit ve hře.",
    "obrazky": [
     {
@@ -7696,14 +7964,6 @@ export const DATA = {
     }
    ],
    "bloky": [
-    {
-     "nadpis": "Raidara's Empyrium Power: nekupovat"
-    },
-    [
-     "Většina obsahu jsou úlomky Empyria. Ethereal Echo ani Radiant Globe používat nebudeš.",
-     "Zbylo by jen 7 000 gemů a ty teď nepotřebuješ. Příští Growth Fund jich za stejný Stellarite dá asi pětkrát víc (?).",
-     "Přijdeš jen o Stardust Scepter na ★1 hned teď, to je Attack +160 a HP +800."
-    ],
     {
      "nadpis": "Kolik zbude začátkem ledna"
     },
@@ -7719,27 +7979,27 @@ export const DATA = {
       [
        "Gemy",
        "asi 11 300",
-       "500 Pirate Ship, až 600 Lucky Ball, zbytek Login Rewards, předplatné a passy",
+       "až 600 Lucky Ball, Login Rewards, předplatné a passy; od 31. 12. Age of Voyages",
        "energie 60 až 140 denně, Ancient Maze a nejvýš 600 Magic Tile",
        "asi 13 000"
       ],
       [
        "Stellarite",
-       "asi 5 050",
+       "asi 4 150 až 5 050 (podle druhé dvojice z Pirate Ship)",
        "800 Login Rewards",
-       "900 Pirate Ship a až 300 Lucky Ball",
-       "asi 4 650, z toho 3 500 na fond"
+       "až 300 Lucky Ball",
+       "nejmíň 4 650, z toho 3 500 na fond"
       ],
       [
        "Zlato",
        "132,2 mil.",
-       "denní příjem a 1,8 mil. z Pirate Ship",
+       "denní příjem",
        "asi 8 mil. za kroky z plánu",
        "45 mil. nech na level 111"
       ]
      ]
     },
-    "Rezerva je na leden až březen: Quality Down v den kování Tridentu a akce s útratou gemů. Klíče za gemy nekupuj, jedině kartu do 150 gemů u Mysterious Mage. Growth Fund za level 111 (11 000 gemů) vyzvedni až v akci, která za získané gemy odměňuje, pokud je do té doby nebudeš potřebovat. Část drž i na léto, kdy v roce 2026 šly v akcích koupit konkrétní S zbraně.",
+    "Rezerva je na leden až březen: Quality Down v den kování Tridentu a akce s útratou gemů. Klíče za gemy nekupuj, jedině kartu do 150 gemů u Mysterious Mage. Growth Fund za level 111 (11 000 gemů) vyzvedni v Mystariu, které podle tabulky hráčů běží od 29. 12. asi týden. Když ho nestihneš, počkej na Surprise Cache (odhad kolem 6. 1.), pokud je do té doby nebudeš potřebovat. Část drž i na léto, kdy v roce 2026 šly v akcích koupit konkrétní S zbraně.",
     {
      "nadpis": "Práh 70 000 ve Spend Gifts: ne"
     },
@@ -7809,12 +8069,6 @@ export const DATA = {
        "2,5"
       ],
       [
-       "Raidara's Empyrium Power",
-       "3 500 Stellarite",
-       "7 000 a k tomu předměty",
-       "2,0"
-      ],
-      [
        "Balíčky kapitol (Inferno 5 a 10)",
        "3 000 a 5 000 Stellarite",
        "6 000 a 10 000 a k tomu předměty",
@@ -7823,7 +8077,7 @@ export const DATA = {
      ]
     },
     [
-     "Po nákupech v Pirate Ship a Lucky Ball ti s Login Rewards zůstane asi 4 650 Stellarite. Na oba příští fondy to stačí a zbytek je rezerva, kdyby byly dražší. Level 112 bude nejdřív koncem ledna.",
+     "Po Lucky Ball ti s Login Rewards zůstane nejmíň asi 4 650 Stellarite. Na oba příští fondy to stačí a zbytek je rezerva, kdyby byly dražší. Level 112 bude nejdřív koncem ledna.",
      "Na webu Habby Store je ke Stellarite stálý bonus 10 %, větší jsem nenašel. Nejvýhodnější jsou balíčky za 249 a 499 Kč. Největší za 2 790 Kč vyjde na kus asi o 12 % dráž."
     ],
     {
@@ -7868,7 +8122,7 @@ export const DATA = {
    "nazev": "Obchody – co brát",
    "znamka": "ted",
    "otazka": "Co kupovat v obchodech za herní měnu?",
-   "kratce": "Do neděle 27. 12. 17:00: Clan Shop Dazzling Coupon, Estate Shop 2× Manor Key a 10× plánky, Pet Shop 4× Verdafrost Bear. Do středy 30. 12. 17:00 Ball Shop: Die of Destiny za rukavice a Critical Hit za soby. Od pondělí Soulstone Shop: první pětice fialových Trialstone.",
+   "kratce": "Do středy 30. 12. 17:00 Ball Shop: Die of Destiny za rukavice a Critical Hit za soby. Od pondělí 28. 12. Soulstone Shop: první pětice fialových Trialstone. Do neděle 3. 1. Clan Shop: Dazzling Coupon a 5 úlomků Stardust Scepter, Estate Shop: 2× Manor Key.",
    "obrazky": [
     {
      "obr": "s_clan_shop",
@@ -7892,8 +8146,8 @@ export const DATA = {
       {
        "o": "e_scepter",
        "n": "Clan Shop: 5 úlomků Stardust Scepter",
-       "s": "5 000 bodů · až od 27. 12. 17:00",
-       "t": "Tenhle týden je už máš koupené. Na ★1 chybí 22, takže je ber každý týden.",
+       "s": "5 000 bodů · každý týden",
+       "t": "Obchod se v neděli 27. 12. obnovil. Na ★1 chybí 22, takže je ber každý týden.",
        "z": "cil"
       },
       {
@@ -7987,7 +8241,7 @@ export const DATA = {
      "nadpis": "Eventové obchody"
     },
     [
-     "Golden Bell Shop: 4× Holy Relic Sourcestone za 40 zvonků (38 → 62, za 60 je Holy relikvie), potom Prismastone klíče ×5 za 15. Oracle Chapter až úplně nakonec, 100 jich dá Pirate Ship za 700.",
+     "Golden Bell Shop: 4× Holy Relic Sourcestone za 40 zvonků (38 → 62, za 60 je Holy relikvie), potom Prismastone klíče ×5 za 15. Oracle Chapter až úplně nakonec.",
      "Zbylou měnu utrať včas, po konci eventu propadne."
     ],
     {
@@ -8086,9 +8340,9 @@ export const DATA = {
       ],
       [
        "Relic",
-       "40, po druhém nákupu 43",
-       "nech si 40 na Relic Rebate, co je navíc, dej do Surprise Cache nebo Mystarium",
-       "1. až 5. 2. (Rebate), 29. 12. (Surprise Cache)"
+       "40 až 43",
+       "Relic Rebate (za 40 otevření bývá Radiant relikvie); v Mystariu jich otevři jen 5",
+       "1. až 5. 2. (Rebate), od 29. 12. (Mystarium)"
       ],
       [
        "Manor",
@@ -8105,13 +8359,13 @@ export const DATA = {
      ]
     },
     {
-     "pozor": "Data jsou odhad podle loňska. Ve hře je kalendář akcí. Pošli mi jeho snímek, má přednost před celou tabulkou."
+     "pozor": "Termíny Rebate a Carnivalů jsou odhad podle roku 2026, tabulka hráčů je zatím nemá. Ve hře je kalendář akcí. Pošli mi jeho snímek, má přednost."
     },
     {
      "nadpis": "Prismastone: proč ne hned"
     },
     [
-     "K Tridentu chybí i 6 obyčejných Epic zbraní. S zbraň by zatím jen ležela.",
+     "S zbraň můžeš v lednu koupit v Age of Voyages. Klíče by pak šly rovnou na sadu Demon King. K Tridentu navíc chybí i 6 obyčejných Epic zbraní.",
      "Rebate vrátí asi pětinu klíčů a někdy přidá S kus při 100 a při 300 otevřeních.",
      "Pojistka: když Rebate nepřijde do poloviny března, otevři klíče v nejbližším okně Expedition nebo Celestial. Okna se vracejí po devíti dnech.",
      "Po první Expedition Fist nebo Celestial Might přestaň. Druhou zbraň vybereš z krabice a zbylé klíče půjdou na sadu Demon King.",
@@ -8171,8 +8425,8 @@ export const DATA = {
        "Totemy"
       ],
       [
-       "ship",
-       "Pirate Ship"
+       "kalendar",
+       "Kdy přijde jaký event"
       ]
      ]
     }
@@ -8185,7 +8439,7 @@ export const DATA = {
    "nazev": "Za co platit",
    "znamka": "ano",
    "otazka": "Co koupit za peníze a kdy?",
-   "kratce": "Další koruny teď nedávej, balíček Lucky Ball za 499 Kč na Die of Destiny stačí. Za Stellarite ber jen Pirate Ship za 200 a 700 a balíček za 100 v Lucky Ball, zbytek nech na příští Growth Fund. Value Sub za 79 Kč měsíčně je dál nejlepší pravidelná platba a běží do 26. nebo 27. 12.",
+   "kratce": "Další koruny teď nedávej, balíček Lucky Ball za 499 Kč na Die of Destiny stačí. Za Stellarite ber jen balíček za 100 v Lucky Ball, zbytek nech na příští Growth Fund. Value Sub za 79 Kč měsíčně je dál nejlepší pravidelná platba, ta tvoje měla skončit 26. nebo 27. 12.",
    "obrazky": [
     {
      "obr": "s_fund699",
@@ -8421,7 +8675,7 @@ export const DATA = {
      ]
     },
     [
-     "Klíče neotvírej. Máš jich 40 a po druhém nákupu v Pirate Ship 43. Čtyřicet si nech na Relic Chest Rebate (odhad 1. až 5. 2.), co je navíc, dej do Surprise Cache nebo Mystarium.",
+     "Klíče drž na Relic Chest Rebate (odhad 1. až 5. 2.), stačí jich 40. V Mystariu, podle tabulky hráčů od 29. 12. 17:00, jich otevři jen 5: za 2 a za 5 truhel dá po 2 tokenech. Do února je doplníš.",
      "V Relic Chest vybírej jen otevření zdarma každé 3 dny."
     ]
    ],
@@ -8800,12 +9054,11 @@ export const DATA = {
  ],
 
   utraceni: {
-    titul: 'Pirate Ship za 200 a 700, 3 500 Stellarite nech ležet',
+    titul: '3 500 Stellarite nech ležet na Growth Fund',
     shrnuti: [
-      'Pirate Ship od soboty 17:00 do neděle 27. 12. 17:00: ještě jednou balíček za 200 a za 700 Stellarite. Ostatní nech být. Porovnání je v Poradna → Pirate Ship.',
-      'Raidara\'s Empyrium Power nekupuj. Úlomky Empyria z ní nechceš a gemy teď nepotřebuješ.',
-      'Máš asi 5 050 Stellarite a 800 přijde z Login Rewards. Po Pirate Ship a třech balíčcích za 100 v Lucky Ball zbude asi 4 650. Asi 3 500 nech na příští Growth Fund (level 112 až 122), ten dá asi 11 gemů za 1 Stellarite (?).',
-      'Kupovat Prismastone klíče kvůli Tridentu se nevyplatí. Na druhou S zbraň chybí jediný S kus a na něj máš 246 klíčů, s akcemi asi 266. Šance je asi 75 %. Obyčejné zbraně se za peníze rozumně koupit nedají.',
+      'Pirate Ship skončil. V nové nabídce počítej jen s balíčkem za 100 Stellarite v Lucky Ball, a to do 29. 12. 17:00.',
+      'Po Lucky Ball a s 800 z Login Rewards ti zbude nejmíň asi 4 650 Stellarite. Asi 3 500 nech na příští Growth Fund (level 112 až 122), ten dá asi 11 gemů za 1 Stellarite (?).',
+      'Kupovat Prismastone klíče kvůli Tridentu se nevyplatí. Na druhou S zbraň chybí jediný S kus. Nejdřív ho zkus koupit za mince v Age of Voyages (od 31. 12.), teprve potom otevři klíče, které máš. Obyčejné zbraně se za peníze rozumně koupit nedají.',
       'Kolik gemů zbude a na co je nechat, je v Poradna → Gemy a rozpočet.'
     ],
     varianty: [
@@ -8813,7 +9066,7 @@ export const DATA = {
         'Každý den a týden podle Poradny → Denní rutina a Obchody.',
         'Gemy hlavně na 2. vstup do Ancient Maze, zbytek do rezervy na eventy.',
         'Habby Store: denní dárky zdarma a body; gift kódy na h5-archero.habby.com.',
-        'Value Sub končí 26. nebo 27. 12. Když ho nechceš platit dál, zruš ho v App Store hned.'] },
+        'Value Sub měl skončit 26. nebo 27. 12. Zkontroluj v App Store, jestli se sám neobnovil.'] },
       { nazev: 'Jen srovnání: ~79 Kč měsíčně', znamka: 'mozna', cena: '79 Kč / měsíc', body: [
         'Jen Value Sub: 57 gemů denně = asi 1 700 gemů měsíčně, +3 Quick Raid, +30 % líhnutí, +50 % Wish.',
         'Nejlepší poměr ze všeho – wiki „skoro 5× lepší než nákup gemů“, Reddit shodně „subscriptions first“.',
@@ -8837,10 +9090,9 @@ export const DATA = {
         'Mimo eventy viz Poradna → Eventy a gemy.'] }
     ],
     plan: [
-      { co: 'Pirate Ship', cena: 'ještě jednou 200 a jednou 700 Stellarite', proc: 'Od soboty 26. 12. 17:00 do neděle 27. 12. 17:00. První dvojici sis 25. 12. večer odškrtl.' },
       { co: 'Lucky Ball Pack', cena: '100 Stellarite denně', proc: 'Do 29. 12. 17:00. Pokaždé 10 míčků, 2 Prismastone klíče a 200 gemů. Každý balíček ti ušetří asi 9 sobů při nákupu Die of Destiny.' },
       { co: 'Příští Growth Fund (level 112 až 122)', cena: 'asi 3 500 Stellarite za oba (?)', proc: 'Objeví se po levelu 111. Asi 11 gemů za 1 Stellarite (?), proto si na něj nech asi 3 500 Stellarite.' },
-      { co: 'Value Sub', cena: '79 Kč / měsíc', proc: 'Končí 26. nebo 27. 12. 57 gemů denně, +3 Quick Raid, +30 % líhnutí a silnější Wish. Jen za koruny, prodlužovat nemusíš.' },
+      { co: 'Value Sub', cena: '79 Kč / měsíc', proc: 'Tvoje měla skončit 26. nebo 27. 12. 57 gemů denně, +3 Quick Raid, +30 % líhnutí a silnější Wish. Jen za koruny, prodlužovat nemusíš.' },
       { co: 'VIP Sub', cena: '259 Kč / měsíc', proc: 'Běží. 200 gemů denně, poměr stejný jako u Value Sub. Prodlužovat nemusíš.' },
       { co: 'BattlePass / Advanced BattlePass', cena: '129 / 499 Kč', proc: 'Tuhle sezonu máš, končí 4. 1. Další nemusíš, a kdyby, tak jen na jejím začátku.' }
     ],
@@ -8876,8 +9128,6 @@ export const DATA = {
   nabidkyUvod: 'Nabídky z tvých videí. Skončené se samy přesunou dolů. Klepni pro detail a snímek.',
   nabidky: [
     { skupina: 'Vyplatí se', polozky: [
-      { id: 'n_ship', konec: '2026-12-27', nazev: 'Pirate Ship: 200 a 700 Stellarite', cena: 'ještě jednou 200 a jednou 700, od so 26. do ne 27. 12. 17:00', obr: 's_ship', znamka: 'ano', kratce: 'Zbývá 900 Stellarite, na fond zbude dost',
-        detail: ['Za 200: 500 gemů, 3 Relic klíče, 1 000 Pet Snack a 300 000 zlata.', 'Za 700: 10 Prismastone klíčů, Radiant relikvie na výběr (Gold Bunny, když ho ještě nemáš, jinak Fright Box, jinak Ancient Stele), 100 Oracle Chapter a 1,5 mil. zlata.', 'Porovnání všech osmi balíčků je v Poradna → Pirate Ship.'] },
       { id: 'n_fund', nazev: 'Favored Growth Fund (level 101 až 111)', cena: 'koupeno', obr: 's_fund699', znamka: 'ok', kratce: 'Máš, na levelu 111 ještě 11 000 gemů',
         detail: ['Oba fondy jsou koupené a vyzvednuté do levelu 110. Na levelu 111 dají ještě 8 000 a 2 500 gemů a 500 řada zdarma.', 'Další fond bude na level 112 až 122. Nech si na něj asi 3 500 Stellarite.', 'Kde: World → Packs → Growth Fund.'] },
       { id: 'n_lucky', konec: '2026-12-29', nazev: 'Lucky Ball Pack', cena: '100 Stellarite denně, do 29. 12. 17:00', obr: 'x_sleigh', znamka: 'ano', kratce: 'každý den: 10 míčků, 2 Prismastone klíče a 200 gemů',
@@ -8887,11 +9137,11 @@ export const DATA = {
       { id: 'n_spend', konec: '2027-01-02', nazev: 'Spend Gifts', cena: 'odměny za utracené gemy, do 2. 1. 17:00', obr: 'x_g11', znamka: 'ok', kratce: 'Utraceno 58 725 · vybráno do 50 000',
         detail: ['Na 70 000 chybí 11 275 gemů. Radši je drž.', 'Dal by 50 Holy Relic Sourcestone (jedna Holy relikvie), 10 Aegis Shield Shard a 960 000 zlata. Astra a Claude radí nechat být, notebook by ho vzal.', 'Běžné denní útraty se počítají dál samy.'] },
       { id: 'n_value', nazev: 'Value Sub', cena: '79 Kč / měsíc', obr: 's_chapter83', znamka: 'ano', kratce: '57 gemů denně',
-        detail: ['3 dny zdarma, pak se obnovuje (zrušit v App Store). K tomu 3 Quick Raid denně, +30 % líhnutí, +50 % Wish. Za Stellarite koupit nejde.', 'Končí 26. nebo 27. 12. VIP Sub (259 Kč, 200 gemů denně) běží taky.'] },
+        detail: ['3 dny zdarma, pak se obnovuje (zrušit v App Store). K tomu 3 Quick Raid denně, +30 % líhnutí, +50 % Wish. Za Stellarite koupit nejde.', 'Měl skončit 26. nebo 27. 12. VIP Sub (259 Kč, 200 gemů denně) běží taky.'] },
       { id: 'n_bp', nazev: 'Advanced BattlePass', cena: '499 Kč', znamka: 'mozna', kratce: 'Tuhle sezonu máš, dál jen když budeš chtít',
         detail: ['Sezóna 191 končí 4. 1. 2027 a na další nic kupovat nemusíš. Kdybys chtěl, má to smysl jen hned na začátku sezóny, bonusy platí jen v ní. Běžný BattlePass stojí 129 Kč.'] },
       { id: 'n_explorer', nazev: 'Inferno 5 (Chapter 5 Value Explorer Pack)', cena: '3 000 Stellarite', obr: 's_explorer', znamka: 'nechat', kratce: 'Vynechal jsi ho, neuteče',
-        detail: ['6 000 gemů, celá náhodná Holy relikvie, 60 Relic klíčů, 6 mil. zlata.', 'Není časově omezený. Teď ho neber, po nákupech v Pirate Ship by na příští Growth Fund (asi 3 500) nezbylo. Označil jsi ho 22. 12. jako Nebudu.'] }
+        detail: ['6 000 gemů, celá náhodná Holy relikvie, 60 Relic klíčů, 6 mil. zlata.', 'Není časově omezený. Teď ho neber, na příští Growth Fund (asi 3 500) by nezbylo. Označil jsi ho 22. 12. jako Nebudu.'] }
     ] },
     { skupina: 'Možná – až po těch nahoře', polozky: [
       { id: 'n_week', nazev: 'Week Pack', cena: '200 až 5 000 Stellarite', obr: 's_week', znamka: 'ne', kratce: 'Teď nech být, Stellarite šetři',
@@ -8900,10 +9150,6 @@ export const DATA = {
         detail: ['93: 20 000 gemů, 15 krabic úlomků, 80 Manor Key, 5 000 Winged Breath. 62: 80 Pet klíčů a 3 Vision Stone, 63: Holy relikvie na výběr a 80 Sigil klíčů. Teď se nabízí balíček za Normal 97 se stejným obsahem jako 93.', 'Jednorázový a nikam neuteče. Teď koruny nedávej, máš Stellarite.'] }
     ] },
     { skupina: 'Nekupovat', polozky: [
-      { id: 'n_ship_ne', konec: '2026-12-27', nazev: 'Pirate Ship: ostatní balíčky', cena: '1 000 až 5 000 Stellarite, 1 990 a 2 790 Kč', obr: 's_ship', znamka: 'ne', kratce: 'Stellarite patří na Growth Fund',
-        detail: ['Za 1 000: rezerva na fond by zbyla jen těsná (asi 3 650 Stellarite). Vision Stone ani 15 Pet klíčů teď nic neodemknou.', 'Za 2 000: náhodný S Epic kus, zbraň padne jen v 5,6 %.', 'Za 5 000: vánoční outfit a 10 000 gemů, na fond by nezbylo.', 'Za 1 990 Kč je nejlepší z balíčků za koruny, ty jsi ale 22. 12. odmítl.'] },
-      { id: 'n_raidara', konec: '2026-12-26', utc: 12, nazev: 'Raidara\'s Empyrium Power', cena: '3 500 Stellarite, do 26. 12. asi 13:00', obr: 's_empyrium', znamka: 'ne', kratce: 'Nekupovat, úlomky Empyria nechceš',
-        detail: ['Většina obsahu jsou úlomky Empyria, které používat nebudeš, a gemy teď nepotřebuješ.', 'Dala by 7 000 gemů, 49 úlomků Stardust Scepter (8 → 57, na ★1 stačí 30), 21 Ethereal Echo (32/60), 6 Radiant Globe (26/90), 13 100 Glittersand a 1,28 mil. zlata.', 'Stardust Scepter by šel hned na ★1: Attack +160, HP +800.'] },
       { id: 'n_gemy', nazev: 'Gemy samotné', cena: '100 až 5 000 Stellarite, 2 790 Kč', obr: 's_gemy', znamka: 'ne', kratce: 'Chest of Gems: 5 000 Stellarite → 13 000 napoprvé',
         detail: ['Dá 2,6 gemu za 1 Stellarite, Growth Fund asi 11 (?). Napoprvé je dvojnásobek, i tak je to horší než fondy.', 'Stellarite si nech na příští fond.'] },
       { id: 'n_daily', nazev: 'Daily Pack', cena: '100 až 3 000 Stellarite', obr: 's_daily', znamka: 'ne', kratce: 'Teď nech být, Stellarite šetři',
@@ -8914,8 +9160,8 @@ export const DATA = {
         detail: ['S zbraň padá asi s 0,5 % na otevření.', 'Zavřené počkají na Prismastone Chest Rebate, viz Poradna → Klíče a krabice.'] }
     ] },
     { skupina: 'Obchody za herní měnu', polozky: [
-      { id: 'n_clan', konec: '2026-12-27', nazev: 'Clan Shop', cena: 'máš 17 397 bodů', obr: 's_clan_shop', znamka: 'ano', kratce: 'Dazzling Coupon 3 000, od 27. 12. znovu i Stardust Scepter 5 000',
-        detail: ['Do 27. 12. Dazzling Coupon za 3 000. Po obnově obchodu 5 úlomků Stardust Scepter za 5 000, Goldwish Cudgel (10 000) jen z přebytku. Manor Key kupuj v Estate Shopu, je tam za mince. Random SS-Grade Empyrium Shard za 5 000 je jen na Evernight Lamp nebo Radiant Globe, ber ho až z přebytku.'] }
+      { id: 'n_clan', konec: '2027-01-03', nazev: 'Clan Shop', cena: '25. 12. jsi měl 17 397 bodů', obr: 's_clan_shop', znamka: 'ano', kratce: 'Dazzling Coupon 3 000, potom Stardust Scepter 5 000',
+        detail: ['Do 3. 1. Dazzling Coupon za 3 000 a 5 úlomků Stardust Scepter za 5 000, Goldwish Cudgel (10 000) jen z přebytku. Manor Key kupuj v Estate Shopu, je tam za mince. Random SS-Grade Empyrium Shard za 5 000 je jen na Evernight Lamp nebo Radiant Globe, ber ho až z přebytku.'] }
     ] }
   ],
 
