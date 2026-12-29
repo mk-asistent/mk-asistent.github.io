@@ -764,3 +764,53 @@ export function editorOdkaz(editor, naPc, dil, datum) {
   const par = dil.skupina ? 'skupina=' + encodeURIComponent(dil.skupina) : platneDatum(datum) ? 'tyden=' + datum : '';
   return par ? zaklad + (zaklad.indexOf('?') < 0 ? '?' : '&') + par : zaklad;
 }
+
+// ---------------------------------------------------------------- editor drah (jen aplikace, motor to nepotřebuje)
+
+/** Poloha výřezu v čase; mezi body plynule (smoothstep) – stejně jako editor.html a veo_reel.py. */
+export function drahaVCase(k, t) {
+  if (t <= k[0].t) return k[0].x;
+  const i = k.findIndex(function (b) { return b.t >= t; });
+  if (i < 0) return k[k.length - 1].x;
+  const a = k[i - 1], b = k[i];
+  let u = (t - a.t) / Math.max(1e-6, b.t - a.t);
+  u = u * u * (3 - 2 * u);
+  return a.x + (b.x - a.x) * u;
+}
+
+/** Oprava dráhy klepnutím: projde přesně zadanými body a okolí za nimi plynule dotáhne (Maternovo jádro, dosah 1,5 s) –
+ *  stejný výpočet jako oprav() v veo-reel\draha_astra.py. Pohyb původní dráhy mezi body zůstává. opravy = [{t, x}]. */
+export function opravDrahu(klice, opravy, delka, maxX) {
+  if (!opravy.length) return klice.slice();
+  const jadro = function (r) { r = Math.abs(r) / 1.5; return (1 + r) * Math.exp(-r); };
+  const n = opravy.length;
+  const m = opravy.map(function (o) { return opravy.map(function (p) { return jadro(o.t - p.t); }).concat(o.x - drahaVCase(klice, o.t)); });
+  for (let i = 0; i < n; i++) { // Gaussova eliminace – bodů je pár a jádro je kladně definitní
+    for (let j = 0; j < n; j++) {
+      if (j === i) continue;
+      const f = m[j][i] / m[i][i];
+      for (let s = i; s <= n; s++) m[j][s] -= f * m[i][s];
+    }
+  }
+  const casy = klice.map(function (b) { return b.t; });
+  for (let t = 0; t <= delka; t += 0.5) if (!klice.some(function (b) { return Math.abs(b.t - t) < 0.3; })) casy.push(+t.toFixed(2)); // řídká dráha
+  return casy.filter(function (t) { return !opravy.some(function (o) { return Math.abs(o.t - t) < 0.06; }); })
+    .concat(opravy.map(function (o) { return o.t; })).sort(function (a, b) { return a - b; }).map(function (t) {
+      const posun = opravy.reduce(function (s, o, i) { return s + m[i][n] / m[i][i] * jadro(t - o.t); }, 0);
+      return { t: t, x: Math.round(Math.max(0, Math.min(maxX, drahaVCase(klice, t) + posun))) };
+    });
+}
+
+/** Tři časy pro rychlou opravu: 4 s před gólem, gól (ve Veo klipu 15. s) a 3 s po něm; gól mimo ořez → rovnoměrně v ořezu. */
+export function casyOpravy(od, konec) {
+  const gol = 15;
+  const c = gol > od + 1 && gol < konec - 1 ? [Math.max(od + 0.2, gol - 4), gol, Math.min(konec - 0.2, gol + 3)]
+    : [1, 3, 5].map(function (i) { return od + (konec - od) * i / 6; });
+  return c.map(function (t) { return +t.toFixed(2); });
+}
+
+/** Šířka záběru v reelu: zápasy od února 2027 mají video přes celou plochu (9 : 16), dřívější 3 : 4. Dráha je vždy pro výřez 3 : 4,
+ *  užší záběr má stejný střed (veo-reel\sestrih.py, datum v rozbeh.py OD_DATA). */
+export function sirkaZaberu(klip) {
+  return klip.datum >= '2027-02-01' ? Math.round(klip.vyska * 9 / 16 / 2) * 2 : sirkaVyrezu(klip.sirka, klip.vyska);
+}

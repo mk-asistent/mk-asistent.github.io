@@ -16,6 +16,7 @@
 .de__radek .btn { min-height: 42px; }
 .de__radek .chip { min-height: 42px; padding-inline: 12px; }
 .de__label { margin: 0 4px 0 0; }
+.de__rychla .chip[aria-pressed="true"] { background: color-mix(in srgb, var(--o) 85%, var(--text)); border-color: transparent; color: var(--na-barve, #fff); }
 .de__nahrat.btn--plan { background: color-mix(in srgb, var(--o) 85%, var(--text)); border-color: transparent; color: var(--na-barve, #fff); }
 .de__nahrat--bezi { background: var(--s-dulezite, #d91e26) !important; animation: de-puls 1.1s ease-in-out infinite; }
 @keyframes de-puls { 50% { opacity: .6; } }
@@ -26,7 +27,7 @@
 .de__klavesy { margin: 0; font-size: 12.5px; }
 .de__klavesy kbd { padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; font: 600 11.5px system-ui; }
 .de__nahled { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.de__nahled canvas { width: 180px; height: 240px; border-radius: 10px; background: #000; }
+.de__nahled canvas { width: 180px; height: auto; border-radius: 10px; background: #000; }
 .de__nahled small { color: var(--muted); font-size: 12px; }
 .de__body { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 650; }
 .de__klipy { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -42,5 +43,5 @@
 .de__ulozeni { font-size: 12.5px; }
 @media (min-width: 1000px) {
   .de { grid-template-columns: minmax(0, 1fr) 260px; gap: 22px; }
-  .de__nahled canvas { width: 210px; height: 280px; }
+  .de__nahled canvas { width: 210px; }
 }

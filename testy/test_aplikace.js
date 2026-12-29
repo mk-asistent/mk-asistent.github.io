@@ -9234,14 +9234,24 @@ function vychoziVikendTestu() {
       await cekej(() => volano.slice(pred).some((x) => x.akce === 'reelDrahaUlozit' && x.id === 'kt-1' && x.klice.length > 3 && typeof x.od === 'number' && x.od > 0.2), 3000, 'reelDrahaUlozit s body a ořezem');
       await page.waitForSelector(O + '[data-de-klip="1"][aria-current="true"]');
       await nacteno();
-      // druhý klip: zastavené video – dráha tažením
-      await page.mouse.move(b.x + b.width * 0.3, b.y + b.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(b.x + b.width * 0.6, b.y + b.height / 2, { steps: 5 });
-      await page.mouse.up();
+      // druhý klip: Rychlá oprava – tři klepnutí, kroky se posouvají samy, po třetím se přehraje ořez
+      await page.click(O + '[data-de-oprava="0"]');
+      const b2 = await page.locator(O + '[data-de-platno]').boundingBox();
+      for (let i = 0; i < 3; i++) {
+        await page.waitForSelector(O + '[data-de-oprava="' + i + '"][aria-pressed="true"]');
+        await page.waitForTimeout(150);
+        if (i === 1) await page.screenshot({ path: path.join(VYSTUP, 'pc_reely_editor_rychla.png') });
+        await page.mouse.click(b2.x + b2.width * (0.35 + i * 0.15), b2.y + b2.height / 2);
+      }
+      await page.waitForFunction((o) => !document.querySelector(o + '[data-de-oprava][aria-pressed="true"]'), O);
+      jistota(/Tři klepnutí/.test(await page.textContent(O + '[data-de-tip]')), 'po třetím klepnutí hotovo');
+      jistota(/9 : 16/.test(await page.textContent(O + '[data-de-pomer]')), 'zápas od února 2027 = záběr 9 : 16');
       pred = volano.length;
       await page.click(O + '[data-de-ulozit]');
       await cekej(() => volano.slice(pred).some((x) => x.akce === 'reelDrahaUlozit' && x.id === 'kt-2'), 3000, 'druhý klip uložen');
+      const kl = volano.slice(pred).find((x) => x.id === 'kt-2').klice;
+      const vBode = [0.35, 0.5, 0.65].map((p) => Math.min(...kl.map((z) => Math.abs(z.x - (1920 * p - 405)))));
+      jistota(vBode.every((o) => o <= 4), 'dráha prochází klepnutými místy: ' + vBode + ' ' + JSON.stringify(kl));
       await page.waitForFunction((o) => Array.from(document.querySelectorAll(o + '[data-de-stav-klipu]')).every((s) => s.textContent === 'uloženo'), O);
       await page.waitForSelector(O + '[data-de-udelat]');
       const m = await page.evaluate(() => ({ pretok: document.documentElement.scrollWidth - document.documentElement.clientWidth,

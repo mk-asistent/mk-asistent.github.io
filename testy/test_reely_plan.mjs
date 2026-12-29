@@ -278,4 +278,17 @@ test('poznámky ke snímkům karuselu: uložit, změnit, smazat, poslat, vyříz
   assert.equal(RP.vystup({ plan: p, moje: m2 }).dily.find((x) => x.id === id).poznamkySnimku[0].text, 'Jiné barvy');
 });
 
+test('oprava dráhy klepnutím: projde přesně body, okolí dotáhne plynule, daleko se nic nemění', () => {
+  const k = Array.from({ length: 51 }, (_, i) => ({ t: i / 2, x: 555 }));
+  const r = RP.opravDrahu(k, [{ t: 11, x: 300 }, { t: 15.2, x: 820 }], 25, 1110);
+  assert.deepEqual([11, 15.2].map((t) => RP.drahaVCase(r, t)), [300, 820]);
+  assert.ok(Math.abs(RP.drahaVCase(r, 0) - 555) <= 3, 'daleko od opravy beze změny');
+  assert.ok(r.every((b, i) => !i || b.t > r[i - 1].t), 'časy rostou');
+  assert.ok(Math.max(...r.map((b, i) => (i ? Math.abs(b.x - r[i - 1].x) / (b.t - r[i - 1].t) : 0))) < 300, 'žádný skok');
+  assert.ok(r.every((b) => b.x >= 0 && b.x <= 1110));
+  assert.deepEqual(RP.opravDrahu([{ t: 0, x: 555 }], [{ t: 1, x: 100 }], 2, 1110).map((b) => b.t), [0, 0.5, 1, 1.5, 2], 'řídká dráha se zahustí');
+  assert.deepEqual([RP.casyOpravy(10, 19), RP.casyOpravy(5.36, 17), RP.casyOpravy(0, 9)], [[11, 15, 18], [11, 15, 16.8], [1.5, 4.5, 7.5]]);
+  assert.deepEqual(['2026-11-07', '2027-03-28'].map((datum) => RP.sirkaZaberu({ datum, sirka: 1920, vyska: 1080 })), [810, 608]);
+});
+
 console.log(`\n${n} testů prošlo`);

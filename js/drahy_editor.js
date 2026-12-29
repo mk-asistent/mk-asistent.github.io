@@ -1,6 +1,7 @@
 // Editor drah kamery v Asistentovi (Michal 16. 11.: „já to chtěl mít ale na tom webu… tam to nedokážeme?“).
 // Stejné ovládání jako místní editor na domácím PC (veo-reel\editor.html): ● Nahrávat dráhu → video se rozjede a výřez jede za
-// ukazatelem (myš i prst), zastavené video jde doladit tažením, ←/→ po snímcích, mezerník přehrát, 1–5 rychlost, R nahrávání,
+// ukazatelem (myš i prst), klepnutí nebo tažení na ←/→ po snímcích, mezerník přehrát, 1–5 rychlost, R nahrávání,
+// zastavené video opraví celý úsek plynule (RP.opravDrahu), Rychlá oprava = 3 klepnutí: před gólem, gól, po gólu (29. 12.),
 // výchozí rychlost 0,5×, ořez Začátek zde / Konec zde / Celý klip (výchozí z PC, obvykle 10–19 s), graf dráhy.
 // Rozdíl: video je malý náhled bez zvuku (REELY/klipy, 640 px – domácí PC), body dráhy se ale ukládají ve zdrojových px
 // (1920 × 1080) jako v editoru na PC; náhled hotového klipu nerenderuje server, je tu živý výřez 3 : 4 vedle.
@@ -21,7 +22,7 @@ const RYCHLOSTI = [['0.5', '0,5×'], ['0.75', '0,75×'], ['1', '1×'], ['0.25', 
 const KLAVESY_RYCHLOSTI = { 1: 0.5, 2: 0.75, 3: 1, 4: 0.25, 5: 0.15 };
 
 const e = { dil: null, moznosti: {}, klipy: [], i: -1, nacita: '', chyba: '', url: '', nacteno: false, klice: [], orezOd: 0, orezDo: 9999,
-  zmena: false, nahravam: false, tahne: false, mysX: null, zdrojW: 0, zdrojH: 0, vyrezW: 0, ukladam: false, koncepty: {} };
+  zaklad: null, opravy: [], krok: -1, zmena: false, nahravam: false, tahne: false, mysX: null, zdrojW: 0, zdrojH: 0, vyrezW: 0, ukladam: false, koncepty: {} };
 let video = null;
 
 const el = (sel) => { const p = elementPanelu(OKNO); return p ? p.querySelector(sel) : null; };
@@ -77,6 +78,9 @@ function kostraHtml() {
       '<div class="de__radek">' + tl('data-de-nahrat', '● Nahrávat dráhu', 'btn--plan de__nahrat') + tl('data-de-prehrat', '▶ Přehrát') +
         '<input type="range" class="de__posuvnik" data-de-posuvnik min="0" max="1000" value="0" aria-label="Čas v klipu" disabled>' +
         '<span class="de__cas cisla" data-de-cas>0.00 / 0.00 s</span></div>' +
+      '<div class="de__radek de__rychla"><span class="label de__label">Rychlá oprava</span>' +
+        ['před gólem', 'gól', 'po gólu'].map((t, i) => '<button type="button" class="chip" data-de-oprava="' + i + '" aria-pressed="false" disabled>' + (i + 1) + ' · ' + t + '</button>').join('') +
+        '<span class="napoveda" data-de-tip></span></div>' +
       '<div class="de__radek"><span class="label de__label">Rychlost</span>' +
         RYCHLOSTI.map((r) => '<button type="button" class="chip de__rychlost" data-de-rychlost="' + r[0] + '" aria-pressed="false" disabled>' + r[1] + '</button>').join('') +
         tl('data-de-krok="-0.1"', '◀ −0,1 s') + tl('data-de-krok="0.1"', '+0,1 s ▶') + '</div>' +
@@ -84,10 +88,10 @@ function kostraHtml() {
         tl('data-de-cely', 'Celý klip') + '<b class="de__orez cisla" data-de-orez>—</b></div>' +
       '<canvas class="de__graf" data-de-graf aria-label="Graf dráhy v čase"></canvas>' +
       '<p class="napoveda de__klavesy"><kbd>mezerník</kbd> přehrát/pauza · <kbd>←</kbd> <kbd>→</kbd> po snímcích · <kbd>1</kbd>–<kbd>5</kbd> rychlost · ' +
-        '<kbd>R</kbd> nahrávání · zastavené video dolaď tažením</p>' +
+        '<kbd>R</kbd> nahrávání · na zastaveném videu klepni, kam má záběr mířit</p>' +
     '</div>' +
     '<div class="de__pravy">' +
-      '<div class="de__nahled"><canvas data-de-nahled width="240" height="320" aria-label="Živý náhled výřezu"></canvas><small>Výřez do reelu (3 : 4)</small></div>' +
+      '<div class="de__nahled"><canvas data-de-nahled width="240" height="320" aria-label="Živý náhled výřezu"></canvas><small data-de-pomer>Výřez do reelu (3 : 4)</small></div>' +
       '<div class="de__body"><span class="cisla" data-de-pocet>0 bodů</span><button type="button" class="btn btn--ghost btn--sm" data-de-smazat disabled>Smazat vše</button></div>' +
       '<div class="label">Klipy dílu</div><ul class="de__klipy" data-de-klipy></ul>' +
     '</div></div>';
@@ -113,20 +117,22 @@ function pripravPlatno(p) {
   platno.addEventListener('pointermove', (ev) => {
     if (!e.nacteno) return;
     e.mysX = xZUdalosti(ev);
-    if (e.nahravam || e.tahne) { zapis(e.mysX); kresli(); if (!e.nahravam) graf(); }
+    if (e.nahravam) { zapis(e.mysX); kresli(); } else if (e.tahne) { oprav(e.mysX); kresli(); graf(); }
   });
   platno.addEventListener('pointerdown', (ev) => {
     if (!e.nacteno) return;
     if (e.nahravam) { e.mysX = xZUdalosti(ev); return; } // prst při nahrávání: výřez hned tam, kam sáhl
     e.tahne = true;
     try { platno.setPointerCapture(ev.pointerId); } catch (x) { /* nic */ }
-    e.mysX = xZUdalosti(ev); zapis(e.mysX); kresli(); graf();
+    video.pause();
+    e.mysX = xZUdalosti(ev); oprav(e.mysX); kresli(); graf();
   });
   platno.addEventListener('pointerup', (ev) => {
     if (!e.tahne) return;
     e.tahne = false;
     try { platno.releasePointerCapture(ev.pointerId); } catch (x) { /* nic */ }
     graf();
+    if (e.krok >= 0) { const i = e.i, dalsi = e.krok + 1; setTimeout(() => { if (e.i === i && e.krok === dalsi - 1 && !e.tahne) krokOpravy(dalsi); }, 350); }
   });
   platno.addEventListener('pointerleave', () => { if (!e.nahravam) e.mysX = null; });
   obnov();
@@ -182,6 +188,9 @@ async function nactiKlip(i) {
   e.orezOd = koncept ? koncept.od : k.od != null ? +k.od : 0;
   e.orezDo = koncept ? koncept.do : k.do != null ? +k.do : 9999;
   e.zmena = !!koncept;
+  e.zaklad = null;
+  e.opravy = [];
+  e.krok = -1;
   e.nacteno = false;
   e.chyba = '';
   e.nacita = 'Načítám klip…';
@@ -212,6 +221,9 @@ function poNacteni() {
   e.zdrojW = k.sirka || video.videoWidth;
   e.zdrojH = k.vyska || video.videoHeight;
   e.vyrezW = RP.sirkaVyrezu(e.zdrojW, e.zdrojH);
+  e.zaberW = RP.sirkaZaberu({ datum: k.datum, sirka: e.zdrojW, vyska: e.zdrojH });
+  el('[data-de-nahled]').height = Math.round(240 * e.zdrojH / e.zaberW);
+  el('[data-de-pomer]').textContent = 'Výřez do reelu (' + (e.zaberW < e.vyrezW ? '9 : 16' : '3 : 4') + ')';
   const platno = el('[data-de-platno]');
   platno.width = Math.min(960, video.videoWidth);
   platno.height = Math.round(platno.width * video.videoHeight / video.videoWidth);
@@ -223,6 +235,7 @@ function poNacteni() {
   obnov();
   kresli();
   graf();
+  tipOpravy();
 }
 
 // ---------------------------------------------------------------- kreslení (jako editor.html)
@@ -237,22 +250,7 @@ function smyckaPrehravani() {
   dalsiSnimek(smyckaPrehravani);
 }
 
-/** Poloha výřezu v čase; mezi body plynule (smoothstep) – stejně jako editor.html a veo_reel.py. */
-function xVCase(t) {
-  const k = e.klice;
-  if (!k.length) return (e.zdrojW - e.vyrezW) / 2;
-  if (t <= k[0].t) return k[0].x;
-  if (t >= k[k.length - 1].t) return k[k.length - 1].x;
-  for (let i = 0; i < k.length - 1; i++) {
-    const a = k[i], b = k[i + 1];
-    if (t >= a.t && t <= b.t) {
-      let u = (t - a.t) / Math.max(1e-6, b.t - a.t);
-      u = u * u * (3 - 2 * u);
-      return a.x + (b.x - a.x) * u;
-    }
-  }
-  return k[k.length - 1].x;
-}
+const xVCase = (t) => (e.klice.length ? RP.drahaVCase(e.klice, t) : (e.zdrojW - e.vyrezW) / 2);
 
 function kresli() {
   if (!e.nacteno || !jeOtevreny(OKNO)) return;
@@ -260,8 +258,8 @@ function kresli() {
   const ctx = platno.getContext('2d');
   const W = platno.width, H = platno.height, m = W / e.zdrojW;
   ctx.drawImage(video, 0, 0, W, H);
-  const xZdroj = e.nahravam && e.mysX !== null ? e.mysX : xVCase(video.currentTime);
-  const x = xZdroj * m, sirka = e.vyrezW * m;
+  const xZdroj = (e.nahravam && e.mysX !== null ? e.mysX : xVCase(video.currentTime)) + (e.vyrezW - e.zaberW) / 2; // užší záběr = stejný střed
+  const x = xZdroj * m, sirka = e.zaberW * m;
   const vReelu = video.currentTime >= e.orezOd && video.currentTime <= e.orezDo;
   ctx.fillStyle = 'rgba(0,0,0,.58)';
   ctx.fillRect(0, 0, x, H);
@@ -286,7 +284,7 @@ function kresli() {
   const n = el('[data-de-nahled]');
   if (n) {
     const p = video.videoWidth / e.zdrojW;
-    n.getContext('2d').drawImage(video, xZdroj * p, 0, e.vyrezW * p, video.videoHeight, 0, 0, n.width, n.height);
+    n.getContext('2d').drawImage(video, xZdroj * p, 0, e.zaberW * p, video.videoHeight, 0, 0, n.width, n.height);
   }
   const cas = el('[data-de-cas]');
   if (cas) cas.textContent = video.currentTime.toFixed(2) + ' / ' + (video.duration || 0).toFixed(2) + ' s';
@@ -321,6 +319,8 @@ function graf() {
       if (i) c.lineTo(px, py); else c.moveTo(px, py);
     });
     c.stroke();
+    c.fillStyle = c.strokeStyle;
+    e.opravy.forEach((o) => { c.beginPath(); c.arc((o.t / d) * W, H - 8 - (o.x / maxX) * (H - 16), 4.5, 0, 7); c.fill(); });
     const ph = (video.currentTime / d) * W;
     c.strokeStyle = 'rgba(128,128,140,.9)'; c.lineWidth = 1;
     c.beginPath(); c.moveTo(ph, 0); c.lineTo(ph, H); c.stroke();
@@ -350,6 +350,34 @@ function zapis(x) {
   if (!e.zmena) { e.zmena = true; obnov(); }
 }
 
+/** Klepnutí / tažení na zastaveném videu: posune celý úsek dráhy kolem toho času, ne jeden bod (ten by záběrem cukl). */
+function oprav(x) {
+  const t = +video.currentTime.toFixed(2);
+  if (!e.zaklad) e.zaklad = e.klice.slice();
+  e.opravy = e.opravy.filter((o) => Math.abs(o.t - t) > 0.25).concat({ t, x });
+  e.klice = RP.opravDrahu(e.zaklad, e.opravy, video.duration, e.zdrojW - e.vyrezW);
+  if (!e.zmena) { e.zmena = true; obnov(); }
+}
+
+/** Rychlá oprava: skočí na čas kroku a čeká na klepnutí; po třetím přehraje ořez na kontrolu. */
+function krokOpravy(i) {
+  const od = Math.max(0, e.orezOd), konec = Math.min(video.duration, e.orezDo);
+  if (e.nahravam) prepniNahravani(false);
+  e.krok = i < 3 ? i : -1;
+  video.pause();
+  video.currentTime = i < 3 ? RP.casyOpravy(od, konec)[i] : od;
+  if (i >= 3) { nastavRychlost(1); video.play().catch(() => { /* nic */ }); }
+  tlacitkoPrehrat();
+  tipOpravy();
+}
+
+function tipOpravy() {
+  const p = elementPanelu(OKNO);
+  if (!p) return;
+  p.querySelectorAll('[data-de-oprava]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.deOprava === e.krok)));
+  p.querySelector('[data-de-tip]').textContent = e.krok >= 0 ? 'Klepni do obrazu, kam má záběr mířit. Když sedí, dej další krok.' : 'Tři klepnutí místo vedení celé dráhy';
+}
+
 /** Při nahrávání zapisujeme i když ukazatel stojí – jinak by záběr ujížděl. */
 function smycka() {
   if (!e.nahravam || !jeOtevreny(OKNO)) return;
@@ -371,6 +399,7 @@ function prepniNahravani(zapnout) {
     b.textContent = zapnout ? '■ Zastavit nahrávání' : '● Nahrávat dráhu';
   }
   if (zapnout) {
+    e.zaklad = null; e.opravy = []; e.krok = -1; tipOpravy();
     if (video.currentTime >= video.duration - 0.05) video.currentTime = 0;
     video.play().catch(() => { /* nic */ });
     dalsiSnimek(smycka);
@@ -470,6 +499,7 @@ document.addEventListener('click', (ev) => {
   if (!e.nacteno) return;
   if (b.hasAttribute('data-de-nahrat')) prepniNahravani(!e.nahravam);
   else if (b.hasAttribute('data-de-prehrat')) prehrat();
+  else if (ds.deOprava) krokOpravy(+ds.deOprava);
   else if (ds.deRychlost) nastavRychlost(+ds.deRychlost);
   else if (ds.deKrok) krok(+ds.deKrok);
   else if (b.hasAttribute('data-de-zacatek')) {
@@ -487,6 +517,7 @@ document.addEventListener('click', (ev) => {
     potvrd('Smazat celou dráhu?', { text: 'Zůstane jeden bod uprostřed – dráhu pak nahraješ znovu.', ano: 'Smazat', ton: 'nebezpeci' }).then((ano) => {
       if (!ano) return;
       e.klice = [{ t: 0, x: Math.round((e.zdrojW - e.vyrezW) / 2) }];
+      e.zaklad = null; e.opravy = [];
       zmeneno(); kresli(); graf();
     });
   }
