@@ -373,7 +373,7 @@ const studioHraciUkazka = {
   dorost: [[10, 'Vojtěch Mach'], [9, 'Matěj Černý'], [7, 'Adam Hájek'], [5, 'Šimon Bartoš']]
 };
 Object.keys(studioHraciUkazka).forEach((t) => { studioHraciUkazka[t] = studioHraciUkazka[t].map((h) => ({ jmeno: h[1], cislo: h[0] })); });
-const studioYoutubeUkazka = { vychozi: '', zapasy: {} };
+const studioYoutubeUkazka = { vychozi: '', zapasy: {} }, studioSadyUkazka = {};
 const studioTymyUkazka = {}; // společné fotky týmů { tym: { obrazek, kdy } }
 const tymyUkazka = () => Object.fromEntries(Object.keys(studioTymyUkazka).map((k) => [k, studioTymyUkazka[k].kdy]));
 const STUDIO_JA = 'Michal', STUDIO_OBRAZEK = 'data:image/jpeg;base64,' + SNIMEK_UKAZKA;
@@ -1217,7 +1217,7 @@ const akce = {
   },
   // Studio: návrh od někoho jiného čeká na schválení; zveřejnění jen projde fázemi jako u reelů (nic nikam nejde)
   studioData: () => ({ verze: 'ukázka', kdo: { jmeno: STUDIO_JA, prava: 'zverejnit', michal: true }, ted: Date.now(), zapasy: studioZapasyUkazka(), hraci: kopie(studioHraciUkazka),
-    youtube: kopie(studioYoutubeUkazka), tymy: tymyUkazka(), polozky: studioPolozky() }),
+    youtube: kopie(studioYoutubeUkazka), sady: kopie(studioSadyUkazka), tymy: tymyUkazka(), polozky: studioPolozky() }),
   studioFotkaTymu: (d) => { const f = studioTymyUkazka[d.tym]; if (!f) throw new Error('Tým společnou fotku nemá.'); return { tym: d.tym, obrazek: f.obrazek }; },
   studioFotkaTymuUlozit: (d) => { studioTymyUkazka[d.tym] = { obrazek: String(d.obrazek), kdy: Date.now() }; return { tymy: tymyUkazka() }; },
   studioHraci: (d) => {
@@ -1231,6 +1231,7 @@ const akce = {
     if (!d.zapas) studioYoutubeUkazka.vychozi = odkaz; else if (odkaz) studioYoutubeUkazka.zapasy[d.zapas] = odkaz; else delete studioYoutubeUkazka.zapasy[d.zapas];
     return { youtube: kopie(studioYoutubeUkazka) };
   },
+  studioSada: (d) => { studioSadyUkazka[d.zapas] = String(d.sada); return { sady: kopie(studioSadyUkazka) }; },
   studioSestava: () => ({ text: 'Základní sestava\n' + studioHraciUkazka.A.slice(0, 11).map((h) => h.cislo + ' ' + h.jmeno).join('\n') + '\nNáhradníci\n' +
     studioHraciUkazka.A.slice(11).map((h) => h.cislo + ' ' + h.jmeno).join('\n') }),
   studioUlozit: (d) => {

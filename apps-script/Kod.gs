@@ -46,7 +46,7 @@
  * Postup nasazení: README.md v kořeni repozitáře.
  */
 
-const VERZE = '2026-12-30.2';
+const VERZE = '2026-12-30.3';
 const NAZEV_SLOZKY = 'CLAUDE_SCHRANKA';
 const CASOVE_PASMO = 'Europe/Prague';
 const DNI_POSTY = 30;  // Doručená pošta za 30 dní (oznámení starší 14 dní aplikace schová)
@@ -4984,6 +4984,7 @@ const MAX_ZAPASU_STUDIA = 40;
 const MAX_HRACU_TYMU = 60;
 const MAX_TYMU_STUDIA = 12;
 const MAX_YOUTUBE = 60;
+const STUDIO_SADA = /^[a-z]{2,12}$/;
 const STUDIO_JPEG = /^data:image\/jpeg;base64,(\/9j\/[A-Za-z0-9+/]+={0,2})$/; // /9j/ = začátek každého JPEG
 const STUDIO_YOUTUBE = /^https:\/\/(?:www\.youtube\.com|youtube\.com|m\.youtube\.com|youtu\.be)\/[^\s"'<>\\]*$/;
 const STUDIO_HRAC = /^\p{L}[\p{L} .'’-]{1,39}$/u;
@@ -5219,10 +5220,17 @@ function studioPolozky_(kdo, znovu) {
   }).sort(function (a, b) { return b.vytvoreno - a.vytvoreno; });
 }
 
+/** Vzhled zápasů (sada šablon ve Studiu): { idZapasu: sada }. */
+function studioSadyVen_(n) {
+  const s = (n && n.sady) || {}, ven = {};
+  Object.keys(s).forEach(function (id) { if (STUDIO_ZAPAS.test(id) && STUDIO_SADA.test(s[id])) ven[id] = s[id]; });
+  return ven;
+}
+
 function studioData_(kdo) {
   const data = studioFotbal_(), ted = Date.now();
   return { verze: VERZE, kdo: { id: kdo.id, jmeno: kdo.jmeno, prava: kdo.prava, michal: kdo.michal }, ted: ted, zapasy: studioZapasy_(data, ted),
-    hraci: studioHraci_(studioSoubor_('hraci.json'), data), youtube: studioYoutubeVen_(studioSoubor_('nastaveni.json')), tymy: studioTymy_(), polozky: studioPolozky_(kdo) };
+    hraci: studioHraci_(studioSoubor_('hraci.json'), data), youtube: studioYoutubeVen_(studioSoubor_('nastaveni.json')), sady: studioSadyVen_(studioSoubor_('nastaveni.json')), tymy: studioTymy_(), polozky: studioPolozky_(kdo) };
 }
 
 /** Akce studioHraci { tym, hraci: [{ jmeno, cislo? }] }: hráči ze sestavy do seznamu – naposledy použití první, číslo platí
@@ -5322,6 +5330,19 @@ function studioYoutube_(d) {
       Object.keys(y.zapasy).slice(0, -MAX_YOUTUBE).forEach(function (k) { delete y.zapasy[k]; });
     }
     n.youtube = y;
+    return n;
+  })) };
+}
+
+/** Akce studioSada { zapas, sada }: jeden vzhled zápasu pro všechny, kdo ho ve Studiu dělají. */
+function studioSada_(d) {
+  const zapas = String(d.zapas || ''), sada = String(d.sada || '');
+  if (!STUDIO_ZAPAS.test(zapas) || !STUDIO_SADA.test(sada)) throw new Error('Neplatný zápas nebo vzhled.');
+  return { sady: studioSadyVen_(upravStudio_('nastaveni.json', function (n) {
+    const s = studioSadyVen_(n);
+    delete s[zapas]; s[zapas] = sada; // znovu na konec (nejnovější)
+    Object.keys(s).slice(0, -MAX_YOUTUBE).forEach(function (k) { delete s[k]; });
+    n.sady = s;
     return n;
   })) };
 }
@@ -5536,6 +5557,7 @@ const STUDIO_AKCE = {
   studioData: function (d, kdo) { return studioData_(kdo); },
   studioHraci: function (d) { return studioHraciUlozit_(d); },
   studioYoutube: function (d) { return studioYoutube_(d); },
+  studioSada: function (d) { return studioSada_(d); },
   studioSestava: function (d) { return studioSestava_(d); },
   studioFotkaTymu: function (d) { return studioFotkaTymu_(d); },
   studioFotkaTymuUlozit: function (d) { return studioFotkaTymuUlozit_(d); },

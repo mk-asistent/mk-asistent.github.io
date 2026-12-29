@@ -30,7 +30,7 @@ async function studio(volby, pripojeni, fn, uprav) {
 }
 const DEMO = { 'asistent.pripojeni': { demo: true } };
 const snimek = (p, n, cely) => p.screenshot({ path: path.join(VYSTUP, 'studio_' + n + '.png'), fullPage: !!cely });
-const nahledyHotove = (p) => p.waitForFunction(() => { const v = innerHeight; return Array.from(document.querySelectorAll('canvas[data-nahled]')).filter((c) => c.offsetParent && c.getBoundingClientRect().top < v && c.getBoundingClientRect().left < innerWidth).every((c) => c.dataset.hotovo); }, null, { timeout: 20000 });
+const nahledyHotove = (p) => p.waitForFunction(() => { const v = innerHeight; return Array.from(document.querySelectorAll('canvas[data-nahled]')).filter((c) => c.offsetParent && c.getBoundingClientRect().top < v && c.getBoundingClientRect().left < Math.min(innerWidth, (c.closest('.pas') || document.body).getBoundingClientRect().right)).every((c) => c.dataset.hotovo); }, null, { timeout: 20000 });
 const preteka = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 const klik = (p, a, kde) => p.locator((kde || '#obsah') + ' [data-a="' + a + '"]').first().click();
 /** Plátno zmenšené na 27 bodů na šířku; `rozdil` = průměrný rozdíl barev (fotka se ukládá jako JPEG, na bod stejná není). */
@@ -46,6 +46,7 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC]]) {
     assert.ok(/Mutěnice/.test(await p.locator('.zapas-karta').textContent()), 'v den zápasu je vybraný dnešní soupeř');
     assert.ok(await preteka(p) <= 0, 'stránka přetéká do strany');
     await snimek(p, jmeno + '_sablony');
+    await p.locator('.prepinac--sady [data-id="fotka"]').first().click();
     await klik(p, 'gol');
     await p.waitForSelector('#platno');
     assert.deepStrictEqual(await p.evaluate(() => [document.querySelector('#platno').width, document.querySelector('#platno').height]), [1080, 1920]);
@@ -127,6 +128,60 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC]]) {
     await snimek(p, jmeno + '_karusel');
   }));
 }
+
+// jeden vzhled drží celý zápas: pozvánka, gól, poločas i konec ze stejné sady; volba přežije načtení a jde i do motoru
+for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC]]) {
+  test('sada zápasu – ' + jmeno, () => studio(volby, DEMO, async (p) => {
+    await p.waitForSelector('.zk__tym');
+    const sablona = () => p.evaluate(() => JSON.parse(localStorage.getItem('studio.prace')).strany[0].sablona);
+    const vybrana = () => p.locator('.prepinac--sady [aria-pressed="true"]').first().innerText();
+    const zpet = async () => { await p.evaluate(() => { location.hash = '#/sablony'; }); await p.waitForSelector('.zk__tym'); };
+    const otevri = async (a) => { await klik(p, a); await p.waitForSelector('#platno'); await p.waitForTimeout(500); const s = await sablona(); await zpet(); return s; };
+    assert.strictEqual(await vybrana(), 'Dres', 'výchozí');
+    await p.locator('.prepinac--sady [data-id="panter"]').first().click();
+    assert.strictEqual(await otevri('gol'), 'gol_panter');
+    assert.strictEqual(await otevri('gol'), 'gol_za_skore', 'panter v celé kráse jen u prvního gólu');
+    await p.locator('.prepinac--sady [data-id="dres"]').first().click();
+    assert.strictEqual(await vybrana(), 'Dres');
+    await nahledyHotove(p); await snimek(p, jmeno + '_sada_dres');
+    assert.ok(await preteka(p) <= 0, 'přehled přetéká do strany');
+    assert.strictEqual(await otevri('gol'), 'gol_pismo');
+    assert.strictEqual(await otevri('polocas'), 'polocas_pismo');
+    assert.strictEqual(await otevri('konec'), 'konec_vyhra_pismo');
+    await p.evaluate(() => { location.hash = '#/zapas'; }); await p.waitForSelector('.karta--sada .sab');
+    assert.strictEqual(await vybrana(), 'Dres');
+    assert.deepStrictEqual(await p.evaluate(() => Array.from(document.querySelectorAll('.karta--sada .sab')).map((x) => x.dataset.id)),
+      ['dnes_znaky', 'stream_pismo', 'sestava_spolecne', 'gol_pismo', 'polocas_pismo', 'konec_vyhra_pismo', 'hrac_zapasu']);
+    assert.ok(await preteka(p) <= 0, 'zápas přetéká do strany');
+    await p.locator('.karta--sada').scrollIntoViewIfNeeded(); await nahledyHotove(p); await snimek(p, jmeno + '_sada_zapas', true);
+  }));
+}
+
+test('sada vybraná bez signálu odejde s dalším načtením', () => {
+  let stary = true; const poslane = [];
+  return studio(TELEFON, { 'studio.pripojeni': { url: 'https://script.google.com/macros/s/ZKOUSKA/exec', klic: 'st_' + 'd'.repeat(64) } }, async (p) => {
+    await p.waitForSelector('.zk__tym');
+    await p.locator('.prepinac--sady [data-id="fotka"]').first().click();
+    await p.waitForTimeout(400);
+    assert.deepStrictEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('studio.sady'))), { z1: 'fotka' }, 'motor akci ještě neumí: volba zůstala v zařízení');
+    stary = false; await p.reload(); await p.waitForFunction(() => window.studioPripraveno);
+    await p.waitForFunction(() => localStorage.getItem('studio.sady') === '{}');
+    assert.deepStrictEqual(poslane, [{ zapas: 'z1', sada: 'fotka' }]);
+    assert.strictEqual(await p.locator('.prepinac--sady [aria-pressed="true"]').first().innerText(), 'Fotka');
+    await p.reload(); await p.waitForFunction(() => window.studioPripraveno); await p.waitForSelector('.zk__tym');
+    assert.strictEqual(await p.locator('.prepinac--sady [aria-pressed="true"]').first().innerText(), 'Fotka', 'volba od motoru platí i po načtení');
+    assert.strictEqual(poslane.length, 1, 'podruhé už se neposílá');
+  }, (k) => k.route('https://script.google.com/**', (r) => {
+    const d = JSON.parse(r.request().postData()), hlava = { status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' } };
+    const z = { id: 'z1', tym: 'A', zacatek: new Date(Date.now() + 36e5).toISOString(), domaci: 'FK Agro Vnorovy', hoste: 'FK Mutěnice', doma: true, misto: '', vysledek: '' };
+    if (d.akce === 'studioSada') {
+      if (stary) return r.fulfill(Object.assign(hlava, { body: JSON.stringify({ ok: false, chyba: 'Neznámá akce.' }) }));
+      poslane.push({ zapas: d.zapas, sada: d.sada });
+      return r.fulfill(Object.assign(hlava, { body: JSON.stringify({ ok: true, data: { sady: { z1: d.sada } } }) }));
+    }
+    r.fulfill(Object.assign(hlava, { body: JSON.stringify({ ok: true, data: { verze: 'test', kdo: { jmeno: 'Kája Zkušební', prava: 'zverejnit', michal: false }, ted: Date.now(), zapasy: [z], hraci: {}, youtube: {}, sady: poslane.length ? { z1: 'fotka' } : {}, tymy: {}, polozky: [] } }) }));
+  }));
+});
 
 test('ven nejde prázdná fotka ani výhra při remíze', () => studio(TELEFON, DEMO, async (p) => {
   const zprava = async (vzor) => { await klik(p, 'hotovo'); await p.waitForFunction((v) => new RegExp(v).test(document.querySelector('#toast').textContent), vzor); assert.strictEqual(await p.locator('.okno').count(), 0); };

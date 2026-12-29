@@ -2,7 +2,7 @@
 // texty, skóre se střelci, sestava, program víkendu, panter a strany karuselu. Ukládá se samo do zařízení.
 
 import { IKONY } from '../../js/ikony.js';
-import { S, $, $$, esc, hooky, zapasNeboPrazdny, zapas, prubeh, zmenPrubeh, sestava, sablona, format, novaStrana, hodnotyStrany, kresliStranu, kresliNahled, nahledy, pridejFotku, sFotkouTymu, ulozTymovou, ulozPraci, pripravZnaky, toast, okno, prejdi, vyberZapas } from './jadro.js';
+import { S, $, $$, esc, hooky, zapasNeboPrazdny, zapas, prubeh, zmenPrubeh, sestava, sablona, format, novaStrana, hodnotyStrany, kresliStranu, kresliNahled, nahledy, pridejFotku, sFotkouTymu, ulozTymovou, ulozPraci, pripravZnaky, toast, okno, prejdi, vyberZapas, sadaTed } from './jadro.js';
 import { ROZMERY, mistaFotek, posunFotku, prijmeni } from './kresli.js';
 import { skoreHtml, klikSkore, piseSkore, dlHraci } from './prehled.js';
 import * as U from './udaje.js';
@@ -23,7 +23,7 @@ function zacni(druh, ids) {
   ulozPraci(); prejdi('editor');
 }
 export function otevri(id) { const s = sablona(id); if (s) zacni(s.pribeh ? 'pribeh' : s.skupina === 'karusel' ? 'karusel' : 'prispevek', [id]); }
-export function otevriKarusel(id) { const z = zapas(); zacni('karusel', U.stranyKaruselu(id, z ? U.vysledekProNas(z, prubeh(z.id)) : '')); }
+export function otevriKarusel(id) { const z = zapas(); zacni('karusel', U.stranyKaruselu(id, z ? U.vysledekProNas(z, prubeh(z.id)) : '', sadaTed())); }
 
 // ---------------------------------------------------------------- části panelu
 
@@ -103,7 +103,7 @@ function panterHtml() {
 /** Šablony, na které jde přepnout beze ztráty dat: stejná skupina a formát; u karuselu všechny, co mají příspěvek. */
 function jine() {
   const f = format(prace().druh), z = zapas(), v = z ? U.vysledekProNas(z, prubeh(z.id)) : '';
-  return S.sablony.filter((s) => s[f] && (!s.stranou || s.id === sab().id) && (prace().druh === 'karusel' ? s.skupina === 'karusel' || s.skupina === sab().skupina : U.oddilSkupiny(s.skupina) === U.oddilSkupiny(sab().skupina) && (s.skupina === sab().skupina || sab().skupina !== 'sestava')) && U.hodiSeVysledku(s, v))
+  return U.sadaPrvni(S.sablony, sadaTed()).filter((s) => s[f] && (!s.stranou || s.id === sab().id) && (prace().druh === 'karusel' ? s.skupina === 'karusel' || s.skupina === sab().skupina : U.oddilSkupiny(s.skupina) === U.oddilSkupiny(sab().skupina) && (s.skupina === sab().skupina || sab().skupina !== 'sestava')) && U.hodiSeVysledku(s, v))
     .sort((a, b) => (b.skupina === sab().skupina) - (a.skupina === sab().skupina));
 }
 const vzhledHtml = () => '<div class="pas pas--male">' + jine().map((s) => '<button class="sab' + (s.id === sab().id ? ' je' : '') + '" data-a="vzhled" data-id="' + s.id + '"><canvas data-nahled="' + s.id + '"></canvas><span>' + esc(s.nazev.replace(/^\d+ — /, '')) + '</span></button>').join('') + '</div>';

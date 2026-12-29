@@ -95,6 +95,29 @@ test('kontrola sestavy', () => {
   assert.equal(k.length, 4);
 });
 
+test('sady: jeden vzhled drží celý zápas', () => {
+  const l = JSON.parse(fs.readFileSync(new URL('../studio/sablony.json', import.meta.url), 'utf8')), sab = (id) => l.find((s) => s.id === id), tabule = (id, f) => (sab(id)[f] || []).find((v) => v.t === 'tabule');
+  // první gól dostane hlavní šablonu sady, další tu klidnější; sada bez druhé drží jednu
+  assert.deepEqual([0, 1, 2, 7].map((n) => U.sablonaGolu('panter', n)), ['gol_panter', 'gol_panter', 'gol_za_skore', 'gol_za_skore']);
+  assert.deepEqual([1, 5].map((n) => U.sablonaGolu('dres', n)), ['gol_pismo', 'gol_pismo']);
+  // každá sada má všechny chvíle zápasu a nikde se neplete šablona jiné sady; remíza, prohra a hráč zápasu jsou společné
+  const vse = U.SADY.flatMap((s) => [].concat(s.dnes, s.stream, s.sestava, s.gol, s.polocas, s.vyhra));
+  assert.equal(new Set(vse).size, vse.length);
+  U.SADY.forEach((s) => { ['dnes', 'stream', 'sestava', 'gol', 'polocas', 'vyhra', 'moment'].forEach((k) => s[k].forEach((id) => assert.equal(sab(id).skupina, k === 'vyhra' ? 'konec' : k, id)));
+    assert.deepEqual(U.sablonyKonce('prohra', s.id), ['konec_prohra']); assert.equal(U.sablonyKonce('vyhra', s.id)[0], s.vyhra[0]); assert.equal(U.sablonyKonce('', s.id).length, 3); });
+  // skóre (před zápasem čas) sedí ve fotkách i na dresu pořád ve stejné výšce
+  assert.deepEqual([...new Set(['dnes_rez', 'gol_foto', 'polocas_foto', 'konec_vyhra_foto'].map((id) => tabule(id, 'pribeh').y))], [1290]);
+  assert.deepEqual([...new Set(['stream_pismo', 'gol_pismo', 'polocas_pismo', 'konec_vyhra_pismo'].map((id) => tabule(id, 'pribeh').y))], [994]);
+  assert.deepEqual([...new Set(['gol_za_skore', 'polocas_tabule'].map((id) => tabule(id, 'pribeh').y))], [1096]);
+  // volba platí pro zápas; bez ní to, co měl tým naposledy předtím (pozdější zápas ani jiný tým ji nemění)
+  const z = [['a', 1], ['b', 8], ['c', 15], ['d', 8]].map(([id, d]) => zapas({ id, zacatek: '2027-04-' + String(d).padStart(2, '0') + 'T15:00:00', tym: id === 'd' ? 'B' : 'A' }));
+  const jaka = (i, sady) => U.sadaZapasu(z[i], sady, z);
+  assert.equal(jaka(1, {}), 'dres'); assert.equal(jaka(1, { a: 'panter' }), 'panter'); assert.equal(jaka(1, { a: 'panter', b: 'fotka' }), 'fotka');
+  assert.equal(jaka(1, { c: 'panter' }), 'dres'); assert.equal(jaka(3, { a: 'panter' }), 'dres'); assert.equal(jaka(1, { a: 'zrusena' }), 'dres');
+  assert.equal(U.sadaZapasu({ id: '' }, {}, z), 'dres');
+  assert.deepEqual(U.sadaPrvni([{ id: 'gol_foto' }, { id: 'gol_pismo' }, { id: 'gol_panter' }], 'dres').map((s) => s.id), ['gol_pismo', 'gol_foto', 'gol_panter']);
+});
+
 test('šablony: metadata, formáty, pole', () => {
   const l = JSON.parse(fs.readFileSync(new URL('../studio/sablony.json', import.meta.url), 'utf8')), ids = l.map((s) => s.id);
   const pozy = Object.keys(JSON.parse(fs.readFileSync(new URL('../studio/pantery/pantery.json', import.meta.url), 'utf8')));
@@ -106,10 +129,10 @@ test('šablony: metadata, formáty, pole', () => {
     s.pole.forEach((p) => assert.ok(zname.has(U.nazevPole(p)), s.id + ': pole ' + p));
     ['pribeh', 'prispevek'].forEach((f) => (s[f] || []).filter((v) => v.t === 'panter').forEach((v) => assert.ok(pozy.includes(v.poza), s.id + ': póza ' + v.poza)));
   });
-  ['klid', 'zitra', 'dnes', 'pred', 'hraje', 'po'].forEach((f) => ['', 'vyhra', 'remiza', 'prohra'].forEach((v) => U.hodiSe(f, v).forEach((id) => assert.ok(ids.includes(id), f + ': ' + id))));
-  // co Michal nevybral (`stranou`), se samo nenabízí; výherní „střelci“ se vyřadí až na stránce
+  ['klid', 'zitra', 'dnes', 'pred', 'hraje', 'po'].forEach((f) => ['', 'vyhra', 'remiza', 'prohra'].forEach((v) => U.SADY.forEach((sada) => U.hodiSe(f, v, sada.id).concat(U.celaSada(sada.id, v), sada.moment).forEach((id) => assert.ok(ids.includes(id), f + ': ' + id)))));
+  // co Michal nevybral (`stranou`), se samo nenabízí
   const stranou = l.filter((s) => s.stranou).map((s) => s.id);
-  ['klid', 'zitra', 'dnes', 'pred', 'hraje'].forEach((f) => assert.deepEqual(U.hodiSe(f, '').filter((id) => stranou.includes(id)), [], f));
+  ['klid', 'zitra', 'dnes', 'pred', 'hraje', 'po'].forEach((f) => U.SADY.forEach((s) => assert.deepEqual(U.hodiSe(f, '', s.id).concat(U.celaSada(s.id)).filter((id) => stranou.includes(id)), [], f + s.id)));
   U.KARUSELY.forEach((k) => assert.deepEqual(k.strany.filter((id) => stranou.includes(id)), [], k.id));
   assert.ok(!stranou.includes(U.sablonyKonce('vyhra')[0]) && !/1930/.test(JSON.stringify(l)));
   // panter nikdy po inkasovaném gólu ani po prohře

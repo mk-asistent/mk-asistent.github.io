@@ -6214,7 +6214,7 @@ test('Studio – klíč přístupu projde jen přes STUDIO_AKCE: každá jiná a
   const p = studioProstredi();
   const klic = p.pristup('Ukázka', 'zverejnit').pristup;
   const smi = json(vm.runInContext('Object.keys(STUDIO_AKCE)', p.ctx)), vse = json(vm.runInContext('Object.keys(AKCE)', p.ctx));
-  assert.deepStrictEqual(smi.slice().sort(), ['studioData', 'studioFotkaTymu', 'studioFotkaTymuUlozit', 'studioHraci', 'studioKrok', 'studioObrazky', 'studioSestava', 'studioUlozit', 'studioYoutube', 'studioZrusit']);
+  assert.deepStrictEqual(smi.slice().sort(), ['studioData', 'studioFotkaTymu', 'studioFotkaTymuUlozit', 'studioHraci', 'studioKrok', 'studioObrazky', 'studioSada', 'studioSestava', 'studioUlozit', 'studioYoutube', 'studioZrusit']);
   assert.ok(vse.length > 100 && smi.every((a) => vse.indexOf(a) >= 0), 'hlavní klíč umí i akce Studia');
   // žádná funkce z AKCE se ani nespustí
   vm.runInContext('var SPUSTENO = []; Object.keys(AKCE).forEach(function (a) { var f = AKCE[a]; AKCE[a] = function (d) { SPUSTENO.push(a); return f(d); }; });', p.ctx);
@@ -6532,7 +6532,7 @@ test('Studio – data: zápasy v okně −10 až +21 dní, jen povolená pole, h
   // bez dat z fotbalu i s rozbitým souborem stránka jede dál
   let d = p.volej('studioData', {}, klic);
   assert.deepStrictEqual([d.ok, json(d.data.zapasy), json(d.data.hraci), json(d.data.youtube)], [true, [], {}, { vychozi: '', zapasy: {} }]);
-  assert.deepStrictEqual(Object.keys(d.data).sort(), ['hraci', 'kdo', 'polozky', 'ted', 'tymy', 'verze', 'youtube', 'zapasy']);
+  assert.deepStrictEqual(Object.keys(d.data).sort(), ['hraci', 'kdo', 'polozky', 'sady', 'ted', 'tymy', 'verze', 'youtube', 'zapasy']);
   assert.ok(!p.schranka.deti.REELY, 'čtení nic nezakládá');
   const den = (n) => new Date(STUDIO_T + n * 864e5).toISOString();
   const z = (id, n, navic) => Object.assign({ id, tym: 'A', kod: 'KOD', kolo: 5, zacatek: den(n), domaci: 'FK Agro Vnorovy', hoste: 'Soupeř', doma: true, misto: 'Vnorovy', vysledek: n < 0 ? '3:1' : '',
@@ -6572,6 +6572,12 @@ test('Studio – data: zápasy v okně −10 až +21 dní, jen povolená pole, h
   assert.deepStrictEqual(json(p.volej('studioYoutube', { zapas: 'pristi', odkaz: 'https://youtu.be/abc?t=1' }, klic).data),
     { youtube: { vychozi: 'https://www.youtube.com/@klub/live', zapasy: { pristi: 'https://youtu.be/abc?t=1' } } });
   assert.deepStrictEqual(json(p.volej('studioYoutube', { zapas: 'pristi', odkaz: '' }, klic).data.youtube.zapasy), {});
+  // vzhled zápasu: společný pro všechny, YouTube nechá být
+  [{ zapas: '__proto__', sada: 'dres' }, { zapas: '', sada: 'dres' }, { zapas: 'pristi', sada: '<b>' }, { zapas: 'pristi' }].forEach((d) => assert.strictEqual(p.volej('studioSada', d, klic).ok, false, JSON.stringify(d)));
+  p.volej('studioSada', { zapas: 'dalsi', sada: 'fotka' }, klic);
+  assert.deepStrictEqual(json(p.volej('studioSada', { zapas: 'pristi', sada: 'dres' }, klic).data), { sady: { dalsi: 'fotka', pristi: 'dres' } });
+  const poSade = json(p.volej('studioData', {}, klic).data);
+  assert.deepStrictEqual([poSade.sady, poSade.youtube.vychozi], [{ dalsi: 'fotka', pristi: 'dres' }, 'https://www.youtube.com/@klub/live']);
   // sestava ze snímku: text, snímek i dočasný dokument do koše (i po chybě)
   p.nastavOcr('1 Jan Zkušební\n' + 'x'.repeat(7000));
   const s = p.volej('studioSestava', { obrazek: jpegStudia('sestava') }, klic);

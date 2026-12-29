@@ -305,18 +305,19 @@ function tabule(ctx, v, h) {
   });
   const vel = Math.round(v.h * 0.82);
   ctx.font = font(vel, 800, true);
-  const sk = vejdi(ctx, String(h.skore || ''), { w: stred - 16, vel, min: 60, vaha: 800, kurziva: true }).vel;
-  T(ctx, h, { text: '{skore}', x: v.x + bok + 8, y: v.y + (v.h - sk * VERZALKY) / 2, w: stred - 16, vel: sk, min: 60, vaha: 800, kurziva: true, zarov: 'stred', barva: v.svetla ? 'tmavocervena' : 'bila', objem: true });
+  const text = doplnText(v.text || '{skore}', h), sk = vejdi(ctx, text, { w: stred - 16, vel, min: 60, vaha: 800, kurziva: true }).vel;
+  T(ctx, h, { text, x: v.x + bok + 8, y: v.y + (v.h - sk * VERZALKY) / 2, w: stred - 16, vel: sk, min: 60, vaha: 800, kurziva: true, zarov: 'stred', barva: v.svetla ? 'tmavocervena' : 'bila', objem: true });
 }
 
 function strelci(ctx, v, h) {
   const s = (h.strelci || []).slice(0, 8);
   if (!s.length) return;
-  const krok = Math.min(v.vel * 1.45, v.h / s.length), vel = Math.min(v.vel, krok / 1.2);
+  const sl = s.length > 4 && v.w > 800 ? 2 : 1, radku = Math.ceil(s.length / sl), druhy = v.druhy || v.x + v.w / 2 + 20, w = sl === 1 ? v.w : v.x + v.w - Math.max(druhy, v.x + v.w / 2); // víc než čtyři góly do dvou sloupců
+  const krok = Math.min(v.vel * 1.45, v.h / radku), vel = Math.min(v.vel, krok / 1.2);
   s.forEach((g, i) => {
-    const y = v.y + i * krok + (krok - vel * VERZALKY) / 2;
-    T(ctx, h, { text: g.min || g.min === 0 ? g.min + '′' : '', x: v.x, y, w: vel * 1.7, vel, vaha: 800, kurziva: true, barva: v.svetla || jeTmava(v.barva) ? 'tmavocervena' : 'cervena' });
-    T(ctx, h, { text: g.jmeno, x: v.x + vel * 1.9, y, w: v.w - vel * 1.9, vel, vaha: 700, kurziva: false, barva: v.barva });
+    const x = i < radku ? v.x : druhy, y = v.y + (i % radku) * krok + (krok - vel * VERZALKY) / 2;
+    T(ctx, h, { text: g.min || g.min === 0 ? g.min + '′' : '', x, y, w: vel * 1.7, vel, vaha: 800, kurziva: true, barva: v.minuty || (v.svetla || jeTmava(v.barva) ? 'tmavocervena' : 'cervena') });
+    T(ctx, h, { text: g.jmeno, x: x + vel * 1.9, y, w: w - vel * 1.9, vel, min: Math.round(vel * 0.6), vaha: 700, kurziva: false, barva: v.barva });
   });
 }
 

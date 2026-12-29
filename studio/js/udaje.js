@@ -108,16 +108,36 @@ export function faze(z, ted) {
   return -zbyva < 30 * HODINA ? 'po' : 'klid';
 }
 
-const HODI_SE = {
-  klid: ['program', 'vysledky', 'narozeniny'], zitra: ['dnes_panter', 'dnes_znaky', 'stream_panter', 'program'],
-  dnes: ['dnes_panter', 'dnes_znaky', 'stream_panter', 'sestava_tym'], pred: ['sestava_tym', 'sestava_usi', 'stream_panter', 'dnes_panter'],
-  hraje: ['gol_foto', 'gol_panter', 'gol_pismo', 'polocas_foto', 'moment_pres_celou'], po: ['KONEC', 'hrac_zapasu', 'vysledky']
-};
-const KONEC = { vyhra: ['konec_vyhra_foto', 'konec_vyhra_panter', 'konec_vyhra_strelci'], remiza: ['konec_remiza'], prohra: ['konec_prohra'] };
-export const sablonyKonce = (vysledek) => KONEC[vysledek] || KONEC.vyhra.concat(KONEC.remiza, KONEC.prohra);
-export const hodiSe = (f, vysledek) => (HODI_SE[f] || HODI_SE.klid).flatMap((id) => (id === 'KONEC' ? sablonyKonce(vysledek) : [id]));
+/** Sady: šablony, které k sobě ladí. První je výchozí – jde i bez fotek a panter zůstane vzácný (Michal: jen když je radost). Zápas drží jednu od pozvánky po výsledek; remíza, prohra a hráč zápasu jsou společné. */
+export const SADY = [
+  { id: 'dres', nazev: 'Dres', popis: 'Velké písmo na dresu. Hotové i bez fotek.', dnes: ['dnes_znaky'], stream: ['stream_pismo'], sestava: ['sestava_spolecne'],
+    gol: ['gol_pismo'], polocas: ['polocas_pismo'], vyhra: ['konec_vyhra_pismo'], moment: ['moment_pohlednice'] },
+  { id: 'fotka', nazev: 'Fotka', popis: 'Velká fotka a pod řezem skóre pořád na stejném místě.', dnes: ['dnes_rez'], stream: ['stream_rez'], sestava: ['sestava_tvar'],
+    gol: ['gol_foto'], polocas: ['polocas_foto'], vyhra: ['konec_vyhra_foto'], moment: ['moment_pres_celou'] },
+  { id: 'panter', nazev: 'Panter', popis: 'Bílá karta a za ní panter. V celé kráse jen u prvního gólu a u výhry.', dnes: ['dnes_panter'], stream: ['stream_panter'], sestava: ['sestava_tym', 'sestava_usi'],
+    gol: ['gol_panter', 'gol_za_skore'], polocas: ['polocas_tabule'], vyhra: ['konec_vyhra_panter'], moment: ['moment_pohlednice'] }
+];
+export const sada = (id) => SADY.find((s) => s.id === id) || SADY[0];
+/** Sada zápasu: vybraná, jinak ta, kterou měl tým v posledním dřívějším zápase. `sady` = {idZapasu: idSady}. */
+export function sadaZapasu(z, sady, zapasy) {
+  const zna = (id) => SADY.some((s) => s.id === sady[id]);
+  if (zna(z.id)) return sady[z.id];
+  const l = zapasy.filter((x) => x.tym === z.tym && zna(x.id) && cas(x) < cas(z)).sort((a, b) => cas(b) - cas(a));
+  return l.length ? sady[l[0].id] : SADY[0].id;
+}
+/** Šablona ke kolikátému našemu gólu: první dostane tu hlavní, další už klidnější. */
+export const sablonaGolu = (idSady, nase) => { const l = sada(idSady).gol; return l[Math.min(Math.max(nase, 1), l.length) - 1]; };
+export const sablonyKonce = (vysledek, idSady) => (vysledek === 'remiza' || vysledek === 'prohra' ? ['konec_' + vysledek] : sada(idSady).vyhra.concat(vysledek ? [] : ['konec_remiza', 'konec_prohra']));
+/** Celý zápas v jedné sadě, jak jde za sebou. */
+export const celaSada = (idSady, vysledek) => { const s = sada(idSady); return [].concat(s.dnes, s.stream, s.sestava, s.gol, s.polocas, sablonyKonce(vysledek || 'vyhra', idSady), 'hrac_zapasu'); };
+
+const HODI_SE = { klid: ['program', 'vysledky', 'narozeniny'], zitra: ['#dnes', '#stream', 'program'], dnes: ['#dnes', '#stream', '#sestava'], pred: ['#sestava', '#stream', '#dnes'],
+  hraje: ['#gol', '#polocas', '#moment'], po: ['KONEC', 'hrac_zapasu', '#moment', 'vysledky'] };
+export const hodiSe = (f, vysledek, idSady) => (HODI_SE[f] || HODI_SE.klid).flatMap((id) => (id === 'KONEC' ? sablonyKonce(vysledek, idSady) : id[0] === '#' ? sada(idSady)[id.slice(1)] : [id]));
 /** Závěrečné šablony jen podle výsledku – po prohře se nenabízí radost. */
-export const hodiSeVysledku = (s, vysledek) => s.skupina !== 'konec' || sablonyKonce(vysledek).indexOf(s.id) >= 0;
+export const hodiSeVysledku = (s, vysledek) => s.skupina !== 'konec' || !vysledek || s.id.indexOf('konec_' + vysledek) === 0;
+/** Šablony ze sady zápasu první, zbytek v původním pořadí. */
+export const sadaPrvni = (l, idSady) => { const v = celaSada(idSady).concat(sada(idSady).moment); return l.filter((s) => v.indexOf(s.id) >= 0).concat(l.filter((s) => v.indexOf(s.id) < 0)); };
 
 /** Minuta právě padlého gólu (přestávka 15 min); po skončení a dlouho předem prázdná. */
 export function minutaGolu(z, ted) {
@@ -289,7 +309,7 @@ export const KARUSELY = [
   { id: 'tym', nazev: 'Představení týmu', popis: 'fotka týmu, číslo a pozvánka', strany: ['k_titul_foto', 'k_foto_popisek', 'k_cislo', 'k_zaver'] },
   { id: 'fotky', nazev: 'Jen fotky', popis: 'vybereš víc fotek, každá dostane stranu', strany: ['k_foto_cela', 'k_foto_cela', 'k_zaver'] }
 ];
-export const stranyKaruselu = (id, vysledek) => (KARUSELY.find((k) => k.id === id) || KARUSELY[0]).strany.map((s) => (s === 'KONEC' ? sablonyKonce(vysledek)[0] : s));
+export const stranyKaruselu = (id, vysledek, idSady) => (KARUSELY.find((k) => k.id === id) || KARUSELY[0]).strany.map((s) => (s === 'KONEC' ? sablonyKonce(vysledek || 'vyhra', idSady)[0] : s));
 
 // ---------------------------------------------------------------- přístup z odkazu
 

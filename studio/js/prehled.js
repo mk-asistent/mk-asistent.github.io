@@ -2,7 +2,7 @@
 // šablony, které se zrovna hodí, a všechny šablony po oddílech.
 
 import { IKONY } from '../../js/ikony.js';
-import { S, $, $$, esc, hooky, zapas, zapasy, prubeh, zmenPrubeh, smazPrubeh, sestava, vyberZapas, ulozVlastni, smazVlastni, youtube, motor, prevezmi, znakPro, pripravZnaky, sablona,
+import { S, $, $$, esc, hooky, zapas, zapasy, prubeh, zmenPrubeh, smazPrubeh, sestava, vyberZapas, ulozVlastni, smazVlastni, youtube, sadaTed, vyberSadu, motor, prevezmi, znakPro, pripravZnaky, sablona,
   novaStrana, kresliNahled, nahledy, toast, okno, kopiruj, prejdi, jeMichal, jePripojeno, mojeFronta, hraci, chybaHtml } from './jadro.js';
 import * as U from './udaje.js';
 
@@ -38,13 +38,15 @@ export function kresliZnaky(el) {
 // ---------------------------------------------------------------- dlaždice šablon
 
 const dlazdice = (s) => '<button class="sab" data-a="sablona" data-id="' + s.id + '"><canvas data-nahled="' + s.id + '" class="' + (s.pribeh ? 'na-vysku' : '') + '"></canvas><span>' + esc(s.nazev.replace(/^\d+ — /, '')) + '</span></button>';
+/** Výběr sady: celý zápas drží jeden vzhled. */
+const sadaHtml = () => '<div class="prepinac prepinac--sady" role="group" aria-label="Vzhled zápasu">' + U.SADY.map((s) => '<button data-a="sada" data-id="' + s.id + '" aria-pressed="' + (s.id === sadaTed()) + '" class="' + (s.id === sadaTed() ? 'je' : '') + '">' + s.nazev + '</button>').join('') + '</div>';
 const kresliDlazdici = (c) => { const s = sablona(c.dataset.nahled); kresliNahled(c, novaStrana(s.id), s.pribeh ? 'pribeh' : 'prispevek', S.zapasId, true); };
 
 export function vykresliPrehled(el) {
   const z = zapas(), v = z ? U.vysledekProNas(z, prubeh(z.id)) : '', f = U.faze(z, Date.now());
-  const hodi = U.hodiSe(f, v).map(sablona).filter((s) => s && !s.stranou); // `stranou` = Michal nevybral, nenabízí se
+  const hodi = U.hodiSe(f, v, sadaTed()).map(sablona).filter((s) => s && !s.stranou); // `stranou` = Michal nevybral, nenabízí se
   const oddil = S.oddil || U.ODDILY[0];
-  const seznam = S.sablony.filter((s) => !s.stranou && U.oddilSkupiny(s.skupina) === oddil && U.hodiSeVysledku(s, v));
+  const seznam = U.sadaPrvni(S.sablony.filter((s) => !s.stranou && U.oddilSkupiny(s.skupina) === oddil && U.hodiSeVysledku(s, v)), sadaTed());
   const ceka = jeMichal() ? ((S.data && S.data.polozky) || []).filter((p) => p.plan && p.plan.stav === 'navrh').length : 0;
   el.innerHTML = '<div class="prehled"><div class="prehled__bok">' +
     chybaHtml() +
@@ -53,7 +55,7 @@ export function vykresliPrehled(el) {
     (ceka ? '<button class="radek radek--dulezity" data-kam="odeslane"><b>' + (ceka === 1 ? '1 návrh čeká' : ceka + (ceka < 5 ? ' návrhy čekají' : ' návrhů čeká')) + ' na schválení</b>' + IKONY.vpravo + '</button>' : '') +
     (mojeFronta().length ? '<button class="radek radek--dulezity" data-kam="odeslane"><b>Čeká na signál: ' + mojeFronta().length + '</b>' + IKONY.vpravo + '</button>' : '') +
     (S.prace ? '<button class="radek" data-kam="editor"><canvas data-prace></canvas><span><small>Rozdělané</small><b>' + esc((sablona(S.prace.strany[S.prace.aktivni].sablona) || {}).nazev || 'Obrázek') + '</b></span>' + IKONY.vpravo + '</button>' : '') +
-    '</div><div class="prehled__hlavni"><h2>Teď se hodí</h2><div class="pas">' + hodi.map(dlazdice).join('') + '</div>' +
+    '</div><div class="prehled__hlavni"><div class="hodi-hlava"><h2>Teď se hodí</h2>' + sadaHtml() + '</div><div class="pas">' + hodi.map(dlazdice).join('') + '</div>' +
     '<nav class="cipy" aria-label="Oddíly šablon">' + U.ODDILY.map((o) => '<button class="cip' + (o === oddil ? ' je' : '') + '" data-a="oddil" data-id="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</nav>' +
     (oddil === 'Karusel' ? '<div class="karusely">' + U.KARUSELY.map((k) => '<button class="radek" data-a="karusel" data-id="' + k.id + '"><span><b>' + k.nazev + '</b><small>' + k.popis + '</small></span>' + IKONY.vpravo + '</button>').join('') + '</div><h3>Jednotlivé strany</h3>' : '') +
     '<div class="mrizka">' + seznam.map(dlazdice).join('') + '</div></div></div>';
@@ -91,14 +93,16 @@ export function piseSkore(el) {
 }
 
 export function vykresliZapas(el) {
-  const z = zapas(), s = sestava(), y = youtube(), zakl = s ? s.zaklad.filter((p) => p.jmeno).length : 0;
+  const z = zapas(), s = sestava(), y = youtube(), v = z ? U.vysledekProNas(z, prubeh(z.id)) : '', zakl = s ? s.zaklad.filter((p) => p.jmeno).length : 0;
   el.innerHTML = '<div class="zapas-str">' + '<div>' + kartaZapasu(z, true) + '</div>' + (z ? '<section class="karta"><h2>Skóre a střelci</h2>' + skoreHtml(z) +
       (prubeh(z.id) ? '<button class="odkazove" data-a="skore-smazat">Smazat skóre z hřiště</button>' : '') + '</section>' +
+    '<section class="karta karta--sada"><h2>Vzhled zápasu</h2>' + sadaHtml() + '<p>' + U.sada(sadaTed()).popis + ' Drží od pozvánky po výsledek, jinou jde vybrat kdykoli.</p><div class="pas pas--male">' + U.celaSada(sadaTed(), v).map(sablona).map(dlazdice).join('') + '</div></section>' +
     '<section class="karta"><h2>Sestava</h2><p>' + (zakl ? zakl + ' v základu, ' + s.nahradnici.filter((p) => p.jmeno).length + ' náhradníků.' : 'Zatím není. Stačí nahrát snímek, kde je vypsaná.') + '</p><button class="tl" data-kam="sestava">' + IKONY.lide + (zakl ? 'Upravit sestavu' : 'Zadat sestavu') + '</button></section>' +
     '<section class="karta"><h2>Přenos na YouTube</h2><p>Odkaz platí jen pro tenhle zápas. Pak ho zkopíruješ do nálepky Odkaz v příběhu.</p>' +
       '<div class="pole-tl"><input type="url" inputmode="url" id="yt" placeholder="https://youtube.com/…" aria-label="Odkaz na přenos" value="' + esc(y) + '"><button class="tl" data-a="yt-ulozit">Uložit</button></div>' +
-      '<div class="tlacitka">' + (y ? '<button class="tl tl--male" data-a="yt-kopie">' + IKONY.kopirovat + 'Zkopírovat</button>' : '') + '<button class="tl tl--male" data-a="sablona" data-id="stream_panter">' + IKONY.obrazek + 'Příběh s pozvánkou</button></div></section>' : '') + '</div>';
+      '<div class="tlacitka">' + (y ? '<button class="tl tl--male" data-a="yt-kopie">' + IKONY.kopirovat + 'Zkopírovat</button>' : '') + '<button class="tl tl--male" data-a="sablona" data-id="' + U.sada(sadaTed()).stream[0] + '">' + IKONY.obrazek + 'Příběh s pozvánkou</button></div></section>' : '') + '</div>';
   kresliZnaky(el);
+  nahledy(el, kresliDlazdici);
 }
 
 // ---------------------------------------------------------------- akce
@@ -108,11 +112,12 @@ export async function klikPrehled(el) {
   if (klikSkore(el)) return hooky.prekresli();
   if (a === 'sablona') return hooky.otevri(id);
   if (a === 'karusel') return hooky.otevriKarusel(id);
+  if (a === 'sada') { const y = scrollY; vyberSadu(id); hooky.prekresli(); return scrollTo(0, y); }
   if (a === 'oddil') { S.oddil = id; const y = scrollY; hooky.prekresli(); return scrollTo(0, y); }
-  if (a === 'gol') { zmenPrubeh((p) => { p.nase++; p.goly.push({ min: U.minutaGolu(z, Date.now()), jmeno: '' }); }); return hooky.otevri('gol_foto'); }
+  if (a === 'gol') { zmenPrubeh((p) => { p.nase++; p.goly.push({ min: U.minutaGolu(z, Date.now()), jmeno: '' }); }); return hooky.otevri(U.sablonaGolu(sadaTed(), prubeh().nase)); }
   if (a === 'inkasovali') { zmenPrubeh((p) => { p.jejich++; }); toast('Skóre ' + skoreText(z)); return hooky.prekresli(); }
-  if (a === 'polocas') { zmenPrubeh(() => {}); return hooky.otevri('polocas_foto'); }
-  if (a === 'konec') { zmenPrubeh(() => {}); return hooky.otevri(U.sablonyKonce(U.vysledekProNas(z, prubeh()))[0]); }
+  if (a === 'polocas') { zmenPrubeh(() => {}); return hooky.otevri(U.sada(sadaTed()).polocas[0]); }
+  if (a === 'konec') { zmenPrubeh(() => {}); return hooky.otevri(U.sablonyKonce(U.vysledekProNas(z, prubeh()), sadaTed())[0]); }
   if (a === 'skore-smazat') { smazPrubeh(); return hooky.prekresli(); }
   if (a === 'yt-kopie') return kopiruj(youtube(), 'Odkaz');
   if (a === 'yt-ulozit') return ulozYoutube(el);

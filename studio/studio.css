@@ -45,6 +45,7 @@ body[data-stranka="editor"] #lista, body[data-stranka="editor"] #hlava, body[dat
 .kulate { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--okraj); background: var(--plocha); font-size: 19px; line-height: 1; padding: 0; }
 .kulate.je { background: var(--cervena); color: var(--na-cervene); border-color: transparent; } .kulate:disabled { opacity: .35; }
 .odkazove { background: none; border: 0; padding: 10px 0; color: var(--tlum); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+.hodi-hlava { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; } .hodi-hlava h2 { margin: 0; } .prepinac--sady button { padding: 0 14px; } .karta--sada .prepinac { max-width: 420px; margin-bottom: 12px; }
 .cipy { display: flex; gap: 8px; overflow-x: auto; margin: 20px -16px 14px; padding: 2px 16px; scrollbar-width: none; }
 .jmena { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .cip { flex: none; min-height: 42px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--okraj); background: var(--plocha); font-weight: 600; font-size: 14px; }

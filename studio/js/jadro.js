@@ -11,7 +11,7 @@ import { ulozFotku, nactiFotku, uklidFotky, ulozZasilku, smazZasilku, nactiZasil
 
 export { esc, uloziste };
 export const VERZE_STUDIA = '1.0';
-const K = { pripojeni: 'studio.pripojeni', data: 'studio.data', prubeh: 'studio.prubeh', sestavy: 'studio.sestavy', prace: 'studio.prace', vlastni: 'studio.vlastni', trener: 'studio.trener', tymy: 'studio.tymy' };
+const K = { pripojeni: 'studio.pripojeni', data: 'studio.data', prubeh: 'studio.prubeh', sestavy: 'studio.sestavy', prace: 'studio.prace', vlastni: 'studio.vlastni', trener: 'studio.trener', tymy: 'studio.tymy', sady: 'studio.sady' };
 
 export const S = {
   data: uloziste.cti(K.data), sablony: [], zdroje: { dres: null, pantery: {} }, nas: null, ukazka: null,
@@ -19,6 +19,7 @@ export const S = {
   sestavy: uloziste.cti(K.sestavy) || {}, // {idZapasu: {zaklad, nahradnici, trener, rozestaveni, kdy, tym}}
   vlastni: uloziste.cti(K.vlastni) || [], // zápasy, které v rozlosování nejsou (příprava, turnaj)
   tymy: uloziste.cti(K.tymy) || {},       // {tým: {f: {id, x, y, zoom}, kdy}} – společná fotka týmu; kdy = verze na Disku, 0 = jen v zařízení
+  sady: uloziste.cti(K.sady) || {},       // {idZapasu: sada} vybraná tady, dokud ji nemá i motor (pak je v S.data.sady)
   prace: uloziste.cti(K.prace),           // rozdělaná věc: {druh, zapas, aktivni, strany: [{sablona, texty, fotky, panter, zapasy}], popisek}
   fronta: [],                             // co motor ještě nepotvrdil: [{kdo, vzniklo, otazka, data: žádost studioUlozit}]
   zapasId: '', fotky: new Map(), nacitam: false, chyba: '', oddil: ''
@@ -85,6 +86,7 @@ export async function nactiData() {
   S.nacitam = true;
   try { prevezmi(await motor('studioData')); S.chyba = ''; } catch (e) { S.chyba = e.message; }
   S.nacitam = false;
+  if (!S.chyba) posliSady();
   if (!S.zapasId || !zapas()) vyberZapas();
   await pripravZnaky();
   if (hooky.prekresli) hooky.prekresli();
@@ -130,6 +132,19 @@ export const hraci = () => { const z = zapasNeboPrazdny(); return ((S.data && S.
 export function ulozVlastni(z) { S.vlastni = S.vlastni.filter((x) => x.id !== z.id).concat(z); uloziste.pis(K.vlastni, S.vlastni); }
 export function smazVlastni(id) { S.vlastni = S.vlastni.filter((x) => x.id !== id); uloziste.pis(K.vlastni, S.vlastni); }
 export const youtube = () => { const y = (S.data && S.data.youtube) || {}; return (y.zapasy || {})[S.zapasId] || y.vychozi || ''; };
+
+/** Vzhled zápasu (sada šablon) – jeden pro celý zápas a pro všechny, kdo ho dělají. */
+export const sadaTed = () => U.sadaZapasu(zapas() || { id: '' }, Object.assign({}, S.data && S.data.sady, S.sady), zapasy());
+export function vyberSadu(id) { S.sady[S.zapasId] = id; uloziste.pis(K.sady, S.sady); return posliSady(); }
+/** Bez signálu zůstane volba v zařízení a odejde s dalším načtením. Vlastní zápasy motor nezná. */
+async function posliSady() {
+  const zna = ((S.data && S.data.zapasy) || []).map((z) => z.id);
+  for (const id of Object.keys(S.sady).filter((k) => zna.indexOf(k) >= 0)) {
+    const sada = S.sady[id];
+    try { prevezmi(await motor('studioSada', { zapas: id, sada })); } catch (e) { return; }
+    if (S.sady[id] === sada) { delete S.sady[id]; uloziste.pis(K.sady, S.sady); }
+  }
+}
 
 // ---------------------------------------------------------------- obrázky
 

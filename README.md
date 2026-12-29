@@ -601,14 +601,18 @@ i někomu jinému .. aby měl přístup jen jakoby k tomuhle“ – proto do ní
   kdo ho má, je ve Studiu. Ztracený odkaz = přístup zrušit a přidat znovu. Zrušený přestane platit hned; co už
   z něj bylo naplánované, vyjde, dokud to Michal ve Studiu nezruší. Nejvýš 10 přístupů.
 - **Motor:** klíč `st_…` jde jen do tabulky `STUDIO_AKCE` (samostatná, ne výběr z `AKCE`): `studioData`, `studioHraci`,
-  `studioYoutube`, `studioFotkaTymu` / `studioFotkaTymuUlozit` (společná fotka týmu), `studioSestava` (text ze snímku sestavy), `studioUlozit`, `studioObrazky`, `studioZrusit`, `studioKrok`.
+  `studioYoutube`, `studioSada` (vzhled zápasu), `studioFotkaTymu` / `studioFotkaTymuUlozit` (společná fotka týmu), `studioSestava` (text ze snímku sestavy), `studioUlozit`, `studioObrazky`, `studioZrusit`, `studioKrok`.
   Cokoli jiného odmítne. Ve vlastnosti `STUDIO_PRISTUPY` je jen otisk klíče. Přístup vidí jen svoje položky. Akce
   `studioPristup…` a `studioSchvalit` umí jen hlavní klíč.
 - **Data:** `CLAUDE_SCHRANKA/REELY/studio/` – `studio.json` (položky, nejvýš 30), `<id>/01.jpg…`, `hraci.json`, `nastaveni.json`
-  (YouTube), `tymy/<tým>.jpg` (společná fotka do sestavy – `A`, `B`, `dorost`, `starsi-zaci`…; smí ji tam dát i Claude); plán ve
+  (YouTube, sady zápasů), `tymy/<tým>.jpg` (společná fotka do sestavy – `A`, `B`, `dorost`, `starsi-zaci`…; smí ji tam dát i Claude); plán ve
   vlastnosti `STUDIO_PLAN`. Ostatní píše jen motor.
 - **Šablony:** `studio/sablony.json`; `stranou: true` = Michal ji nevybral, nenabízí se (rozdělaná práce s ní funguje dál, stačí
   příznak smazat). `fotkaTymu: true` = místo fotky se samo vyplní společnou fotkou týmu.
+- **Sady** (`SADY` v `studio/js/udaje.js`): Dres (výchozí) · Fotka · Panter = šablony, které k sobě ladí. Zápas drží jednu od pozvánky po výsledek
+  (Michal 29. 12.: „ať to jednou není tak a pak zase jinak“) – z ní berou šablonu tlačítka GÓL, Poločas, Konec, Příběh s pozvánkou i „Teď se
+  hodí“. Bez výběru pokračuje sada posledního dřívějšího zápasu týmu. Celý panter jen u prvního gólu a u výhry. Remíza, prohra a hráč
+  zápasu jsou společné. Nová šablona do sady: stejná poloha skóre jako u ostatních v sadě (hlídá `testy/test_studio.mjs`).
 - **Bez signálu:** zásilka se uloží do zařízení dřív, než odejde (IndexedDB, `fronta:<otisk>`), a zmizí, až ji motor potvrdí nebo až je
   v odeslaných její otisk. V Odeslaných se nabídne k odeslání, sama neodejde.
 - **Zveřejnění** jde stejnou cestou jako reely a plakáty (`igKroky_`, spouštěč `instagramKazdych10Min`): příběh, příspěvek
