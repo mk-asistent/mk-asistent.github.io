@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio FK Agro Vnorovy</title>
+<meta name="description" content="Příběhy, příspěvky a karusely ze šablon klubu.">
+<meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'self'; form-action 'none'; object-src 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikony/ikona-192.png" type="image/png">
+<link rel="apple-touch-icon" href="ikony/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;display=block&amp;subset=latin-ext">
+<link rel="stylesheet" href="studio.css">
+<script src="js/start.js" type="module"></script>
+</head>
+<body>
+<header id="hlava">
+  <a class="znacka" href="#/sablony"><img src="obr/znak.webp" alt="" width="34" height="42"><span><b>Studio</b><small id="kdo"></small></span></a>
+  <nav id="lista" aria-label="Hlavní">
+    <a href="#/sablony" data-str="sablony"></a>
+    <a href="#/zapas" data-str="zapas"></a>
+    <a href="#/sestava" data-str="sestava"></a>
+    <a href="#/odeslane" data-str="odeslane"></a>
+  </nav>
+  <button class="kulate" id="menu" aria-label="Nabídka"></button>
+</header>
+<main id="obsah"><p class="prazdno">Načítám Studio…</p></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<!-- stálá pole pro výběr fotky (v překreslovaném HTML je iPhone zahazuje) -->
+<input type="file" id="vstup-foto" accept="image/*" hidden>
+<input type="file" id="vstup-snimek" accept="image/*" hidden>
+</body>
+</html>

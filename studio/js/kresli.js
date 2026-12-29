@@ -204,16 +204,33 @@ function foto(ctx, v, h, volby) {
   const f = (h.fotky || [])[(v.ktera || 1) - 1];
   const o = obal(v);
   ctx.save(); cesta(ctx, v); ctx.clip();
-  if (f && f.img) {
+  if (f && f.img && f.cela) {
+    // celá fotka bez ořezu: za ní tatáž fotka rozmazaná (zmenšení a zpětné zvětšení)
+    const m = platno(24, 24 * o.h / o.w), mx = m.getContext('2d'), k = Math.max(m.width / f.img.width, m.height / f.img.height), k2 = Math.min(o.w / f.img.width, o.h / f.img.height);
+    mx.drawImage(f.img, (m.width - f.img.width * k) / 2, (m.height - f.img.height * k) / 2, f.img.width * k, f.img.height * k);
+    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(m, o.x, o.y, o.w, o.h);
+    ctx.fillStyle = 'rgba(12,13,17,.42)'; ctx.fillRect(o.x, o.y, o.w, o.h);
+    ctx.drawImage(f.img, o.x + (o.w - f.img.width * k2) / 2, o.y + (o.h - f.img.height * k2) / 2, f.img.width * k2, f.img.height * k2);
+  } else if (f && f.img) {
     const r = vyrezFotky(f.img.width, f.img.height, o.w, o.h, f);
     ctx.drawImage(f.img, o.x + r.x, o.y + r.y, r.w, r.h);
     if (v.seda) { ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#808080'; ctx.fillRect(o.x, o.y, o.w, o.h); ctx.globalCompositeOperation = 'source-over'; }
-  } else if (volby.nahled) { // prázdné místo na fotku je vidět jen v editoru
-    ctx.fillStyle = '#2b2e35'; ctx.fillRect(o.x, o.y, o.w, o.h);
-    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = font(44, 700); ctx.textAlign = 'center'; ctx.fillText('Klepni a vyber fotku', o.x + o.w / 2, o.y + o.h / 2); ctx.textAlign = 'left';
-  }
+  } else if (volby.nahled) { ctx.fillStyle = '#2b2e35'; ctx.fillRect(o.x, o.y, o.w, o.h); }
   if (v.ztmav) { ctx.fillStyle = prechod(ctx, o, v.ztmav, v.uhel); ctx.fillRect(o.x, o.y, o.w, o.h); }
   ctx.restore();
+}
+
+/** Místa na fotky, která se u těchto hodnot opravdu kreslí: [{ktera, x, y, w, h}] – editor podle nich posouvá fotku. */
+export function mistaFotek(sablona, format, h) {
+  const hodnoty = Object.assign({}, sablona.vychozi, h, { foto: !!(h.fotky && h.fotky[0]), foto2: !!(h.fotky && h.fotky[1]) });
+  return (sablona[format] || []).filter((v) => v.t === 'foto' && plati(v.kdyz, hodnoty)).map((v) => Object.assign({ ktera: v.ktera || 1 }, obal(v)));
+}
+
+/** Posun fotky tažením o dx, dy bodů plátna: nové x, y (−1 až 1). Kde fotka nepřesahuje, se nehýbe. */
+export function posunFotku(f, fw, fh, misto, dx, dy) {
+  const r = vyrezFotky(fw, fh, misto.w, misto.h, f), mez = (n) => Math.max(-1, Math.min(1, n));
+  const jedna = (ted, d, ram, fotka) => (fotka - ram > 1 ? mez((ted || 0) + d / ((ram - fotka) / 2)) : 0);
+  return { x: jedna(f.x, dx, misto.w, r.w), y: jedna(f.y, dy, misto.h, r.h) };
 }
 
 // ---------------------------------------------------------------- znaky a panter
@@ -320,14 +337,14 @@ function seznam(ctx, v, h) {
 
 const jmenoHrace = (p) => p.jmeno + (p.kapitan ? ' (K)' : '') + (p.brankar ? ' (B)' : '');
 
-/** Rozestavení „4-3-3“ → poloha 11 hráčů (podíl šířky a délky, brankář dole) v pořadí sestavy. */
+/** Rozestavení „4-3-3“ → poloha 11 hráčů (podíl šířky a délky, brankář dole, kolik jich je v řadě) v pořadí sestavy. */
 export function rozestav(vzor) {
   const f = String(vzor || '4-4-2').split('-').map(Number).filter((n) => n > 0);
   const rady = f.reduce((a, b) => a + b, 0) === 10 ? f : [4, 4, 2];
-  const ven = [[0.5, 0.92]];
+  const ven = [[0.5, 0.92, 1]];
   rady.forEach((n, i) => {
     const y = 0.74 - i * (0.62 / Math.max(1, rady.length - 1));
-    for (let j = 0; j < n; j++) ven.push([n === 1 ? 0.5 : 0.5 + (j / (n - 1) - 0.5) * (n >= 4 ? 0.78 : n === 3 ? 0.64 : 0.4), y + (n >= 4 && (j === 0 || j === n - 1) ? -0.025 : 0)]);
+    for (let j = 0; j < n; j++) ven.push([n === 1 ? 0.5 : 0.5 + (j / (n - 1) - 0.5) * (n >= 4 ? 0.78 : n === 3 ? 0.64 : 0.4), y + (n >= 4 && (j === 0 || j === n - 1) ? -0.025 : 0), n]);
   });
   return ven;
 }
@@ -352,7 +369,7 @@ function hriste(ctx, v, h, zdroje) {
     ctx.restore();
     const cislo = p.cislo ? String(p.cislo) : '';
     T(ctx, h, { text: cislo, x: cx - r, y: cy - vel * 0.38, w: 2 * r, vel: Math.round(vel * 1.08), vaha: 800, kurziva: true, zarov: 'stred', barva: i || svetle ? 'bila' : 'inkoust' });
-    const sirka = Math.min((w - 2 * o) / 4.1, 2 * Math.min(cx - x - 4, x + w - 4 - cx));
+    const sirka = Math.min((w - 2 * o) * (m[2] >= 5 ? 0.185 : 0.244), 2 * Math.min(cx - x - 4, x + w - 4 - cx));
     T(ctx, h, { text: prijmeni(p.jmeno) + (p.kapitan ? ' (K)' : ''), x: cx - sirka / 2, y: cy + r * 1.25, w: sirka, vel, min: Math.round(vel * 0.6), vaha: 700, kurziva: false, zarov: 'stred', barva: svetle ? 'inkoust' : 'bila' });
   });
 }
@@ -446,6 +463,18 @@ export function kresli(canvas, sablona, format, h, zdroje, volby) {
     if (!STINY[v.stin]) ctx.drawImage(pomocne, 0, 0);
     ctx.restore();
   });
+  if (volby && volby.nahled && (sablona.pole || []).indexOf('foto') >= 0) vyzvaKFotce(ctx, mistaFotek(sablona, format, Object.assign({}, h, { fotky: [{}, {}] })), h.fotky || []);
+}
+
+/** Jen v editoru: povinná fotka ještě chybí → výzva přímo na jejím místě. */
+function vyzvaKFotce(ctx, mista, fotky) {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = font(46, 700);
+  mista.filter((m) => !fotky[m.ktera - 1]).forEach((m) => {
+    const x = m.x + m.w / 2, y = m.y + m.h / 2;
+    ctx.fillStyle = 'rgba(16,17,21,.86)'; ctx.fillRect(x - 230, y - 46, 460, 92);
+    ctx.fillStyle = '#fff'; ctx.fillText('Klepni a vyber fotku', x, y);
+  });
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 }
 
 // ---------------------------------------------------------------- obrázky

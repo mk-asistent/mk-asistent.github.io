@@ -1,0 +1,258 @@
+// Studio – společný stav, spojení s motorem, obrázky a drobné prvky stránky. Stránky (prehled.js, zapas.js, sestava.js,
+// editor.js, hotovo.js) si berou věci odsud; navzájem se volají jen přes `hooky`.
+
+import { uloziste, esc } from '../../js/pomocne.js';
+import { IKONY } from '../../js/ikony.js';
+import { volej, ChybaApi } from '../../js/api.js';
+import { znakSoupere } from '../../js/plakat.js';
+import { kresli, nactiObrazek, ocistiZnak, ROZMERY } from './kresli.js';
+import * as U from './udaje.js';
+import { ulozFotku, nactiFotku, uklidFotky } from './pamet.js';
+
+export { esc, uloziste };
+export const VERZE_STUDIA = '1.0';
+const K = { pripojeni: 'studio.pripojeni', data: 'studio.data', prubeh: 'studio.prubeh', sestavy: 'studio.sestavy', prace: 'studio.prace', vlastni: 'studio.vlastni', trener: 'studio.trener' };
+
+export const S = {
+  data: uloziste.cti(K.data), sablony: [], zdroje: { dres: null, pantery: {} }, nas: null, ukazka: null,
+  prubeh: uloziste.cti(K.prubeh) || {},   // {idZapasu: {nase, jejich, goly: [{min, jmeno}]}} – skóre z hřiště
+  sestavy: uloziste.cti(K.sestavy) || {}, // {idZapasu: {zaklad, nahradnici, trener, rozestaveni, kdy, tym}}
+  vlastni: uloziste.cti(K.vlastni) || [], // zápasy, které v rozlosování nejsou (příprava, turnaj)
+  prace: uloziste.cti(K.prace),           // rozdělaná věc: {druh, zapas, aktivni, strany: [{sablona, texty, fotky, panter, zapasy}], popisek}
+  zapasId: '', fotky: new Map(), nacitam: false, chyba: '', oddil: ''
+};
+export const hooky = {};
+export const $ = (sel, kde) => (kde || document).querySelector(sel);
+export const $$ = (sel, kde) => Array.from((kde || document).querySelectorAll(sel));
+
+// ---------------------------------------------------------------- spojení
+
+/** Vlastní přístup do Studia (z odkazu) má přednost; v telefonu s Asistentem stačí připojení Asistenta. */
+export const pripojeni = () => uloziste.cti(K.pripojeni) || uloziste.cti('asistent.pripojeni');
+export const jePripojeno = () => { const p = pripojeni(); return !!(p && (p.demo || (p.url && p.klic))); };
+export const jeDemo = () => !!(pripojeni() || {}).demo;
+export const jeHost = () => !!uloziste.cti(K.pripojeni);
+export const maAsistenta = () => !!uloziste.cti('asistent.pripojeni');
+export const jeMichal = () => !!(S.data && S.data.kdo && S.data.kdo.michal);
+export const smiZverejnit = () => jeMichal() || !!(S.data && S.data.kdo && S.data.kdo.prava === 'zverejnit');
+
+export function pripoj(p) { zapomenData(); uloziste.pis(K.pripojeni, p); }
+export function odpoj() { uloziste.smaz(K.pripojeni); zapomenData(); }
+function zapomenData() { S.data = null; uloziste.smaz(K.data); }
+
+export async function motor(akce, data) {
+  try { return await volej(akce, data || {}, pripojeni()); } catch (e) {
+    if (e.kod === 'klic') throw new ChybaApi('Přístup do Studia už neplatí. Požádej o nový odkaz.', 'klic');
+    throw e;
+  }
+}
+
+/** Změněná část dat od motoru (položky, hráči, YouTube) – hned do stavu i do zařízení. */
+export function prevezmi(zmeny) {
+  S.data = Object.assign({}, S.data, zmeny);
+  uloziste.pis(K.data, S.data);
+}
+
+/** Proč se nenačetla data (bez signálu, neplatný přístup) – nahoře na stránkách, které z nich žijí. */
+export const chybaHtml = () => (S.chyba ? '<p class="hlaska hlaska--pozor">' + IKONY.pozor + '<span>' + esc(S.chyba) + (S.data ? ' Ukazuju poslední načtená data.' : '') + '</span></p>' : '');
+export async function nactiData() {
+  if (!jePripojeno() || S.nacitam) return;
+  S.nacitam = true;
+  try { prevezmi(await motor('studioData')); S.chyba = ''; } catch (e) { S.chyba = e.message; }
+  S.nacitam = false;
+  if (!S.zapasId || !zapas()) vyberZapas();
+  await pripravZnaky();
+  if (hooky.prekresli) hooky.prekresli();
+}
+
+// ---------------------------------------------------------------- zápas
+
+export const zapasy = () => ((S.data && S.data.zapasy) || []).concat(S.vlastni);
+export const zapas = () => zapasy().find((z) => z.id === S.zapasId) || null;
+/** Bez dat (první spuštění na hřišti bez signálu) se dá kreslit dál – údaje se dopíší v editoru. */
+export const zapasNeboPrazdny = (id) => zapasy().find((z) => z.id === (id || S.zapasId)) || { id: '', tym: 'A', zacatek: '', domaci: 'FK Agro Vnorovy', hoste: 'Soupeř', doma: true, misto: '', vysledek: '' };
+export function vyberZapas(id) {
+  const z = id ? { id } : U.vychoziZapas(zapasy(), Date.now());
+  S.zapasId = z ? z.id : '';
+}
+export const prubeh = (id) => S.prubeh[id || S.zapasId] || null;
+/** Skóre z hřiště: změna se hned uloží do zařízení. Poprvé vyjde z výsledku, když už ho zápas má. */
+export function zmenPrubeh(fn) {
+  const z = zapas();
+  if (!z) return;
+  const sk = U.skoreZapasu(z, S.prubeh[z.id]) || [0, 0];
+  const p = S.prubeh[z.id] || { nase: z.doma ? sk[0] : sk[1], jejich: z.doma ? sk[1] : sk[0], goly: U.hodnotyZapasu(z).strelci };
+  fn(p);
+  p.nase = Math.max(0, p.nase); p.jejich = Math.max(0, p.jejich); p.kdy = Date.now();
+  S.prubeh[z.id] = p;
+  uloziste.pis(K.prubeh, S.prubeh);
+}
+export function smazPrubeh() { delete S.prubeh[S.zapasId]; uloziste.pis(K.prubeh, S.prubeh); }
+export const sestava = (id) => S.sestavy[id || S.zapasId] || null;
+export function ulozSestavu(s) {
+  const z = zapasNeboPrazdny();
+  S.sestavy[z.id] = Object.assign({}, s, { kdy: Date.now(), tym: z.tym });
+  // v zařízení stačí posledních dvacet
+  Object.keys(S.sestavy).sort((a, b) => S.sestavy[b].kdy - S.sestavy[a].kdy).slice(20).forEach((k) => delete S.sestavy[k]);
+  uloziste.pis(K.sestavy, S.sestavy);
+}
+/** Poslední uložená sestava téhož týmu z jiného zápasu. */
+export function minulaSestava() {
+  const z = zapasNeboPrazdny();
+  return Object.keys(S.sestavy).filter((k) => k !== z.id && S.sestavy[k].tym === z.tym).map((k) => S.sestavy[k]).sort((a, b) => b.kdy - a.kdy)[0] || null;
+}
+export const hraci = () => { const z = zapasNeboPrazdny(); return ((S.data && S.data.hraci) || {})[z.tym] || []; };
+export function ulozVlastni(z) { S.vlastni = S.vlastni.filter((x) => x.id !== z.id).concat(z); uloziste.pis(K.vlastni, S.vlastni); }
+export function smazVlastni(id) { S.vlastni = S.vlastni.filter((x) => x.id !== id); uloziste.pis(K.vlastni, S.vlastni); }
+export const youtube = () => { const y = (S.data && S.data.youtube) || {}; return (y.zapasy || {})[S.zapasId] || y.vychozi || ''; };
+
+// ---------------------------------------------------------------- obrázky
+
+const znaky = new Map(); // soubor → obrázek
+export function znakPro(nazev) {
+  if (/vnorov/i.test(nazev || '')) return S.nas;
+  const f = nazev && znakSoupere(nazev);
+  return (f && znaky.get(f)) || null;
+}
+async function nactiZnak(nazev) {
+  if (!nazev || /vnorov/i.test(nazev)) return;
+  const f = znakSoupere(nazev);
+  if (!f || znaky.has(f)) return;
+  try { znaky.set(f, ocistiZnak(await nactiObrazek('../plakat/znaky/' + f))); } catch (e) { /* bez znaku se nakreslí kroužek se zkratkou */ }
+}
+/** Znaky vybraného zápasu, celého jeho víkendu a jmen, která obsluha přepsala. */
+export async function pripravZnaky(jmena) {
+  const z = zapas(), vse = (jmena || []).slice();
+  if (z) { vse.push(z.domaci, z.hoste); U.zapasyVikendu(zapasy(), z).forEach((x) => vse.push(x.souper)); }
+  await Promise.all([...new Set(vse)].map(nactiZnak));
+}
+
+export async function nactiZdroje() {
+  const json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error('Nenačetlo se ' + u); return r.json(); });
+  const [sablony, pozy, dres, nas, ukazka] = await Promise.all([json('sablony.json'), json('pantery/pantery.json'), nactiObrazek('obr/dres.webp'), nactiObrazek('obr/znak.webp'), nactiObrazek('obr/ukazka.webp')]);
+  await Promise.all(Object.keys(pozy).map(async (p) => { pozy[p].img = await nactiObrazek('pantery/' + p + '.webp'); }));
+  Object.assign(S, { sablony, zdroje: { dres, pantery: pozy }, nas, ukazka });
+}
+
+/** Písmo pro plátno: bez čekání by se první obrázek nakreslil náhradním. Bez sítě a bez mezipaměti jde dál s náhradním. */
+export function nactiPismo() {
+  const rezy = ['600 40px', '700 40px', '800 40px', 'italic 700 40px', 'italic 800 40px'].map((f) => document.fonts.load(f + ' "Barlow Condensed"', 'ĚŠČŘŽÝÁÍÉÚŮĎŤŇabc0123'));
+  return Promise.race([Promise.all(rezy), new Promise((ok) => setTimeout(ok, 6000))]).catch(() => null);
+}
+
+const MAX_FOTKY = 2400;
+/** Fotka z telefonu → plátno nejvýš 2 400 px, uložené i v zařízení. Vrací {id, x, y, zoom}. */
+export async function pridejFotku(soubor) {
+  const url = URL.createObjectURL(soubor);
+  try {
+    const img = await nactiObrazek(url).catch(() => { throw new Error('Tuhle fotku telefon neumí otevřít. Zkus jinou (JPG nebo PNG).'); });
+    const k = Math.min(1, MAX_FOTKY / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    S.fotky.set(id, c);
+    c.toBlob((b) => { if (b) ulozFotku(id, b); }, 'image/jpeg', 0.92);
+    return { id, x: 0, y: 0, zoom: 1 };
+  } finally { URL.revokeObjectURL(url); }
+}
+const fotkyPrace = () => (S.prace ? S.prace.strany.flatMap((s) => (s.fotky || []).filter(Boolean).map((f) => f.id)) : []);
+/** Po startu: fotky rozdělané práce zpátky do paměti, ostatní pryč. */
+export async function obnovFotky() {
+  const ids = [...new Set(fotkyPrace())];
+  await Promise.all(ids.map(async (id) => {
+    const b = await nactiFotku(id);
+    if (!b) return;
+    const url = URL.createObjectURL(b);
+    try { S.fotky.set(id, await nactiObrazek(url)); } catch (e) { /* poškozená se vynechá */ } finally { URL.revokeObjectURL(url); }
+  }));
+  uklidFotky(ids);
+}
+
+// ---------------------------------------------------------------- rozdělaná práce a kreslení
+
+export const sablona = (id) => S.sablony.find((s) => s.id === id);
+export const format = (druh) => (druh === 'pribeh' ? 'pribeh' : 'prispevek');
+export const novaStrana = (id) => ({ sablona: id, texty: {}, fotky: [], panter: {} });
+let casovac = 0;
+export function ulozPraci() { clearTimeout(casovac); casovac = setTimeout(() => (S.prace ? uloziste.pis(K.prace, S.prace) : uloziste.smaz(K.prace)), 250); }
+
+/** Všechny hodnoty jedné strany: zápas, skóre, sestava, přepsané texty, fotky a znaky. */
+export function hodnotyStrany(st, zapasId) {
+  const z = zapasNeboPrazdny(zapasId), h = U.hodnotyZapasu(z, S.prubeh[z.id], S.sestavy[z.id]), s = sablona(st.sablona) || {};
+  if (!h.trener) h.trener = (uloziste.cti(K.trener) || {})[z.tym] || '';
+  if (!h.rozestaveni) delete h.rozestaveni; // platí výchozí ze šablony
+  if (s.skupina === 'vikend') h.datum = U.datumVikendu(z);
+  // prázdný vlastní text šablony (nadpis, místo pozvánky) nechá platit výchozí; údaje zápasu mají přednost jen když jsou
+  if (s.vychozi && s.vychozi.misto && s.skupina === 'klub') { delete h.misto; h.datum = h.cas = h.den = ''; }
+  if (U.maPole(s, 'jmeno') && s.skupina !== 'hrac') h.cislo = '';
+  Object.keys(st.texty || {}).forEach((k) => { h[k] = st.texty[k]; });
+  h.zapasy = (st.zapasy || U.zapasyVikendu(zapasy(), z, S.prubeh)).map((x) => Object.assign({ znak: znakPro(x.souper) }, x));
+  h.fotky = [0, 1].map((i) => { const f = (st.fotky || [])[i], img = f && S.fotky.get(f.id); return img ? Object.assign({}, f, { img }) : null; });
+  h.panter = st.panter || {};
+  h.znaky = { nas: S.nas, souper: znakPro(h.souper), domaci: znakPro(h.domaci), hoste: znakPro(h.hoste) };
+  return h;
+}
+export const kresliStranu = (platno, st, druh, volby, zapasId) => kresli(platno, sablona(st.sablona), format(druh), hodnotyStrany(st, zapasId), S.zdroje, volby);
+
+const UKAZKA_SKORE = { konec: [2, 1], konec_remiza: [1, 1], konec_prohra: [1, 2], gol: [1, 0], inkasovali: [0, 1] }; // naše góly první
+const velke = document.createElement('canvas');
+/** Malý náhled šablony: kreslí se v plné velikosti do společného plátna a zmenší se. Místo chybějící fotky ukázkové hřiště. */
+export function kresliNahled(cil, st, druh, zapasId, sUkazkou) {
+  const s = sablona(st.sablona), f = format(druh);
+  if (!s || !s[f]) return;
+  const h = hodnotyStrany(st, zapasId);
+  if (sUkazkou) {
+    h.fotky = h.fotky.map((x) => x || { img: S.ukazka });
+    if (!h.zaklad.length) h.zaklad = UKAZKA_HRACU.slice(0, 11);
+    if (!h.nahradnici.length) h.nahradnici = UKAZKA_HRACU.slice(11);
+    if (!h.zapasy.length) h.zapasy = [{ tym: 'A tým', souper: h.souper, doma: true, den: h.den, cas: h.cas, skore: h.skore, znak: h.znaky.souper }];
+    if (!h.jmeno) h.jmeno = 'Jméno Příjmení';
+    // bez zadaného skóre ukázkové, které k šabloně sedí (výhra není 0:0)
+    const z = zapasNeboPrazdny(zapasId), vz = !U.skoreZapasu(z, S.prubeh[z.id]) && (UKAZKA_SKORE[s.id] || UKAZKA_SKORE[s.skupina]);
+    if (vz) { [h.goly_domaci, h.goly_hoste] = z.doma ? vz : [vz[1], vz[0]]; h.skore = h.goly_domaci + ':' + h.goly_hoste; }
+  }
+  kresli(velke, s, f, h, S.zdroje, {});
+  const [W, H] = ROZMERY[f];
+  cil.width = 300; cil.height = Math.round(300 * H / W);
+  const x = cil.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(velke, 0, 0, cil.width, cil.height);
+}
+const UKAZKA_HRACU = Array.from({ length: 16 }, (_, i) => ({ jmeno: 'Hráč ' + (i + 1), cislo: i + 1, brankar: i === 0 }));
+
+/** Náhledy se kreslí postupně, jak se objevují na obrazovce, ať stránka reaguje hned. */
+let fronta = [], bezi = false;
+const pozorovatel = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) { pozorovatel.unobserve(e.target); fronta.push(e.target); dalsi(); } }), { rootMargin: '300px' });
+function dalsi() {
+  if (bezi) return;
+  const c = fronta.shift();
+  if (!c) return;
+  bezi = true;
+  setTimeout(() => { if (c.isConnected && c._kresli) { try { c._kresli(); c.dataset.hotovo = '1'; } catch (e) { console.error(e); } } bezi = false; dalsi(); }, 0);
+}
+export function nahledy(kde, fn) { $$('canvas[data-nahled]', kde).forEach((c) => { c._kresli = () => fn(c); pozorovatel.observe(c); }); }
+
+// ---------------------------------------------------------------- drobnosti stránky
+
+let casToastu = 0;
+export function toast(text, chyba) {
+  const t = $('#toast');
+  t.textContent = text; t.className = 'toast je' + (chyba ? ' toast--chyba' : '');
+  clearTimeout(casToastu); casToastu = setTimeout(() => { t.className = 'toast'; }, chyba ? 6000 : 3000);
+}
+export async function kopiruj(text, co) {
+  try { await navigator.clipboard.writeText(text); toast(co + ' zkopírován'); return true; } catch (e) { toast('Zkopírovat se nepodařilo. Podrž text a zvol Kopírovat.', true); return false; }
+}
+/** Okno zespodu (telefon) / uprostřed (PC). `akce(el, udalost)` dostane každé klepnutí na [data-a]. */
+export function okno(html, akce, trida) {
+  const d = document.createElement('dialog');
+  d.className = 'okno ' + (trida || ''); d.innerHTML = '<div class="okno__obal"><button class="kulate okno__zavrit" data-zavrit aria-label="Zavřít">×</button>' + html + '</div>';
+  d.addEventListener('click', (e) => {
+    if (e.target === d || e.target.closest('[data-zavrit]')) { d.close(); return; }
+    const el = e.target.closest('[data-a]');
+    if (el && akce) akce(el, e);
+  });
+  d.addEventListener('close', () => d.remove());
+  document.body.appendChild(d); d.showModal();
+  return d;
+}
+export const ulozTrenera = (jmeno) => uloziste.pis(K.trener, Object.assign(uloziste.cti(K.trener) || {}, { [zapasNeboPrazdny().tym]: jmeno }));
+export function prejdi(kam) { if (location.hash === '#/' + kam) { if (hooky.prekresli) hooky.prekresli(); } else location.hash = '#/' + kam; }

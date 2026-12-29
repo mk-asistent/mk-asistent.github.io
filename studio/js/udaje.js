@@ -1,0 +1,296 @@
+// Studio – čisté funkce bez prohlížeče (test testy/test_studio.mjs): zápas → hodnoty do šablon, co se zrovna hodí,
+// minuta gólu, sestava z textu snímku, popisky k příspěvku a hotové karusely.
+
+import { DNY, DNY_KR, MESICE, dm, hhmm, klub, pulnoc, terminDatum, pridejDny } from '../../js/pomocne.js';
+import { nazevNaPlakat, vikendZapasu } from '../../js/plakat.js';
+
+export const TYMY = { A: 'A tým', B: 'B tým', dorost: 'Dorost' };
+export const SKUPINY = [
+  ['dnes', 'Den zápasu'], ['zitra', 'Den zápasu'], ['stream', 'Den zápasu'], ['prichod', 'Den zápasu'], ['vykop', 'Den zápasu'],
+  ['sestava', 'Sestava'],
+  ['gol', 'Během zápasu'], ['inkasovali', 'Během zápasu'], ['polocas', 'Během zápasu'], ['moment', 'Během zápasu'],
+  ['konec', 'Po zápase'], ['hrac', 'Po zápase'],
+  ['vikend', 'Víkend a klub'], ['klub', 'Víkend a klub'],
+  ['karusel', 'Karusel']
+];
+export const ODDILY = [...new Set(SKUPINY.map((s) => s[1]))];
+export const oddilSkupiny = (sk) => (SKUPINY.find((s) => s[0] === sk) || [])[1] || 'Víkend a klub';
+
+/** Pole, která jdou v editoru přepsat: popisek a jestli patří k zápasu (ta jsou předvyplněná). */
+export const POLE = {
+  nadpis: ['Nadpis'], text: ['Text', 'dlouhe'], jmeno: ['Jméno'], cislo: ['Číslo'], strelec: ['Střelec'], minuta: ['Minuta'],
+  domaci: ['Domácí', 'zapas'], hoste: ['Hosté', 'zapas'], souper: ['Soupeř', 'zapas'], den: ['Den', 'zapas'], datum: ['Datum', 'zapas'],
+  cas: ['Čas', 'zapas'], misto: ['Místo', 'zapas'], tym: ['Tým', 'zapas'], soutez: ['Soutěž', 'zapas'], kolo: ['Kolo', 'zapas'], trener: ['Trenér', 'zapas']
+};
+export const nazevPole = (p) => p.replace('?', '');
+export const maPole = (s, p) => (s.pole || []).some((x) => nazevPole(x) === p);
+/** Šablona ukazuje skóre rozehraného nebo odehraného zápasu. */
+export const maSkore = (s) => ['gol', 'inkasovali', 'polocas', 'konec', 'hrac'].indexOf(s.skupina) >= 0;
+
+const HODINA = 36e5;
+export const cas = (z) => Date.parse(z.zacatek);
+const velke = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+// ---------------------------------------------------------------- zápas
+
+/** „SK Podlužan Prušánky“ → „Prušánky“, „FK Hodonín "B"“ → „Hodonín B“ – jako na plakátu, ale s malými písmeny. */
+export function nazevSoupere(n) {
+  const cely = klub(n) || '', kratky = nazevNaPlakat(n), i = cely.toLocaleUpperCase('cs').indexOf(kratky);
+  return i >= 0 && kratky ? cely.slice(i, i + kratky.length) : cely;
+}
+
+/** „6. liga dospělí JmKFS (B)“ → „6. liga JmKFS“, „9. liga dospělí sk. C“ → „9. liga“ */
+export const kratkaSoutez = (s) => String(s || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+sk\.\s*\S+$/i, '').replace(/\s+dospěl[íý](?:ch)?/i, '').replace(/\s+/g, ' ').trim();
+
+export function skoreZapasu(z, prubeh) {
+  if (prubeh) return z.doma ? [prubeh.nase || 0, prubeh.jejich || 0] : [prubeh.jejich || 0, prubeh.nase || 0];
+  const m = /^\s*(\d+)\s*[:–-]\s*(\d+)/.exec(z.vysledek || '');
+  return m ? [+m[1], +m[2]] : null;
+}
+
+/** 'vyhra' | 'remiza' | 'prohra' | '' (bez skóre). */
+export function vysledekProNas(z, prubeh) {
+  const s = skoreZapasu(z, prubeh);
+  if (!s) return '';
+  const r = z.doma ? s[0] - s[1] : s[1] - s[0];
+  return r > 0 ? 'vyhra' : r < 0 ? 'prohra' : 'remiza';
+}
+
+/** Hodnoty do šablon ze zápasu, skóre z hřiště a sestavy. Znaky a fotky doplní stránka. */
+export function hodnotyZapasu(z, prubeh, sestava) {
+  const t = cas(z), d = new Date(t), nas = z.tym === 'B' ? 'FK Agro Vnorovy B' : 'FK Agro Vnorovy';
+  const souper = nazevSoupere(z.doma ? z.hoste : z.domaci), sk = skoreZapasu(z, prubeh) || [0, 0];
+  const goly = prubeh ? prubeh.goly || [] : (z.goly || []).filter((g) => g.nase !== false).map((g) => ({ min: g.min, jmeno: g.hrac || g.jmeno || '' }));
+  const posledni = goly[goly.length - 1] || {};
+  const s = sestava || {};
+  return {
+    nas, souper, domaci: z.doma ? nas : souper, hoste: z.doma ? souper : nas,
+    skore: sk.join(':'), goly_domaci: sk[0], goly_hoste: sk[1],
+    tym: TYMY[z.tym] || z.nazevTymu || z.tym || '', soutez: kratkaSoutez(z.soutez), kolo: z.kolo || '',
+    den: Number.isFinite(t) ? DNY[d.getDay()] : '', datum: Number.isFinite(t) ? d.getDate() + '. ' + MESICE[d.getMonth()] : '', cas: Number.isFinite(t) ? hhmm(t) : '',
+    misto: z.doma && (!z.misto || /vnorov/i.test(z.misto)) ? 'Agro aréna Vnorovy' : z.misto || '',
+    strelec: posledni.jmeno || '', minuta: posledni.min || '',
+    strelci: goly.filter((g) => g.jmeno).map((g) => ({ min: g.min, jmeno: g.jmeno })),
+    zaklad: (s.zaklad || []).filter((p) => p.jmeno), nahradnici: (s.nahradnici || []).filter((p) => p.jmeno), trener: s.trener || '', rozestaveni: s.rozestaveni || ''
+  };
+}
+
+/** Zápas, který má Studio ukázat: dnešní (nejbližší výkopu), pak skončený před méně než 20 h, jinak další, nakonec poslední. */
+export function vychoziZapas(zapasy, ted) {
+  const l = zapasy.filter((z) => Number.isFinite(cas(z))).sort((a, b) => cas(a) - cas(b));
+  const dnes = l.filter((z) => pulnoc(cas(z)) === pulnoc(ted));
+  // druhý dnešní zápas přebírá hodinu před výkopem, do té doby platí ten první
+  if (dnes.length) return dnes.filter((z) => cas(z) - ted < HODINA).pop() || dnes[0];
+  return l.filter((z) => cas(z) <= ted && ted - cas(z) < 20 * HODINA).pop() || l.find((z) => cas(z) > ted) || l[l.length - 1] || null;
+}
+
+/** Kde zápas zrovna je: klid · zitra · dnes · pred (do 90 min) · hraje · po (do dalšího večera). */
+export function faze(z, ted) {
+  if (!z || !Number.isFinite(cas(z))) return 'klid';
+  const zbyva = cas(z) - ted;
+  if (zbyva > 0) {
+    if (pulnoc(cas(z)) === pulnoc(ted)) return zbyva <= 1.5 * HODINA ? 'pred' : 'dnes';
+    return pulnoc(cas(z)) === pridejDny(pulnoc(ted), 1) ? 'zitra' : 'klid';
+  }
+  if (-zbyva < 1.92 * HODINA) return 'hraje';
+  return -zbyva < 30 * HODINA ? 'po' : 'klid';
+}
+
+const HODI_SE = {
+  klid: ['program', 'vysledky', 'pozvanka', 'otazka'], zitra: ['zitra_odpocet', 'dnes_panter', 'stream_prenos', 'program'],
+  dnes: ['dnes_foto', 'dnes_panter', 'dnes_znaky', 'stream_prenos', 'sestava_hriste'], pred: ['sestava_hriste', 'sestava_tvar', 'nahradnici', 'prichod_brany', 'stream_panter', 'vykop_jdeme'],
+  hraje: ['gol_foto', 'gol_panter', 'inkasovali_stav', 'polocas_foto', 'moment_pres_celou'], po: ['KONEC', 'hrac_zapasu', 'vysledky', 'diky']
+};
+const KONEC = { vyhra: ['konec_vyhra_foto', 'konec_vyhra_panter', 'konec_vyhra_strelci'], remiza: ['konec_remiza'], prohra: ['konec_prohra'] };
+export const sablonyKonce = (vysledek) => KONEC[vysledek] || KONEC.vyhra.concat(KONEC.remiza, KONEC.prohra);
+export const hodiSe = (f, vysledek) => (HODI_SE[f] || HODI_SE.klid).flatMap((id) => (id === 'KONEC' ? sablonyKonce(vysledek) : [id]));
+/** Závěrečné šablony jen podle výsledku – po prohře se nenabízí radost. */
+export const hodiSeVysledku = (s, vysledek) => s.skupina !== 'konec' || sablonyKonce(vysledek).indexOf(s.id) >= 0;
+
+/** Minuta právě padlého gólu (přestávka 15 min); po skončení a dlouho předem prázdná. */
+export function minutaGolu(z, ted) {
+  const m = Math.floor((ted - cas(z)) / 6e4) + 1;
+  if (!(m > 0 && m < 130)) return '';
+  if (m <= 45) return m;
+  if (m <= 62) return m <= 49 ? '45+' + (m - 45) : 45;
+  return m - 17 <= 90 ? m - 17 : '90+' + Math.min(9, m - 107);
+}
+
+/** Zápasy celého víkendu (sobota, neděle a okolní dny) pro Program a Výsledky. */
+export function zapasyVikendu(zapasy, z, prubehy) {
+  if (!z || !Number.isFinite(cas(z))) return [];
+  const v = vikendZapasu(cas(z));
+  return zapasy.filter((x) => Number.isFinite(cas(x)) && vikendZapasu(cas(x)) === v).sort((a, b) => cas(a) - cas(b)).slice(0, 6).map((x) => {
+    const t = cas(x), sk = skoreZapasu(x, prubehy && prubehy[x.id]);
+    return { tym: TYMY[x.tym] || x.nazevTymu || '', souper: nazevSoupere(x.doma ? x.hoste : x.domaci), doma: !!x.doma, den: DNY_KR[new Date(t).getDay()] + ' ' + dm(t), cas: hhmm(t), skore: sk ? sk.join(':') : '' };
+  });
+}
+
+/** „27.–28. března“ */
+export function datumVikendu(z) {
+  if (!z || !Number.isFinite(cas(z))) return '';
+  const a = new Date(terminDatum(vikendZapasu(cas(z)))), b = new Date(pridejDny(a.getTime(), 1));
+  return a.getMonth() === b.getMonth() ? a.getDate() + '.–' + b.getDate() + '. ' + MESICE[b.getMonth()] : a.getDate() + '. ' + MESICE[a.getMonth()] + ' – ' + b.getDate() + '. ' + MESICE[b.getMonth()];
+}
+
+export function kdyKratce(t, ted) {
+  const d = Math.round((pulnoc(t) - pulnoc(ted)) / 864e5);
+  return (d === 0 ? 'dnes' : d === 1 ? 'zítra' : d === -1 ? 'včera' : DNY_KR[new Date(t).getDay()] + ' ' + dm(t)) + ' ' + hhmm(t);
+}
+
+// ---------------------------------------------------------------- sestava z textu
+
+export const bezDia = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+function vzdalenost(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let r = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const n = [i];
+    for (let j = 1; j <= b.length; j++) n[j] = Math.min(r[j] + 1, n[j - 1] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    r = n;
+  }
+  return r[b.length];
+}
+/** OCR občas splete písmeno: krátké slovo musí sedět přesně, od 5 písmen smí jedna chyba, od 8 dvě. */
+function sedi(a, b) { const d = b.length >= 8 ? 2 : b.length >= 5 ? 1 : 0; return a === b || (d > 0 && vzdalenost(a, b, d) <= d); }
+
+const NEJMENO = /^(fk|sk|tj|fc|agro|vnorovy|sestava|sestavy|zakladni|zaklad|nahradnik|nahradnici|lavicka|stridani|stridajici|trener|treneri|vedouci|asistent|kapitan|brankar|obrance|zaloznik|utocnik|obrana|zaloha|utok|domaci|hoste|zapas|kolo|liga|rozhodci|delegat|dres|cislo|hrac|hraci|jmeno|minuta|gol|goly|karta|karty|cervena|zluta|dorost|muzi|tym)$/;
+const ZACATEK = [[/nahradni|stridaj|lavic/, 'nahradnici'], [/zakladn|zahajovac|start\w* sestav|^sestava/, 'zaklad'], [/trener/, 'trener'], [/vedouci|rozhodci|delegat|asistent/, 'nic']];
+
+/**
+ * Text ze snímku (nebo vložený) + známí hráči [{jmeno: 'Adam Novák', cislo?}] → { zaklad, nahradnici, trener, navic }.
+ * Hráč = { jmeno, cislo, kapitan, brankar, jiste }. `navic` = jména, která v seznamu hráčů nejsou, když se jinak většina
+ * našla (druhý tým na snímku) – stránka je nabídne k přidání.
+ */
+export function rozeberSestavu(text, hraci) {
+  const znami = (hraci || []).map((h) => { const s = bezDia(h.jmeno).split(/[\s.]+/).filter(Boolean); return { h, krestni: s[0] || '', prijmeni: s.slice(1).length ? s.slice(1) : s }; });
+  const ven = { zaklad: [], nahradnici: [], trener: '', navic: [] }, videno = new Set();
+  let oddil = '', cekaCislo = '';
+  const radky = String(text || '').split(/\r?\n/).map((r) => r.replace(/[|•·;,\t]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  radky.forEach((radek) => {
+    const cisty = bezDia(radek);
+    const z = ZACATEK.find((x) => x[0].test(cisty));
+    if (z) oddil = z[1];
+    if (oddil === 'nic') { if (z) return; oddil = 'nahradnici'; }
+    const slova = radek.split(' '), cista = slova.map((s) => bezDia(s).replace(/[^a-z0-9.'-]/g, ''));
+    const pouzita = new Array(slova.length).fill(false), nalezy = [];
+    // známí hráči: příjmení (i dvouslovné), křestní nebo iniciála těsně vedle
+    for (let i = 0; i < slova.length; i++) {
+      if (pouzita[i]) continue;
+      let nej = null;
+      znami.forEach((k) => {
+        const n = k.prijmeni.length;
+        if (i + n > slova.length || !k.prijmeni.every((p, j) => !pouzita[i + j] && sedi(cista[i + j].replace(/\.$/, ''), p))) return;
+        const vedle = [i - 1, i + n].filter((j) => j >= 0 && j < slova.length && !pouzita[j]);
+        const cele = vedle.find((j) => sedi(cista[j].replace(/\.$/, ''), k.krestni) && cista[j].length > 1);
+        const inic = vedle.find((j) => /^[a-z]\.?$/.test(cista[j]) && cista[j][0] === k.krestni[0]);
+        const jine = cele === undefined && inic === undefined && vedle.some((j) => /^[a-z'-]{3,}$/.test(cista[j]) && !NEJMENO.test(cista[j]) && /^\p{Lu}/u.test(slova[j]));
+        const body = n * 2 + (cele !== undefined ? 3 : inic !== undefined ? 2 : 0) - (jine ? 2 : 0) + (k.prijmeni.every((p, j) => cista[i + j] === p) ? 0.5 : 0);
+        if (!nej || body > nej.body) nej = { k, n, body, kr: cele !== undefined ? cele : inic, stejne: false, jine };
+        else if (body === nej.body) nej.stejne = true;
+      });
+      if (!nej) continue;
+      for (let j = 0; j < nej.n; j++) pouzita[i + j] = true;
+      if (nej.kr !== undefined) pouzita[nej.kr] = true;
+      nalezy.push({ od: Math.min(i, nej.kr === undefined ? i : nej.kr), do: Math.max(i + nej.n - 1, nej.kr === undefined ? 0 : nej.kr), jmeno: nej.k.h.jmeno, vychoziCislo: nej.k.h.cislo, znamy: true, jiste: !nej.stejne && !nej.jine });
+      i += nej.n - 1;
+    }
+    // neznámá jména: dvě a víc slov s velkým písmenem za sebou
+    for (let i = 0; i < slova.length; i++) {
+      let j = i;
+      while (j < slova.length && !pouzita[j] && /^\p{Lu}[\p{L}'’-]*\.?$/u.test(slova[j]) && !NEJMENO.test(cista[j].replace(/\.$/, '')) && !/^\(?[bck]\)?$/i.test(slova[j])) j++;
+      if (j - i >= 2 && j - i <= 4) nalezy.push({ od: i, do: j - 1, jmeno: slova.slice(i, j).map(hezky).join(' '), znamy: false, jiste: false });
+      i = Math.max(i, j - (j > i ? 1 : 0));
+    }
+    nalezy.sort((a, b) => a.od - b.od);
+    const cisla = cista.map((c, i) => (!pouzita[i] && /^\d{1,2}\.?$/.test(c) && +c.replace('.', '') > 0 ? { i, c: +c.replace('.', '') } : null)).filter(Boolean);
+    if (!nalezy.length) { cekaCislo = cisla.length === 1 && slova.length === 1 ? cisla[0].c : ''; return; }
+    nalezy.forEach((n, k) => {
+      const klic = bezDia(n.jmeno);
+      if (videno.has(klic)) return;
+      if (oddil === 'trener') { if (!ven.trener) ven.trener = n.jmeno; videno.add(klic); if (k === nalezy.length - 1) oddil = ven.zaklad.length >= 11 ? 'nahradnici' : ''; return; }
+      videno.add(klic);
+      const pred = k ? nalezy[k - 1].do : -1, za = k < nalezy.length - 1 ? nalezy[k + 1].od : slova.length;
+      const vlevo = cisla.filter((c) => c.i < n.od && c.i > pred).pop(), vpravo = cisla.find((c) => c.i > n.do && c.i < za);
+      const okoli = cista.slice(n.do + 1, za).join(' ') + ' ' + cista.slice(pred + 1, n.od).join(' ') + ' ' + slova.slice(pred + 1, za).join(' ');
+      const hrac = { jmeno: n.jmeno, cislo: vlevo ? vlevo.c : cekaCislo || (vpravo ? vpravo.c : n.vychoziCislo || ''), kapitan: /\((c|k)\)|(^|\s)(c|k)(\s|$)|kapitan/i.test(okoli), brankar: /\((b|g|gk)\)|(^|\s)gk(\s|$)|brankar/i.test(bezDia(okoli)), jiste: n.jiste, znamy: n.znamy };
+      cekaCislo = '';
+      (oddil === 'nahradnici' || ven.zaklad.length >= 11 ? ven.nahradnici : ven.zaklad).push(hrac);
+    });
+  });
+  const vsichni = ven.zaklad.concat(ven.nahradnici);
+  if (vsichni.filter((h) => h.znamy).length >= 8) {
+    ven.navic = vsichni.filter((h) => !h.znamy);
+    // bez jmen druhého týmu; kdo zbyl v základu nad 11, jde mezi náhradníky
+    const jen = (l) => l.filter((h) => h.znamy);
+    ven.zaklad = jen(ven.zaklad); ven.nahradnici = jen(ven.nahradnici);
+    if (!/nahradni|stridaj|lavic/.test(bezDia(text)) && ven.zaklad.length < 11) ven.zaklad = ven.zaklad.concat(ven.nahradnici.splice(0, 11 - ven.zaklad.length));
+  }
+  if (ven.zaklad.length && !ven.zaklad.some((h) => h.brankar)) ven.zaklad[0].brankar = true;
+  return ven;
+}
+const hezky = (s) => (s.length > 2 && s === s.toLocaleUpperCase('cs') ? s.charAt(0) + s.slice(1).toLocaleLowerCase('cs') : s);
+
+/** Co na sestavě nesedí (před odesláním): počet, dvakrát stejné číslo nebo jméno, chybějící čísla. */
+export function kontrolaSestavy(s) {
+  const z = (s.zaklad || []).filter((p) => p.jmeno), n = (s.nahradnici || []).filter((p) => p.jmeno), vse = z.concat(n), ven = [];
+  if (z.length !== 11) ven.push('V základu je ' + z.length + ' hráčů místo 11.');
+  const dvakrat = (l) => [...new Set(l.filter((x, i) => x && l.indexOf(x) !== i))];
+  dvakrat(vse.map((p) => p.jmeno)).forEach((j) => ven.push(j + ' je v sestavě dvakrát.'));
+  dvakrat(vse.map((p) => String(p.cislo || ''))).forEach((c) => ven.push('Číslo ' + c + ' mají dva hráči.'));
+  const bez = vse.filter((p) => !p.cislo).length;
+  if (bez && bez < vse.length) ven.push('Bez čísla: ' + vse.filter((p) => !p.cislo).map((p) => p.jmeno).join(', ') + '.');
+  return ven;
+}
+
+// ---------------------------------------------------------------- popisky
+
+const ZNACKY = '\n\n❤️🖤 #fkagrovnorovy #vnorovy #fotbal #slovácko';
+/** Dvě varianty popisku (věcná a hravější). Prohra bez hodnocení týmu – jen výsledek a poděkování. */
+export function popisky(s, h, z) {
+  const zapas = h.domaci + ' – ' + h.hoste, kdy = velke(h.den) + ' ' + h.datum + ' | ' + h.cas, info = zapas + '\n🗓️ ' + kdy + (h.misto ? '\n📍 ' + h.misto : '');
+  const goly = (h.strelci || []).length ? '\n⚽ ' + h.strelci.map((g) => (g.min ? g.min + '. ' : '') + g.jmeno).join(', ') : '', doma = !z || z.doma;
+  const vys = zapas + ' ' + h.skore + goly, jmena = (l) => (l || []).map((p) => p.jmeno).join(', ');
+  const d = {
+    dnes: ['Dnes hrajeme!\n\n' + info + '\n\nPřijďte nás podpořit.', (doma ? 'Dneska doma, dneska spolu.' : 'Dneska na cestě, ale nikdy sami.') + '\n\n' + info + '\n\nKdo ' + (doma ? 'přijde' : 'jede s námi') + '?'],
+    stream: ['Zápas můžete sledovat živě na YouTube.\n\n' + info + '\n\nOdkaz najdete v profilu.', 'Nemůžete k hřišti? Hřiště přijde za vámi.\n\n' + info + '\n\nŽivý přenos na YouTube, odkaz v profilu.'],
+    sestava: ['Naše dnešní sestava.\n\n' + (h.zaklad && h.zaklad.length ? jmena(h.zaklad) + (h.nahradnici && h.nahradnici.length ? '\n\nNáhradníci: ' + jmena(h.nahradnici) : '') + '\n\n' : '') + info, 'Jedenáctka je venku. Kdo dá dnes první gól?\n\n' + info],
+    hrac: ['Hráč zápasu: ' + (h.jmeno || '') + '\n\n' + vys, (h.jmeno || 'Hráč zápasu') + ' dnes zářil. Souhlasíte s volbou?\n\n' + vys],
+    vikend: s.id === 'vysledky' ? ['Výsledky našich týmů z tohoto víkendu.', 'Jeden víkend, jeden klub. Který zápas vás bavil nejvíc?'] : ['Program našich týmů na tento víkend.\n\nPřijďte nás podpořit.', 'Plán na víkend? Máme ho za vás.\n\nKterý zápas si nenecháte ujít?']
+  };
+  if (s.skupina === 'konec') {
+    const v = s.id.indexOf('prohra') >= 0 ? 'prohra' : s.id.indexOf('remiza') >= 0 ? 'remiza' : 'vyhra';
+    d.konec = { vyhra: ['Výhra!\n\n' + vys + '\n\nDěkujeme za podporu.', (doma ? 'Body zůstávají doma.' : 'Body jedou s námi domů.') + '\n\n' + vys + '\n\nKterý moment byl nejlepší?'],
+      remiza: ['Remíza.\n\n' + vys + '\n\nDěkujeme za podporu.', 'Dělíme se o body.\n\n' + vys + '\n\nDíky všem u hřiště.'],
+      prohra: ['Konec zápasu.\n\n' + zapas + ' ' + h.skore + '\n\nDěkujeme za podporu.', zapas + ' ' + h.skore + '\n\nDíky všem, kdo byli s námi. Uvidíme se u dalšího zápasu.'] }[v];
+  }
+  const x = d[s.skupina === 'zitra' ? 'dnes' : s.skupina] || [h.nadpis || '', h.text || ''];
+  return x.map((t) => (t ? t + ZNACKY : ZNACKY.trim()));
+}
+
+// ---------------------------------------------------------------- karusely
+
+export const KARUSELY = [
+  { id: 'zapas', nazev: 'Zápas v obrazech', popis: 'titul, fotky, výsledek, závěr', strany: ['k_titul_foto', 'k_foto_cela', 'k_dve_fotky', 'KONEC', 'k_zaver'] },
+  { id: 'vikend', nazev: 'Víkend klubu', popis: 'výsledky všech týmů a fotky', strany: ['k_titul_pismo', 'vysledky', 'k_foto_popisek', 'k_foto_popisek', 'k_zaver'] },
+  { id: 'tym', nazev: 'Představení týmu', popis: 'fotka týmu, číslo a slovo trenéra', strany: ['k_titul_foto', 'k_foto_popisek', 'k_cislo', 'k_text', 'k_zaver'] },
+  { id: 'sestava', nazev: 'Sestava ve dvou', popis: 'základ a náhradníci', strany: ['sestava_tvar', 'nahradnici'] },
+  { id: 'fotky', nazev: 'Jen fotky', popis: 'vybereš víc fotek, každá dostane stranu', strany: ['k_foto_cela', 'k_foto_cela', 'k_zaver'] }
+];
+export const stranyKaruselu = (id, vysledek) => (KARUSELY.find((k) => k.id === id) || KARUSELY[0]).strany.map((s) => (s === 'KONEC' ? sablonyKonce(vysledek)[0] : s));
+
+// ---------------------------------------------------------------- přístup z odkazu
+
+/** Odkaz „…/studio/#pristup=…“ → { url, klic }, nebo null. Pustí jen adresu Apps Scriptu a klíč Studia. */
+export function pristupZOdkazu(text) {
+  const m = /#pristup=([^&\s]+)/.exec(String(text || ''));
+  if (!m) return null;
+  try {
+    const p = JSON.parse(atob(decodeURIComponent(m[1])));
+    return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(p.url) && /^st_[0-9a-f]{64}$/.test(p.klic) ? { url: p.url, klic: p.klic } : null;
+  } catch (e) { return null; }
+}
+
+/** YouTube odkaz k zápasu: jen https a youtube.com / youtu.be. */
+export const jeYoutube = (s) => /^https:\/\/((www\.|m\.)?youtube\.com|youtu\.be)\/\S+$/i.test(String(s || '').trim());

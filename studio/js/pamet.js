@@ -1,0 +1,33 @@
+// Studio – fotky v zařízení (IndexedDB). iPhone stránku na pozadí klidně ukončí (třeba když se otevře foťák); rozdělaná
+// práce je v localStorage a její fotky tady, takže se po návratu nic neztratí. Bez úložiště se fotky drží jen v paměti.
+
+const DB = 'studio', SKLAD = 'fotky';
+let spojeni = null;
+
+function db() {
+  if (!spojeni) {
+    spojeni = new Promise((ok, ne) => {
+      const r = indexedDB.open(DB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(SKLAD);
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ne(r.error);
+    });
+    spojeni.catch(() => { spojeni = null; });
+  }
+  return spojeni;
+}
+
+function dotaz(rezim, fn) {
+  return db().then((d) => new Promise((ok, ne) => {
+    const t = d.transaction(SKLAD, rezim), r = fn(t.objectStore(SKLAD));
+    t.oncomplete = () => ok(r && r.result);
+    t.onerror = t.onabort = () => ne(t.error);
+  }));
+}
+
+export const ulozFotku = (id, blob) => dotaz('readwrite', (s) => s.put(blob, id)).catch(() => null);
+export const nactiFotku = (id) => dotaz('readonly', (s) => s.get(id)).catch(() => null);
+/** Smaže fotky, které už žádná rozdělaná práce nepoužívá. */
+export const uklidFotky = (nechat) => dotaz('readonly', (s) => s.getAllKeys())
+  .then((klice) => Promise.all((klice || []).filter((k) => nechat.indexOf(k) < 0).map((k) => dotaz('readwrite', (s) => s.delete(k)))))
+  .catch(() => null);
