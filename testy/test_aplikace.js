@@ -3211,12 +3211,12 @@ function vychoziVikendTestu() {
       await page.goto(WEB);
       await page.waitForSelector('#dl-moje:not([hidden]) .moje-polozka');
       await pripraveno(page);
-      // + v liště → Moje poznámka → okno s polem
-      await page.click('#lista [data-rychle]');
-      await page.click('[data-panel="rychle"] [data-rychle-akce="moje"]');
+      // + v liště → Moje poznámka → okno s polem (klepnutím jako prstem – myš by zůstala nad stránkou a po posunu by pod ní vyjela karta události)
+      await page.tap('#lista [data-rychle]');
+      await page.tap('[data-panel="rychle"] [data-rychle-akce="moje"]');
       await page.waitForSelector('.okno-pozadi.videt .okno__pole textarea');
       await page.fill('.okno-pozadi .okno__pole textarea', 'Zavolat babičce v neděli');
-      await page.click('.okno-pozadi [data-okno="ano"]');
+      await page.tap('.okno-pozadi [data-okno="ano"]');
       await cekej(() => volano.some((d) => d.akce === 'mojePridat' && d.text === 'Zavolat babičce v neděli'), 3000, 'z okna do motoru');
       await page.waitForFunction(() => /Zavolat babičce/.test(document.querySelector('#dl-moje').textContent));
       // poznámka je v seznamu hned, motor ji potvrdí (opravdové id) – karta se pak jednou překreslí
@@ -3253,7 +3253,7 @@ function vychoziVikendTestu() {
       jistota(!(await page.locator('.nabidka').count()), 'klepnutí není podržení');
       await page.screenshot({ path: path.join(VYSTUP, 'telefon_dnes_moje.png'), fullPage: true });
       // Schránka na telefonu: přehled pod seznamem, nic nepřetéká
-      await page.click('.lista__btn[data-cil="schranka"]');
+      await page.tap('.lista__btn[data-cil="schranka"]');
       await page.waitForSelector('#sb-moje:not([hidden]) .moje-polozka');
       const s = await page.evaluate(() => ({ seznam: document.querySelector('.schranka-hlavni').getBoundingClientRect().bottom,
         bok: document.querySelector('.schranka-bok').getBoundingClientRect().top, pretika: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
@@ -3433,19 +3433,20 @@ function vychoziVikendTestu() {
       await page.waitForSelector('#p-zdravi .graf14 .graf14__den');
       const bublina = () => page.evaluate(() => { const b = document.getElementById('graf-bublina'); if (!b || b.hidden) return null;
         const r = b.getBoundingClientRect(); return { text: b.textContent, l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+      const odloz = () => page.mouse.move(VELIKOSTI[3].sirka - 3, 3); // vpravo nahoru – vlevo by se pod myší rozbalil pás a překryl graf
       // najetí myší na dnešní den (poslední sloupec)
       await page.locator('#p-zdravi .graf14 .graf14__den').last().hover();
       let b = await bublina();
       jistota(b && /dnes/.test(b.text) && /připravenost 72 %/.test(b.text) && /zátěž 6,2/.test(b.text) && /spánek 6:30/.test(b.text), 'bublina dne: ' + JSON.stringify(b));
       jistota(await page.locator('#p-zdravi .graf14 [title], #p-zdravi .graf14 title').count() === 0, 'bez starých title (dvojí bublina)');
-      await page.mouse.move(5, 5);
+      await odloz();
       await page.waitForFunction(() => document.getElementById('graf-bublina').hidden);
       // váha: bod s kg, časem a rozdílem proti minulému rannímu vážení
       await page.locator('#zd-vaha .graf-vahy .graf-bod circle').last().hover();
       b = await bublina();
       jistota(b && /73,4 kg/.test(b.text) && /ráno/.test(b.text) && /−0,4 kg proti/.test(b.text) && /plán/.test(b.text), 'bublina váhy: ' + JSON.stringify(b));
       // klávesnice: Tab na graf 14 dní, šipka vlevo = včerejšek
-      await page.mouse.move(5, 5);
+      await odloz();
       await page.focus('#p-zdravi .graf14');
       await page.keyboard.press('ArrowLeft'); // focus() z testu není „z klávesnice“ – šipka bublinu ukáže
       b = await bublina();
