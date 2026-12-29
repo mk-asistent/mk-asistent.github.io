@@ -2944,7 +2944,11 @@ function stahniIcs_(odkaz, znovu) {
 // zápasy vybraných týmů do vlastních kalendářů Google („⚽ A-tým“…) – štítek s id zápasu, nic se nezdvojí, změna
 // termínu nebo výsledek se v kalendáři přepíše. Týmy a soutěže jsou v souboru (klub se mění v nástroji, ne tady).
 
-const BARVY_TYMU = ['#2e7a4d', '#0f7c8c', '#a8620c', '#8e5bd3', '#c0392b'];
+// stejné barvy týmů jako v aplikaci (app.css --t-a, --t-b, --t-dorost, --t-zaci); jiný tým podle FOTBAL.json
+const BARVY_TYMU = { A: '#2e7a4d', B: '#0f7c8c', dorost: '#9a5a0b' };
+function barvaTymu_(tym) {
+  return BARVY_TYMU[tym.klic] || (/^zac/.test(tym.klic) ? '#7c4fc4' : platnaBarva_(tym.barva) || '#c0392b');
+}
 
 function fotbalNastaveni_() {
   let n = {};
@@ -6044,10 +6048,13 @@ function fotbalDoKalendare_(tymy) {
   const vysledek = { pridano: 0, upraveno: 0, beze_zmeny: 0, kalendare: {} };
   const od = Date.now() - 30 * 864e5;
   const klub = kratkyKlub_(data.klub || '');
-  tymy.forEach(function (klic, i) {
+  tymy.forEach(function (klic) {
     const tym = (data.tymy || []).filter(function (t) { return t.klic === klic; })[0];
-    const info = zalozKalendar_('⚽ ' + tym.nazev, tym.barva || BARVY_TYMU[i % BARVY_TYMU.length]);
+    const barva = barvaTymu_(tym);
+    const info = zalozKalendar_('⚽ ' + tym.nazev, barva);
     const kal = CalendarApp.getCalendarById(info.id);
+    // kalendář založený s dřívější barvou ze souboru přebarvit; barvu, kterou si Michal zvolil sám, nechat
+    if (tym.barva && tym.barva !== barva && String(kal.getColor()).toLowerCase() === tym.barva.toLowerCase()) kal.setColor(barva);
     vysledek.kalendare[klic] = info.id;
     const zapasy = data.zapasy.filter(function (z) { return z.tym === klic && Date.parse(z.zacatek) >= od; });
     if (!zapasy.length) return;

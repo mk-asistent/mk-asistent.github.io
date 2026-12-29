@@ -245,6 +245,14 @@ function otevriTema(i) {
   });
 }
 
+/** Z hledání (Ctrl K): přepne na kurz a otevře okno tématu. */
+export function otevriZHledani(idKurzu, i) {
+  c.kurz = idKurzu;
+  uloziste.pis(VOLBY, { kurz: c.kurz });
+  zmeneno();
+  otevriTema(i);
+}
+
 function krokTematu(smer) {
   const k = kurz();
   if (k && k.temata[c.tema + smer]) otevriTema(c.tema + smer);

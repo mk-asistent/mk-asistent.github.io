@@ -66,7 +66,7 @@ function novaData() {
 /** Kopie dat ze serveru (firebase/functions: data/{id} = { json, kdy, parametry }, data/_stav.potvrzeno). */
 function ulozKopie(jen) {
   const u = 'uzivatele/' + UZIVATEL.uid + '/data/';
-  const kdy = Date.now();
+  const kdy = Date.now() - (process.env.SERVER_STOJI ? 5 * 864e5 : 0); // SERVER_STOJI=1: server kopie týden neobnovil
   const potvrzeno = {};
   const kopie = (id, data, parametry) => { fbZapis(u + id, { json: JSON.stringify(data), kdy, parametry: parametry || null }); potvrzeno[id] = kdy; };
   ['info', 'schranka', 'posta', 'fotbal', 'reely', 'zmeny', 'plakaty'].filter((id) => !jen || jen.indexOf(id) >= 0).forEach((id) => kopie(id, S.motor[id]({})));
@@ -120,23 +120,35 @@ const FB_SDK = {
       localStorage.setItem('__fb.user', JSON.stringify(auth.currentUser)); return { user: auth.currentUser }; }
     export async function signOut(auth) { auth.currentUser = null; localStorage.removeItem('__fb.user'); }\n` + VYPLN(1600, 2),
   'firebase-firestore.js': `export function getFirestore(app) { return { app }; }
+    // trvalá mezipaměť v zařízení (localStorage): první snímek po otevření za ~40 ms jako skutečná knihovna, pak síť
+    const MEZ = '__fb.mezipamet';
+    export function persistentMultipleTabManager() { return {}; }
+    export function persistentLocalCache() { return {}; }
+    export function initializeFirestore(app) { return { app, trvala: true }; }
+    export async function terminate() {}
+    export async function clearIndexedDbPersistence() { localStorage.removeItem(MEZ); }
     export function doc(db, ...c) { return { cesta: c.join('/') }; }
-    export function collection(db, ...c) { return { cesta: c.join('/') }; }
+    export function collection(db, ...c) { return { cesta: c.join('/'), db }; }
     export async function getDoc(ref) { const r = await window.__fb('cti', { cesta: ref.cesta }); return { id: ref.cesta.split('/').pop(), exists: () => r.data != null, data: () => r.data }; }
     export async function setDoc(ref, data, volby) { await window.__fb('zapis', { cesta: ref.cesta, data, merge: !!(volby && volby.merge) }); }
-    export function onSnapshot(ref, dalsi) {
+    export function onSnapshot(ref, volby, dalsi) {
+      if (typeof volby === 'function') dalsi = volby; // starší verze aplikace (KOREN=) bez voleb
       let konec = false, verze = -1;
       const znamo = new Map();
       (async () => {
+        const ulozene = ref.db.trvala && JSON.parse(localStorage.getItem(MEZ) || 'null');
         while (!konec) {
-          const r = await window.__fb('cekej', { cesta: ref.cesta, verze });
+          const zMez = verze < 0 && ulozene && !znamo.size;
+          if (zMez) await new Promise((hotovo) => setTimeout(hotovo, 40));
+          const r = zMez ? { verze: -1, docs: ulozene } : await window.__fb('cekej', { cesta: ref.cesta, verze });
           if (konec) return;
           verze = r.verze;
+          if (!zMez && ref.db.trvala) localStorage.setItem(MEZ, JSON.stringify(r.docs));
           const zmeny = [], videno = new Set();
           r.docs.forEach((d) => { videno.add(d.id); if (znamo.get(d.id) !== d.v) { zmeny.push({ type: znamo.has(d.id) ? 'modified' : 'added', doc: { id: d.id, data: () => d.data } }); znamo.set(d.id, d.v); } });
           Array.from(znamo.keys()).forEach((id) => { if (!videno.has(id)) { zmeny.push({ type: 'removed', doc: { id, data: () => ({}) } }); znamo.delete(id); } });
           if (window.__mereni) window.__mereni.snimek = performance.now();
-          dalsi({ docChanges: () => zmeny });
+          dalsi({ metadata: { fromCache: !!zMez }, docChanges: () => zmeny });
         }
       })();
       return () => { konec = true; };

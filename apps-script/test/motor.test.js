@@ -118,6 +118,7 @@ function prostredi() {
   const jeDatum = (x) => !!x && typeof x.getTime === 'function';
   const vytvorKalendar = (nazevKal) => {
     const udalosti = [];
+    let barvaKal = '#2e7a4d';
     const nova = (nazev, z, k, celodenni, moznosti, rada) => {
       const u = { nazev, z: +z, k: +k, celodenni: !!celodenni, misto: (moznosti || {}).location || '', popis: (moznosti || {}).description || '',
         pripomenuti: null, barva: '', stitky: {}, rada: rada || null, smazano: false, id: 'ev-' + (udalosti.length + 1) + '@google.com',
@@ -141,8 +142,8 @@ function prostredi() {
     };
     const kal = {
       udalosti, getName: () => nazevKal, getId: () => nazevKal.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '') + '@group.calendar.test',
-      isHidden: () => false, isSelected: () => true, getColor: () => '#2e7a4d', isOwnedByMe: () => true,
-      setColor() {}, setHidden() {}, setSelected() {},
+      isHidden: () => false, isSelected: () => true, getColor: () => barvaKal, isOwnedByMe: () => true,
+      setColor(c) { barvaKal = c; }, setHidden() {}, setSelected() {},
       getEvents: (a, b) => udalosti.filter((o) => !o._.smazano && o._.z < +b && o._.k > +a),
       createEvent: (n, a, b, m) => nova(n, a, b, false, m),
       createAllDayEvent: (n, a, b, m) => (jeDatum(b) ? nova(n, a, b, true, m) : nova(n, a, +a + 864e5, true, b)),
@@ -1479,6 +1480,17 @@ test('fotbal: zápasy ze schránky, převod vybraných týmů do kalendářů �
   o = p.volej('fotbal');
   assert.strictEqual(o.data.kalendar.upraveno, 1, JSON.stringify(o.data.kalendar));
   assert.strictEqual(sardice._.z, Date.parse('2026-10-03T16:30:00+02:00'));
+  // barvy kalendářů jako v aplikaci: nový dorost rovnou, starý s barvou ze souboru se přebarví, Michalova vlastní zůstane
+  const barvaVSouboru = data.tymy.find((t) => t.klic === 'dorost').barva;
+  assert.deepStrictEqual([kalA.getColor(), kalD.getColor()], ['#2e7a4d', '#9a5a0b']);
+  assert.ok(barvaVSouboru && barvaVSouboru !== '#9a5a0b', 'zkouška potřebuje v souboru jinou barvu');
+  kalD.setColor(barvaVSouboru.toUpperCase());
+  p.volej('fotbalKalendar', { tymy: ['A', 'dorost'] });
+  assert.strictEqual(kalD.getColor(), '#9a5a0b');
+  kalD.setColor('#123456');
+  p.volej('fotbalKalendar', { tymy: ['A', 'dorost'] });
+  assert.strictEqual(kalD.getColor(), '#123456');
+  assert.deepStrictEqual(['zaci1', 'jiny'].map((k) => p.ctx.barvaTymu_({ klic: k, barva: '#112233' })), ['#7c4fc4', '#112233']);
   assert.strictEqual(p.ctx.kratkyKlub_('FK Hodonín "B"'), 'Hodonín B');
   assert.strictEqual(p.ctx.kratkyKlub_('TJ Sokol Těšany'), 'Těšany');
   assert.strictEqual(p.ctx.kratkyKlub_('FK Agro Vnorovy,z.s.'), 'Vnorovy');

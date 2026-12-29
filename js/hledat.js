@@ -28,6 +28,7 @@ const PRIKAZY = [
   ['Nastavení', 'pošta, kalendáře, vzhled', 'nastaveni', () => otevriNastaveni()],
   // Knihovna (js/knihovna.js se načte až teď) – jen s motorem, který ji umí
   ['Knihovna', 'filmy, seriály, knihy a rešerše', 'knihovna', () => prejdi('knihovna'), () => umiMotor('knihovna')],
+  ['Vzdělávání', 'trenérské kurzy přehledově', 'vzdelavani', () => prejdi('vzdelavani'), () => umiMotor('vzdelavani')],
   ['Přidat do knihovny', 'film, seriál, kniha nebo otázka pro Clauda', 'plus', () => import('./knihovna.js').then((m) => m.otevriPridani()), () => umiMotor('knihovnaPridat')]
 ];
 
@@ -37,6 +38,18 @@ function dataKnihovny() {
   if (stav.knihovna) return stav.knihovna;
   if (knihovnaHledani === undefined) { const v = uloziste.cti('asistent.data.knihovna'); knihovnaHledani = (v && v.data) || null; }
   return knihovnaHledani;
+}
+
+// Vzdělávání: témata kurzů z dat uložených v zařízení (stránka je ukládá) – název tématu před shodou jen v obsahu
+let kurzyHledani;
+function hledejTemata(slova) {
+  if (kurzyHledani === undefined) { const v = uloziste.cti('asistent.data.vzdelavani'); kurzyHledani = (v && v.data && v.data.kurzy) || []; }
+  const nalezy = [];
+  kurzyHledani.forEach((k) => (k.temata || []).forEach((t, i) => {
+    const vNazvu = odpovida(slova, t.nazev);
+    if (vNazvu || odpovida(slova, t.nazev, t.veta, k.nazev, JSON.stringify([t.myslenky, t.cisla, t.doPraxe, t.pozor]))) nalezy.push({ kurz: k.id, i, nazev: t.nazev, pod: k.nazev, vNazvu });
+  }));
+  return nalezy.sort((a, b) => b.vNazvu - a.vNazvu).slice(0, MAX_SKUPINA);
 }
 
 // Archero: data stránky jsou velká, proto až při otevření hledání
@@ -133,6 +146,9 @@ function vysledkyHtml(dotaz) {
   // knihovna (karty a rešerše)
   const knihovna = q && umiMotor('knihovna') ? hledejVKnihovne(dataKnihovny(), q, MAX_SKUPINA) : [];
   h += skupinaHtml('Knihovna', knihovna.map((x) => polozkaVysledku('data-h-knihovna="' + esc(x.id) + '"', IKONY.knihovna, esc(x.nazev), esc(prvniRadek(x.pod, 90)))));
+  // Vzdělávání (témata kurzů)
+  const temata = umiMotor('vzdelavani') ? hledejTemata(slova) : [];
+  h += skupinaHtml('Vzdělávání', temata.map((x) => polozkaVysledku('data-h-kurz="' + esc(x.kurz) + '" data-h-tema="' + x.i + '"', IKONY.vzdelavani, esc(x.nazev), esc(x.pod))));
   // Archero
   nalezyArchero = q.length > 1 && slova.length && hledejVArcheru ? hledejVArcheru(q).slice(0, MAX_SKUPINA) : [];
   h += skupinaHtml('Archero', nalezyArchero.map((x, i) => polozkaVysledku('data-h-archero="' + i + '"', IKONY.archero || IKONY.hledat, esc(x.nazev), x.ukazka)));
@@ -149,6 +165,7 @@ export function otevriHledani() {
   if (jeOtevreny('hledat')) { const el = elementPanelu('hledat'); const i = el && el.querySelector('[data-hledat-pole]'); if (i) i.focus(); return; }
   stav.hledani = null;
   knihovnaHledani = undefined;
+  kurzyHledani = undefined;
   pripravArchero();
   otevriPanel({
     id: 'hledat', trida: 'panel-okno panel-hledat', titul: 'Hledat',
@@ -198,6 +215,9 @@ export function klikHledat(el) {
   } else if (el.dataset.hKnihovna) {
     const id = el.dataset.hKnihovna;
     akce = () => { import('./knihovna.js').then((m) => m.otevriPolozku(id)); }; // podstránka #knihovna/<id>, Zpět vrátí sem
+  } else if (el.dataset.hKurz) {
+    const { hKurz, hTema } = el.dataset;
+    akce = () => { prejdi('vzdelavani'); import('./vzdelavani.js').then((m) => m.otevriZHledani(hKurz, Number(hTema))); };
   } else if (el.dataset.hArchero) {
     const cil = nalezyArchero[Number(el.dataset.hArchero)].cil;
     akce = () => { prejdi('archero'); import('./archero.js').then((m) => m.otevriVysledek(cil)); };

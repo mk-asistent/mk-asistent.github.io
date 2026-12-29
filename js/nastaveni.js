@@ -866,7 +866,7 @@ export function klikNastaveni(el) {
     window.asistentBezSnimku = true; // snímek stránky (asistent.data.snimek) se smaže s daty a před přenačtením už neuloží
     uloziste.klice('asistent.data.').concat(uloziste.klice('asistent.koncept.')).forEach((k) => uloziste.smaz(k));
     toast('Uložená data smazána');
-    setTimeout(() => location.reload(), 600);
+    Promise.all([ucet.zapnuty() ? ucet.smazMezipamet() : null, new Promise((hotovo) => setTimeout(hotovo, 600))]).then(() => location.reload());
     return true;
   }
   if (akce === 'znovu-info') {

@@ -11,6 +11,8 @@
 // - Zdraví a auto server nekopíruje: po zápisu (voda, doplňky, váha, tankování…) zapíše aplikace do účtu signál
 //   (data/_signal = { zdravi: ms, auto: ms }) a ostatní zařízení si podle něj data hned načtou z motoru
 //   (Michal 9. 10.: „na mobilu jsem přidal vodu a na PC to není – má to být aktuální hned“).
+// - Kopie leží i v zařízení (trvalá mezipaměť Firestore, IndexedDB): po otevření platí hned a ze sítě přijdou jen změny.
+//   Odhlášení účtu i Smazat data v zařízení ji smaže.
 // Knihovny Firebase se stahují, až když je účet v zařízení zapnutý; bez účtu jede aplikace jen s motorem.
 
 import { uloziste } from './pomocne.js';
@@ -23,7 +25,10 @@ const REGION = 'europe-west1';         // funkce v Belgii – vedle databáze (e
 const UCET = 'asistent.ucet';        // { email } – v tomhle zařízení je zapnutý účet (přihlášení drží Firebase)
 const ODHLASENO = 'asistent.ucetOdhlaseny'; // účet tu byl, Michal ho odhlásil (připojení k motoru zůstalo)
 const PLATNOST = 'asistent.kopie';   // { zmena: ms, primo: { id: ms } } – co v zařízení proběhlo po kopiích ze serveru
+const MEZIPAMET = 'asistent.mezipamet'; // { pokusy } = odběry bez jediného snímku za sebou; { bez: ms } = do kdy jet jen s pamětí
+const SMAZAT = 'ucet.smazatMezipamet'; // kopie v zařízení čekají na smazání (bez předpony asistent. – Odpojit ji nesmí zahodit)
 const MAX_STARI = 30 * 60e3;         // starší kopie = server asi nejede → motor
+const SERVER_STOJI = 24 * 3600e3;    // déle bez obnovy (noc je 7 h) = server je vypnutý → na síť se kvůli kopiím nečeká
 // fotbal, nastavení a reely server obnovuje jen jednou za hodinu / půl hodiny (mění se málo) – kopie platí déle
 const MAX_STARI_ID = { info: 3 * 3600e3, fotbal: 3 * 3600e3, reely: 90 * 60e3, plakaty: 90 * 60e3 };
 const REZERVA = 3e3;                 // hodiny zařízení a serveru se můžou o vteřinu dvě lišit
@@ -86,7 +91,8 @@ export const CTENI = ['info', 'schranka', 'posta', 'kalendar', 'kalendare', 'poc
 
 const s = { fb: null, fbSlib: null, fnSlib: null, uzivatel: null, kopie: {}, server: null, pripraveno: null, odber: null, prvni: true,
   obnovuje: null, naposledyObnova: 0, casovac: 0, chyba: null, naKopie: [], naStav: [], naSignal: [],
-  signal: {}, moje: {}, cekaVse: false, cekaJen: [], dalsi: null };
+  signal: {}, moje: {}, cekaVse: false, cekaJen: [], dalsi: null,
+  mistni: null, mamMistni: null, vydano: false, jenPamet: false }; // kopie ze zařízení: slib, jeho splnění; aplikace už čtení dostala dřív, než se ozvala síť
 
 export const nastaveno = () => !!KONFIGURACE.apiKey;
 /** Účet tu byl a Michal ho odhlásil – připojení k motoru zůstalo, kód pro další zařízení ale až po přihlášení. */
@@ -113,16 +119,51 @@ function nactiFirebase() {
   if (!s.fbSlib) {
     // funkce (obnovHned) se stahují až při první obnově na serveru – start čeká jen na přihlášení a databázi
     s.fbSlib = Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map((f) => import(SDK + f)))
-      .then(([app, auth, fs]) => {
+      .then(async ([app, auth, fs]) => {
         const a = app.initializeApp(KONFIGURACE);
         // bez okna/přesměrování Googlu (v aplikaci z plochy iPhonu nejde) – jen e-mail a heslo, přihlášení drží IndexedDB
         const ov = auth.initializeAuth(a, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence] });
-        s.fb = { a, auth, fs, ov, db: fs.getFirestore(a) };
+        s.fb = { a, auth, fs, ov, db: otevriDb(fs, a) };
+        if (uloziste.cti(SMAZAT)) await vymazDb(s.fb); // minule se to nestihlo; dokud databáze neběží, jde to
         return s.fb;
       })
       .catch((e) => { s.fbSlib = null; throw e; });
   }
   return s.fbSlib;
+}
+
+/**
+ * Databáze s kopiemi i v zařízení (IndexedDB, víc oken naráz). Bez IndexedDB si knihovna sama vystačí s pamětí. Pojistka:
+ * když odběr 3× za sebou nepřinese nic nebo knihovna spadne, jede zařízení týden jen s pamětí jako dřív.
+ */
+function otevriDb(fs, a) {
+  s.jenPamet = Date.now() < ((uloziste.cti(MEZIPAMET) || {}).bez || 0);
+  return s.jenPamet ? fs.getFirestore(a)
+    : fs.initializeFirestore(a, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) });
+}
+const tydenBezMezipameti = () => uloziste.pis(MEZIPAMET, { bez: Date.now() + 7 * 864e5 });
+window.addEventListener('unhandledrejection', (e) => {
+  if (/FIRESTORE.*INTERNAL/i.test(String((e.reason && e.reason.message) || e.reason))) tydenBezMezipameti();
+});
+
+/** Smaže kopie v zařízení (databáze nesmí běžet); nejvýš 3 s, jinak to dokončí příští otevření aplikace. */
+function vymazDb(fb) {
+  return Promise.race([fb.fs.clearIndexedDbPersistence(fb.db).then(() => uloziste.smaz(SMAZAT)).catch(() => { /* příště */ }),
+    new Promise((hotovo) => setTimeout(hotovo, 3000))]);
+}
+
+/** Ukončí databázi (na další čtení by neodpověděla) a otevře novou. */
+async function novaDb(fb) {
+  await fb.fs.terminate(fb.db);
+  if (uloziste.cti(SMAZAT)) await vymazDb(fb);
+  fb.db = otevriDb(fb.fs, fb.a);
+}
+
+/** Smaže kopie dat ze serveru uložené v zařízení (odhlášení účtu, Smazat uložená data). */
+export async function smazMezipamet() {
+  if (s.odber) { s.odber(); s.odber = null; }
+  uloziste.pis(SMAZAT, true);
+  try { if (s.fb) await novaDb(s.fb); else await nactiFirebase(); } catch (e) { /* bez sítě: příště */ }
 }
 
 /** Firebase Functions (jen pro obnovHned) – až při prvním použití. */
@@ -135,15 +176,21 @@ function nactiFunkce() {
   return s.fnSlib;
 }
 
-/** Při startu: obnoví přihlášení a začne odebírat kopie. Slib se splní po prvních kopiích, nejpozději do 4 s. */
+/** Při startu: obnoví přihlášení a začne odebírat kopie. Slib se splní po prvních kopiích ze serveru, nejpozději do 4 s;
+ *  s.mistni dřív, jakmile jsou načtené kopie uložené v zařízení. */
 export function spust() {
-  if (!zapnuty()) return Promise.resolve();
+  if (!zapnuty()) {
+    if (uloziste.cti(SMAZAT)) nactiFirebase().catch(() => { /* příště */ }); // jen kvůli smazání kopií po odhlášení
+    return Promise.resolve();
+  }
   if (!s.pripraveno) {
+    const zarizeni = new Promise((hotovo) => { s.mamMistni = hotovo; });
     const kopie = nactiFirebase()
       .then((fb) => fb.ov.authStateReady().then(() => fb))
-      .then((fb) => { s.uzivatel = fb.ov.currentUser; oznam(s.naStav); return s.uzivatel ? odebirej(fb) : null; })
+      .then((fb) => { s.uzivatel = zapnuty() ? fb.ov.currentUser : null; oznam(s.naStav); return s.uzivatel ? odebirej(fb) : null; })
       .catch((e) => { s.chyba = e; oznam(s.naStav); });
     s.pripraveno = Promise.race([kopie, new Promise((hotovo) => setTimeout(hotovo, CEKAT_NA_KOPIE))]);
+    s.mistni = Promise.race([s.pripraveno, zarizeni]);
   }
   return s.pripraveno;
 }
@@ -151,11 +198,19 @@ export function spust() {
 function odebirej(fb) {
   if (s.odber) return null;
   s.prvni = true;
+  if (!s.jenPamet) {
+    const pokusy = ((uloziste.cti(MEZIPAMET) || {}).pokusy || 0) + 1;
+    if (pokusy < 3) uloziste.pis(MEZIPAMET, { pokusy }); else tydenBezMezipameti(); // první snímek to zruší
+  }
   return new Promise((hotovo) => {
-    s.odber = fb.fs.onSnapshot(fb.fs.collection(fb.db, 'uzivatele', s.uzivatel.uid, 'data'), (snimek) => {
+    // includeMetadataChanges: i server beze změny pošle snímek (fromCache: false) – jinak by se na něj čekalo 4 s
+    s.odber = fb.fs.onSnapshot(fb.fs.collection(fb.db, 'uzivatele', s.uzivatel.uid, 'data'), { includeMetadataChanges: true }, (snimek) => {
+      const zeZarizeni = snimek.metadata.fromCache, zmeny = snimek.docChanges();
+      if (!zmeny.length && (zeZarizeni || !s.prvni)) return; // jen stav spojení nebo potvrzení vlastního zápisu
+      if (s.prvni && !s.jenPamet) uloziste.smaz(MEZIPAMET); // mezipaměť v zařízení funguje
       const zmenene = [];
       let signal = false;
-      snimek.docChanges().forEach((z) => {
+      zmeny.forEach((z) => {
         const id = z.doc.id;
         if (id === '_stav') { s.server = z.type === 'removed' ? null : z.doc.data(); return; }
         if (id === '_signal') { s.signal = z.type === 'removed' ? {} : z.doc.data(); signal = true; return; }
@@ -163,18 +218,24 @@ function odebirej(fb) {
         else { s.kopie[id] = z.doc.data(); zmenene.push(id); }
       });
       s.chyba = null;
-      if (s.prvni) {
-        // první kopie si čtení při startu vezmou samy (čekají na ně) – jen případně požádat server o čerstvější
+      // první kopie si čtení při startu vezmou samy (čekají na ně); co aplikace dostala dřív ze zařízení, dostane znovu
+      const k = !s.prvni || s.vydano ? zmenene.filter(pouzitelna) : [];
+      if (zeZarizeni) s.mamMistni();
+      else if (s.prvni) {
         s.prvni = false;
         hotovo();
-        obnovStare();
-      } else {
-        const k = zmenene.filter(pouzitelna);
-        if (k.length) oznam(s.naKopie, k);
+        obnovStare(); // jsou-li staré, požádat server o čerstvější
       }
+      if (k.length) oznam(s.naKopie, k);
       if (signal) oznamSignal();
       oznam(s.naStav);
-    }, (chyba) => { s.chyba = chyba; s.odber = null; hotovo(); oznam(s.naStav); });
+    }, (chyba) => {
+      s.chyba = chyba; s.odber = null; hotovo(); oznam(s.naStav);
+      if (chyba.code !== 'aborted') return;
+      // jiné okno kopie v zařízení smazalo (odhlášení účtu, Smazat uložená data)
+      if (!zapnuty()) s.uzivatel = null;
+      novaDb(fb).then(() => (s.uzivatel ? odebirej(fb) : null)).catch(() => { /* do znovunačtení bez kopií */ });
+    });
   });
 }
 
@@ -202,13 +263,18 @@ function idKopie(akce, data) {
   return null;
 }
 
-/** Data z kopie ze serveru pro čtení akce, nebo undefined (→ motor). Při startu počká na první kopie (nejvýš 4 s). */
+/** Data z kopie ze serveru pro čtení akce, nebo undefined (→ motor). Při startu počká na kopie ze zařízení; když neplatí,
+ *  i na první ze serveru (nejvýš 4 s) – ne když server podle nich stojí. */
 export async function kopie(akce, data) {
   if (!zapnuty()) return undefined;
-  await spust();
+  spust();
+  await s.mistni;
   const d = data || {};
   const id = idKopie(akce, d);
-  if (!id || !pouzitelna(id)) return undefined;
+  if (!id) return undefined;
+  if (s.prvni && !pouzitelna(id) && !(s.server && Date.now() - s.server.kdy > SERVER_STOJI)) await s.pripraveno;
+  if (s.prvni) s.vydano = true;
+  if (!pouzitelna(id)) return undefined;
   const k = s.kopie[id];
   if (akce === 'kalendar' && !(k.parametry && k.parametry.od === d.od && k.parametry.do === d.do)) return undefined;
   let vysledek;
@@ -412,10 +478,11 @@ export async function odhlas() {
   clearTimeout(s.casovac);
   uloziste.smaz(UCET);
   uloziste.smaz(PLATNOST);
-  Object.assign(s, { kopie: {}, server: null, pripraveno: null, prvni: true, chyba: null, signal: {}, moje: {}, cekaVse: false, cekaJen: [], dalsi: null });
+  Object.assign(s, { kopie: {}, server: null, pripraveno: null, prvni: true, chyba: null, signal: {}, moje: {}, cekaVse: false, cekaJen: [], dalsi: null, vydano: false });
   import('./tipy_pamet.js').then((m) => m.vymaz()); // náhledy tipů v zařízení jen pro přihlášeného
   import('./krev.js').then((m) => m.vymaz()); // klíč ke krevním testům taky
   if (s.fb && s.uzivatel) await s.fb.auth.signOut(s.fb.ov).catch(() => { /* odhlášení v zařízení stačí */ });
   s.uzivatel = null;
+  await smazMezipamet();
   oznam(s.naStav);
 }
