@@ -159,7 +159,7 @@ export const DATA = {
     critmaster: ["Crit Master", "", "Crit Chance +10 %, Crit Damage +40 %", "Násobí se s Attack Boost. Padá vzácněji, proto má při volbě přednost."],
     attack: ["Attack Boost", "", "útok +30 %", "Drž ho zhruba 1 : 1 s Crit Master: 1 + 1 = +61,5 % DPS, 2 + 2 = +144 %, 3 + 3 = +252 %."],
     diagonal: ["Diagonal Arrows +1", "", "2 šikmé střely navíc", "Na dálku bez postihu. Zblízka kladivem −20 % ATK a za každý další kus se to sčítá, proto vezmi nejvýš jeden. Notebook ho po kontrole snížil z S+ na S."],
-    rage: ["Rage", "", "+1 % útoku za každé 1 % ztraceného HP", "Nejsilnější, když hraješ s málo HP. Nepůsobí na Strike, Star a Meteor."],
+    rage: ["Rage", "", "+1 % útoku za každé 1 % ztraceného HP", "Nejsilnější, když hraješ s málo HP. Nepůsobí na Strike, Star a Meteor. U Atheny klesá, ta stojí na plném HP."],
     invincible: ["Invincibility Star", "", "2 s nesmrtelnosti každých 10 s", "Kryje výpady kladivem zblízka. Nekombinuj s aurami, mají jiné časovače."],
     wukong_hul: ["Heavenly Havoc", "", "aktivní skill, hůl se točí 4–5 s a roste", "Odemyká se na Wukongovi od Lv. 70. Při točení tě podle notebooku nezasáhnou střely."],
     lightning: ["Thunder 'n Lightning", "", "blesková forma postupně zvyšuje poškození", "Jen s Celestial Might. Popis ve hře slibuje rostoucí poškození; podle wiki ve skutečnosti s určitou šancí spustí hod hromem nebo řetězový blesk."],
@@ -171,7 +171,7 @@ export const DATA = {
     bloodthirst: ["Bloodthirst", "", "+1,5 % HP za každé zabití", "Hodí se, když umíráš cestou k bossovi."],
     halo: ["Bloodthirst Aura", "", "6 s léčí 5 % HP za zabití, každých 14 s", "Silnější, ale dočasná obdoba Bloodthirst."],
     pain: ["Pain Suppression", "", "−30 % obdrženého poškození při útoku", "Platí jen ve chvíli útoku, ne při běhu. Dobré proti bossovi."],
-    fury: ["Fury", "", "+0,4 % rychlosti útoku za 1 % ztraceného HP", "Doplňuje Rage při hře s málo HP."],
+    fury: ["Fury", "", "+0,4 % rychlosti útoku za 1 % ztraceného HP", "Doplňuje Rage při hře s málo HP. K Atheně ne."],
     sated: ["Sated", "", "+60 % poškození při plném HP", "Sedí k tvému prstenu s Max State – Crit. Potřebuje léčení (Bloodthirst, Bloodthirst Aura), abys držel plné HP."],
     hammer: ["Infinity Hammers", "", "každých 9 s 6 bleskových kladiv", "Jen s Celestial Might. Kladiva prolétají nepřáteli a mají crit."],
     slow: ["Slow Projectile", "", "střely nepřátel o 50 % pomalejší", "V N83+ usnadní uhýbání i výpady kladivem."],
@@ -179,7 +179,7 @@ export const DATA = {
     headshot: ["Headshot", "", "12,5 % šance zabít moba hned", "Na davy výborné, na bosse nefunguje."],
     bouncy: ["Bouncy Wall", "", "střely se 2× odrazí od stěn", "Po odrazu −50 % poškození. Dobré s bočními a šikmými střelami."],
     piercing: ["Piercing Shot", "", "střela projde nepřítelem", "Za každý průlet −33 %. Neber k Ricochet."],
-    dodge: ["Dodge Master", "", "úhyb +20 %", "Stálá obrana bez podmínek."],
+    dodge: ["Dodge Master", "", "úhyb +20 %", "Stálá obrana bez podmínek. U Atheny stoupá, od ★3 patří mezi nejlepší."],
     boots: ["Hermes Shoes", "", "rychlost pohybu +12 %, úhyb +15 %", "Rychleji utečeš střelám."],
     giant: ["Giant", "", "útok +35 %, HP +5 %, postava +20 %", "Jsi větší cíl. S Dwarf se velikost vyrovná a bonusy zůstanou."],
     dwarf: ["Dwarf", "", "Crit Chance +10 %, postava −20 %", "Menší cíl. Ideální spolu s Giant."],
@@ -1421,7 +1421,7 @@ export const DATA = {
    "ikona": "sk_multishot",
    "nazev": "Skilly – tier list",
    "otazka": "Které skilly v běhu jsou nejlepší a jak vybírat?",
-   "kratce": "Nejdřív víc zásahů (Multishot, Ricochet), potom Crit Master a Attack Boost zhruba 1 : 1, rychlost útoku stačí 1–2×. Seřazeno pro Wukonga s Celestial Might, postup N97 / H63 / i12.",
+   "kratce": "Nejdřív víc zásahů (Multishot, Ricochet), potom Crit Master a Attack Boost zhruba 1 : 1, rychlost útoku stačí 1–2×. Seřazeno pro Wukonga s Celestial Might, postup N97 / H63 / i12. S Athenou se pořadí změní.",
    "bloky": [
     {
      "nadpis": "Když máš na výběr ze tří"
@@ -1437,6 +1437,17 @@ export const DATA = {
       "aspd"
      ],
      "text": "Ber ten, který je v řadě nejvíc vlevo."
+    },
+    {
+     "pozor": "Platí pro Wukonga. Až budeš hrát za Athenu, bude první Multishot a Sated, stoupne Spinning Shield a Dodge Master a klesne Rage."
+    },
+    {
+     "odkaz": [
+      [
+       "athena_hra",
+       "Skilly pro Athenu"
+      ]
+     ]
     },
     {
      "nadpis": "Tier list (klepni na skill)"
@@ -6278,7 +6289,7 @@ export const DATA = {
      "popis": "Nákres, ne snímek ze hry. „TY“ je Athena."
     },
     [
-     "Choď k příšerám blízko, asi na dosah skillů Circle. Tam dává zhruba 1,5× poškození. Platí to i pro Strike, Circle a meče Swordiana.",
+     "Choď k příšerám blízko, asi na dosah skillů Circle. Tam dává zhruba 1,5× poškození. Platí to i pro meče Swordiana a podle wiki nejspíš i pro Strike a Circle.",
      "Střídej střelbu a krátké přesuny. Když je místo čisté, jdi rovnou k další příšeře.",
      "Drž plné HP. Zásahy za tebe ruší Aetherflash, v zásobě jsou nejvýš tři a nový přibude asi po 10 s.",
      "Počítej s tím, že draci budou mít méně MP, protože tě málokdy něco trefí.",
@@ -6343,7 +6354,7 @@ export const DATA = {
       [
        "★4",
        "80",
-       "největší skok: blízký bonus dostanou i Star a Meteor, Gale dává o 100 % víc a vyletí i na toho, kdo tě trefil"
+       "největší skok: zásah zblízka sám spouští náhodné Star a Meteor, Gale dává o 100 % víc a vyletí i na toho, kdo tě trefil"
       ],
       [
        "★5",
@@ -6481,39 +6492,99 @@ export const DATA = {
      ]
     },
     {
-     "nadpis": "Skilly v běhu"
+     "nadpis": "Skilly v běhu: co se proti Wukongovi změní"
+    },
+    "Ano, změní se. Wukong s Rage sílí, když ztrácí HP. Athena je nejsilnější s plným HP a hned vedle příšer.",
+    {
+     "rada": [
+      "multishot",
+      "sated",
+      "ricochet",
+      "shield",
+      "invincible",
+      "critmaster",
+      "attack",
+      "dodge"
+     ],
+     "text": "Když máš na výběr ze tří, ber ten nejvíc vlevo:"
+    },
+    {
+     "rada": [
+      "sated",
+      "shield",
+      "dodge",
+      "boots",
+      "dwarf",
+      "strike",
+      "circle"
+     ],
+     "text": "Stoupají. Sated dá při plném HP +60 % poškození. Spinning Shield, Dodge Master a Hermes Shoes ti plné HP drží, s Dwarf jsi menší cíl. Strike a Circle podle wiki nejspíš dostanou její bonus zblízka.",
+     "volne": true
+    },
+    {
+     "rada": [
+      "bloodthirst",
+      "halo"
+     ],
+     "text": "Vracejí plné HP, takže po zásahu zase platí Sated. Vezmi aspoň jeden.",
+     "volne": true
+    },
+    {
+     "rada": [
+      "multishot",
+      "ricochet",
+      "critmaster",
+      "attack",
+      "diagonal",
+      "inspire",
+      "invincible",
+      "slow",
+      "pain",
+      "life"
+     ],
+     "text": "Beze změny: základ zůstává.",
+     "volne": true
     },
     {
      "kombo": [
       {
+       "ne": true,
        "s": [
-        "sated"
+        "rage",
+        "fury",
+        "agility"
        ],
-       "text": "Sated ber první. Při plném HP dá +60 % poškození a Athena plné HP drží snáz než ostatní."
+       "text": "Klesají, protože fungují, jen když ti chybí HP. První Rage ještě vezmi, když nic lepšího není."
       },
       {
+       "ne": true,
        "s": [
-        "shield",
-        "circle",
-        "strike"
+        "wukong_hul",
+        "opicky",
+        "promena"
        ],
-       "text": "Trefují zblízka, takže dostanou její bonus. Spinning Shield navíc chytá střely."
-      },
-      {
-       "s": [
-        "dodge"
-       ],
-       "text": "Dodge Master ji drží na plném HP."
-      },
-      {
-       "s": [
-        "star",
-        "meteor"
-       ],
-       "text": "Star a Meteor mají blízký bonus až od ★4."
+       "text": "Zmizí. Jsou jen pro Wukonga, Athena má místo nich Dash."
       }
      ]
     },
+    {
+     "rada": [
+      "lightning",
+      "hammer"
+     ],
+     "text": "Skilly kladiva Celestial Might zůstanou, patří ke zbrani.",
+     "volne": true
+    },
+    {
+     "rada": [
+      "star",
+      "meteor"
+     ],
+     "text": "Star a Meteor nech na později. Od ★4 je Athena při zásahu zblízka spouští sama. Jestli se pak vyplatí i brát, nikdo nezměřil.",
+     "volne": true
+    },
+    "Ricochet je na skupiny, na osamoceného bosse skoro nic nedá. Dodge Master stoupne ještě víc od ★3, kde každý úhyb zrychluje útok.",
+    "Pořadí je odhad můj a Astry podle popisů skillů, nikdo ho nezměřil. Wiki u ní přímo radí jen Sated a Spinning Shield.",
     {
      "nadpis": "V jakém pořadí"
     },
@@ -6665,7 +6736,7 @@ export const DATA = {
       ],
       [
        "skilly",
-       "Skilly v běhu"
+       "Skilly pro Wukonga (tier list)"
       ]
      ]
     }

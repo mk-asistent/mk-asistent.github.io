@@ -43,6 +43,7 @@ function zapomenData() { S.data = null; uloziste.smaz(K.data); }
 export async function motor(akce, data) {
   try { return await volej(akce, data || {}, pripojeni()); } catch (e) {
     if (e.kod === 'klic') throw new ChybaApi('Přístup do Studia už neplatí. Požádej o nový odkaz.', 'klic');
+    if (/^Neznámá akce/.test(e.message)) throw new ChybaApi('Zápasy z rozpisu a zveřejnění se zapnou s novou verzí motoru. Šablony, vlastní zápas a sdílení fungují už teď.', 'stary');
     throw e;
   }
 }

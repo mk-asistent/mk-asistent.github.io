@@ -1097,7 +1097,7 @@ async function pripravMotor(page) {
 }
 
 // ---------------------------------------------------------------- pomůcky
-let ok = 0, chyb = 0;
+let ok = 0, chyb = 0, poradiTestu = 0;
 // Starý motor bez plánu reelů (16. 11.: záložka Reely je pryč, reely a Instagram jsou v okně dílu v Plánu) – aplikace pak ukáže dosavadní
 // stránku se seznamem reelů a detailem (nouzový režim). Tyhle testy ho dál hlídají; stejné scénáře v Plánu mají testy „Reely → …“.
 const AKCE_PLANU = ['reelyPlan', 'reelyPlanUlozit', 'reelUdelat', 'reelNachystat', 'reelKlipy', 'reelKlip', 'reelDrahaUlozit', 'dilPopisekNavrhy', 'dilObrazky'];
@@ -1106,6 +1106,7 @@ let bezPlanuTest = false;
 async function test(nazev, fn) {
   // JEN=část názvu → spustí jen odpovídající testy (ladění)
   if (process.env.JEN && nazev.indexOf(process.env.JEN) < 0) return;
+  if (process.env.DIL) { const [d, z] = process.env.DIL.split('/'); if (poradiTestu++ % z !== d - 1) return; } // DIL=2/4 = druhá čtvrtina testů (díly jdou pustit souběžně, každý s vlastním PORT_TESTU)
   bezPlanuTest = STARE_REELY.some((x) => nazev.indexOf(x) === 0);
   try { await fn(); ok++; console.log('  ✓ ' + nazev); }
   catch (e) { chyb++; console.log('  ✗ ' + nazev + '\n    ' + String(e.message || e).split('\n').filter(Boolean).slice(0, 12).join('\n    ')); }
