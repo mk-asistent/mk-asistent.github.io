@@ -7,17 +7,17 @@
 // (gstatic.com, adresa s pevnou verzí) se uloží při prvním použití do vlastní mezipaměti a pak jdou ze zařízení – start
 // v telefonu na ně nečeká na síť (Michal 9. 10.: „načtení stránky na sekundu“).
 // Znaky klubů a QR na plakát (plakat/znaky, plakat/qr – 5,5 MB) se nepřednačítají: uloží se při prvním použití do vlastní
-// mezipaměti „plakat-znaky“, kterou nová verze nemaže (znak s novým obsahem = nový název souboru).
+// mezipaměti „plakat-znaky-2“, kterou nová verze nemaže (znak s novým obsahem = nový název souboru).
 //
 // VERZE = otisk obsahu souborů aplikace: po každé změně `node testy/sw_verze.js --zapsat` (testy jinak selžou).
 
-const VERZE = 'asistent-bc1e6b30ef5c';
+const VERZE = 'asistent-7cb51ae1c54b';
 const SOUBORY = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
   'js/start.js', 'js/app.js', 'js/krouzky.js', 'js/api.js', 'js/pomocne.js', 'js/stav.js', 'js/ui.js', 'js/ikony.js', 'js/panely.js',
   'js/schranka.js', 'js/posta.js', 'js/kalendar.js', 'js/nastaveni.js', 'js/ukazka.js', 'js/grafy.js', 'js/hledat.js', 'js/udalost.js',
   'js/pocasi.js', 'js/zdravi.js', 'js/adresy.js', 'js/fotbal.js', 'js/rozbor.js', 'js/dochazka.js', 'js/reely.js', 'js/ucet.js', 'js/auto.js',
-  'js/jidlo_odhad.js', 'js/jmeniny.js', 'js/plakaty.js', 'js/plakat.js', 'js/plakat_data.js', 'plakaty.css', 'js/moje.js', 'js/nabidka.js',
+  'js/jidlo_odhad.js', 'js/jmeniny.js', 'js/plakaty.js', 'js/plakat.js', 'js/plakat_vzhled.js', 'js/plakat_data.js', 'plakaty.css', 'js/moje.js', 'js/nabidka.js',
   'js/wedos.js', // WEDOS – pracovní schránka přímo
   'js/bubliny.js', // bubliny a vyjeté karty (místo textových title)
   'js/ig.js', 'js/ig_prubeh.js', 'js/ig_navrhy.js', // průběh zveřejňování na Instagram (reely, plakáty, příběhy), návrhy popisků od Clauda
@@ -38,8 +38,8 @@ const SOUBORY = [
 // knihovny Firebase: verze je v adrese (js/ucet.js SDK) – nová verze = nová mezipaměť, stará se smaže
 const FIREBASE = 'https://www.gstatic.com/firebasejs/12.19.0/';
 const FIREBASE_CACHE = 'firebase-12.19.0';
-// znaky klubů a QR na plakát – nová verze aplikace je nemaže
-const ZNAKY = 'plakat-znaky';
+// znaky klubů, QR a látka dresu na plakát – nová verze aplikace je nemaže
+const ZNAKY = 'plakat-znaky-2'; // -2: od 30. 12. 2026 průhledné znaky (stará mezipaměť se smaže)
 // knihovny v js/vendor (html2canvas, pdf.js – velké, načtou se až při použití): verze je v názvu souboru / složky,
 // nová verze aplikace je nemaže; uloží se při prvním použití, pak jdou i bez sítě
 const VENDOR = 'vendor';
@@ -68,7 +68,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (e.request.url.indexOf(FIREBASE) === 0) { e.respondWith(knihovnaFirebase(e.request)); return; }
   if (url.origin !== self.location.origin || jeStudio(url)) return;
-  if (/\/plakat\/(znaky|qr)\//.test(url.pathname)) { e.respondWith(znakPlakatu(e.request)); return; }
+  if (/\/plakat\/(znaky|qr|latka)\//.test(url.pathname)) { e.respondWith(znakPlakatu(e.request)); return; }
   if (/\/js\/vendor\//.test(url.pathname)) { e.respondWith(zMezipameti(VENDOR, e.request)); return; }
   e.respondWith(zUlozeneVerze(e.request));
 });

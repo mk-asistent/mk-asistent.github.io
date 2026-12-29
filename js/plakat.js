@@ -7,6 +7,8 @@ import { LOGA, NASTAVENI, ALIASY, KOLA, MLADEZ } from './plakat_data.js';
 
 const LOGO = {};
 LOGA.forEach((f) => { LOGO[f] = true; });
+/** Znak z dřív uloženého kola nebo aliasu („petrov.jpg“) → průhledná verze se stejným jménem. */
+const novyZnak = (f) => (!LOGO[f] && LOGO[String(f || '').replace(/\.jpg$/, '.png')] ? f.replace(/\.jpg$/, '.png') : f);
 const velkymi = (s) => String(s == null ? '' : s).toUpperCase();
 const cas = (z) => Date.parse(z.zacatek);
 const souperZapasu = (z) => (z.doma ? z.hoste : z.domaci);
@@ -109,7 +111,7 @@ export function slug(s) {
 const bezDruzstva = (s) => s.replace(/\s+["„]?[A-D]["“”]?$/, '').trim(); // „HODONÍN B“ → „HODONÍN“
 
 /** Znak soupeře: alias z nastavení, vestavěný alias, jinak obec bez diakritiky (.png i .jpg, od konce se ubírají slova);
- *  u sdruženého družstva první klub. '' = znak chybí – na plakátu čárkovaný rámeček se zkratkou. */
+ *  u sdruženého družstva první klub. '' = znak chybí – na plakátu červená čárka. */
 export function znakSoupere(nazev, nastaveni) {
   const n = nastaveni && nastaveni.aliasy && nastaveni.tymy ? nastaveni : nastaveniPlakatu(nastaveni);
   const kandidati = [];
@@ -117,7 +119,7 @@ export function znakSoupere(nazev, nastaveni) {
     const prvni = s.split('/')[0].trim();
     [s, bezDruzstva(s), prvni, bezDruzstva(prvni)].forEach((k) => { if (k && kandidati.indexOf(k) < 0) kandidati.push(k); });
   });
-  for (const k of kandidati) { if (LOGO[n.aliasy[k]]) return n.aliasy[k]; }
+  for (const k of kandidati) { if (LOGO[novyZnak(n.aliasy[k])]) return novyZnak(n.aliasy[k]); }
   for (const k of kandidati) { if (LOGO[ALIASY[k]]) return ALIASY[k]; }
   for (const k of kandidati) {
     const slova = slug(k).split('-').filter(Boolean);
@@ -198,9 +200,9 @@ export function normalizujPlakat(s, sobota, nastaveni) {
   const pat = x.paticka && typeof x.paticka === 'object' ? x.paticka : {};
   return {
     datum: t(x.datum, d.datum), mesic: t(x.mesic, d.mesic), nadpis: t(x.nadpis, n.nadpis),
-    doma: pole(x.doma, (r) => ({ tym: t(r.tym), soutez: t(r.soutez), souper: t(r.souper), logo: t(r.logo), den: t(r.den), cas: t(r.cas) })),
-    domaMladez: pole(x.domaMladez, (r) => ({ kat: t(r.kat), souper: t(r.souper), logo: t(r.logo), den: t(r.den), cas: t(r.cas) })),
-    venku: pole(x.venku, (r) => ({ kat: t(r.kat), souper: t(r.souper), logo: t(r.logo), cas: t(r.cas) })),
+    doma: pole(x.doma, (r) => ({ tym: t(r.tym), soutez: t(r.soutez), souper: t(r.souper), logo: novyZnak(t(r.logo)), den: t(r.den), cas: t(r.cas) })),
+    domaMladez: pole(x.domaMladez, (r) => ({ kat: t(r.kat), souper: t(r.souper), logo: novyZnak(t(r.logo)), den: t(r.den), cas: t(r.cas) })),
+    venku: pole(x.venku, (r) => ({ kat: t(r.kat), souper: t(r.souper), logo: novyZnak(t(r.logo)), cas: t(r.cas) })),
     vTydnu: pole(x.vTydnu, (r) => ({ kat: t(r.kat), doma: !!r.doma, souper: t(r.souper), den: t(r.den), cas: t(r.cas) })),
     vyzva: t(x.vyzva, n.vyzva),
     paticka: { misto: t(pat.misto, n.misto), podtitul: t(pat.podtitul, n.podtitul) },
@@ -208,7 +210,7 @@ export function normalizujPlakat(s, sobota, nastaveni) {
   };
 }
 
-/** Kdo nemá znak (na plakátu by byl čárkovaný rámeček). */
+/** Kdo nemá znak (na plakátu by byla jen červená čárka). */
 export function chybejiciZnaky(s) {
   const ven = [];
   const zkus = (r) => { if (r.souper && !r.logo && ven.indexOf(r.souper) < 0) ven.push(r.souper); };
@@ -235,64 +237,6 @@ export function nastavCestu(o, cesta, hodnota) {
   let x = o;
   for (let i = 0; i < c.length - 1; i++) x = x[c[i]];
   x[c[c.length - 1]] = hodnota;
-}
-
-// ---------------------------------------------------------------- HTML plakátu (1:1 web dorostu, jen .hero → .blok)
-
-const zkratka = (n) => esc(String(n).replace(/^(FK|TJ|SK|FC)\s+/i, '').slice(0, 10));
-
-/**
- * Obsah plakátu (do prvku .plakat.poster). cesty = { znaky: 'plakat/znaky/', qr: 'plakat/qr/instagram.png' }.
- * Velikosti řeší CSS podle počtu řádků (m2–m4, v4–v5, tyden); dlouhé názvy zmenší plakaty.js (zkratitDlouhe).
- * Texty a znaky nesou data-pl-pole = cesta pole v editoru (Michal 15. 10.: klepnutí na text v náhledu → pole v editoru,
- * plakaty.js skocNaPole); den a čas jsou dva řádkové <span> se stejným textem jako dřív – vzhled, tisk ani obrázek se nemění.
- */
-export function plakatHtml(d, cesty) {
-  const k = (cesta) => ' data-pl-pole="' + cesta + '"';
-  const znak = (logo, nazev, velikost, cesta) => {
-    const c = velikost ? ' ' + velikost : '';
-    return logo ? '<img class="badge' + c + '"' + k(cesta) + ' src="' + esc(cesty.znaky + logo) + '" alt="' + esc(nazev) + '">'
-      : '<div class="ph' + c + '"' + k(cesta) + '>' + zkratka(nazev) + '</div>';
-  };
-  // „den  čas“ jako dřív (mezi nimi dvě mezery, prázdná část vynechaná), každá část klepnutím do svého pole
-  const denCas = (c, x) => [x.den ? '<span' + k(c + 'den') + '>' + esc(x.den) + '</span>' : '', x.cas ? '<span' + k(c + 'cas') + '>' + esc(x.cas) + '</span>' : '']
-    .filter(Boolean).join('  ');
-  const jeden = d.doma.length === 1;
-  const bloky = d.doma.map((z, i) => '<div class="blok' + (jeden ? ' single' : '') + '">' +
-    '<div class="team"' + k('doma.' + i + '.tym') + '>' + esc(z.tym) + '</div><div class="comp"' + k('doma.' + i + '.soutez') + '>' + esc(z.soutez) + '</div>' +
-    '<div class="mid"><div class="duel"><img class="badge"' + k('nasZnak') + ' src="' + esc(cesty.znaky + d.nasZnak) + '" alt="FK Agro Vnorovy">' +
-      '<span class="vs">VS</span>' + znak(z.logo, z.souper, '', 'doma.' + i + '.logo') + '</div><div class="opp"' + k('doma.' + i + '.souper') + '>' + esc(z.souper) + '</div></div>' +
-    '<div class="when"><span' + k('doma.' + i + '.den') + '>' + esc(z.den) + '</span> &nbsp;|&nbsp; <span' + k('doma.' + i + '.cas') + '>' + esc(z.cas) + '</span></div></div>').join('');
-  const mladez = d.domaMladez.map((m, i) => '<div class="row"><span class="cat"' + k('domaMladez.' + i + '.kat') + '>' + esc(m.kat) + '</span>' +
-    znak(m.logo, m.souper, 'xs', 'domaMladez.' + i + '.logo') +
-    '<span class="opp"' + k('domaMladez.' + i + '.souper') + '>' + esc(m.souper) + '</span><span class="when">' + denCas('domaMladez.' + i + '.', m) + '</span></div>').join('');
-  const venku = d.venku.map((v, i) => '<div class="awayrow">' + znak(v.logo, v.souper, 'sm', 'venku.' + i + '.logo') +
-    '<div class="meta"><div class="cat"' + k('venku.' + i + '.kat') + '>' + esc(v.kat) + '</div><div class="opp"' + k('venku.' + i + '.souper') + '>' + esc(v.souper) + '</div></div>' +
-    '<div class="when"' + k('venku.' + i + '.cas') + '>' + esc(v.cas) + '</div></div>').join('');
-  const tyden = d.vTydnu.length ? '<div class="wk"><div class="wkh">V TÝDNU</div>' + d.vTydnu.map((t, i) => '<div class="wkr">' +
-    '<div class="wkline"><span class="wkc"' + k('vTydnu.' + i + '.kat') + '>' + esc(t.kat) + '</span><span class="wkt">' + denCas('vTydnu.' + i + '.', t) + '</span></div>' +
-    '<div class="wkm"' + k('vTydnu.' + i + '.souper') + '>' + (t.doma ? 'AGRO – ' + esc(t.souper) : esc(t.souper) + ' – AGRO') + '</div></div>').join('') + '</div>' : '';
-  const mCls = d.domaMladez.length >= 4 ? ' m4' : d.domaMladez.length === 3 ? ' m3' : d.domaMladez.length === 2 ? ' m2' : '';
-  const vCls = (d.venku.length >= 5 ? ' v5' : d.venku.length === 4 ? ' v4' : '') + (d.vTydnu.length ? ' tyden' : '');
-  return '<div class="design">' +
-    '<div class="corner tl"><i class="t1 k"></i><i class="t1 r"></i><i class="t1 r"></i><i></i></div>' +
-    '<div class="corner tr"><i class="t2 r"></i><i class="t2 k"></i><i></i><i class="t2 r"></i></div>' +
-    '<div class="corner br"><i></i><i class="t4 r"></i><i class="t4 r"></i><i class="t4 k"></i></div>' +
-    '<div class="dots l"></div><div class="dots rt"></div>' +
-    '<div class="phead"><img class="clublogo"' + k('nasZnak') + ' src="' + esc(cesty.znaky + d.nasZnak) + '" alt="FK Agro Vnorovy">' +
-      '<div class="phead-mid"><div class="kicker">FK AGRO VNOROVY</div><div class="ptitle"' + k('nadpis') + '>' + esc(d.nadpis) + '</div></div>' +
-      '<div class="pdate"><div class="d"' + k('datum') + '>' + esc(d.datum) + '</div><div class="m"' + k('mesic') + '>' + esc(d.mesic) + '</div></div></div>' +
-    '<div class="rule"></div>' +
-    '<div class="body2"><div class="left' + mCls + '">' +
-      (d.doma.length || d.domaMladez.length
-        ? '<div class="band home">HRAJEME DOMA<span class="sub"' + k('paticka.misto') + '>' + esc(d.paticka.misto) + '</span></div>' +
-          (d.doma.length ? '<div class="bloky">' + bloky + '</div>' : '') + mladez
-        : '<div class="nicdoma">TENTO VÍKEND<br>HRAJEME JEN VENKU</div>') +
-      '<div class="pfoot"><div><div class="venue"' + k('vyzva') + '>' + esc(d.vyzva) + '</div><div class="txt"' + k('paticka.podtitul') + '>' +
-        esc(d.paticka.podtitul) + '</div></div></div>' +
-    '</div><div class="right' + vCls + '"><div class="band away">VENKU</div><div class="rowlist">' + venku + '</div>' + tyden +
-      '<div class="qr"><div class="qrbox"><img src="' + esc(cesty.qr) + '" alt="Instagram"><span>@FKAGROVNOROVY</span></div></div>' +
-    '</div></div></div>';
 }
 
 // ---------------------------------------------------------------- souhrn pro Clauda (popisek na Instagram)

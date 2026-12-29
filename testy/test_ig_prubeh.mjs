@@ -132,6 +132,9 @@ test('jen příběh: kroky bez příspěvku a bez druhého příběhu, hotovo = 
   assert.strictEqual(P.hotovoText(z, T + 2 * MIN), 'příběh vyšel 20:16 · bez zmínek');
   assert.strictEqual(P.hotovoText({ stav: 'hotovo', kdy: T, mediaPribeh: 'm2', kroky: { hotovo: T } }, T), 'vyšlo 20:15 · i v příběhu');
   assert.strictEqual(P.hotovoText({ stav: 'hotovo', kdy: T, pribeh: true, pribehChyba: 'x', kroky: { hotovo: T } }, T), 'vyšlo 20:15 · příběh nevyšel');
+  // plakát o dvou stranách: vyšla jen první strana příběhu
+  assert.strictEqual(P.hotovoText({ stav: 'hotovo', kdy: T, pribeh: true, mediaPribeh: 'm2', pribehChyba: 'Vyšla jen 1. strana', kroky: { hotovo: T } }, T), 'vyšlo 20:15 · příběh jen 1. strana');
+  assert.strictEqual(P.hotovoText({ stav: 'hotovo', kdy: T, jenPribeh: true, pribehChyba: 'Vyšla jen 1. strana', kroky: { hotovo: T } }, T), 'příběh vyšel 20:15 · příběh jen 1. strana');
 });
 
 // 30. 11.: dva naplánované reely nevyšly, protože Instagram nedovolil označit některé účty – motor je teď vynechá

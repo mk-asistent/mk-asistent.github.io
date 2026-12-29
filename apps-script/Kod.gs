@@ -46,7 +46,7 @@
  * Postup nasazení: README.md v kořeni repozitáře.
  */
 
-const VERZE = '2026-12-30.3';
+const VERZE = '2026-12-30.4';
 const NAZEV_SLOZKY = 'CLAUDE_SCHRANKA';
 const CASOVE_PASMO = 'Europe/Prague';
 const DNI_POSTY = 30;  // Doručená pošta za 30 dní (oznámení starší 14 dní aplikace schová)
@@ -173,8 +173,10 @@ function vysledekRid_(rid) {
 // plakatPlanPopisek = plakatNaplanovat bere popisek (drží se k plánu) a účty k označení (Michal 15. 10.: „jako u reelu“);
 // igJenPribeh = reelNaplanovat i plakatNaplanovat berou jenPribeh (jen příběh, bez příspěvku) a zmínky jdou i do příběhu
 // (Michal 15. 10.: „dokážeme dělat i příběhy? A třeba i se zmínkami?“);
-// igSpoluautor = reelNaplanovat bere spoluautori (společný příspěvek) a reel jde ven s obálkou z PC (Michal 29. 12.)
-const SCHOPNOSTI = ['polozkaUpravy', 'polozkaTermin', 'pitiJidloPresun', 'plakatPlanPopisek', 'igJenPribeh', 'igSpoluautor'];
+// igSpoluautor = reelNaplanovat bere spoluautori (společný příspěvek) a reel jde ven s obálkou z PC (Michal 29. 12.);
+// plakatStrany = plakatObrazky bere i druhou stranu (prispevek2, pribeh2): příspěvek je pak karusel a příběhy vyjdou dva za
+// sebou (Michal k plnému víkendu: „dvě strany, ale ať to tam je po dnech“)
+const SCHOPNOSTI = ['polozkaUpravy', 'polozkaTermin', 'pitiJidloPresun', 'plakatPlanPopisek', 'igJenPribeh', 'igSpoluautor', 'plakatStrany'];
 
 const AKCE = {
   info: function () {
@@ -3845,6 +3847,7 @@ function igNovaPolozka_(stara, nova) {
   if (k) {
     nova.kontejnerOverit = k;
     if (stara.kontejnerPribeh || stara.kontejnerPribehOverit) nova.kontejnerPribehOverit = stara.kontejnerPribeh || stara.kontejnerPribehOverit;
+    if (stara.strana2 || stara.strana2Overit) nova.strana2Overit = stara.strana2 || stara.strana2Overit;
   }
   return nova;
 }
@@ -4096,9 +4099,10 @@ function igZnovu_(z, ted) {
   if (z.stav === 'navrh') return z; // návrh ze Studia zveřejní až schválení (studioSchvalit)
   const nova = { kdy: ted, stav: 'ceka', znovu: ted };
   ['oznacit', 'upraveno', 'pribeh', 'jenPribeh', 'spoluautori'].forEach(function (k) { if (z[k] !== undefined) nova[k] = z[k]; });
-  const k = z.kontejner || z.kontejnerOverit, kp = z.kontejnerPribeh || z.kontejnerPribehOverit;
+  const k = z.kontejner || z.kontejnerOverit, kp = z.kontejnerPribeh || z.kontejnerPribehOverit, s2 = z.strana2 || z.strana2Overit;
   if (k) nova.kontejnerOverit = k;
   if (k && kp) nova.kontejnerPribehOverit = kp;
+  if (k && s2) nova.strana2Overit = s2;
   return nova;
 }
 
@@ -4197,9 +4201,11 @@ function igZverejni_(id, volby) {
  * nic nezdvojí ani při Zveřejnit teď ze dvou zařízení naráz se spouštěčem.
  * o = { vlastnost, id, video, cekani, priprav(z) → { souborId, pribehId?, pribehNejde? (důvod, proč příběh založit nejde),
  *       obalkaId? (obálka reelu – když soubor chybí, jde se bez ní), kontejner(z, url, sPribehem, urlObalky), pribeh(url, z),
- *       dalsiId? a dite(url)? (karusel: další obrázky a kontejner jednoho obrázku – hlavní kontejner je pak spojí přes z.deti) },
+ *       dalsiId? a dite(url, i)? (karusel: další obrázky a kontejner jednoho obrázku – hlavní kontejner je pak spojí přes z.deti),
+ *       pribeh2Id? (2. strana příběhu – plakát; vyjde hned po první, i u jenPribeh; kontejner založí pribeh(url, z)) },
  *       chyba(z) / hotovo(z) → { titulek, text } (upozornění do iPhonu), poZverejneni() }
  * Položka s jenPribeh = jen příběh: hlavní kontejner je STORIES (priprav ho tak vrátí), druhý kontejner se nezakládá.
+ * Druhou stranu příběhu si položka pamatuje ve strana2 { kontejner } nebo { chyba } (kontejner nevznikl), po vyjití { media }.
  * Vrací 'obsazeno' (pracuje jiný běh), 'nic', 'pracuje' (pokračuje se příště), 'hotovo' nebo 'chyba'.
  */
 function igPublikuj_(o) {
@@ -4246,9 +4252,10 @@ function igKroky_(o) {
   };
   const chyba = function (text) {
     // kontejner, který se už zkoušel zveřejnit, zůstává k ověření (Zkusit znovu nejdřív zjistí, jestli přece jen nevyšel)
-    const zkouselo = !!(z.kroky && z.kroky.zverejnuji);
+    // (stav zverejnuji bez kroku = starý kontejner po Zkusit znovu už ověřeně vyšel – zahodit ho by příště znamenalo vydat ho podruhé)
+    const zkouselo = z.stav === 'zverejnuji' || !!(z.kroky && z.kroky.zverejnuji);
     krok('chyba', { stav: 'chyba', chyba: String(text).slice(0, 150), kontejner: zkouselo ? z.kontejner || '' : '',
-      kontejnerPribeh: zkouselo ? z.kontejnerPribeh || '' : '', vypadek: null, deti: null });
+      kontejnerPribeh: zkouselo ? z.kontejnerPribeh || '' : '', strana2: zkouselo && z.strana2 ? z.strana2 : null, vypadek: null, deti: null });
     upozorni(function () { return o.chyba(z); }, ['warning'], 4);
     return 'chyba';
   };
@@ -4285,7 +4292,9 @@ function igKroky_(o) {
     const odmitl = function (text) { skryj(); return chyba(text); };
     try {
       for (let i = z.deti.length; i < obrazky.length; i++) {
-        nastav({ deti: z.deti.concat(String(igVolej_(ucet.id + '/media', 'post', dite(url(obrazky[i]))).id)) });
+        const x = igKontejner_(ucet, dite(url(obrazky[i]), i)); // účet, který nejde označit, vynechá
+        const nejdou = z.neoznaceni || [], nove = x.neoznaceni.filter(function (u) { return nejdou.indexOf(u) < 0; });
+        nastav(Object.assign({ deti: z.deti.concat(x.id) }, nove.length ? { neoznaceni: nejdou.concat(nove) } : null));
       }
     } catch (e) {
       const text = String((e && e.message) || e);
@@ -4325,24 +4334,26 @@ function igKroky_(o) {
       if (!/does not exist|Unsupported get request|nonexisting|Invalid parameter/i.test(String((e && e.message) || e))) return vypadek(e);
     }
     if (s0 && s0.status_code === 'PUBLISHED') {
-      nastav({ stav: 'zverejnuji', kontejner: z.kontejnerOverit, kontejnerPribeh: z.kontejnerPribehOverit || '', kontejnerOverit: null, kontejnerPribehOverit: null });
-    } else nastav({ kontejnerOverit: null, kontejnerPribehOverit: null });
+      nastav({ stav: 'zverejnuji', kontejner: z.kontejnerOverit, kontejnerPribeh: z.kontejnerPribehOverit || '', strana2: z.strana2Overit || null,
+        kontejnerOverit: null, kontejnerPribehOverit: null, strana2Overit: null });
+    } else nastav({ kontejnerOverit: null, kontejnerPribehOverit: null, strana2Overit: null });
   }
 
   // 1) Příprava: tajný odkaz na soubory a kontejner (u příběhu druhý) – nevyjde-li příběh, hlavní příspěvek platí
   if (!z.kontejner) {
-    let p, hlavni, pribehSoubor, obalka = null, dalsi = [];
+    let p, hlavni, pribehSoubor, pribeh2Soubor = null, obalka = null, dalsi = [];
     try {
       p = o.priprav(z);
       hlavni = DriveApp.getFileById(p.souborId);
       dalsi = (p.dalsiId || []).map(function (id) { return DriveApp.getFileById(id); });
       pribehSoubor = !z.pribeh || p.pribehNejde ? null : p.pribehId === '' ? null : p.pribehId && p.pribehId !== p.souborId ? DriveApp.getFileById(p.pribehId) : hlavni;
+      if (p.pribeh2Id) pribeh2Soubor = DriveApp.getFileById(p.pribeh2Id);
     } catch (e) {
       if (z.sdileno) skryj(); // pokračování po výpadku – soubory z minula nesmí zůstat veřejné
       return chyba(String((e && e.message) || e));
     }
     if (p.obalkaId) { try { obalka = DriveApp.getFileById(p.obalkaId); } catch (e) { /* bez obálky */ } }
-    soubory = [hlavni].concat(dalsi, pribehSoubor && pribehSoubor !== hlavni ? [pribehSoubor] : [], obalka ? [obalka] : []);
+    soubory = [hlavni].concat(dalsi, pribehSoubor && pribehSoubor !== hlavni ? [pribehSoubor] : [], pribeh2Soubor ? [pribeh2Soubor] : [], obalka ? [obalka] : []);
     try {
       ucet = ucet || igUcet_();
       if (!(p.dite && z.deti)) { // karusel s rozdělanými dětmi pokračuje, kde skončil
@@ -4358,16 +4369,23 @@ function igKroky_(o) {
       const k = igKontejner_(ucet, p.kontejner(z, url(hlavni), !!(z.pribeh && pribehSoubor), obalka ? url(obalka) : ''));
       const vynechano = Object.assign({}, z.bezObalky ? z.vynechano : null, k.vynechano);
       let kp = '', pribehChyba = '', zminkyChyba = k.zminkyChyba;
-      const neoznaceni = k.neoznaceni.slice(); // účty, které Instagram označit nedovolil – příspěvek vyjde bez nich
-      if (z.pribeh && pribehSoubor) {
+      // účty, které Instagram označit nedovolil – příspěvek vyjde bez nich (u karuselu je hlásí jednotlivé obrázky)
+      const neoznaceni = ((p.dite && z.neoznaceni) || []).concat(k.neoznaceni);
+      const zalozPribeh = function (soubor) { // { kontejner } nebo { chyba }
         try {
-          const x = igKontejner_(ucet, p.pribeh(url(pribehSoubor), z));
-          kp = x.id;
+          const x = igKontejner_(ucet, p.pribeh(url(soubor), z));
           zminkyChyba = zminkyChyba || x.zminkyChyba;
           x.neoznaceni.forEach(function (u) { if (neoznaceni.indexOf(u) < 0) neoznaceni.push(u); });
-        } catch (e) { pribehChyba = String((e && e.message) || e).slice(0, 150); }
+          return { kontejner: x.id };
+        } catch (e) { return { chyba: String((e && e.message) || e).slice(0, 150) }; }
+      };
+      if (z.pribeh && pribehSoubor) {
+        const x = zalozPribeh(pribehSoubor);
+        kp = x.kontejner || '';
+        pribehChyba = x.chyba || '';
       } else if (z.pribeh) pribehChyba = p.pribehNejde || 'Obrázek pro příběh chybí.';
-      krok('zpracovani', { kontejner: k.id, kontejnerPribeh: kp, pribehChyba: pribehChyba, zminkyChyba: zminkyChyba || null,
+      const strana2 = pribeh2Soubor && !pribehChyba ? zalozPribeh(pribeh2Soubor) : null; // bez první strany nemá druhá smysl
+      krok('zpracovani', { kontejner: k.id, kontejnerPribeh: kp, strana2: strana2, pribehChyba: pribehChyba, zminkyChyba: zminkyChyba || null,
         neoznaceni: neoznaceni.length ? neoznaceni : null, obalka: obalka && !vynechano.obalka ? true : null,
         vynechano: Object.keys(vynechano).length ? vynechano : null, deti: null });
     } catch (e) {
@@ -4377,27 +4395,32 @@ function igKroky_(o) {
   }
 
   // 2) Instagram soubory stáhne a zpracuje – obrázek hned, video desítky vteřin až minuty; každá kontrola se zapíše
-  let s = null, sp = null;
+  let s = null, sp = null, sp2 = null; // příspěvek, příběh, 2. strana příběhu
+  const pribehCeka = function () { return [sp, sp2].some(function (x) { return !!x && x.status_code === 'IN_PROGRESS'; }); };
   try {
     ucet = ucet || igUcet_();
     const cekani = o.cekani || IG_CEKANI_MS, pauza = o.video ? 10000 : 3000;
     const konec = Date.now() + cekani, kol = Math.max(1, Math.ceil(cekani / pauza));
     for (let i = 0; ; i++) {
       if (!s || s.status_code === 'IN_PROGRESS') s = igVolej_(z.kontejner, 'get', { fields: 'status_code,status' });
-      if (z.kontejnerPribeh && (!sp || sp.status_code === 'IN_PROGRESS')) sp = igVolej_(z.kontejnerPribeh, 'get', { fields: 'status_code,status' });
-      nastav({ kontrola: Date.now(), stavIg: String(s.status_code || ''), stavIgPribeh: sp ? String(sp.status_code || '') : null, vypadek: null });
-      if ((s.status_code !== 'IN_PROGRESS' && (!sp || sp.status_code !== 'IN_PROGRESS')) || Date.now() > konec || i + 1 >= kol) break;
+      if (z.kontejnerPribeh && !z.mediaPribeh && (!sp || sp.status_code === 'IN_PROGRESS')) sp = igVolej_(z.kontejnerPribeh, 'get', { fields: 'status_code,status' });
+      if (z.strana2 && z.strana2.kontejner && (!sp2 || sp2.status_code === 'IN_PROGRESS')) sp2 = igVolej_(z.strana2.kontejner, 'get', { fields: 'status_code,status' });
+      nastav({ kontrola: Date.now(), stavIg: String(s.status_code || ''), stavIgPribeh: pribehCeka() ? 'IN_PROGRESS' : sp ? String(sp.status_code || '') : null, vypadek: null });
+      if ((s.status_code !== 'IN_PROGRESS' && !pribehCeka()) || Date.now() > konec || i + 1 >= kol) break;
       Utilities.sleep(pauza);
     }
   } catch (e) {
-    return vypadek(e);
+    // dvě strany příběhu, příspěvek (u jen příběhu 1. strana) už je venku a došly pokusy → dokončit, ne chyba celé položky
+    if (!(z.strana2 && z.kroky && z.kroky.pribeh && (z.pokusy || 0) + 1 >= IG_POKUSU)) return vypadek(e);
+    s = { status_code: 'PUBLISHED' };
+    sp = sp2 = null;
   }
   const dlouho = Date.now() - (z.zacatek || 0) > 60 * 60e3;
   if (s.status_code === 'IN_PROGRESS') {
     if (dlouho) { skryj(); return chyba('Instagram ' + (o.video ? 'video' : 'obrázek') + ' nezpracoval ani za hodinu.'); }
     return 'pracuje'; // příště
   }
-  if (sp && sp.status_code === 'IN_PROGRESS' && !dlouho) return 'pracuje'; // příspěvek je hotový, příběh ještě ne – příště obojí
+  if (pribehCeka() && !dlouho) return 'pracuje'; // příspěvek je hotový, příběh ještě ne – příště obojí
   skryj(); // Instagram soubory má (nebo je odmítl) – tajný odkaz pryč
   if (s.status_code === 'ERROR' && z.obalka) {
     // mohla za to obálka – jednou zkusit bez ní (kontejner nevyšel, nic se nezdvojí); vadné video spadne i podruhé
@@ -4419,27 +4442,46 @@ function igKroky_(o) {
       return vypadek(e);
     }
   }
-  // 4) Příběh až po příspěvku; jeho chyba příspěvek neruší
-  let mediaPribeh = z.mediaPribeh || '', pribehChyba = z.pribehChyba || '';
+  // 4) Příběh až po příspěvku; jeho chyba příspěvek neruší. Vrací { media } nebo { chyba }; má-li příběh dvě strany, nepovedené
+  //    zveřejnění se zkusí v dalším běhu (null, nejvýš IG_POKUSU pokusů) – jestli přece jen nevyšlo, řekne stav kontejneru
+  const vydejPribeh = function (kontejner, stav) {
+    if (stav && stav.status_code === 'PUBLISHED') return { media: 'zverejneno' }; // vyšel minule, jen se ztratila odpověď
+    if (!stav || stav.status_code !== 'FINISHED') return { chyba: 'Instagram příběh odmítl: ' + (stav ? (stav.status || stav.status_code) : 'bez odpovědi') };
+    try {
+      return { media: String(igVolej_(ucet.id + '/media_publish', 'post', { creation_id: kontejner }).id) };
+    } catch (e) {
+      const text = String((e && e.message) || e), pokusy = (z.pokusy || 0) + 1;
+      if (!z.strana2 || pokusy >= IG_POKUSU) return { chyba: text.slice(0, 150) };
+      nastav({ pokusy: pokusy, vypadek: text.slice(0, 120) });
+      return null;
+    }
+  };
+  let mediaPribeh = z.mediaPribeh || '', pribehChyba = z.pribehChyba || '', mediaPribeh2 = '';
   if (z.kontejnerPribeh && !mediaPribeh && !pribehChyba) {
     krok('pribeh');
-    if (sp && sp.status_code === 'FINISHED') {
-      try { mediaPribeh = String(igVolej_(ucet.id + '/media_publish', 'post', { creation_id: z.kontejnerPribeh }).id); } catch (e) { pribehChyba = String((e && e.message) || e).slice(0, 150); }
-    } else if (sp && sp.status_code === 'PUBLISHED') {
-      mediaPribeh = 'zverejneno'; // vyšel minule, jen se ztratila odpověď
-    } else {
-      pribehChyba = 'Instagram příběh odmítl: ' + (sp ? (sp.status || sp.status_code) : 'bez odpovědi');
-    }
+    const r = vydejPribeh(z.kontejnerPribeh, sp);
+    if (!r) return 'pracuje';
+    mediaPribeh = r.media || '';
+    pribehChyba = r.chyba || '';
+    if (z.strana2 && mediaPribeh) nastav({ mediaPribeh: mediaPribeh }); // první strana je venku – další běh ji už nezkouší
+  }
+  // 2. strana hned po první (u jen příběhu je první stranou hlavní kontejner); bez první nevyjde
+  if (z.strana2 && !pribehChyba) {
+    if (!(z.kroky && z.kroky.pribeh)) krok('pribeh');
+    const r = z.strana2.chyba ? z.strana2 : vydejPribeh(z.strana2.kontejner, sp2);
+    if (!r) return 'pracuje';
+    mediaPribeh2 = r.media || '';
+    if (r.chyba) pribehChyba = ('Vyšla jen 1. strana, druhá ne: ' + r.chyba).slice(0, 150);
   }
   // 5) Hotovo s odkazem na příspěvek
   let odkaz = '';
   if (media) { try { odkaz = String(igVolej_(media, 'get', { fields: 'permalink' }).permalink || ''); } catch (e) { odkaz = ''; } }
   krok('hotovo', { stav: 'hotovo', media: media, odkaz: odkaz, zverejneno: Date.now(), kontejner: '', kontejnerPribeh: '', chyba: '',
-    mediaPribeh: mediaPribeh, pribehChyba: pribehChyba, stavIg: null, stavIgPribeh: null, vypadek: null, pokusy: null, sdileno: null });
+    mediaPribeh: mediaPribeh, strana2: mediaPribeh2 ? { media: mediaPribeh2 } : null, pribehChyba: pribehChyba, stavIg: null, stavIgPribeh: null, vypadek: null, pokusy: null, sdileno: null });
   if (o.poZverejneni) o.poZverejneni(z);
   upozorni(function () {
     const u = o.hotovo(z);
-    return { titulek: u.titulek, text: u.text + (pribehChyba ? ' (příběh nevyšel)' : mediaPribeh ? ' + příběh' : '') +
+    return { titulek: u.titulek, text: u.text + (pribehChyba ? (mediaPribeh || z.jenPribeh ? ' (2. strana příběhu nevyšla)' : ' (příběh nevyšel)') : mediaPribeh ? ' + příběh' : '') +
       (z.neoznaceni && z.neoznaceni.length ? ' · ' + z.neoznaceni.length + ' účtů Instagram označit nedovolil' : '') +
       (z.vynechano ? ' · bez: ' + [z.vynechano.spoluautori ? 'spoluautorů' : '', z.vynechano.obalka ? 'obálky' : ''].filter(Boolean).join(' a ') : '') };
   }, ['white_check_mark'], 3, odkaz);
@@ -4466,7 +4508,8 @@ function igNajdiMedia_(ucet, od, pribeh) {
 //   CLAUDE_SCHRANKA/PLAKATY/plakaty.json { nastaveni, kola: { '<sobota>': { stav, upraveno } },
 //                                          popisky: { '<sobota>': { text, kdy, styl, pozadano } } }
 //   CLAUDE_SCHRANKA/PLAKATY/popisky_claude.json – popisky na Instagram od Clauda (úloha schránky): { '<sobota>': { text, kdy, styl } }
-//   CLAUDE_SCHRANKA/PLAKATY/<sobota>_prispevek.jpg a _pribeh.jpg – obrázky, které aplikace vyrobí z plakátu
+//   CLAUDE_SCHRANKA/PLAKATY/<sobota>_prispevek.jpg a _pribeh.jpg – obrázky, které aplikace vyrobí z plakátu; plný víkend má
+//                                          i druhou stranu _prispevek2.jpg a _pribeh2.jpg (karusel a dva příběhy za sebou)
 // Zveřejnění jako u reelů: vlastnost PLAKATY_PLAN, spouštěč instagramKazdych10Min – příspěvek s popiskem a rovnou příběh.
 // Michal 9. 10.: „popisek vždy vymyslíš … z aktuální tabulky … okno, kde řeknu styl … primárně áčko … základ domácí zápasy
 // mužů a dorostu“ → o popisek se žádá poznámkou v NOVE (…_plak.md; v pondělí až sobotu na nejbližší víkend i sám).
@@ -4543,7 +4586,7 @@ function obrazkyPlakatu_(slozka) {
   const it = slozka.getFiles();
   while (it.hasNext()) {
     const f = it.next();
-    const m = /^(\d{4}-\d{2}-\d{2})_(prispevek|pribeh)\.jpg$/.exec(f.getName());
+    const m = /^(\d{4}-\d{2}-\d{2})_((?:prispevek|pribeh)2?)\.jpg$/.exec(f.getName());
     if (!m || f.isTrashed()) continue;
     const x = (ven[m[1]] = ven[m[1]] || { kdy: 0 });
     x[m[2]] = true;
@@ -4677,23 +4720,28 @@ function popisekPlakatuNaPozadi_() {
   });
 }
 
-/** Akce plakatObrazky: { tyden, prispevek, pribeh } jako data:image/jpeg;base64 – obrázky pro Instagram (staré do koše). */
+/** Akce plakatObrazky: { tyden, prispevek, pribeh, prispevek2?, pribeh2? } jako data:image/jpeg;base64 – obrázky pro Instagram
+ *  (staré do koše). Druhá strana, která nepřijde, jde do koše taky – plakát se mezitím vešel na jednu. */
 function plakatObrazky_(d) {
   const t = tydenPlakatu_(d.tyden);
   igLzeMenit_(nactiPlan_('PLAKATY_PLAN')[t], 'Plakát');
   const slozka = slozkaPlakatu_();
-  const uloz = function (dataUrl, druh) {
-    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
-    if (!m) throw new Error('Obrázek pro ' + (druh === 'pribeh' ? 'příběh' : 'příspěvek') + ' chybí nebo není JPEG.');
-    const bajty = Utilities.base64Decode(m[1]);
-    if (bajty.length > MAX_OBRAZEK_PLAKATU) throw new Error('Obrázek je větší než 8 MB – Instagram ho nevezme.');
+  // nejdřív všechno zkontrolovat, pak ukládat – ať na Disku nezůstane nová první strana se starou druhou
+  const nove = {};
+  ['prispevek', 'pribeh', 'prispevek2', 'pribeh2'].forEach(function (druh) {
+    if (!d[druh] && druh !== 'prispevek') return;
+    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(d[druh] || ''));
+    if (!m) throw new Error('Obrázek pro ' + (/^pribeh/.test(druh) ? 'příběh' : 'příspěvek') + (/2$/.test(druh) ? ' (2. strana)' : '') + ' chybí nebo není JPEG.');
+    nove[druh] = Utilities.base64Decode(m[1]);
+    if (nove[druh].length > MAX_OBRAZEK_PLAKATU) throw new Error('Obrázek je větší než 8 MB – Instagram ho nevezme.');
+  });
+  ['prispevek', 'pribeh', 'prispevek2', 'pribeh2'].forEach(function (druh) {
+    if (!nove[druh] && !/2$/.test(druh)) return;
     const nazev = t + '_' + druh + '.jpg';
     const stary = souborPlakatu_(slozka, nazev);
     if (stary) stary.setTrashed(true);
-    slozka.createFile(Utilities.newBlob(bajty, 'image/jpeg', nazev));
-  };
-  uloz(d.prispevek, 'prispevek');
-  if (d.pribeh) uloz(d.pribeh, 'pribeh');
+    if (nove[druh]) slozka.createFile(Utilities.newBlob(nove[druh], 'image/jpeg', nazev));
+  });
   return { obrazky: obrazkyPlakatu_(slozka) };
 }
 
@@ -4769,35 +4817,52 @@ function plakatZrusitPlan_(d) {
   }) };
 }
 
-/** Spouštěč a igKrok: plakát víkendu t na Instagram – příspěvek s popiskem, příběh 9:16. Soubory a popisek z Disku se
- *  čtou jen při zakládání kontejneru (další kroky jen kontrolují stav na Instagramu). */
+/** Spouštěč a igKrok: plakát víkendu t na Instagram – příspěvek s popiskem, příběh 9:16; má-li víkend druhou stranu, je
+ *  příspěvek karusel a příběhy vyjdou dva za sebou. Soubory a popisek z Disku se čtou jen při zakládání kontejneru (další
+ *  kroky jen kontrolují stav na Instagramu). */
 function plakatZverejni_(t, volby) {
   return igPublikuj_({
     vlastnost: 'PLAKATY_PLAN', id: t, video: false, cekani: volby && volby.cekani,
     priprav: function (z) {
       const slozka = slozkaPlakatu_();
       const prispevek = souborPlakatu_(slozka, t + '_prispevek.jpg'), pribeh = souborPlakatu_(slozka, t + '_pribeh.jpg');
-      // jen příběh: obrázek 9:16 se zmínkami, žádný příspěvek ani popisek
+      const prispevek2 = souborPlakatu_(slozka, t + '_prispevek2.jpg');
+      const pribeh2 = z && (z.pribeh || z.jenPribeh) ? souborPlakatu_(slozka, t + '_pribeh2.jpg') : null;
+      // příběh: obrázek 9:16 se zmínkami stejných účtů jako u příspěvku
+      const kontejnerPribehu = function (url, x) { return igPribehParametry_({ image_url: url }, x.oznacit); };
+      // jen příběh: žádný příspěvek ani popisek
       if (z && z.jenPribeh) {
         if (!pribeh) throw new Error('Obrázek pro příběh na Disku není – naplánuj znovu z aplikace.');
-        return { souborId: pribeh.getId(), pribehId: '', kontejner: function (x, url) { return igPribehParametry_({ image_url: url }, x.oznacit); } };
+        return { souborId: pribeh.getId(), pribehId: '', pribeh2Id: pribeh2 ? pribeh2.getId() : '',
+          kontejner: function (x, url) { return kontejnerPribehu(url, x); }, pribeh: kontejnerPribehu };
       }
       if (!prispevek) throw new Error('Obrázek plakátu na Disku není – naplánuj znovu z aplikace.');
       const pop = popiskyPlakatu_(nactiPlakaty_(slozka).data.popisky, popiskyClauda_(slozka))[t] || {};
       const popisek = pop.plan || pop.text || ''; // popisek z okna plánu má přednost
-      return { souborId: prispevek.getId(), pribehId: pribeh ? pribeh.getId() : '',
-        kontejner: function (z, url) {
-          const parametry = { image_url: url, caption: popisek };
-          // označené účty: u fotky chce Instagram i místo (x, y od 0 do 1) – vedle sebe u spodního okraje plakátu
-          if (z.oznacit && z.oznacit.length) {
-            parametry.user_tags = JSON.stringify(z.oznacit.map(function (u, i) {
-              return { username: u, x: Math.round((i + 1) / (z.oznacit.length + 1) * 100) / 100, y: 0.9 };
-            }));
-          }
-          return parametry;
-        },
-        // příběh k příspěvku: obrázek 9:16 se zmínkami stejných účtů
-        pribeh: function (url, z) { return igPribehParametry_({ image_url: url }, z.oznacit); } };
+      const ucty = (z && z.oznacit) || [];
+      // označené účty: u fotky chce Instagram i místo (x, y od 0 do 1) – vedle sebe u spodního okraje plakátu
+      const oznac = function (parametry) {
+        if (ucty.length) {
+          parametry.user_tags = JSON.stringify(ucty.map(function (u, i) {
+            return { username: u, x: Math.round((i + 1) / (ucty.length + 1) * 100) / 100, y: 0.9 };
+          }));
+        }
+        return parametry;
+      };
+      const ven = { souborId: prispevek.getId(), pribehId: pribeh ? pribeh.getId() : '', pribeh2Id: pribeh2 ? pribeh2.getId() : '', pribeh: kontejnerPribehu,
+        kontejner: function (z, url) { return oznac({ image_url: url, caption: popisek }); } };
+      if (prispevek2) {
+        // karusel: popisek na karuselu, označení na obrázcích – kontejner CAROUSEL parametr user_tags nemá, má ho jen obrázek (s x, y):
+        // developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media (29. 12. 2026). Limit označení na
+        // celý karusel dokumentace neuvádí; ať jich dohromady není přes 20, víc než 10 účtů se označí jen na první straně.
+        ven.dalsiId = [prispevek2.getId()];
+        ven.dite = function (url, i) {
+          const obrazek = { image_url: url, is_carousel_item: true };
+          return i === 0 || ucty.length * 2 <= IG_MAX_OZNACENI ? oznac(obrazek) : obrazek;
+        };
+        ven.kontejner = function (z) { return { media_type: 'CAROUSEL', children: z.deti.join(','), caption: popisek }; };
+      }
+      return ven;
     },
     chyba: function (z) {
       return { titulek: (z && z.jenPribeh ? 'Příběh s plakátem' : 'Plakát') + ' nevyšel na Instagramu', text: 'Víkend ' + vikendText_(t) + ' – důvod je v Asistentovi (Plakáty)' };

@@ -288,7 +288,7 @@ test('oprava dráhy klepnutím: projde přesně body, okolí dotáhne plynule, d
   assert.ok(r.every((b) => b.x >= 0 && b.x <= 1110));
   assert.deepEqual(RP.opravDrahu([{ t: 0, x: 555 }], [{ t: 1, x: 100 }], 2, 1110).map((b) => b.t), [0, 0.5, 1, 1.5, 2], 'řídká dráha se zahustí');
   assert.deepEqual([RP.casyOpravy(10, 19), RP.casyOpravy(5.36, 17), RP.casyOpravy(0, 9)], [[11, 15, 18], [11, 15, 16.8], [1.5, 4.5, 7.5]]);
-  assert.deepEqual(['2026-11-07', '2027-03-28'].map((datum) => RP.sirkaZaberu({ datum, sirka: 1920, vyska: 1080 })), [810, 608]);
+  assert.equal(RP.sirkaZaberu({ vyska: 1080 }), 608);
 });
 
 console.log(`\n${n} testů prošlo`);

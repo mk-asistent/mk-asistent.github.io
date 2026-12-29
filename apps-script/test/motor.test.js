@@ -4246,6 +4246,250 @@ test('plakáty na Instagram: jen příběh – obrázek 9:16 se zmínkami, popis
   assert.deepStrictEqual([o.data.plan['2026-10-17'].stav, o.data.plan['2026-10-17'].jenPribeh], ['ceka', undefined]);
 });
 
+// ---- plakát o dvou stranách (plný víkend): příspěvek = karusel, příběh = dva za sebou; druhou stranu příběhu drží plán ve strana2
+// (Michal: „dvě strany, ale ať to tam je po dnech“ – obrázky kreslí aplikace, motor je uloží a zveřejní)
+const TYDEN2 = '2026-10-17';
+const DVE_STRANY = { prispevek: JPEG, pribeh: JPEG, prispevek2: JPEG, pribeh2: JPEG };
+function plakatProstredi(naplanuj, obrazky) {
+  const p = prostredi();
+  plakatyFotbal(p);
+  p.T = Date.parse('2026-10-15T18:00:00+02:00');
+  p.nastavCas(p.T);
+  p.vlastnosti.set('IG_TOKEN', 'testovaci-ig-klic');
+  p.vlastnosti.set('IG_TOKEN_OBNOVA', String(p.T));
+  p.vlastnosti.set('NTFY_TEMA', 'tema-test');
+  p.ig.stavy = ['FINISHED'];
+  p.volej('plakatObrazky', Object.assign({ tyden: TYDEN2 }, obrazky || DVE_STRANY));
+  if (naplanuj) {
+    const o = p.volej('plakatNaplanovat', Object.assign({ tyden: TYDEN2, kdy: p.T, popisek: 'Program víkendu' }, naplanuj));
+    assert.strictEqual(o.ok, true, o.chyba);
+  }
+  p.plan = () => JSON.parse(p.vlastnosti.get('PLAKATY_PLAN'))[TYDEN2];
+  p.krok = (navic) => { p.volej('igKrok', Object.assign({ typ: 'plakat', id: TYDEN2 }, navic)); return p.plan(); };
+  p.kontejnery = () => p.ig.volani.filter((v) => v.cesta === '17841400000/media' && v.metoda === 'post').map((v) => v.telo);
+  p.obrazek = (telo) => (/2026-10-17_(\w+)\.jpg/.exec(telo.image_url || '') || [])[1] || '';
+  p.vydano = () => Object.keys(p.ig.publikovane).join(); // kontejnery v pořadí, jak vyšly (každý jen jednou – druhý pokus Instagram odmítne)
+  p.verejne = () => p.schranka.deti.PLAKATY.soubory.filter((f) => f.getSharingAccess() !== 'PRIVATE').map((f) => f.getName());
+  p.posledniNtfy = () => (p.log.ntfy || []).slice(-1).map((n) => n.title + ' | ' + n.message).join();
+  return p;
+}
+/** Zveřejnění kontejneru se nepovede: 'pred' = spojení vypadne dřív, než Instagram něco dostane, 'ztracena' = vyjde, ale odpověď nepřijde. */
+function pokazZverejneni(p, kontejner, jak, kolikrat) {
+  const puvodni = p.ctx.igVolej_;
+  p.ctx.igVolej_ = (cesta, metoda, prm) => {
+    if (!/media_publish$/.test(cesta) || prm.creation_id !== kontejner || kolikrat-- <= 0) return puvodni(cesta, metoda, prm);
+    if (jak === 'ztracena') puvodni(cesta, metoda, prm);
+    throw new Error('Address unavailable');
+  };
+}
+
+test('plakát o dvou stranách: uložení druhé strany, stejné kontroly, vadná druhá strana nezmění nic, jedna strana starou druhou uklidí', () => {
+  const p = plakatProstredi();
+  assert.ok(p.volej('info').data.akce.indexOf('plakatStrany') >= 0, 'aplikace pozná, že motor druhou stranu bere');
+  const slozka = p.schranka.deti.PLAKATY;
+  const zive = () => slozka.soubory.filter((f) => /\.jpg$/.test(f.getName()) && !f.isTrashed());
+  const strany = (o) => Object.keys(o.data.obrazky[TYDEN2]).filter((k) => k !== 'kdy' && o.data.obrazky[TYDEN2][k] === true).sort().join();
+  assert.strictEqual(strany(p.volej('plakaty')), 'pribeh,pribeh2,prispevek,prispevek2');
+  // znovu = staré do koše, každá strana je na Disku jednou
+  assert.strictEqual(strany(p.volej('plakatObrazky', Object.assign({ tyden: TYDEN2 }, DVE_STRANY))), 'pribeh,pribeh2,prispevek,prispevek2');
+  assert.deepStrictEqual([zive().length, slozka.soubory.filter((f) => f.isTrashed()).length], [4, 4]);
+  // vadná druhá strana: nic se neuloží (jinak by k nové první straně zbyla stará druhá)
+  const pred = zive();
+  const velky = 'data:image/jpeg;base64,' + Buffer.alloc(8 * 1024 * 1024 + 1).toString('base64');
+  const chyba = (zmena) => p.volej('plakatObrazky', Object.assign({ tyden: TYDEN2 }, DVE_STRANY, zmena)).chyba;
+  assert.ok(/příspěvek \(2\. strana\).*JPEG/.test(chyba({ prispevek2: 'data:image/png;base64,AAAA' })));
+  assert.ok(/příběh \(2\. strana\).*JPEG/.test(chyba({ pribeh2: 'x' })));
+  assert.ok(/8 MB/.test(chyba({ pribeh2: velky })));
+  assert.ok(zive().every((f, i) => f === pred[i]) && zive().length === 4, 'soubory beze změny');
+  // plakát se mezitím vešel na jednu stranu
+  const o = p.volej('plakatObrazky', { tyden: TYDEN2, prispevek: JPEG, pribeh: JPEG });
+  assert.deepStrictEqual([strany(o), 'prispevek2' in o.data.obrazky[TYDEN2], 'pribeh2' in o.data.obrazky[TYDEN2]], ['pribeh,prispevek', false, false]);
+  assert.deepStrictEqual(zive().map((f) => f.getName()).sort(), ['2026-10-17_pribeh.jpg', '2026-10-17_prispevek.jpg']);
+  // … a vyjde pak jako jeden obrázek a jeden příběh
+  p.volej('plakatNaplanovat', { tyden: TYDEN2, kdy: p.T, pribeh: true, popisek: 'Program' });
+  assert.strictEqual(p.krok().stav, 'hotovo');
+  assert.deepStrictEqual(p.kontejnery().map((k) => [k.media_type || 'IMAGE', p.obrazek(k)]), [['IMAGE', 'prispevek'], ['STORIES', 'pribeh']]);
+});
+
+test('plakát o dvou stranách: karusel s popiskem a označením na obrázcích, pak příběh 1 a hned příběh 2; odkazy jen po dobu stahování', () => {
+  const p = plakatProstredi({ pribeh: true, oznacit: '@dorost_agro, FKMilotice' });
+  p.ig.stavyPribehu = ['FINISHED', 'IN_PROGRESS', 'FINISHED']; // druhá strana příběhu se ještě chvíli zpracovává
+  const z = p.krok();
+  assert.strictEqual(z.stav, 'hotovo', JSON.stringify(z));
+  const k = p.kontejnery();
+  assert.deepStrictEqual(k.map((x) => [x.media_type || 'IMAGE', p.obrazek(x), x.is_carousel_item || '', x.caption || '']), [
+    ['IMAGE', 'prispevek', 'true', ''], ['IMAGE', 'prispevek2', 'true', ''], ['CAROUSEL', '', '', 'Program víkendu'], ['STORIES', 'pribeh', '', ''], ['STORIES', 'pribeh2', '', '']]);
+  const mista = [{ username: 'dorost_agro', x: 0.33, y: 0.9 }, { username: 'fkmilotice', x: 0.67, y: 0.9 }];
+  assert.deepStrictEqual([JSON.parse(k[0].user_tags), JSON.parse(k[1].user_tags), 'user_tags' in k[2], k[2].children], [mista, mista, false, 'kontejner-1,kontejner-2']);
+  assert.deepStrictEqual([3, 4].map((i) => JSON.parse(k[i].user_tags)), [0, 1].map(() => [{ username: 'dorost_agro' }, { username: 'fkmilotice' }]), 'zmínky v obou stranách příběhu');
+  assert.strictEqual(p.vydano(), 'kontejner-3,kontejner-4,kontejner-5', 'karusel, strana 1, strana 2');
+  assert.deepStrictEqual([z.media, z.mediaPribeh, z.strana2, z.pribehChyba, !!z.odkaz, 'deti' in z, 'sdileno' in z], ['media-1', 'media-2', { media: 'media-3' }, '', true, false, false]);
+  p.schranka.deti.PLAKATY.soubory.filter((f) => /\.jpg$/.test(f.getName())).forEach((f) => assert.deepStrictEqual(f.sdileni, ['ANYONE_WITH_LINK:VIEW', 'PRIVATE:VIEW'], f.getName()));
+  assert.ok(/ \+ příběh$/.test(p.posledniNtfy()), p.posledniNtfy());
+  // hotové už nic nezveřejní; bez příběhu vyjde jen karusel
+  p.krok({ ted: true, znovu: true });
+  p.ctx.instagramKazdych10Min();
+  assert.strictEqual(p.ig.zverejneno, 3);
+  const jen = plakatProstredi({ pribeh: false });
+  assert.deepStrictEqual([jen.krok().stav, jen.vydano(), jen.kontejnery().length, 'user_tags' in jen.kontejnery()[0]], ['hotovo', 'kontejner-3', 3, false]);
+  // účet, který Instagram označit nedovolí, se vynechá na obou stranách a karusel vyjde se zbylými
+  const n = plakatProstredi({ pribeh: false, oznacit: 'dorost_agro, soukromy_ucet' });
+  n.ig.nedostupne = ['soukromy_ucet'];
+  const zn = n.krok();
+  assert.deepStrictEqual([zn.stav, zn.neoznaceni, n.ig.zverejneno], ['hotovo', ['soukromy_ucet'], 1]);
+  assert.deepStrictEqual(n.kontejnery().filter((x) => x.is_carousel_item).map((x) => JSON.parse(x.user_tags).map((u) => u.username).join('+')),
+    ['dorost_agro+soukromy_ucet', 'dorost_agro', 'dorost_agro+soukromy_ucet', 'dorost_agro']);
+  // dohromady nejvýš 20 označení: víc než 10 účtů jen na první straně
+  const h = plakatProstredi({ pribeh: false, oznacit: Array.from({ length: 11 }, (_, i) => 'ucet_' + i) });
+  assert.strictEqual(h.krok().stav, 'hotovo');
+  assert.deepStrictEqual(h.kontejnery().slice(0, 2).map((x) => (x.user_tags ? JSON.parse(x.user_tags).length : 0)), [11, 0]);
+});
+
+test('plakát o dvou stranách: výpadek mezi obrázky karuselu → další běh pokračuje, vynechaný účet se neztratí a nic nevyjde dvakrát', () => {
+  const p = plakatProstredi({ pribeh: true, oznacit: 'dorost_agro, soukromy_ucet' });
+  p.ig.nedostupne = ['soukromy_ucet'];
+  p.ig.vypadekDitete = 2; // spojení vypadne u druhého obrázku
+  let z = p.krok();
+  assert.deepStrictEqual([z.stav, z.deti, z.neoznaceni, z.pokusy, p.verejne().length, p.ig.zverejneno || 0], ['nahrava', ['kontejner-1'], ['soukromy_ucet'], 1, 4, 0]);
+  p.ctx.uklidSdileni_(); // rozdělané soubory úklid nechá být
+  assert.strictEqual(p.verejne().length, 4);
+  p.ctx.instagramKazdych10Min();
+  z = p.plan();
+  assert.deepStrictEqual([z.stav, z.neoznaceni, p.vydano(), p.verejne()], ['hotovo', ['soukromy_ucet'], 'kontejner-3,kontejner-4,kontejner-5', []]);
+});
+
+test('plakát o dvou stranách: jen příběh – dva příběhy za sebou se zmínkami, bez příspěvku', () => {
+  const p = plakatProstredi({ jenPribeh: true, oznacit: 'fkmilotice' });
+  const z = p.krok();
+  assert.deepStrictEqual(p.kontejnery().map((k) => [k.media_type, p.obrazek(k), k.user_tags, 'caption' in k]),
+    [['STORIES', 'pribeh', '[{"username":"fkmilotice"}]', false], ['STORIES', 'pribeh2', '[{"username":"fkmilotice"}]', false]]);
+  assert.deepStrictEqual([z.stav, z.media, z.strana2, z.pribehChyba, p.vydano()], ['hotovo', 'media-1', { media: 'media-2' }, '', 'kontejner-1,kontejner-2']);
+  const f = (nazev) => p.schranka.deti.PLAKATY.soubory.find((x) => x.getName() === TYDEN2 + '_' + nazev + '.jpg').sdileni;
+  assert.deepStrictEqual([f('pribeh').length, f('pribeh2').length, f('prispevek'), f('prispevek2'), p.verejne()], [2, 2, undefined, undefined, []]);
+});
+
+test('plakát o dvou stranách: výpadek mezi 1. a 2. stranou příběhu → pokračuje se druhou, první ani příspěvek se nezopakují', () => {
+  [{ jenPribeh: true }, { pribeh: true }].forEach((naplanuj) => {
+    const vse = naplanuj.jenPribeh ? 'kontejner-1,kontejner-2' : 'kontejner-3,kontejner-4,kontejner-5';
+    const [druha, prvni] = vse.split(',').reverse(), pocet = vse.split(',').length;
+    ['pred', 'ztracena', 'spadl'].forEach((jak) => ['spouštěč', 'aplikace', 'Zkusit znovu'].forEach((kdo) => {
+      const co = [JSON.stringify(naplanuj), jak, kdo].join(' / ');
+      const p = plakatProstredi(naplanuj);
+      if (jak === 'spadl') {
+        // běh skončí hned po zveřejnění 1. strany (limit Apps Scriptu) – do plánu už nic nezapíše, ani zámek neuvolní
+        const volej = p.ctx.igVolej_, uprav = p.ctx.upravPlan_;
+        let konec = false;
+        p.ctx.igVolej_ = (cesta, metoda, prm) => { if (konec) throw new Error('konec běhu'); const o = volej(cesta, metoda, prm); konec = !!prm && prm.creation_id === prvni; return o; };
+        p.ctx.upravPlan_ = (fn, v) => { if (konec) throw new Error('konec běhu'); return uprav(fn, v); };
+        p.krok();
+        p.ctx.igVolej_ = volej;
+        p.ctx.upravPlan_ = uprav;
+        // dokud platí zámek, nesmí na položku sáhnout nikdo jiný
+        assert.ok(p.plan().bezi > p.T, co);
+        p.krok({ ted: true, znovu: true });
+        p.ctx.instagramKazdych10Min();
+        assert.strictEqual(p.ig.zverejneno, pocet - 1, co);
+      } else {
+        pokazZverejneni(p, druha, jak, 1);
+        const z = p.krok();
+        assert.deepStrictEqual([z.stav, z.pokusy, !!z.vypadek, z.strana2, 'bezi' in z, p.verejne()], ['zverejnuji', 1, true, { kontejner: druha }, false, []], co);
+        if (!naplanuj.jenPribeh) assert.strictEqual(z.mediaPribeh, 'media-2', 'první strana je zapsaná jako vydaná');
+      }
+      assert.strictEqual(p.vydano().split(',').slice(0, pocet - 1).join(), vse.split(',').slice(0, -1).join(), co);
+      p.nastavCas(p.T + 10 * 60e3);
+      if (kdo === 'spouštěč') p.ctx.instagramKazdych10Min(); else p.krok(kdo === 'aplikace' ? {} : { znovu: true });
+      const z = p.plan();
+      assert.deepStrictEqual([z.stav, z.pribehChyba, !!(z.strana2 || {}).media, p.vydano(), p.ig.zverejneno, p.ig.kontejneru], ['hotovo', '', true, vse, pocet, naplanuj.jenPribeh ? 2 : 5], co);
+      assert.ok(!('strana2Overit' in z) && !('kontejnerOverit' in z), co);
+    }));
+  });
+});
+
+test('plakát o dvou stranách: Instagram druhý příběh odmítne → příspěvek i 1. strana platí a pribehChyba to řekne; bez 1. strany nevyjde ani druhá', () => {
+  [{ jenPribeh: true }, { pribeh: true }].forEach((naplanuj) => ['kontejner', 'zpracovani', 'zverejneni', 'spojeni'].forEach((jak) => {
+    const co = JSON.stringify(naplanuj) + ' / ' + jak;
+    const p = plakatProstredi(naplanuj);
+    const vse = (naplanuj.jenPribeh ? 'kontejner-1,kontejner-2' : 'kontejner-3,kontejner-4,kontejner-5').split(','), druha = vse[vse.length - 1];
+    const volej = p.ctx.igVolej_;
+    if (jak === 'kontejner') p.ctx.igVolej_ = (c, m, prm) => { if (/_pribeh2\.jpg/.test(prm.image_url || '')) throw new Error('Instagram: Unsupported image'); return volej(c, m, prm); };
+    if (jak === 'zpracovani') p.ig.stavyPribehu = ['FINISHED', 'ERROR'];
+    if (jak === 'zverejneni') pokazZverejneni(p, druha, 'pred', 99);
+    if (jak === 'spojeni') pokazZverejneni(p, druha, 'pred', 1);
+    let z = p.krok();
+    if (jak === 'spojeni') p.ctx.igVolej_ = () => { throw new Error('Address unavailable'); }; // a pak Instagram neodpovídá vůbec
+    if (jak === 'zverejneni' || jak === 'spojeni') { // zkouší se znovu, napotřetí dost
+      for (let i = 0; i < 2; i++) { assert.strictEqual(z.stav, 'zverejnuji', co); z = p.krok(); }
+    }
+    assert.deepStrictEqual([z.stav, z.pribehChyba.indexOf('Vyšla jen 1. strana, druhá ne: '), z.media, z.mediaPribeh, z.strana2, z.chyba],
+      ['hotovo', 0, 'media-1', naplanuj.jenPribeh ? '' : 'media-2', undefined, ''], co);
+    assert.deepStrictEqual([p.vydano(), p.verejne()], [vse.slice(0, -1).join(), []], co);
+    assert.ok(/ na Instagramu ✓ \|.* \(2\. strana příběhu nevyšla\)$/.test(p.posledniNtfy()), p.posledniNtfy());
+  }));
+  // odmítnutá 1. strana: příspěvek platí, samotná 2. strana nevyjde
+  ['kontejner', 'zpracovani', 'zverejneni'].forEach((jak) => {
+    const p = plakatProstredi({ pribeh: true });
+    if (jak === 'kontejner') p.ig.chybaPribehu = 'Unsupported image';
+    if (jak === 'zpracovani') p.ig.stavyPribehu = ['ERROR', 'FINISHED'];
+    if (jak === 'zverejneni') pokazZverejneni(p, 'kontejner-4', 'pred', 99);
+    let z = p.krok();
+    for (let i = 0; i < 2 && jak === 'zverejneni'; i++) z = p.krok();
+    assert.deepStrictEqual([z.stav, z.media, z.mediaPribeh, /./.test(z.pribehChyba) && !/1\. strana/.test(z.pribehChyba), p.vydano()], ['hotovo', 'media-1', '', true, 'kontejner-3'], jak);
+    assert.ok(/ \(příběh nevyšel\)$/.test(p.posledniNtfy()), p.posledniNtfy());
+  });
+});
+
+test('plakát o dvou stranách: chyba po zveřejnění a opakované Zkusit znovu (i nový plán) během výpadků – co vyšlo, podruhé nevyjde', () => {
+  [{ jenPribeh: true }, { pribeh: true }].forEach((naplanuj) => ['znovu', 'plan'].forEach((jak) => {
+    const co = JSON.stringify(naplanuj) + ' / ' + jak;
+    const p = plakatProstredi(naplanuj);
+    const vse = naplanuj.jenPribeh ? 'kontejner-1,kontejner-2' : 'kontejner-3,kontejner-4,kontejner-5';
+    const volej = p.ctx.igVolej_;
+    // hlavní kontejner vyjde, ale odpověď se ztratí a Instagram pak neodpovídá → po 3 pokusech chyba
+    pokazZverejneni(p, vse.split(',')[0], 'ztracena', 1);
+    p.krok();
+    const nejde = (cesta, metoda, prm) => { if (metoda === 'get') throw new Error('Address unavailable'); return volej(cesta, metoda, prm); };
+    p.ctx.igVolej_ = nejde;
+    p.krok();
+    let z = p.krok();
+    assert.deepStrictEqual([z.stav, z.kontejner, z.strana2], ['chyba', vse.split(',')[0], { kontejner: vse.split(',').pop() }], co);
+    const zkus = () => {
+      if (jak === 'znovu') return p.krok({ znovu: true });
+      assert.strictEqual(p.volej('plakatNaplanovat', Object.assign({ tyden: TYDEN2, kdy: p.T, popisek: 'Program víkendu' }, naplanuj)).ok, true);
+      return p.krok();
+    };
+    // Zkusit znovu: starý kontejner se ověří (vyšel), ale spojení hned zase vypadne – znovu chyba, kontejnery zůstanou k ověření
+    let overeno = 0;
+    p.ctx.igVolej_ = (cesta, metoda, prm) => (metoda === 'get' && overeno++ ? nejde(cesta, metoda, prm) : volej(cesta, metoda, prm));
+    zkus(); p.krok();
+    z = p.krok();
+    assert.deepStrictEqual([z.stav, z.kontejner, z.strana2], ['chyba', vse.split(',')[0], { kontejner: vse.split(',').pop() }], co + ' podruhé');
+    p.ctx.igVolej_ = volej;
+    z = zkus();
+    assert.deepStrictEqual([z.stav, z.pribehChyba, !!z.strana2.media, p.vydano(), p.ig.zverejneno, p.ig.kontejneru], ['hotovo', '', true, vse, vse.split(',').length, naplanuj.jenPribeh ? 2 : 5], co);
+  }));
+});
+
+test('plakát o jedné straně: volání Instagramu přesně jako dřív (příspěvek + příběh, jen příběh), druhá strana nikde', () => {
+  const volani = (p) => p.ig.volani.map((v) => [v.metoda, v.cesta.replace('17841400000/', '')].concat(Object.keys(v.telo).filter((k) => k !== 'access_token').map((k) => k + '=' + (k === 'image_url' ? p.obrazek(v.telo) : v.telo[k]))).join(' '));
+  const JEDNA = { prispevek: JPEG, pribeh: JPEG };
+  let p = plakatProstredi({ pribeh: true, oznacit: 'dorost_agro' }, JEDNA);
+  let z = p.krok();
+  assert.deepStrictEqual(volani(p), ['get me',
+    'post media image_url=prispevek caption=Program víkendu user_tags=[{"username":"dorost_agro","x":0.5,"y":0.9}]',
+    'post media media_type=STORIES image_url=pribeh user_tags=[{"username":"dorost_agro"}]',
+    'get kontejner-1', 'get kontejner-2', 'post media_publish creation_id=kontejner-1', 'post media_publish creation_id=kontejner-2', 'get media-1']);
+  assert.deepStrictEqual(Object.keys(z).sort(), ['chyba', 'kdy', 'kontejner', 'kontejnerPribeh', 'kontrola', 'kroky', 'media', 'mediaPribeh', 'odkaz', 'oznacit', 'pribeh', 'pribehChyba', 'stav', 'zacatek', 'zverejneno']);
+  p = plakatProstredi({ jenPribeh: true }, JEDNA);
+  z = p.krok();
+  assert.deepStrictEqual(volani(p), ['get me', 'post media media_type=STORIES image_url=pribeh', 'get kontejner-1', 'post media_publish creation_id=kontejner-1', 'get media-1']);
+  assert.deepStrictEqual([z.stav, 'strana2' in z, 'pribeh' in z.kroky], ['hotovo', false, false]);
+  // nepovedené zveřejnění jediné strany příběhu se dál nezkouší (jako dřív) – příspěvek platí
+  p = plakatProstredi({ pribeh: true }, JEDNA);
+  pokazZverejneni(p, 'kontejner-2', 'pred', 1);
+  z = p.krok();
+  assert.deepStrictEqual([z.stav, z.pribehChyba, z.mediaPribeh, p.vydano()], ['hotovo', 'Address unavailable', '', 'kontejner-1']);
+});
+
 test('příběh z fotky: na Disk (REELY/pribehy), plán, Teď přes igKrok – STORIES se zmínkami, odkaz jen po dobu stahování; stejná fotka nic nezdvojí; zrušení', () => {
   const p = prostredi();
   const T = Date.parse('2026-10-15T18:00:00+02:00');

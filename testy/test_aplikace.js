@@ -42,7 +42,7 @@ const KALENDARE = [{ id: 'g1', nazev: 'Osobní', barva: '#2f6bff', zdroj: 'googl
 const zapasFotbal = (tym, dni, h, domaci, hoste, vysledek) => ({ id: tym + dni, tym, zacatek: new Date(den(dni, h)).toISOString(), domaci, hoste,
   doma: /Vnorovy/.test(domaci), misto: '', vysledek, stav: vysledek ? 'odehrano' : 'naplanovano', url: '#' });
 const motor = {
-  info: () => ({ verze: 'test', akce: Object.keys(motor).filter((a) => !(bezPlanuTest && AKCE_PLANU.indexOf(a) >= 0)).concat(['polozkaUpravy', 'polozkaTermin', 'pitiJidloPresun', 'plakatPlanPopisek', 'igJenPribeh', 'igSpoluautor']), ucet: 'tester@example.com', posta: { osobniAdresa: 'tester@example.com', pracovniAdresa: 'prace@firma.test', lzeOdesilatZPracovni: false, podpisy: { osobni: 'Michal', pracovni: '' } },
+  info: () => ({ verze: 'test', akce: Object.keys(motor).filter((a) => !(bezPlanuTest && AKCE_PLANU.indexOf(a) >= 0)).concat(['polozkaUpravy', 'polozkaTermin', 'pitiJidloPresun', 'plakatPlanPopisek', 'igJenPribeh', 'igSpoluautor', 'plakatStrany']), ucet: 'tester@example.com', posta: { osobniAdresa: 'tester@example.com', pracovniAdresa: 'prace@firma.test', lzeOdesilatZPracovni: false, podpisy: { osobni: 'Michal', pracovni: '' } },
     kalendare: KALENDARE, skupinyHostu: [{ nazev: 'Dorost – rodiče', adresy: ['rodic1@x.test', 'rodic2@x.test'] }], jmeniny: jmeninyOblibeni.slice(),
     pocasi: { misto: pocasiDomov ? pocasiDomov.misto : 'Veselí nad Moravou', domov: !!pocasiDomov } }),
   pocasiDomov: (d) => {
@@ -1153,7 +1153,7 @@ async function novaStranka(prohlizec, v, motiv, volby) {
 }
 
 // html2canvas (js/vendor, načte se až při obrázku plakátu) – v testu napodobený: „vykreslí“ plakát snímkem Playwrightu
-// (__snimekPlakatu) a zapíše, co dostal (neškálovaný uzel 1400 × 990, měřítko)
+// (__snimekPlakatu) a zapíše, co dostal (neškálovaný uzel plakátu nebo obrázku na Instagram, měřítko)
 const H2C_TEST = `window.html2canvas = async function (uzel, volby) {
   window.__h2c = (window.__h2c || []).concat([{ sirka: uzel.offsetWidth, vyska: uzel.offsetHeight, meritko: volby.scale,
     transform: getComputedStyle(uzel).transform, text: uzel.textContent }]);
@@ -1171,7 +1171,7 @@ const H2C_TEST = `window.html2canvas = async function (uzel, volby) {
   } finally { hostitel.classList.remove('plakat-export--klon'); }
 };`;
 async function napodobHtml2canvas(page) {
-  await page.exposeBinding('__snimekPlakatu', async ({ page: p }) => (await p.locator('.plakat-export .poster').screenshot()).toString('base64'));
+  await page.exposeBinding('__snimekPlakatu', async ({ page: p }) => (await p.locator('.plakat-export > div').screenshot()).toString('base64'));
   await page.route('**/js/vendor/html2canvas.min.js', (route) => route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8',
     body: H2C_TEST }));
 }
@@ -6609,7 +6609,7 @@ function vychoziVikendTestu() {
       new RegExp(t).test(document.querySelector('#p-plakaty .plakat-stage .poster').textContent), [sobota, text]);
   };
 
-  await test('Plakáty na PC: 17.–18. 10. – áčko doma z fotbal.cz, mládež z rozlosování, hlavička 122 px, tisk A3', async () => {
+  await test('Plakáty na PC: 17.–18. 10. – áčko doma z fotbal.cz, mládež z rozlosování, Dres / Úsporný, nic nepřetéká, tisk A3', async () => {
     fotbalPlakat = true;
     const { ctx, page, chybyStranky } = await novaStranka(prohlizec, VELIKOSTI[3], 'light', PRAHA);
     try {
@@ -6621,22 +6621,37 @@ function vychoziVikendTestu() {
       await naVikend(page, '2026-10-17', 'MILOTICE');
       jistota(await page.$eval('#p-plakaty [data-pl-vyber]', (s) => s.selectedOptions[0].textContent) === '10. kolo · 17.–18. 10.', 'popisek kola');
       jistota(/podle rozlosování/.test(await page.textContent('#p-plakaty [data-pl-stav]')), 'štítek podle rozlosování');
-      jistota(await page.locator(PL + '.blok.single').count() === 1, 'jediná velká dlaždice');
-      const blok = (await page.innerText(PL + '.blok')).replace(/\s+/g, ' ');
-      jistota(/A-TÝM/.test(blok) && /MILOTICE/.test(blok) && /SOBOTA 17\. 10\. \| 14:30/.test(blok), 'áčko doma: ' + blok);
-      jistota(await page.getAttribute(PL + '.blok .duel .badge:last-child', 'src') === 'plakat/znaky/milotice.png', 'znak Milotic');
-      const venku = (await page.innerText(PL + '.rowlist')).replace(/\s+/g, ' ');
+      jistota(await page.locator(PL + '.pt-hero.pt-single .pt-feature').count() === 1, 'jediná velká dlaždice');
+      const blok = (await page.innerText(PL + '.pt-feature')).replace(/\s+/g, ' ');
+      jistota(/A-TÝM/.test(blok) && /MILOTICE/.test(blok) && /SOBOTA 17\. 10\. 14:30/.test(blok), 'áčko doma: ' + blok);
+      jistota(await page.getAttribute(PL + '.pt-feature .pt-logo img', 'src') === 'plakat/znaky/milotice.png', 'znak Milotic');
+      const venku = (await page.innerText(PL + '.pt-away')).replace(/\s+/g, ' ');
       jistota(/BENFIKA PETROV NE 14:30/.test(venku) && /DOROST HODONÍN B SO 10:00/.test(venku), 'venku: ' + venku);
-      jistota(await page.locator(PL + '.row').count() === 3 && /RATÍŠKOVICE B/.test(await page.textContent(PL + '.left')), 'mládež doma z rozlosování');
-      jistota(/ML\. ŽÁCI.*PÁ 16\. 10\./.test((await page.innerText(PL + '.wk')).replace(/\s+/g, ' ')), 'v týdnu');
-      jistota(!(await page.locator(PL + '.ph').count()), 'čárkovaný rámeček místo znaku');
-      // hlavička + horní okraj čáry = 122 px (náhled je zmenšený – přepočet měřítkem)
-      const hlavicka = await page.evaluate(() => {
-        const ph = document.querySelector('#p-plakaty .poster .phead'), r = document.querySelector('#p-plakaty .poster .rule');
-        const s = ph.getBoundingClientRect().width / ph.offsetWidth;
-        return Math.round((r.getBoundingClientRect().top - ph.getBoundingClientRect().top) / s);
+      jistota(await page.locator(PL + '.pt-part:not(.pt-away) .pt-row').count() === 3 && /RATÍŠKOVICE B/.test(await page.textContent(PL + '.pt-part:not(.pt-away)')), 'mládež doma z rozlosování');
+      jistota(/V TÝDNU ML\. ŽÁCI · VENKU HR\. LHOTA\/LIPOV PÁ 16\. 10\./.test(venku), 'v týdnu: ' + venku);
+      jistota(!(await page.locator(PL + '.pt-blank').count()), 'čárka místo znaku');
+      // obě podoby: nic nepřeteče z plakátu ani z řádku, patička drží dole; volba se uloží do nastavení plakátu
+      const meze = () => page.evaluate(() => {
+        const u = document.querySelector('#p-plakaty .plakat-stage .poster'), s = u.getBoundingClientRect().width / u.offsetWidth, r = u.getBoundingClientRect();
+        const mimo = Array.from(u.querySelectorAll('[data-pl-pole], .pt-qr')).filter((x) => { const b = x.getBoundingClientRect();
+          return b.width && (b.left < r.left + 25 * s || b.right > r.right - 25 * s || b.top < r.top + 20 * s || b.bottom > r.bottom - 20 * s); }).map((x) => x.dataset.plPole || 'QR');
+        const uzke = Array.from(u.querySelectorAll('.pt-op, .pt-opp, .pt-title')).filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent);
+        return { podoba: u.firstElementChild.className, rozmer: [u.scrollWidth, u.scrollHeight], mimo, uzke, pata: Math.round((r.bottom - u.querySelector('.pt-ft').getBoundingClientRect().bottom) / s) };
       });
-      jistota(hlavicka === 122, 'hlavička ' + hlavicka + ' px');
+      const volba = async (v, trida) => {
+        await page.click('#p-plakaty [data-pl-podoba="' + v + '"]');
+        await page.waitForSelector(PL + trida);
+        await cekej(() => (plakatyData.nastaveni.podoba || 'B') === v, 6000, 'podoba ' + v + ' v motoru');
+        jistota(await page.getAttribute('#p-plakaty [data-pl-podoba="' + v + '"]', 'aria-pressed') === 'true', 'přepínač ' + v);
+      };
+      const zkontroluj = async (trida) => { const m = await meze(); jistota(m.podoba === trida && m.rozmer.join() === '1400,990' && !m.mimo.length && !m.uzke.length && m.pata >= 20 && m.pata <= 60, 'meze plakátu: ' + JSON.stringify(m)); };
+      await page.waitForTimeout(600); // písma z Google Fonts
+      await zkontroluj('pt-b');
+      await volba('A', '.pt-a');
+      await zkontroluj('pt-a');
+      jistota(/HRAJEME DOMA|DOMÁCÍ ZÁPASY/.test(await page.textContent(PL)) && /MILOTICE/.test(await page.textContent(PL + '.pt-main')), 'úsporný plakát');
+      await page.locator('#p-plakaty .plakat-nahled').screenshot({ path: path.join(VYSTUP, 'pc_plakat_usporny.png') });
+      await volba('B', '.pt-b');
       jistota(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, 'stránka přetéká');
       await page.waitForTimeout(600); // písma z Google Fonts
       await page.screenshot({ path: path.join(VYSTUP, 'pc_plakaty.png'), fullPage: true });
@@ -6690,12 +6705,12 @@ function vychoziVikendTestu() {
       await page.waitForFunction((v) => document.querySelector('#p-plakaty [data-pl-vyber]').value !== v, pred);
       await naVikend(page, '2026-10-24', 'KOZOJÍDKY');
       jistota(await page.$eval('#p-plakaty [data-pl-vyber]', (s) => s.selectedOptions[0].textContent) === '11. kolo · 24.–25. 10.', 'popisek kola');
-      const bloky = await page.$$eval(PL + '.blok', (b) => b.map((x) => x.innerText.replace(/\s+/g, ' ')));
-      jistota(bloky.length === 2 && /BENFIKA.*KOZOJÍDKY.*NEDĚLE 25\. 10\. \| 14:30/.test(bloky[0]) && /DOROST.*VELKÁ NAD VELIČKOU.*NEDĚLE 25\. 10\. \| 11:45/.test(bloky[1]),
+      const bloky = await page.$$eval(PL + '.pt-feature', (b) => b.map((x) => x.innerText.replace(/\s+/g, ' ')));
+      jistota(bloky.length === 2 && /BENFIKA.*KOZOJÍDKY.*NEDĚLE 25\. 10\. 14:30/.test(bloky[0]) && /DOROST.*VELKÁ NAD VELIČKOU.*NEDĚLE 25\. 10\. 11:45/.test(bloky[1]),
         'doma v neděli: ' + JSON.stringify(bloky));
-      const venku = (await page.innerText(PL + '.rowlist')).replace(/\s+/g, ' ');
+      const venku = (await page.innerText(PL + '.pt-away')).replace(/\s+/g, ' ');
       jistota(/A-TÝM HROZNOVÁ LHOTA SO 14:30/.test(venku) && /ST\. ŽÁCI VACENOVICE SO 14:30/.test(venku), 'venku: ' + venku);
-      const znaky = await page.$$eval(PL + '.badge', (b) => b.map((x) => x.getAttribute('src').split('/').pop()));
+      const znaky = await page.$$eval(PL + '.pt-logo img', (b) => b.map((x) => x.getAttribute('src').split('/').pop()));
       jistota(['kozojidky.png', 'velka-nad-velickou.png', 'hroznova-lhota.png'].every((z) => znaky.indexOf(z) >= 0), 'znaky: ' + znaky.join());
       const pozn = (await page.textContent('#p-plakaty .pl-upozorneni')).replace(/\s+/g, ' ');
       jistota(/DOROST – VELKÁ NAD VELIČKOU: přeloženo z so 24\. 10\. 11:45 na ne 25\. 10\. 11:45/.test(pozn) &&
@@ -6724,7 +6739,7 @@ function vychoziVikendTestu() {
       await page.keyboard.press('End');
       await pole.pressSequentially(' – DERBY', { delay: 40 });
       // náhled hned, uložení jen jednou po dopsání
-      jistota(/MILOTICE – DERBY/.test(await page.textContent(PL + '.blok .opp')), 'změna v náhledu');
+      jistota(/MILOTICE – DERBY/.test(await page.textContent(PL + '.pt-opp')), 'změna v náhledu');
       await page.waitForFunction(() => /upraveno ručně/.test(document.querySelector('#p-plakaty [data-pl-stav]').textContent), null, { timeout: 6000 });
       const ulozeni = volano.filter((d) => d.akce === 'plakatUlozit').slice(pred);
       jistota(ulozeni.length === 1, 'uložení po psaní: ' + ulozeni.length + '×');
@@ -6737,11 +6752,12 @@ function vychoziVikendTestu() {
       await page.waitForSelector('#p-plakaty [data-pl-cesta="vTydnu.1.kat"]');
       await page.fill('#p-plakaty [data-pl-cesta="vTydnu.1.kat"]', 'DOROST');
       await page.fill('#p-plakaty [data-pl-cesta="vTydnu.1.souper"]', 'RATÍŠKOVICE');
-      await page.waitForFunction(() => /AGRO|RATÍŠKOVICE – AGRO/.test(document.querySelector('#p-plakaty .poster .wk').textContent) &&
-        document.querySelectorAll('#p-plakaty .poster .wkr').length === 2);
+      const TYDEN = '#p-plakaty .plakat-stage .pt-op [data-pl-pole^="vTydnu."]';
+      await page.waitForFunction((s) => Array.from(document.querySelectorAll(s)).map((x) => x.textContent)[1] === 'RATÍŠKOVICE', TYDEN);
+      jistota(/ratiskovice\.png$/.test(await page.getAttribute(PL + '[data-pl-pole="vTydnu.1.souper"] img', 'src')), 'znak zápasu v týdnu podle soupeře');
       await cekej(() => { const x = volano.filter((d) => d.akce === 'plakatUlozit').pop(); return x && x.stav.vTydnu.length === 2 && x.stav.vTydnu[1].souper === 'RATÍŠKOVICE'; }, 6000, 'uložení nového řádku');
       await page.click('#p-plakaty [data-pl-smazat="vTydnu:1"]');
-      await page.waitForFunction(() => document.querySelectorAll('#p-plakaty .poster .wkr').length === 1);
+      await page.waitForFunction((s) => document.querySelectorAll(s).length === 1, TYDEN);
       // po obnovení stránky platí uložená ruční verze
       await cekej(() => plakatyData.kola['2026-10-17'] && plakatyData.kola['2026-10-17'].stav.vTydnu.length === 1, 6000, 'smazání řádku v motoru');
       await page.evaluate(() => localStorage.removeItem('asistent.videno')); // po obnovení bez okna Co je nového
@@ -6790,26 +6806,21 @@ function vychoziVikendTestu() {
         jistota(await page.evaluate(() => !!document.activeElement.closest('label.pl-blik')), 'bliknutí u pole ' + cesta);
       };
       // soupeř velké dlaždice: pole soupeře, kurzor na konci – psaní jde rovnou do náhledu
-      await klikni(PL + '.blok .opp', 'doma.0.souper');
+      await klikni(PL + '.pt-opp [data-pl-pole]', 'doma.0.souper');
       jistota(await page.evaluate(() => { const a = document.activeElement; return a.selectionStart === a.value.length && a.selectionEnd === a.value.length; }), 'kurzor na konci textu');
       await page.keyboard.type(' X');
-      await page.waitForFunction(() => /MILOTICE X/.test(document.querySelector('#p-plakaty .plakat-stage .poster .blok .opp').textContent));
+      await page.waitForFunction(() => /MILOTICE X/.test(document.querySelector('#p-plakaty .plakat-stage .poster .pt-opp').textContent));
       // čas a den zvlášť, nadpis, datum, mládež, venku (i znak → výběr znaku), v týdnu, patička
-      await klikni(PL + '.blok .when [data-pl-pole="doma.0.cas"]', 'doma.0.cas');
-      await klikni(PL + '.blok .when [data-pl-pole="doma.0.den"]', 'doma.0.den');
-      await klikni(PL + '.ptitle', 'nadpis');
-      await klikni(PL + '.pdate .d', 'datum');
-      await klikni(page.locator(PL + '.left .row .opp').nth(2), 'domaMladez.2.souper');
-      await klikni(PL + '.awayrow .cat', 'venku.0.kat');
-      await klikni(PL + '.awayrow [data-pl-pole="venku.0.logo"]', 'venku.0.logo');
-      await klikni(PL + '.wkr .wkm', 'vTydnu.0.souper');
-      await klikni(PL + '.pfoot .venue', 'vyzva');
+      await klikni(PL + '.pt-when [data-pl-pole="doma.0.cas"]', 'doma.0.cas');
+      await klikni(PL + '.pt-when [data-pl-pole="doma.0.den"]', 'doma.0.den');
+      for (const c of ['nadpis', 'datum', 'domaMladez.2.souper', 'venku.0.kat', 'venku.0.logo', 'vyzva']) await klikni(PL + '[data-pl-pole="' + c + '"]', c);
+      await klikni(PL + '.pt-op [data-pl-pole="vTydnu.0.souper"]', 'vTydnu.0.souper');
       // najetí myší: ukazatel a obrys jen u textu pod myší
-      await page.hover(PL + '.ptitle');
-      const najeti = await page.$eval(PL + '.ptitle', (x) => [getComputedStyle(x).cursor, getComputedStyle(x).boxShadow]);
+      await page.hover(PL + '.pt-title [data-pl-pole]');
+      const najeti = await page.$eval(PL + '.pt-title [data-pl-pole]', (x) => [getComputedStyle(x).cursor, getComputedStyle(x).boxShadow]);
       jistota(najeti[0] === 'pointer' && /inset/.test(najeti[1]), 'obrys při najetí: ' + najeti.join(' | '));
       await page.mouse.move(2, 400);
-      jistota(await page.$eval(PL + '.ptitle', (x) => getComputedStyle(x).boxShadow) === 'none', 'bez najetí bez obrysu');
+      jistota(await page.$eval(PL + '.pt-title [data-pl-pole]', (x) => getComputedStyle(x).boxShadow) === 'none', 'bez najetí bez obrysu');
       // plakát pro obrázek (.plakat-export, html2canvas) ani tisk obrysy nemají
       await page.evaluate(() => {
         const h = document.createElement('div');
@@ -6819,7 +6830,7 @@ function vychoziVikendTestu() {
       });
       // (export má pointer-events: none – najetí nejde, proto se zkouší, jestli by na něj pravidla s najetím vůbec platila)
       const vObrazku = await page.evaluate(() => {
-        const x = document.querySelector('.__test-export .ptitle');
+        const x = document.querySelector('.__test-export .pt-title [data-pl-pole]');
         const pravidla = [];
         const projdi = (seznam) => Array.from(seznam).forEach((r) => {
           if (/data-pl-pole/.test(r.selectorText || '')) pravidla.push(r.selectorText);
@@ -6833,8 +6844,8 @@ function vychoziVikendTestu() {
       });
       jistota(vObrazku[0] !== 'pointer' && vObrazku[1] === 'none' && vObrazku[2] >= 2 && !vObrazku[3], 'obrázek bez obrysu: ' + vObrazku.join(' | '));
       await page.emulateMedia({ media: 'print' });
-      await page.hover(PL + '.ptitle');
-      const tisk = await page.$eval(PL + '.ptitle', (x) => getComputedStyle(x).boxShadow);
+      await page.hover(PL + '.pt-title [data-pl-pole]');
+      const tisk = await page.$eval(PL + '.pt-title [data-pl-pole]', (x) => getComputedStyle(x).boxShadow);
       await page.emulateMedia({ media: 'screen' });
       jistota(tisk === 'none', 'tisk bez obrysu: ' + tisk);
       jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
@@ -6845,11 +6856,11 @@ function vychoziVikendTestu() {
       await page.goto(WEB);
       await page.click('.hlava-ja [data-menu]');
       await page.click('[data-panel="menu"] [data-menu-cil="plakaty"]');
-      await page.waitForSelector('#p-plakaty .plakat-stage .poster .design');
+      await page.waitForSelector('#p-plakaty .plakat-stage .poster .pt-hd');
       await naVikend(page, '2026-10-17', 'MILOTICE');
-      await page.tap(PL + '.blok .opp');
+      await page.tap(PL + '.pt-opp [data-pl-pole]');
       await vPoli('doma.0.souper');
-      await page.tap(PL + '.left .row .opp');
+      await page.tap(PL + '.pt-op [data-pl-pole="domaMladez.0.souper"]');
       await vPoli('domaMladez.0.souper');
       jistota(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, 'telefon přetéká');
       jistota(!chybyStranky.length, 'chyby stránky (telefon): ' + chybyStranky.join(' | '));
@@ -6959,7 +6970,7 @@ function vychoziVikendTestu() {
       await page.waitForSelector('#p-plakaty .pl-ig .tag--plan');
       const nove = volano.slice(pred);
       const obr = nove.find((d) => d.akce === 'plakatObrazky'), plan = nove.find((d) => d.akce === 'plakatNaplanovat');
-      jistota(obr && obr.tyden === '2026-10-17' && JSON.stringify(rozmerJpeg(jpegZDat(obr.prispevek))) === '[1440,1018]' &&
+      jistota(obr && obr.tyden === '2026-10-17' && JSON.stringify(rozmerJpeg(jpegZDat(obr.prispevek))) === '[1080,1350]' && !obr.prispevek2 && !obr.pribeh2 &&
         JSON.stringify(rozmerJpeg(jpegZDat(obr.pribeh))) === '[1080,1920]', 'obrázky do motoru: ' + (obr ? JSON.stringify([rozmerJpeg(jpegZDat(obr.prispevek)), rozmerJpeg(jpegZDat(obr.pribeh))]) : 'nic'));
       jistota(plan && plan.tyden === '2026-10-17' && plan.pribeh === true && plan.kdy === cekany && nove.indexOf(obr) < nove.indexOf(plan), 'plán do motoru: ' + JSON.stringify(plan));
       // popisek z okna: uložený i jako popisek kola (dřív než plán) a poslaný s plánem; označený účet
@@ -7001,6 +7012,62 @@ function vychoziVikendTestu() {
     }
   });
 
+
+  await test('Plakáty: plný víkend → Instagram na dvě strany po dnech (1 / 2, 2 / 2), do motoru i druhé strany; starý motor jen jednu', async () => {
+    fotbalPlakat = true;
+    const r = (kat, souper, den, cas) => ({ kat, souper, logo: '', den, cas });
+    plakatyData.kola['2026-10-17'] = { upraveno: Date.now(), stav: { nadpis: 'PROGRAM VÍKENDU', datum: '17.—18.', mesic: 'ŘÍJNA 2026', vyzva: 'PŘIJĎTE!', nasZnak: 'vnorovy.png',
+      doma: [{ tym: 'A-TÝM', soutez: '6. LIGA', souper: 'MILOTICE', logo: 'milotice.png', den: 'SOBOTA 17. 10.', cas: '14:30' },
+        { tym: 'DOROST', soutez: 'KP', souper: 'LUŽICE', logo: 'luzice.jpg', den: 'NEDĚLE 18. 10.', cas: '10:00' }],
+      domaMladez: [r('ST. ŽÁCI', 'RATÍŠKOVICE B', 'NEDĚLE', '12:15'), r('ML. ŽÁCI', 'KYJOV', 'SOBOTA', '9:00'), r('ST. PŘÍPRAVKA', 'LIPOV', 'SOBOTA', '10:30')],
+      venku: [{ kat: 'BENFIKA', souper: 'PETROV', logo: 'petrov.jpg', cas: 'NE 14:30' }, { kat: 'ML. PŘÍPRAVKA', souper: 'TĚMICE A', logo: '', cas: 'SO 9:30' },
+        { kat: 'MINI', souper: 'BZENEC', logo: '', cas: 'NE 9:00' }, { kat: 'ST. ŽÁCI B', souper: 'VRACOV', logo: '', cas: 'SO 13:00' }],
+      vTydnu: [{ kat: 'ML. ŽÁCI', doma: false, souper: 'HR. LHOTA/LIPOV', den: 'PÁ 16. 10.', cas: '16:45' }, { kat: 'A-TÝM', doma: true, souper: 'ROHATEC', den: 'ST 21. 10.', cas: '17:00' }],
+      paticka: { podtitul: 'Děkujeme!', misto: 'AGRO ARÉNA VNOROVY' } } };
+    const { ctx, page, chybyStranky } = await novaStranka(prohlizec, VELIKOSTI[3], 'light', PRAHA);
+    try {
+      await napodobHtml2canvas(page);
+      await pevnyCasPlakatu(page);
+      await page.goto(WEB);
+      await page.click('#rail [data-cil="plakaty"]');
+      await page.waitForSelector('#p-plakaty [data-pl-vyber]');
+      await naVikend(page, '2026-10-17', 'MILOTICE');
+      // dřív uložené kolo má staré znaky .jpg → na plakátu jejich průhledné verze
+      const znaky = await page.$$eval(PL + '.pt-logo img', (b) => b.map((x) => x.getAttribute('src').split('/').pop()));
+      jistota(znaky.indexOf('luzice.png') >= 0 && znaky.indexOf('petrov.png') >= 0 && !znaky.some((z) => /jpg$/.test(z)), 'průhledné znaky: ' + znaky.join());
+      await page.click('#p-plakaty [data-pl-ig-naplanovat]');
+      const O = '[data-panel="plakat-ig"] ';
+      await page.waitForFunction((s) => document.querySelectorAll(s + '.pl-ig-nahled img').length === 4, O, { timeout: 30000 });
+      jistota(/dvě strany po dnech/.test(await page.textContent(O + '[data-pl-ig-napoveda]')), 'nápověda o dvou stranách');
+      const texty = await page.evaluate(() => window.__h2c.slice(-4).map((x) => [x.sirka, x.vyska, x.text]));
+      jistota(texty.map((x) => x[0] + 'x' + x[1]).join() === '1080x1350,1080x1350,1080x1920,1080x1920', 'rozměry: ' + texty.map((x) => x[0] + 'x' + x[1]).join());
+      jistota(/1 \/ 2/.test(texty[0][2]) && /PÁTEK 16\. 10\..*SOBOTA 17\. 10\..*KYJOV.*MILOTICE/.test(texty[0][2]) && !/PETROV|ROHATEC/.test(texty[0][2]) &&
+        /2 \/ 2/.test(texty[1][2]) && /NEDĚLE 18\. 10\..*PETROV.*STŘEDA 21\. 10\..*ROHATEC/.test(texty[1][2]) && !/KYJOV/.test(texty[1][2]), 'strany po dnech: ' + JSON.stringify(texty.slice(0, 2)));
+      await page.screenshot({ path: path.join(VYSTUP, 'pc_plakat_dve_strany.png') });
+      await page.fill(O + '[data-pl-ig="popisek"]', 'Plný víkend!');
+      const pred = volano.length;
+      await page.click(O + '[data-pl-ig-ulozit]');
+      await page.waitForSelector('#p-plakaty .pl-ig .tag--plan');
+      const obr = volano.slice(pred).find((d) => d.akce === 'plakatObrazky');
+      jistota(['prispevek', 'prispevek2', 'pribeh', 'pribeh2'].every((k) => JSON.stringify(rozmerJpeg(jpegZDat(obr[k]))) === (/^prisp/.test(k) ? '[1080,1350]' : '[1080,1920]')), 'čtyři obrázky do motoru');
+      fs.writeFileSync(path.join(VYSTUP, 'plakat_ig_strana1.jpg'), jpegZDat(obr.prispevek));
+      fs.writeFileSync(path.join(VYSTUP, 'plakat_ig_strana2.jpg'), jpegZDat(obr.prispevek2));
+      jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
+      // motor, který dvě strany neumí: všechno na jedné
+      const jedna = await page.evaluate(async () => {
+        const [v, P] = await Promise.all([import('/js/plakat_vzhled.js'), import('/js/plakat.js')]);
+        const d = P.zRozlosovani('2026-10-17', { zapasy: [] }, {}).stav;
+        d.venku = Array.from({ length: 12 }, (_, i) => ({ kat: 'T', souper: 'S' + i, logo: '', cas: (i % 2 ? 'NE' : 'SO') + ' 9:00' }));
+        const c = { znaky: '', qr: '' };
+        return [v.igStrany(d, 'prispevek', '2026-10-17', c).length, v.igStrany(d, 'prispevek', '2026-10-17', c, true).length];
+      });
+      jistota(jedna.join() === '2,1', 'jedna strana pro starý motor: ' + jedna);
+    } finally {
+      fotbalPlakat = false;
+      ['kola', 'plan', 'popisky', 'obrazky'].forEach((k) => delete plakatyData[k]['2026-10-17']);
+      await ctx.close();
+    }
+  });
 
   await test('Plakáty: naplánovaný plakát – kroky, Zveřejnit teď s potvrzením, obrázek vyjde v jednom kroku', async () => {
     fotbalPlakat = true;
@@ -7093,7 +7160,7 @@ function vychoziVikendTestu() {
       await page.goto(WEB);
       await page.click('.hlava-ja [data-menu]');
       await page.click('[data-panel="menu"] [data-menu-cil="plakaty"]');
-      await page.waitForSelector('#p-plakaty .plakat-stage .poster .design');
+      await page.waitForSelector('#p-plakaty .plakat-stage .poster .pt-hd');
       await naVikend(page, '2026-10-24', 'KOZOJÍDKY');
       const rozmer = await page.evaluate(() => {
         const b = document.querySelector('#p-plakaty .plakat-nahled').getBoundingClientRect(), s = document.querySelector('#p-plakaty .plakat-stage').getBoundingClientRect();
@@ -7113,7 +7180,7 @@ function vychoziVikendTestu() {
       await page.click('[data-panel="menu"] [data-menu-cil="fotbal"]');
       await page.waitForSelector('#p-fotbal .reely-tl');
       await page.click('#p-fotbal .plakat-tl');
-      await page.waitForSelector('#p-plakaty:not([hidden]) .plakat-stage .poster .design');
+      await page.waitForSelector('#p-plakaty:not([hidden]) .plakat-stage .poster .pt-hd');
       jistota(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, 'stránka přetéká');
       jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
     } finally {
@@ -7164,7 +7231,7 @@ function vychoziVikendTestu() {
     await page.goto(WEB);
     await page.click('.hlava-ja [data-menu]');
     await page.click('[data-panel="menu"] [data-menu-cil="plakaty"]');
-    await page.waitForSelector('#p-plakaty .plakat-stage .poster .design');
+    await page.waitForSelector('#p-plakaty .plakat-stage .poster .pt-hd');
   };
   const STAHNOUT = '#p-plakaty [data-pl-stahnout]', OBRAZEK = '[data-panel="plakat-obrazek"] ';
 
@@ -7342,7 +7409,7 @@ function vychoziVikendTestu() {
       await napodobHtml2canvas(page);
       await page.goto(WEB);
       await page.click('#rail [data-cil="plakaty"]');
-      await page.waitForSelector('#p-plakaty .plakat-stage .poster .design');
+      await page.waitForSelector('#p-plakaty .plakat-stage .poster .pt-hd');
       jistota(await page.inputValue('#p-plakaty [data-pl-vyber]') === vychoziVikendTestu(), 'výchozí víkend v ukázce');
       jistota(/Víkend ve Vnorovech/.test(await page.inputValue('#p-plakaty [data-pl-popisek]')), 'ukázkový popisek od Clauda');
       await page.fill('#p-plakaty [data-pl-cesta="nadpis"]', 'PROGRAM VÍKENDU!');
@@ -7762,7 +7829,7 @@ function vychoziVikendTestu() {
     knihovnaTest = KNIHOVNA_VYCHOZI();
     const tyden = (n) => new Date(ted - n * 7 * 24 * H).toISOString();
     knihovnaTest.reserse.push(
-      { id: 'reserse-tip-plugin', nazev: 'Plugin na úkoly', kratce: '✅ Zkusit – oficiální a zdarma.', stitky: ['tip', 'AI'], pripraveno: new Date(ted - 2 * H).toISOString() },
+      { id: 'reserse-tip-plugin', nazev: 'Plugin na úkoly', kratce: '✅ Zkusit – oficiální a zdarma.', stitky: ['tip', 'AI'], pripraveno: new Date(ted).toISOString() },
       { id: 'reserse-ai-tipy-test', nazev: 'AI tipy z X – test', kratce: '🧩 Vzít kousek – jen třetí tip.', stitky: ['AI tipy', 'X'], pripraveno: new Date(ted - 26 * H).toISOString() },
       { id: 'reserse-tip-stary', nazev: 'Starý tip', kratce: '❌ Ne – reklama.', stitky: ['tip'], pripraveno: tyden(2) });
     const { ctx, page, chybyStranky } = await novaStranka(prohlizec, PC1500);
@@ -9132,7 +9199,7 @@ function vychoziVikendTestu() {
   const PC1920 = { nazev: 'pc1920', sirka: 1920, vyska: 1080, dotyk: false };
   const PC1280 = { nazev: 'pc1280', sirka: 1280, vyska: 800, dotyk: false };
   const NA_STRANCE = { zdravi: '#p-zdravi .zdravi-hero', fotbal: '#p-fotbal .fotbal-tabulka tr.nas', auto: '#p-auto .auto-zapisy',
-    plakaty: '#p-plakaty .plakat-stage .poster .design', knihovna: '#p-knihovna .kn-karta' };
+    plakaty: '#p-plakaty .plakat-stage .poster .pt-hd', knihovna: '#p-knihovna .kn-karta' };
   /** Otevře stránku (PC pásem, telefon menu) a vrátí míry: dostupná šířka, obsah, obdélníky prvků podle selektorů, přetečení. */
   const otevriAZmer = async (page, v, s, vyber) => {
     if (v.sirka >= 760) await page.click('#rail [data-cil="' + s + '"]');
@@ -9196,7 +9263,7 @@ function vychoziVikendTestu() {
       jistota(m.knihovna.prvky.karty.length >= 2 && nejvic(m.knihovna.prvky.karty, 'w') <= 420, 'Knihovna: karty ' + JSON.stringify(m.knihovna.prvky.karty.slice(0, 3)));
       // náhled plakátu při posunu dolů zůstává vidět (editor je dlouhý – klepnutí v náhledu skáče do pole)
       await page.click('#rail [data-cil="plakaty"]');
-      await page.waitForSelector('#p-plakaty .plakat-stage .poster .design');
+      await page.waitForSelector('#p-plakaty .plakat-stage .poster .pt-hd');
       await page.evaluate(() => window.scrollTo(0, 900));
       await page.waitForTimeout(200);
       const n = await page.evaluate(() => { const b = document.querySelector('#p-plakaty .plakat-nahled').getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; });
@@ -9564,7 +9631,7 @@ function vychoziVikendTestu() {
       }
       await page.waitForFunction((o) => !document.querySelector(o + '[data-de-oprava][aria-pressed="true"]'), O);
       jistota(/Tři klepnutí/.test(await page.textContent(O + '[data-de-tip]')), 'po třetím klepnutí hotovo');
-      jistota(/9 : 16/.test(await page.textContent(O + '[data-de-pomer]')), 'zápas od února 2027 = záběr 9 : 16');
+      jistota(/9 : 16/.test(await page.textContent(O + '[data-de-pomer]')), 'záběr 9 : 16');
       pred = volano.length;
       await page.click(O + '[data-de-ulozit]');
       await cekej(() => volano.slice(pred).some((x) => x.akce === 'reelDrahaUlozit' && x.id === 'kt-2'), 3000, 'druhý klip uložen');
@@ -10322,7 +10389,7 @@ function vychoziVikendTestu() {
   // kdy se na otevřené stránce poprvé ukázal obsah (ms od startu modulů), jestli mezitím byla kostřička a kdy „aktualizuji…“
   const SLEDUJ_OBSAH = () => {
     const p = window.__obsah = { kostra: false, t: null, aktualizuji: null };
-    const VYBER = { zdravi: '#p-zdravi .zdravi-hero', auto: '#p-auto .auto-zapisy', knihovna: '#p-knihovna .kn-karta', plakaty: '#p-plakaty .plakat-stage .poster .design',
+    const VYBER = { zdravi: '#p-zdravi .zdravi-hero', auto: '#p-auto .auto-zapisy', knihovna: '#p-knihovna .kn-karta', plakaty: '#p-plakaty .plakat-stage .poster .pt-hd',
       fotbal: '#p-fotbal .fotbal-tabulka tr.nas', dnes: '#dl-pozornost .seznam' };
     const cil = () => { try { return JSON.parse(localStorage.getItem('asistent.pohled')) || 'dnes'; } catch (e) { return 'dnes'; } };
     new MutationObserver(() => {
@@ -10398,7 +10465,7 @@ function vychoziVikendTestu() {
         'přednačtení jednou dávkou, auto zvlášť: ' + pozadavky.join());
       // přepnutí: obsah hned (bez kostřičky), motor nic nečte
       const poStartu = volano.length;
-      for (const [st, sel] of [['zdravi', '#p-zdravi .zdravi-hero'], ['auto', '#p-auto .auto-zapisy'], ['knihovna', '#p-knihovna .kn-karta'], ['plakaty', '#p-plakaty .plakat-stage .poster .design']]) {
+      for (const [st, sel] of [['zdravi', '#p-zdravi .zdravi-hero'], ['auto', '#p-auto .auto-zapisy'], ['knihovna', '#p-knihovna .kn-karta'], ['plakaty', '#p-plakaty .plakat-stage .poster .pt-hd']]) {
         await page.click('#rail [data-cil="' + st + '"]');
         jistota(await page.evaluate(([c, q]) => !!document.querySelector(q) && !document.querySelector('#p-' + c + ' .kostra'), [st, sel]), st + ': po přepnutí hned obsah (bez kostřičky)');
         jistota(!(await page.$('#hlava .aktualizuji')), st + ': přednačtená data nemají „aktualizuji…“');

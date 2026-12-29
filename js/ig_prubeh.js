@@ -154,7 +154,7 @@ export function kroky(z, o) {
     }
     // příběh: nevyšel (příspěvek platí) / vyšel
     if (x.klic === 'pribeh' && z.stav === 'hotovo') {
-      if (z.pribehChyba) { krok.stav = 'varovani'; krok.popis = 'nevyšel: ' + z.pribehChyba; } else if (!z.mediaPribeh) krok.popis = '';
+      if (z.pribehChyba) { krok.stav = 'varovani'; krok.popis = (z.mediaPribeh ? '' : 'nevyšel: ') + z.pribehChyba; } else if (!z.mediaPribeh) krok.popis = '';
     }
     // zmínky v příběhu Instagram odmítl – příběh vyšel bez nich (motor to zkusil znovu bez user_tags)
     if (x.klic === 'hotovo' && z.stav === 'hotovo' && z.zminkyChyba) krok.popis = 'příběh bez zmínek – Instagram je odmítl';
@@ -165,6 +165,7 @@ export function kroky(z, o) {
       krok.popis = [krok.popis, vynechanoText(z), !(z.vynechano || {}).spoluautori && (z.spoluautori || []).length
         ? 'pozvánka spoluautorům: ' + z.spoluautori.map((u) => '@' + u).join(', ') : ''].filter(Boolean).join(' · ');
     }
+    if (x.klic === 'hotovo' && jen && z.stav === 'hotovo' && z.pribehChyba) { krok.stav = 'varovani'; krok.popis = z.pribehChyba; }
     if (x.klic === 'hotovo' && jen && z.stav === 'hotovo') krok.popis = (krok.popis ? krok.popis + ' · ' : '') + 'po 24 h z Instagramu zmizí';
     return krok;
   });
@@ -173,7 +174,10 @@ export function kroky(z, o) {
 /** Text stavu hotové položky: „vyšlo 20:15 · i v příběhu“, u jen příběhu „příběh vyšel 20:15“ (s upozorněním na zmínky). */
 export function hotovoText(z, ted) {
   const kdy = casKratce(Number((z.kroky || {}).hotovo) || konec(z), ted);
-  return (z.jenPribeh ? 'příběh vyšel ' + kdy : 'vyšlo ' + kdy + (z.pribehChyba ? ' · příběh nevyšel' : z.mediaPribeh ? ' · i v příběhu' : '')) +
+  // plakát o dvou stranách: vyšla jen první strana příběhu (pribehChyba, ale příběh venku je)
+  const jenPrvni = z.pribehChyba && (z.jenPribeh || z.mediaPribeh);
+  return (z.jenPribeh ? 'příběh vyšel ' + kdy : 'vyšlo ' + kdy + (jenPrvni ? '' : z.pribehChyba ? ' · příběh nevyšel' : z.mediaPribeh ? ' · i v příběhu' : '')) +
+    (jenPrvni ? ' · příběh jen 1. strana' : '') +
     (z.zminkyChyba ? ' · bez zmínek' : '') + (neoznaceni(z).length ? ' · ' + neoznaceni(z).length + ' neoznačeno' : '') + (vynechanoText(z) ? ' · ' + vynechanoText(z) : '');
 }
 

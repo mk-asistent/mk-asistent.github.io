@@ -15,6 +15,7 @@ import { pripoj as pripojNabidku } from './nabidka.js';
 import { otevriPanel, zavriPanel, obnovPanel, elementPanelu, jeOtevreny } from './panely.js';
 import { LOGA } from './plakat_data.js';
 import * as P from './plakat.js';
+import { plakatHtml, igStrany } from './plakat_vzhled.js';
 import * as ig_ from './ig.js'; // průběh zveřejňování (ig_ – „ig“ je níž okno plánu a stav Instagramu z motoru)
 import { uctyKOznaceni, casKratce } from './ig_prubeh.js'; // zmínky / označení – stejná kontrola jako motor
 import { navrhyHtml } from './ig_navrhy.js'; // 2 návrhy popisku od Clauda na výběr (jako u reelu)
@@ -23,12 +24,11 @@ import * as skupiny from './ig_skupiny.js'; // skupiny lidí k označení (čipy
 const ULOZISTE = 'asistent.data.plakaty';
 const OTISKY = 'asistent.plakaty.otisky';   // víkend → otisk plakátu, ze kterého jsou obrázky na Instagramu (v tomhle zařízení)
 const OZNACIT = 'asistent.ig.oznacitPlakat'; // účty k označení, které Michal u plakátu napsal naposledy
-const CESTY = { znaky: 'plakat/znaky/', qr: 'plakat/qr/instagram.png' };
 // knihovna na obrázek z plakátu – stahuje se až při prvním stažení obrázku nebo plánu na Instagram. Je přímo v aplikaci
 // (html2canvas 1.4.1, MIT – bajtově stejná jako cdnjs i balíček npm, ověřeno 9. 10. 2026), ne z cizího serveru: v aplikaci
 // je v zařízení klíč motoru a cizí skript by k němu měl přístup.
 const HTML2CANVAS = 'js/vendor/html2canvas.min.js';
-const PISMA = ['400 40px Anton', '700 20px "Roboto Condensed"', '600 20px "Roboto Condensed"'];
+const PISMA = ['600', '700', '800', 'italic 700', 'italic 800'].map((r) => r + ' 40px "Barlow Condensed"');
 const ULOZIT_PO = 700;        // ms po posledním písmenu (jako web dorostu)
 const PRIPRAVA_PO = 1500;     // ms klidu po otevření stránky / poslední změně plakátu, než se obrázek pro iPhone začne kreslit
 const SIRKA = 1400, VYSKA = 990;
@@ -42,7 +42,7 @@ const p = {
   plakatVikend: '',      // ke kterému víkendu p.plakat patří
   klic: '',              // odkud plakát je (víkend + uložená verze / otisk rozlosování) – jiný klíč = načíst znovu
   upraveno: false, poznamky: [],
-  verzeEditoru: 0, plakatVerze: 0, nahledVerze: -1,
+  verzeEditoru: 0, plakatVerze: 0, nahledVerze: '',
   mistni: false, zmen: 0, casovac: 0,            // rozepsané změny plakátu (uloží se 700 ms po psaní)
   fronta: Promise.resolve(),                      // zápisy do motoru jdou po sobě
   nast: null, casovacNastaveni: 0,                // rozpracované nastavení plakátu
@@ -58,6 +58,13 @@ const data = () => stav.plakaty;
 const fotbalData = () => (stav.fotbal && stav.fotbal.data) || null;
 /** Nastavení plakátu: rozepsané v oddílu Nastavení má přednost (náhled se mění hned při psaní). */
 const nastaveni = () => (p.nast && p.nast.mistni ? slozNastaveni() : (data() && data().nastaveni) || {});
+
+/** Vzhled plakátu na A3 (přepínač v liště, drží se v nastavení): 'B' = Dres, 'A' = Úsporný. */
+const podoba = () => (P.nastaveniPlakatu(nastaveni()).podoba === 'A' ? 'A' : 'B');
+const cesty = () => ({ znaky: 'plakat/znaky/', qr: 'plakat/qr/instagram.png', ucet: P.nastaveniPlakatu(nastaveni()).instagram });
+/** Plakát ke kreslení: zápasy v týdnu nemají v editoru výběr znaku → znak podle soupeře. */
+const seZnaky = (d) => Object.assign({}, d, { vTydnu: d.vTydnu.map((t) => Object.assign({ logo: P.znakSoupere(t.souper, nastaveni()) }, t)) });
+const verzeNahledu = () => [p.plakatVerze, podoba(), cesty().ucet].join('|');
 
 // ---------------------------------------------------------------- načtení
 
@@ -264,18 +271,18 @@ export function vykresliPlakaty(el) {
       '<div class="plakaty-lista" data-pl-cast="lista"></div>' +
       '<div class="plakaty-levy"><div class="plakat-nahled"><div class="plakat-stage"><div class="plakat poster" aria-label="Náhled plakátu – klepnutím na text upravíš jeho pole"></div></div></div>' +
       '<p class="napoveda plakaty-tisk-napoveda">Klepnutím na text v náhledu skočíš na jeho pole. Tisk: v dialogu vyber <b>A3</b>, <b>na šířku</b>, okraje <b>žádné</b> ' +
-        'a zapni <b>grafiku na pozadí</b>, jinak se nevytisknou barevné pruhy. Obrázek je JPEG 2 800 px – na Instagram nebo do Fotek.</p></div>' +
+        'a zapni <b>grafiku na pozadí</b>, jinak se nevytisknou barevné plochy. Obrázek je JPEG 2 800 px – třeba do tiskárny nebo do Fotek.</p></div>' +
       '<div class="plakaty-mrizka"><section class="card pl-editor" data-pl-cast="editor"></section>' +
         '<div class="plakaty-vpravo"><section class="card pl-ig" data-pl-cast="ig"></section>' +
         '<details class="card plakaty-nastaveni" data-pl-cast="nastaveni"></details></div></div>' +
     '</div>';
     p.cast = {};
-    p.nahledVerze = -1;
+    p.nahledVerze = '';
     sledujVelikost(el.querySelector('.plakat-nahled'));
   }
   const vik = vikendy();
-  cast(el, 'lista', JSON.stringify([vik, p.sobota, p.upraveno, p.pracuje, sdiletObrazek() && !!hotovyObrazek()]), () => listaHtml(vik));
-  if (p.nahledVerze !== p.plakatVerze) vykresliNahled();
+  cast(el, 'lista', JSON.stringify([vik, p.sobota, p.upraveno, p.pracuje, podoba(), sdiletObrazek() && !!hotovyObrazek()]), () => listaHtml(vik));
+  if (p.nahledVerze !== verzeNahledu()) vykresliNahled();
   cast(el, 'editor', p.sobota + '|' + p.verzeEditoru + '|' + p.poznamky.join('§'), editorHtml);
   cast(el, 'ig', klicIg(), igHtml);
   if (p.nast && !p.nast.mistni && !pise('.plakaty-nastaveni')) p.nast = null; // srovnat s motorem (jiné zařízení)
@@ -305,6 +312,7 @@ function listaHtml(vik) {
       '<span class="tag ' + (p.upraveno ? 'tag--danger' : 'tag--seda') + '" data-pl-stav>' + (p.upraveno ? 'upraveno ručně' : 'podle rozlosování') + '</span>' +
     '</div>' +
     '<div class="plakaty-akce">' +
+      segment([['B', 'Dres'], ['A', 'Úsporný']], podoba(), 'data-pl-podoba', 'Vzhled plakátu na tisk') +
       (p.upraveno ? '<button type="button" class="btn btn--ghost" data-pl-vratit>' + IKONY.obnovit + '<span>Vrátit podle rozlosování</span></button>' : '') +
       // na iPhonu data-pripraveno = obrázek je nakreslený dopředu (klepnutí rovnou sdílí)
       '<button type="button" class="btn btn--ghost" data-pl-stahnout' + (p.pracuje ? ' disabled' : '') +
@@ -314,49 +322,26 @@ function listaHtml(vik) {
     '</div>';
 }
 
-// ---------------------------------------------------------------- náhled (jako web dorostu: zkratitDlouhe, dolad, fit)
+// ---------------------------------------------------------------- náhled
 
 function vykresliNahled() {
   const uzel = document.querySelector('#p-plakaty .plakat-stage .poster');
   if (!uzel || !p.plakat) return;
-  uzel.innerHTML = P.plakatHtml(p.plakat, CESTY);
-  p.nahledVerze = p.plakatVerze;
+  uzel.innerHTML = plakatHtml(seZnaky(p.plakat), cesty(), podoba());
+  p.nahledVerze = verzeNahledu();
   dorovnej(uzel);
 }
 
-/** Dlouhý název soupeře radši zmenšit, než aby se uřízl třemi tečkami; QR si vezme, co v pravém sloupci zbylo. */
+/** Dlouhý text radši zmenšit, než aby přetekl do vedlejšího sloupce nebo ze svého řádku (plakát i obrázky na Instagram). */
 function dorovnej(uzel) {
-  zkratitDlouhe(uzel);
-  dolad(uzel);
-}
-
-function zkratitDlouhe(uzel) {
-  uzel.querySelectorAll('.blok .opp, .row .opp, .awayrow .opp, .wkm').forEach((el) => {
+  uzel.querySelectorAll('.pt-op, .pt-opp, .pt-title, .pi-t b, .pi-nad, .pi-dat').forEach((el) => {
     el.style.fontSize = '';
+    const radek = el.closest('.pt-row, .pt-main, .pt-feature');
+    const moc = () => el.scrollWidth > el.clientWidth + 1 || (radek && radek.scrollHeight > radek.clientHeight + 1);
     let px = parseFloat(getComputedStyle(el).fontSize);
-    const dno = Math.max(13, px * 0.62);
-    let pojistka = 0;
-    while (el.scrollWidth > el.clientWidth + 1 && px > dno && pojistka++ < 40) {
-      px -= 0.5;
-      el.style.fontSize = px + 'px';
-    }
+    const dno = Math.max(13, px * 0.5);
+    while (px > dno && moc()) { px -= Math.max(0.5, px * 0.02); el.style.fontSize = px + 'px'; }
   });
-}
-
-const QR_MIN = 96, QR_MAX = 240, QR_KROK = 4;
-function dolad(uzel) {
-  const right = uzel.querySelector('.right');
-  const list = uzel.querySelector('.rowlist');
-  const img = uzel.querySelector('.qr img');
-  if (!right || !list || !img) return;
-  const preteka = () => right.scrollHeight > right.clientHeight + 1 || list.scrollHeight > list.clientHeight + 1 ||
-    Array.from(list.children).some((r) => r.scrollHeight > r.clientHeight + 1);
-  const nastav = (px) => { img.style.width = img.style.height = px + 'px'; };
-  let px = QR_MIN;
-  nastav(px);
-  let pojistka = 0;
-  while (!preteka() && px < QR_MAX && pojistka++ < 200) { px += QR_KROK; nastav(px); }
-  while (preteka() && px > QR_MIN) { px -= QR_KROK; nastav(px); }
 }
 
 /** Náhled se zmenší, aby se plakát vešel do šířky stránky (i v telefonu). */
@@ -371,7 +356,7 @@ function prizpusob() {
 
 // ---------------------------------------------------------------- klepnutí v náhledu → pole v editoru
 // Michal 15. 10.: „klepnutí na text v náhledu sjede v editoru přesně na pole s tím textem“. Prvky plakátu nesou
-// data-pl-pole = cesta pole (plakat.js plakatHtml), editor má stejnou cestu v data-pl-cesta – žádné hledání podle textu.
+// data-pl-pole = cesta pole (plakat_vzhled.js plakatHtml), editor má stejnou cestu v data-pl-cesta – žádné hledání podle textu.
 // Obrysy při najetí jen v náhledu na obrazovce (plakaty.css) – tisk a obrázek (html2canvas, .plakat-export) beze změny.
 
 let blikani = 0;
@@ -408,7 +393,7 @@ function sledujVelikost(box) {
 window.addEventListener('resize', prizpusob);
 
 // písma plakátu (Google Fonts): odkaz je v index.html s media="print" – start aplikace na ně nečeká; zapnou se
-// až na stránce Plakáty. Po načtení písem se dlouhé názvy a QR přepočítají (šířky textu se změní).
+// až na stránce Plakáty. Po načtení písem se dlouhé názvy přepočítají (šířky textu se změní).
 function zapniPisma() {
   const l = document.getElementById('plakat-pisma');
   if (l && l.media !== 'all') l.media = 'all';
@@ -456,7 +441,7 @@ const pridat = (kde, text) => '<button type="button" class="btn btn--ghost btn--
 
 function chybiHtml() {
   const chybi = P.chybejiciZnaky(p.plakat);
-  return chybi.length ? 'Bez znaku se vykreslí čárkovaný rámeček: <b>' + chybi.map(esc).join(' · ') + '</b>' : '';
+  return chybi.length ? 'Bez znaku se vykreslí jen červená čárka: <b>' + chybi.map(esc).join(' · ') + '</b>' : '';
 }
 
 function editorHtml() {
@@ -500,7 +485,7 @@ function editorHtml() {
   h += pridat('vTydnu', 'Přidat zápas v týdnu');
 
   h += '<h3 class="pl-h">Patička</h3><div class="pl-mrizka">' + pole('vyzva', d.vyzva, 'Velký text vlevo dole', true) +
-    pole('paticka.podtitul', d.paticka.podtitul, 'Druhý řádek patičky', true) + pole('paticka.misto', d.paticka.misto, 'Místo (v červeném pruhu)') +
+    pole('paticka.podtitul', d.paticka.podtitul, 'Druhý řádek patičky', true) + pole('paticka.misto', d.paticka.misto, 'Místo') +
     znakVyber('data-pl-cesta="nasZnak"', d.nasZnak, 'Náš znak') + '</div>';
   h += '<p class="pl-varovani" data-pl-chybi>' + chybiHtml() + '</p>';
   return h + '</div>';
@@ -574,7 +559,7 @@ function nastaveniHtml() {
     '<div class="pl-telo">' +
       '<h3 class="pl-h">Týmy na plakátu</h3><div class="pl-mrizka pl-mrizka--3">' + tymy.map((k) => vstup('tymy.' + k, n.tymy[k], nazevTymu(k))).join('') + '</div>' +
       '<h3 class="pl-h">Soutěže</h3><div class="pl-mrizka">' + tymy.map((k) => vstup('souteze.' + k, n.souteze[k], nazevTymu(k), true)).join('') + '</div>' +
-      '<h3 class="pl-h">Texty a znak</h3><div class="pl-mrizka">' + vstup('nadpis', n.nadpis, 'Nadpis') + vstup('misto', n.misto, 'Místo (v červeném pruhu)') +
+      '<h3 class="pl-h">Texty a znak</h3><div class="pl-mrizka">' + vstup('nadpis', n.nadpis, 'Nadpis') + vstup('misto', n.misto, 'Místo') +
         vstup('vyzva', n.vyzva, 'Velký text vlevo dole', true) + vstup('podtitul', n.podtitul, 'Druhý řádek patičky', true) +
         znakVyber('data-pl-nast="nasZnak"', n.nasZnak, 'Náš znak') + vstup('instagram', n.instagram, 'Instagram klubu (bez @)') +
         '<label class="pl-cely"><span class="label">Popisky od Clauda samy od víkendu</span><select class="field" data-pl-nast="popiskyOd">' +
@@ -669,17 +654,15 @@ function obrazkyNacteny(uzel) {
 }
 
 /**
- * Plakát jako plátno: neškálovaný uzel 1400 × 990 (náhled má transform: scale) v nulovém rámečku mimo zrak,
- * html2canvas ho vykreslí v kopii stránky. meritko 2 → 2 800 × 1 980 px (limit plátna v Safari je ~16 Mpx).
- * plakat = podoba plakátu, ze které se kreslí (HTML se vezme hned – změna během kreslení ho nerozhodí).
+ * Plakát nebo obrázek na Instagram jako plátno: neškálovaný uzel (náhled má transform: scale) v nulovém rámečku mimo zrak,
+ * html2canvas ho vykreslí v kopii stránky. Plakát 1400 × 990 s měřítkem 2 → 2 800 × 1 980 px (limit plátna v Safari je ~16 Mpx).
  */
-async function vykresliPlatno(meritko, plakat) {
-  const html = P.plakatHtml(plakat || p.plakat, CESTY);
+async function vykresliPlatno(html, trida, sirka, vyska, meritko) {
   const h2c = await nactiHtml2canvas();
   await pripravPisma();
   const hostitel = document.createElement('div');
   hostitel.className = 'plakat-export';
-  hostitel.innerHTML = '<div class="plakat poster">' + html + '</div>';
+  hostitel.innerHTML = '<div class="' + trida + '">' + html + '</div>';
   document.body.appendChild(hostitel);
   try {
     const uzel = hostitel.firstChild;
@@ -687,7 +670,7 @@ async function vykresliPlatno(meritko, plakat) {
     dorovnej(uzel);
     return await h2c(uzel, {
       scale: meritko, backgroundColor: '#ffffff', logging: false, useCORS: false, x: 0, y: 0, scrollX: 0, scrollY: 0,
-      width: SIRKA, height: VYSKA, windowWidth: SIRKA, windowHeight: VYSKA,
+      width: sirka, height: vyska, windowWidth: SIRKA, windowHeight: vyska,
       // kopie stránky bez aplikace (rychlejší) – stačí plakát a styly
       ignoreElements: (e) => e.id === 'aplikace' || e.id === 'panely' || e.id === 'uvod' || e.id === 'toast',
       onclone: (doc) => {
@@ -700,16 +683,6 @@ async function vykresliPlatno(meritko, plakat) {
   } finally {
     hostitel.remove();
   }
-}
-
-function zmensi(platno, sirka) {
-  const c = document.createElement('canvas');
-  c.width = sirka;
-  c.height = Math.round(sirka * platno.height / platno.width);
-  const g = c.getContext('2d');
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(platno, 0, 0, c.width, c.height);
-  return c;
 }
 
 const jeIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -746,10 +719,10 @@ function stahni(blob, nazev) {
   setTimeout(() => URL.revokeObjectURL(url), 60e3);
 }
 
-// Obrázek plakátu (plátno 2 800 px + JPEG) – jednou na podobu plakátu: stažení, obrázky pro Instagram i okno s obrázkem
-// berou stejný. Kreslí se po jednom (dva html2canvas naráz by se o pomocný plakát v dokumentu přetahovaly).
+// Obrázek plakátu (JPEG 2 800 px) – jednou na podobu plakátu: stažení i okno s obrázkem berou stejný. Kreslí se po jednom
+// (dva html2canvas naráz by se o pomocný plakát v dokumentu přetahovaly).
 const obr = { klic: '', slib: null, hotovo: null, rada: Promise.resolve(), casovac: 0, ceka: '', chyba: '' };
-function klicObrazku() { return p.plakat ? p.sobota + '|' + P.otisk(JSON.stringify(p.plakat)) : ''; }
+function klicObrazku() { return p.plakat ? p.sobota + '|' + podoba() + '|' + P.otisk(JSON.stringify(p.plakat)) : ''; }
 /** Hotový obrázek aktuální podoby plakátu, jinak null (ještě se kreslí, nebo se plakát od té doby změnil). */
 function hotovyObrazek() { return obr.hotovo && obr.hotovo.klic === klicObrazku() ? obr.hotovo : null; }
 
@@ -758,12 +731,13 @@ function obrazekPlakatu() {
   if (!klic) return Promise.reject(new Error('Plakát ještě není načtený.'));
   if (obr.hotovo && obr.hotovo.klic === klic) return Promise.resolve(obr.hotovo);
   if (obr.slib && obr.klic === klic) return obr.slib;
-  const plakat = JSON.parse(JSON.stringify(p.plakat)), nazev = 'plakat_' + p.sobota + '.jpg';
+  // HTML se vezme hned – změna plakátu během kreslení obrázek nerozhodí
+  const html = plakatHtml(seZnaky(p.plakat), cesty(), podoba()), nazev = 'plakat_' + p.sobota + '.jpg';
   obr.klic = klic;
   const slib = obr.rada.then(async () => {
-    const platno = await vykresliPlatno(2, plakat);
+    const platno = await vykresliPlatno(html, 'plakat poster', SIRKA, VYSKA, 2);
     const blob = await jpegZPlatna(platno, 0.92);
-    const hotovo = { klic, platno, blob, nazev, soubor: typeof File === 'function' ? new File([blob], nazev, { type: 'image/jpeg' }) : null };
+    const hotovo = { klic, blob, nazev, soubor: typeof File === 'function' ? new File([blob], nazev, { type: 'image/jpeg' }) : null };
     if (obr.klic === klic) obr.hotovo = hotovo;
     return hotovo;
   });
@@ -888,87 +862,21 @@ function patickaObrazku() {
     '</div>';
 }
 
-// ---------------------------------------------------------------- Instagram: příspěvek (plakát) a příběh 1080 × 1920
+// ---------------------------------------------------------------- Instagram: příspěvek 1080 × 1350 a příběh 1080 × 1920
 
-function pisSRozestupem(g, text, x, y, rozestup) {
-  // zarovnání na střed s prostrkáním (canvas letterSpacing Safari nezná všude)
-  const znaky = Array.from(text);
-  const sirka = znaky.reduce((s, z) => s + g.measureText(z).width, 0) + rozestup * (znaky.length - 1);
-  let poz = x - sirka / 2;
-  g.textAlign = 'left';
-  znaky.forEach((z) => { g.fillText(z, poz, y); poz += g.measureText(z).width + rozestup; });
-}
-
-function zalom(g, text, max) {
-  const radky = [];
-  let r = '';
-  String(text).split(/\s+/).filter(Boolean).forEach((s) => {
-    const zkus = r ? r + ' ' + s : s;
-    if (r && g.measureText(zkus).width > max) { radky.push(r); r = s; } else r = zkus;
+/** Obrázky pro Instagram (js/plakat_vzhled.js igStrany): { prispevek, pribeh, prispevek2?, pribeh2?, otisk }. Plný víkend má
+ *  dvě strany po dnech – jen s motorem, který je umí zveřejnit (plakatStrany), jinak se vše vejde hustěji na jednu.
+ *  Kreslí se ve stejné řadě jako obrázek plakátu (dva html2canvas naráz by se o pomocný uzel přetahovaly). */
+function obrazkyProInstagram() {
+  const d = seZnaky(p.plakat), ven = { otisk: P.otisk(JSON.stringify(p.plakat)) };
+  const strany = [['prispevek', 'plakat-ig', 1350], ['pribeh', 'plakat-ig pi-pribeh', 1920]].flatMap(([druh, trida, vyska]) =>
+    igStrany(d, druh, p.sobota, cesty(), !umiMotor('plakatStrany')).map((html, i) => ({ klic: druh + (i ? i + 1 : ''), html, trida, vyska })));
+  const slib = obr.rada.then(async () => {
+    for (const s of strany) ven[s.klic] = (await vykresliPlatno(s.html, s.trida, 1080, s.vyska, 1)).toDataURL('image/jpeg', 0.9);
+    return ven;
   });
-  if (r) radky.push(r);
-  return radky;
-}
-
-/** Příběh 9:16: plakát přes celou šířku na tmavém pozadí v barvách plakátu, nahoře PROGRAM VÍKENDU a datum, dole výzva
- *  a @účet. Texty jsou v bezpečné zóně (Instagram nahoře a dole překrývá asi 250 px). platno = obrázek plakátu,
- *  d = podoba plakátu (texty), sobota = víkend. */
-function obrazekPribehu(plakat, d0, sobota) {
-  const c = document.createElement('canvas');
-  c.width = 1080;
-  c.height = 1920;
-  const g = c.getContext('2d');
-  const n = P.nastaveniPlakatu(nastaveni());
-  const CERVENA = '#D91E26', CERNA = '#111111';
-  const ANTON = 'Anton, Impact, "Arial Narrow Bold", sans-serif', TEXT = '"Roboto Condensed", "Arial Narrow", Arial, sans-serif';
-  g.fillStyle = CERNA;
-  g.fillRect(0, 0, 1080, 1920);
-  // rohové trojúhelníky jako na plakátu (vlevo nahoře, vpravo dole)
-  const troj = (barva, body) => { g.fillStyle = barva; g.beginPath(); g.moveTo(body[0], body[1]); g.lineTo(body[2], body[3]); g.lineTo(body[4], body[5]); g.closePath(); g.fill(); };
-  troj(CERVENA, [0, 0, 120, 0, 0, 120]); troj('#ffffff', [0, 120, 60, 120, 0, 180]); troj(CERVENA, [120, 0, 180, 0, 120, 60]);
-  troj(CERVENA, [1080, 1920, 960, 1920, 1080, 1800]); troj('#ffffff', [1080, 1800, 1020, 1800, 1080, 1740]); troj(CERVENA, [960, 1920, 900, 1920, 960, 1860]);
-  g.textBaseline = 'alphabetic';
-  g.fillStyle = '#ffffff';
-  g.font = '700 34px ' + TEXT;
-  pisSRozestupem(g, 'FK AGRO VNOROVY', 540, 300, 11);
-  g.font = '400 128px ' + ANTON;
-  g.textAlign = 'center';
-  g.fillText(String(d0.nadpis || n.nadpis).toUpperCase(), 540, 470, 1000); // čárka nad Í nesmí sáhnout na řádek nad ním
-  const d = P.datumPlakatu(sobota);
-  g.fillStyle = CERVENA;
-  g.font = '400 84px ' + ANTON;
-  g.fillText((d0.datum || d.datum) + ' ' + (d0.mesic || d.mesic), 540, 566, 1000);
-  // čára jako pod nadpisem plakátu: 38 % červená, zbytek bílá
-  g.fillStyle = '#ffffff';
-  g.fillRect(60, 598, 960, 8);
-  g.fillStyle = CERVENA;
-  g.fillRect(60, 598, 365, 8);
-  const vyska = Math.round(1080 * VYSKA / SIRKA);
-  const y = 636;
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(plakat, 0, y, 1080, vyska);
-  g.fillStyle = '#ffffff';
-  g.font = '400 66px ' + ANTON;
-  g.textAlign = 'center';
-  const radky = zalom(g, String(d0.vyzva || n.vyzva).toUpperCase(), 980).slice(0, 2);
-  radky.forEach((r, i) => g.fillText(r, 540, y + vyska + 108 + i * 76));
-  g.fillStyle = CERVENA;
-  g.font = '700 40px ' + TEXT;
-  pisSRozestupem(g, '@' + String(n.instagram || 'fkagrovnorovy').toUpperCase(), 540, y + vyska + 108 + radky.length * 76 + 34, 7);
-  return c;
-}
-
-/** Obrázky pro Instagram: příspěvek 1440 px na šířku (poměr 1400 : 990 – Instagram bere 1,91 : 1 až 4 : 5) a příběh.
- *  Z obrázku plakátu, který už je nakreslený (iPhone ho má připravený dopředu), jinak se nakreslí. */
-async function obrazkyProInstagram() {
-  const plakat = JSON.parse(JSON.stringify(p.plakat)), sobota = p.sobota;
-  const o = await obrazekPlakatu();
-  await pripravPisma(); // příběh kreslí texty písmem Anton
-  return {
-    prispevek: zmensi(o.platno, 1440).toDataURL('image/jpeg', 0.9),
-    pribeh: obrazekPribehu(o.platno, plakat, sobota).toDataURL('image/jpeg', 0.9),
-    otisk: P.otisk(JSON.stringify(plakat))
-  };
+  obr.rada = slib.catch(() => null);
+  return slib;
 }
 
 const kdyPlan = (t) => DNY_KR[new Date(t).getDay()] + ' ' + dm(t) + ' ' + hhmm(t);
@@ -1069,7 +977,7 @@ function igHtml() {
   const prubeh = plan ? ig_.prubehHtml('plakat', s, plan) : '';
   if (prubeh) h += prubeh;
   else if (plan && plan.stav === 'chyba') h += '<p class="pl-chyba">Na Instagram se nepodařilo: ' + esc(plan.chyba || 'neznámá chyba') + '</p>';
-  if (!prubeh && plan && plan.stav === 'hotovo' && plan.pribehChyba) h += '<p class="pl-chyba">Příběh nevyšel: ' + esc(plan.pribehChyba) + ' (příspěvek platí)</p>';
+  if (!prubeh && plan && plan.stav === 'hotovo' && plan.pribehChyba) h += '<p class="pl-chyba">' + (plan.mediaPribeh || plan.jenPribeh ? '' : 'Příběh nevyšel: ') + esc(plan.pribehChyba) + (plan.jenPribeh ? '' : ' (příspěvek platí)') + '</p>';
   if (umiMotor('plakatNaplanovat') && !ig.nastaveno && !(plan && plan.stav === 'hotovo')) {
     h += '<p class="napoveda">Instagram není v motoru propojený (IG_TOKEN) – plánování půjde, až bude. Obrázek jde zatím stáhnout nahoře.</p>';
   }
@@ -1197,14 +1105,16 @@ function napovedaPlanu(ig) {
   const ucet = '@' + ((data().ig || {}).ucet || P.nastaveniPlakatu(nastaveni()).instagram);
   return 'Plakát víkendu ' + esc(P.rozsahVikendu(ig.tyden)) + ' vyjde na ' + esc(ucet) + (ig.hned ? ' hned' : ' sám v zadaný čas (do 10 minut)') +
     (ig.jenPribeh ? ' – jen příběh 1080 × 1920 (bez příspěvku a popisku, po 24 h zmizí).' : ' – příspěvek s popiskem' + (ig.pribeh ? ' a příběh' : '') + '.') +
-    (ig.hned ? ' Průběh uvidíš v kartě Instagram.' : '');
+    (ig.nahled && ig.nahled.prispevek2 ? ' Plný víkend má dvě strany po dnech.' : '') + (ig.hned ? ' Průběh uvidíš v kartě Instagram.' : '');
 }
 
 function nahledPlanuHtml(ig) {
   if (!ig.nahled) return ig.chyba ? '' : '<p class="napoveda">Připravuji obrázky z plakátu…</p>';
   const obr1 = (druh, trida, popis, popisek) => '<figure><button type="button" class="pl-ig-nahled__btn" data-pl-ig-ukaz="' + druh + '" aria-label="' + popis + ' přes celou obrazovku">' +
     '<img class="' + trida + '" src="' + ig.nahled[druh] + '" alt="' + popis + '"></button><figcaption>' + popisek + '</figcaption></figure>';
-  return obr1('prispevek', 'pl-nahled-prispevek', 'Příspěvek', 'Příspěvek 1440 px') + obr1('pribeh', 'pl-nahled-pribeh', 'Příběh', 'Příběh') +
+  const obe = (druh, trida, nazev) => (ig.nahled[druh + '2'] ? obr1(druh, trida, nazev + ' – 1. strana', nazev + ' 1 / 2') + obr1(druh + '2', trida, nazev + ' – 2. strana', nazev + ' 2 / 2')
+    : obr1(druh, trida, nazev, nazev));
+  return obe('prispevek', 'pl-nahled-prispevek', 'Příspěvek') + obe('pribeh', 'pl-nahled-pribeh', 'Příběh') +
     '<p class="napoveda pl-ig-nahled__napoveda">Klepni na obrázek – zvětší se a jde uložit do Fotek.</p>';
 }
 
@@ -1225,7 +1135,7 @@ function planHtml() {
       ['pribeh', 'Jen příběh']], ig.jenPribeh ? 'pribeh' : ig.pribeh ? 'oba' : 'prispevek', 'data-pl-ig-kam', 'Kam zveřejnit') + '</div>' : '') +
     // účty k označení se skupinami (js/ig_skupiny.js) – klepnutí na skupinu přidá / ubere její lidi
     (sPlanem ? skupiny.oznaceniHtml({ popisek: ig.jenPribeh ? 'Zmínit účty v příběhu' : 'Označit účty', popisekAtr: 'data-pl-ig-oznacit-popis', atribut: 'data-pl-ig="oznacit"', hodnota: ig.oznacit }) : '') +
-    (umiMotor('igJenPribeh') ? '' : '<label class="prepinac-radek"><span><b>I do příběhu</b><small>plakát 1080 × 1920 na tmavém pozadí i do příběhu (story)</small></span>' +
+    (umiMotor('igJenPribeh') ? '' : '<label class="prepinac-radek"><span><b>I do příběhu</b><small>program víkendu 1080 × 1920 i do příběhu (story)</small></span>' +
       '<span class="prepinac"><input type="checkbox" data-pl-ig="pribeh"' + (ig.pribeh ? ' checked' : '') + '><span></span></span></label>') +
     '<div class="pl-ig-jen-prispevek" data-pl-ig-prispevek' + (ig.jenPribeh ? ' hidden' : '') + '>' +
     (pop.cekaNaClauda && !String(ig.popisek).trim() ? '<p class="pl-ceka">' + IKONY.claude + '<span>Claude píše popisek… (do půl hodiny, když běží PC) – nebo ho napiš sám.</span></p>' : '') +
@@ -1279,7 +1189,8 @@ async function ulozPlan() {
     if (!ig.jenPribeh && (ig.tyden in p.popisek || text !== ulozenyPopisek(ig.tyden).trim())) p.popisek[ig.tyden] = text;
     await ulozPopisekHned();
     const o = await ig.obrazky;
-    const v1 = await volej('plakatObrazky', { tyden: ig.tyden, prispevek: o.prispevek, pribeh: o.pribeh });
+    const v1 = await volej('plakatObrazky', Object.assign({ tyden: ig.tyden, prispevek: o.prispevek, pribeh: o.pribeh },
+      o.prispevek2 ? { prispevek2: o.prispevek2, pribeh2: o.pribeh2 } : null));
     if (v1 && v1.obrazky) data().obrazky = v1.obrazky;
     if (ig.hned) kdy = Date.now(); // obrázky se mezitím nahrávaly
     const sPlanem = umiMotor('plakatPlanPopisek');
@@ -1327,6 +1238,7 @@ function zrusPlan() {
 export function klikPlakaty(el) {
   if (el.hasAttribute('data-pl-znovu')) { nactiPlakaty(true); return true; }
   if (el.dataset.plPosun) { posun(Number(el.dataset.plPosun)); return true; }
+  if (el.dataset.plPodoba) { pracovniNastaveni().data.podoba = el.dataset.plPodoba; nastaveniZmeneno(); return true; }
   if (el.hasAttribute('data-pl-tisk')) { tiskni(); return true; }
   if (el.hasAttribute('data-pl-stahnout')) { stahniObrazek(); return true; }
   if (el.hasAttribute('data-pl-vratit')) { vratPodleRozlosovani(); return true; }
@@ -1366,7 +1278,7 @@ export function klikPlakaty(el) {
   if (el.hasAttribute('data-pl-popisek-novy')) { pouzijNovyPopisek(); return true; }
   if (el.dataset.plIgUkaz) {
     const druh = el.dataset.plIgUkaz;
-    if (p.ig && p.ig.nahled && p.ig.nahled[druh]) ukazObrazek({ druh, data: p.ig.nahled[druh], nazev: 'plakat_' + p.ig.tyden + '_' + druh + '.jpg' });
+    if (p.ig && p.ig.nahled && p.ig.nahled[druh]) ukazObrazek({ druh: druh.replace('2', ''), data: p.ig.nahled[druh], nazev: 'plakat_' + p.ig.tyden + '_' + druh + '.jpg' });
     return true;
   }
   if (el.hasAttribute('data-pl-obrazek-sdilet')) {

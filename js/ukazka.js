@@ -1284,7 +1284,7 @@ const akce = {
   },
   plakatObrazky: (d) => {
     if (!/^data:image\/jpeg;base64,/.test(String(d.prispevek || ''))) throw new Error('Obrázek pro příspěvek chybí nebo není JPEG.');
-    plakatyUkazka.obrazky[d.tyden] = { prispevek: true, pribeh: !!d.pribeh, kdy: Date.now() };
+    plakatyUkazka.obrazky[d.tyden] = Object.assign({ prispevek: true, pribeh: !!d.pribeh, kdy: Date.now() }, d.prispevek2 ? { prispevek2: true, pribeh2: true } : null);
     return { obrazky: kopie(plakatyUkazka.obrazky) };
   },
   // popisek z okna plánu se drží k plánu a je i popiskem kola; označené účty k plánu (nic nikam nejde)

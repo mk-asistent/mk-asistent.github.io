@@ -48,7 +48,7 @@ const SLEDOVANI = () => {
     zdravi: () => q('#p-zdravi .zdravi-hero'),
     fotbal: () => q('#p-fotbal .fotbal-tabulka tr.nas'),
     reely: () => q('#p-reely .reel__nahled'),
-    plakaty: () => q('#p-plakaty .plakat-stage .poster .design'),
+    plakaty: () => q('#p-plakaty .plakat-stage .poster .pt-hd'),
     auto: () => q('#p-auto .auto-zapisy'),
     knihovna: () => q('#p-knihovna .kn-karta'),
     mini: () => q('#mini [data-mini-cil="zdravi"]') && q('#mini .mo-karta, #mini section') && !q('#mini .mo-prazdne--nacitam')

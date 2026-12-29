@@ -4,7 +4,7 @@
 // zastavené video opraví celý úsek plynule (RP.opravDrahu), Rychlá oprava = 3 klepnutí: před gólem, gól, po gólu (29. 12.),
 // výchozí rychlost 0,5×, ořez Začátek zde / Konec zde / Celý klip (výchozí z PC, obvykle 10–19 s), graf dráhy.
 // Rozdíl: video je malý náhled bez zvuku (REELY/klipy, 640 px – domácí PC), body dráhy se ale ukládají ve zdrojových px
-// (1920 × 1080) jako v editoru na PC; náhled hotového klipu nerenderuje server, je tu živý výřez 3 : 4 vedle.
+// (1920 × 1080) jako v editoru na PC; náhled hotového klipu nerenderuje server, je tu živý výřez 9 : 16 vedle.
 // Uložení: reelDrahaUlozit → REELY/drahy/<id>.json (píše motor), domácí PC si dráhu převezme při dalším export_reely.py.
 // Modul načte js/reely_plan_stranka.js až po klepnutí na Upravit dráhy.
 
@@ -91,7 +91,7 @@ function kostraHtml() {
         '<kbd>R</kbd> nahrávání · na zastaveném videu klepni, kam má záběr mířit</p>' +
     '</div>' +
     '<div class="de__pravy">' +
-      '<div class="de__nahled"><canvas data-de-nahled width="240" height="320" aria-label="Živý náhled výřezu"></canvas><small data-de-pomer>Výřez do reelu (3 : 4)</small></div>' +
+      '<div class="de__nahled"><canvas data-de-nahled width="240" height="320" aria-label="Živý náhled výřezu"></canvas><small data-de-pomer>Výřez do reelu (9 : 16)</small></div>' +
       '<div class="de__body"><span class="cisla" data-de-pocet>0 bodů</span><button type="button" class="btn btn--ghost btn--sm" data-de-smazat disabled>Smazat vše</button></div>' +
       '<div class="label">Klipy dílu</div><ul class="de__klipy" data-de-klipy></ul>' +
     '</div></div>';
@@ -221,9 +221,8 @@ function poNacteni() {
   e.zdrojW = k.sirka || video.videoWidth;
   e.zdrojH = k.vyska || video.videoHeight;
   e.vyrezW = RP.sirkaVyrezu(e.zdrojW, e.zdrojH);
-  e.zaberW = RP.sirkaZaberu({ datum: k.datum, sirka: e.zdrojW, vyska: e.zdrojH });
+  e.zaberW = RP.sirkaZaberu({ vyska: e.zdrojH });
   el('[data-de-nahled]').height = Math.round(240 * e.zdrojH / e.zaberW);
-  el('[data-de-pomer]').textContent = 'Výřez do reelu (' + (e.zaberW < e.vyrezW ? '9 : 16' : '3 : 4') + ')';
   const platno = el('[data-de-platno]');
   platno.width = Math.min(960, video.videoWidth);
   platno.height = Math.round(platno.width * video.videoHeight / video.videoWidth);

@@ -809,8 +809,8 @@ export function casyOpravy(od, konec) {
   return c.map(function (t) { return +t.toFixed(2); });
 }
 
-/** Šířka záběru v reelu: zápasy od února 2027 mají video přes celou plochu (9 : 16), dřívější 3 : 4. Dráha je vždy pro výřez 3 : 4,
- *  užší záběr má stejný střed (veo-reel\sestrih.py, datum v rozbeh.py OD_DATA). */
+/** Šířka záběru v reelu: od ledna 2027 mají všechny nové reely video přes celou plochu (9 : 16) – v editoru jsou jen klipy ještě
+ *  nevyrobených reelů. Dráha je vždy pro výřez 3 : 4, užší záběr má stejný střed (veo-reel\sestrih.py). */
 export function sirkaZaberu(klip) {
-  return klip.datum >= '2027-02-01' ? Math.round(klip.vyska * 9 / 16 / 2) * 2 : sirkaVyrezu(klip.sirka, klip.vyska);
+  return Math.round(klip.vyska * 9 / 16 / 2) * 2;
 }

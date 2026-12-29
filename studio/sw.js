@@ -4,7 +4,7 @@
 //
 // VERZE = otisk obsahu souborů: po každé změně `node testy/sw_verze.js --zapsat`.
 
-const VERZE = 'studio-6a69168ba8fa';
+const VERZE = 'studio-df35bc3675e8';
 const SOUBORY = [
   './', 'index.html', 'studio.css', 'manifest.webmanifest', 'sablony.json',
   'js/start.js', 'js/jadro.js', 'js/udaje.js', 'js/pamet.js', 'js/kresli.js', 'js/prehled.js', 'js/editor.js', 'js/sestava.js', 'js/hotovo.js',
@@ -13,7 +13,7 @@ const SOUBORY = [
   'pantery/mava.webp', 'pantery/gol.webp', 'pantery/opira_se.webp', 'pantery/vykukuje_nad.webp', 'pantery/vykukuje_oci.webp', 'pantery/vykukuje_bok.webp',
   'ikony/ikona-192.png', 'ikony/apple-touch-icon.png'
 ];
-const ZNAKY = 'studio-znaky', PISMO = 'studio-pismo';
+const ZNAKY = 'studio-znaky-2', PISMO = 'studio-pismo';
 const PISMO_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&display=block&subset=latin-ext'; // stejně jako v index.html
 
 self.addEventListener('install', (e) => {

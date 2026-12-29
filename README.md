@@ -565,11 +565,16 @@ FK Agro Vnorovy přenesená do aplikace – tvoření i tisk fungují stejně:
 Odkud plakát je: zápasy **A-týmu, B-týmu a dorostu** z fotbal.cz (`stav.fotbal`, FOTBAL.json) – doma velké dlaždice, venku
 řádky „SO 14:30“, zápas v pátek před víkendem a po–čt po něm do bloku V TÝDNU; **mládež** (žáci, přípravky) z rozlosování
 podzimu 2026 v `js/plakat_data.js` (`MLADEZ`, pořadí kol `KOLA`; na jaro přepsat). Znaky klubů `plakat/znaky/` (58, z webu
-dorostu; aplikace je nepřednačítá – uloží se při prvním použití do mezipaměti `plakat-znaky`), znak soupeře podle aliasu
-nebo podle obce bez diakritiky (TJ Sokol Hroznová Lhota → `hroznova-lhota.png`); bez znaku čárkovaný rámeček se zkratkou.
-Čisté funkce (víkendy, plakát podle rozlosování, znaky, HTML, souhrn pro Clauda) jsou v `js/plakat.js`, stránka v
-`js/plakaty.js`, vzhled v `plakaty.css`. Písma: Impact a Arial Narrow na iPhonu nejsou → **Anton** a **Roboto Condensed**
-z Google Fonts (velikosti upravené tak, aby krabičky seděly na pixel jako na webu dorostu, hlavička + čára = 122 px).
+dorostu, od 30. 12. 2026 průhledné; aplikace je nepřednačítá – uloží se při prvním použití do mezipaměti `plakat-znaky-2`;
+`.jpg` ve stejné složce jsou staré verze pro výrobu reelů a dřív uložená kola), znak soupeře podle aliasu nebo podle obce bez
+diakritiky (TJ Sokol Hroznová Lhota → `hroznova-lhota.png`); bez znaku červená čárka.
+Čisté funkce: `js/plakat.js` (víkendy, plakát podle rozlosování, znaky, souhrn pro Clauda) a `js/plakat_vzhled.js` (HTML plakátu
+a obrázků na Instagram), stránka v `js/plakaty.js`, vzhled v `plakaty.css`. Písmo **Barlow Condensed** z Google Fonts (stejné mají
+reely a Studio).
+
+**Vzhled plakátu** (od 30. 12. 2026, styl Rozběh): přepínač nad náhledem **Dres** (domácí zápasy na tmavém dresu, výchozí) ·
+**Úsporný** (skoro bez barevných ploch – míň inkoustu). Volba se ukládá do nastavení plakátu (`podoba` B / A) a platí pro tisk
+i stažený obrázek. Látka dresu je předkreslený obrázek (`plakat/latka/`), html2canvas prolínání neumí.
 
 **Instagram** (karta vedle editoru, na telefonu nad ním): **popisek** – pole **Styl popisku** („vtipně“, „derby“, „ať přijde
 hodně lidí“) a **Popisek od Clauda**: aplikace pošle souhrn víkendu z plakátu (domácí zápasy mužů a dorostu, hlavní zápas
@@ -579,9 +584,10 @@ sobotu. Popisek jde upravit ručně (štítek „upraveno“, uloží se 700 ms 
 telefonu hned vidět): Zveřejnit teď, Naplánovat, Kopírovat popisek. **Naplánovat** otevře okno jako u reelu: datum a čas
 (výchozí čtvrtek před víkendem 18:00, když už prošel, za hodinu), **Označit účty**, **i do příběhu**, **popisek** (předvyplněný,
 jde upravit – uloží se i v kartě a drží se k plánu: popisek od Clauda, který přijde potom, plán sám nezmění, karta nabídne
-„Použít nový“) a náhled příspěvku i příběhu (klepnutí = obrázek přes celou obrazovku k uložení). Aplikace vyrobí příspěvek (plakát
-1440 px) a příběh 1080 × 1920 (plakát na tmavém pozadí, nahoře PROGRAM VÍKENDU a datum, dole výzva a @účet), nahraje je
-(`plakatObrazky`) a naplánuje (`plakatNaplanovat`); motor je zveřejní stejně jako reely (`PLAKATY_PLAN`, spouštěč
+„Použít nový“) a náhled příspěvku i příběhu (klepnutí = obrázek přes celou obrazovku k uložení). Aplikace vyrobí příspěvek
+1080 × 1350 a příběh 1080 × 1920 (vlastní rozvržení programu víkendu, ne zmenšený plakát). Plný víkend má **dvě strany po dnech**
+(do soboty / od neděle): příspěvek vyjde jako karusel a příběhy dva za sebou (motor od 2026-12-30.4, schopnost `plakatStrany`; se
+starším motorem se všechno vejde hustěji na jednu stranu). Obrázky nahraje (`plakatObrazky`) a naplánuje (`plakatNaplanovat`); motor je zveřejní stejně jako reely (`PLAKATY_PLAN`, spouštěč
 `instagramKazdych10Min`) – nebo **Zveřejnit teď** (stejné okno, „Kdy: Teď“; u naplánovaného tlačítko v kartě, vedle **Změnit
 čas / popisek** a Zrušit plán). Stav: vyjde … /
 zveřejňuje se / na Instagramu (odkaz; „příběh nevyšel: důvod“) / nepovedlo se; pod ním kroky s časy jako u reelů (průběh výš).
