@@ -4,7 +4,8 @@
 // hotovo, chyba } (ms), kontrola (ms poslední kontroly na Instagramu), stavIg / stavIgPribeh (IN_PROGRESS, FINISHED…),
 // pokusy + vypadek (výpadek spojení), bezi (zámek běhu motoru do ms), kontejner, pribeh, pribehChyba, mediaPribeh, odkaz,
 // chyba, zverejneno, jenPribeh (jen příběh bez příspěvku – od 15. 10.), zminkyChyba (zmínky v příběhu Instagram odmítl),
-// neoznaceni (účty, které Instagram označit nedovolil – příspěvek vyšel bez nich; od 30. 11.) }.
+// neoznaceni (účty, které Instagram označit nedovolil – příspěvek vyšel bez nich; od 30. 11.),
+// spoluautori (pozvaní ke společnému příspěvku), vynechano { spoluautori?, obalka? } (Instagram odmítl, vyšlo bez toho; 29. 12.) }.
 // Starší položky (motor před 11. 10.) kroky nemají – ukáže se jen stav. Druh 'pribeh' = příběh z fotky (PRIBEHY_PLAN).
 
 import { esc, dm, hhmm, DNY_KR, pulnoc } from './pomocne.js';
@@ -159,6 +160,11 @@ export function kroky(z, o) {
     if (x.klic === 'hotovo' && z.stav === 'hotovo' && z.zminkyChyba) krok.popis = 'příběh bez zmínek – Instagram je odmítl';
     // účty, které Instagram označit nedovolil (soukromé, neznámé) – vyšlo bez nich, doznačit jdou ručně na Instagramu
     if (x.klic === 'hotovo' && z.stav === 'hotovo' && neoznaceni(z).length) krok.popis = (krok.popis ? krok.popis + ' · ' : '') + neoznaceniText(z);
+    if (x.klic === 'hotovo' && z.stav === 'hotovo' && !jen) {
+      // pozvánka spoluautorům odešla / obálku nebo spoluautory Instagram odmítl a reel vyšel bez nich
+      krok.popis = [krok.popis, vynechanoText(z), !(z.vynechano || {}).spoluautori && (z.spoluautori || []).length
+        ? 'pozvánka spoluautorům: ' + z.spoluautori.map((u) => '@' + u).join(', ') : ''].filter(Boolean).join(' · ');
+    }
     if (x.klic === 'hotovo' && jen && z.stav === 'hotovo') krok.popis = (krok.popis ? krok.popis + ' · ' : '') + 'po 24 h z Instagramu zmizí';
     return krok;
   });
@@ -168,7 +174,14 @@ export function kroky(z, o) {
 export function hotovoText(z, ted) {
   const kdy = casKratce(Number((z.kroky || {}).hotovo) || konec(z), ted);
   return (z.jenPribeh ? 'příběh vyšel ' + kdy : 'vyšlo ' + kdy + (z.pribehChyba ? ' · příběh nevyšel' : z.mediaPribeh ? ' · i v příběhu' : '')) +
-    (z.zminkyChyba ? ' · bez zmínek' : '') + (neoznaceni(z).length ? ' · ' + neoznaceni(z).length + ' neoznačeno' : '');
+    (z.zminkyChyba ? ' · bez zmínek' : '') + (neoznaceni(z).length ? ' · ' + neoznaceni(z).length + ' neoznačeno' : '') + (vynechanoText(z) ? ' · ' + vynechanoText(z) : '');
+}
+
+/** „vyšlo bez spoluautorů a obálky – Instagram je odmítl“ (motor pole vynechal, aby reel vyšel včas). */
+export function vynechanoText(z) {
+  const v = (z && z.vynechano) || {};
+  const co = [v.spoluautori ? 'spoluautorů' : '', v.obalka ? 'obálky' : ''].filter(Boolean);
+  return co.length ? 'vyšlo bez ' + co.join(' a ') + ' – Instagram to nevzal' : '';
 }
 
 /** Účty, které Instagram při zveřejnění označit nedovolil (motor je vynechal, aby příspěvek vyšel). */
@@ -178,6 +191,7 @@ export const neoznaceniText = (z) => (neoznaceni(z).length ? 'Instagram nedovoli
 
 // ---------------------------------------------------------------- účty k označení / zmínky (kontrola v aplikaci před odesláním)
 export const MAX_OZNACENI = 20; // jako motor (IG_MAX_OZNACENI) – Instagram označí nejvýš 20 lidí
+export const MAX_SPOLUAUTORU = 3; // jako motor (IG_MAX_SPOLUAUTORU) – společný příspěvek
 const JMENO_UCTU = /^[a-z0-9._]{1,30}$/i;
 
 /** „@dorost_agro, klub“ → { ucty: ['dorost_agro', 'klub'], chyba: '' } – jména bez @, malými písmeny, bez opakování; chyba

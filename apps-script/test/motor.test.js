@@ -280,7 +280,7 @@ function prostredi() {
   // (GET …/stories); chybaZminek = Instagram odmítne příběh se zmínkami (user_tags u STORIES – přihlášení přes Instagram);
   // nedostupne = účty, které označit nejdou (soukromé…) – kontejner s nimi Instagram odmítne a vyjmenuje je
   const ig = { volani: [], stavy: ['IN_PROGRESS', 'FINISHED'], stavyPribehu: ['FINISHED'], chybaKontejneru: '', chybaPribehu: '', kontejneru: 0, medii: 0, pribehy: {},
-    publikovane: {}, ztratitZverejneni: 0, prispevky: [], pribehyUctu: [], chybaZminek: '', nedostupne: [] };
+    publikovane: {}, ztratitZverejneni: 0, prispevky: [], pribehyUctu: [], chybaZminek: '', nedostupne: [], chybaPole: {} }; // chybaPole = { collaborators|cover_url: 'text' } – parametr, který Instagram odmítne
   const odpovedInstagram = (url, moznosti) => {
     const telo = moznosti.payload ? Object.fromEntries(new URLSearchParams(moznosti.payload)) : {};
     const cesta = url.replace(/^https:\/\/graph\.instagram\.com\/(v[\d.]+\/)?/, '').split('?')[0];
@@ -295,6 +295,8 @@ function prostredi() {
       if (ig.chybaKontejneru) return json({ error: { message: ig.chybaKontejneru } }, 400);
       if (telo.media_type === 'STORIES' && ig.chybaPribehu) return json({ error: { message: ig.chybaPribehu } }, 400);
       if (telo.media_type === 'STORIES' && telo.user_tags && ig.chybaZminek) return json({ error: { message: ig.chybaZminek, code: 1 } }, 500);
+      const pole = Object.keys(ig.chybaPole).find((k) => telo[k]);
+      if (pole) return json({ error: { message: ig.chybaPole[pole], code: 100 } }, 400);
       const nejdou = telo.user_tags ? JSON.parse(telo.user_tags).map((u) => u.username).filter((u) => ig.nedostupne.indexOf(u) >= 0) : [];
       if (nejdou.length) return json({ error: { message: 'The following user(s) cannot be accessed: ' + nejdou.join(', '), code: 100 } }, 400);
       const id = 'kontejner-' + (++ig.kontejneru);
@@ -3946,6 +3948,67 @@ test('Instagram: účty, které označit nejdou („cannot be accessed“), moto
   p4.volej('reelNaplanovat', { id: 'reel_dorost_tesany', kdy: T, oznacit: 'dorost_agro' });
   p4.volej('igKrok', { typ: 'reel', id: 'reel_dorost_tesany' });
   assert.deepStrictEqual([planReelu(p4).stav, kontejnery(p4).length, /Invalid parameter/.test(planReelu(p4).chyba)], ['chyba', 1, true]);
+});
+
+test('Instagram: obálka z PC a spoluautoři jdou s reelem; co Instagram odmítne, to motor vynechá a reel vyjde', () => {
+  // Michal 29. 12.: doplnit do Asistenta obálku a spoluautory (reely od listopadu vycházely bez obálky)
+  const T = Date.parse('2026-12-30T18:00:00+01:00');
+  const novy = (upravIg, plan) => {
+    const p = prostredi();
+    igPripravit(p);
+    p.nastavCas(T);
+    const f = p.schranka.deti.REELY.soubory.find((x) => x.getName() === 'reely.json');
+    const d = JSON.parse(f.getBlob().getDataAsString());
+    d.reely[0].obalka = 'obalka_reel_dorost_tesany.jpg';
+    f.setContent(JSON.stringify(d));
+    p.schranka.deti.REELY.deti.videa.createFile('obalka_reel_dorost_tesany.jpg', 'obrazek');
+    p.ig.stavy = ['FINISHED'];
+    upravIg(p.ig);
+    const o = p.volej('reelNaplanovat', Object.assign({ id: 'reel_dorost_tesany', kdy: T, spoluautori: '@Klub_Ukazka, liga.ukazka' }, plan));
+    assert.strictEqual(o.ok, true, o.chyba);
+    p.volej('igKrok', { typ: 'reel', id: 'reel_dorost_tesany' });
+    return p;
+  };
+  const volani = (p) => p.ig.volani.filter((v) => v.cesta === '17841400000/media' && v.metoda === 'post')
+    .map((x) => [x.telo.media_type, x.telo.collaborators ? JSON.parse(x.telo.collaborators).join() : '', (/id=soubor-videa-([^&]+)/.exec(x.telo.cover_url || '') || [])[1] || '']);
+  const OBALKA = 'obalka_reel_dorost_tesany.jpg';
+  // obojí projde; příběh obálku ani spoluautory nemá; obálka je sdílená jen po dobu stahování
+  let p = novy(() => {}, { pribeh: true });
+  assert.ok(p.volej('info').data.akce.includes('igSpoluautor'));
+  assert.deepStrictEqual(volani(p), [['REELS', 'klub_ukazka,liga.ukazka', OBALKA], ['STORIES', '', '']]);
+  let z = planReelu(p);
+  assert.deepStrictEqual([z.stav, json(z.spoluautori), z.obalka, 'vynechano' in z], ['hotovo', ['klub_ukazka', 'liga.ukazka'], true, false]);
+  assert.strictEqual(p.schranka.deti.REELY.deti.videa.soubory.find((x) => x.getName() === OBALKA).sdileni.join('>'), 'ANYONE_WITH_LINK:VIEW>PRIVATE:NONE');
+  // spoluautory odmítne → bez nich, obálka zůstane
+  p = novy((ig) => { ig.chybaPole = { collaborators: 'Invalid parameter' }; });
+  assert.deepStrictEqual(volani(p), [['REELS', 'klub_ukazka,liga.ukazka', OBALKA], ['REELS', '', OBALKA]]);
+  z = planReelu(p);
+  assert.deepStrictEqual([z.stav, json(z.vynechano), z.obalka], ['hotovo', { spoluautori: 'Instagram: Invalid parameter' }, true]);
+  // odmítne obálku (chyba o obrázku) → spoluautoři zůstanou
+  p = novy((ig) => { ig.chybaPole = { cover_url: 'The image could not be fetched' }; });
+  assert.deepStrictEqual(volani(p), [['REELS', 'klub_ukazka,liga.ukazka', OBALKA], ['REELS', 'klub_ukazka,liga.ukazka', '']]);
+  assert.deepStrictEqual([planReelu(p).stav, json(planReelu(p).vynechano)], ['hotovo', { obalka: 'Instagram: The image could not be fetched' }]);
+  // zpracování spadne až po přijetí → jednou znovu bez obálky, vyjde právě jednou
+  p = novy((ig) => { ig.stavy = ['ERROR', 'FINISHED']; });
+  assert.deepStrictEqual([planReelu(p).stav, p.ig.zverejneno || 0], ['nahrava', 0]);
+  p.volej('igKrok', { typ: 'reel', id: 'reel_dorost_tesany' });
+  z = planReelu(p);
+  assert.deepStrictEqual([z.stav, p.ig.zverejneno, volani(p).map((x) => x[2]), !!z.vynechano.obalka, z.obalka], ['hotovo', 1, [OBALKA, ''], true, undefined]);
+  // vadné video spadne i bez obálky → chyba, nic nevyjde
+  p = novy((ig) => { ig.stavy = ['ERROR']; });
+  p.volej('igKrok', { typ: 'reel', id: 'reel_dorost_tesany' });
+  assert.deepStrictEqual([planReelu(p).stav, volani(p).length, p.ig.zverejneno || 0], ['chyba', 2, 0]);
+  // Zkusit znovu spoluautory drží
+  p.ig.stavy = ['FINISHED'];
+  p.volej('igKrok', { typ: 'reel', id: 'reel_dorost_tesany', znovu: true });
+  assert.deepStrictEqual([planReelu(p).stav, json(planReelu(p).spoluautori)], ['hotovo', ['klub_ukazka', 'liga.ukazka']]);
+  // nejvýš 3; jen příběh spoluautory nemá
+  const p4 = prostredi();
+  igPripravit(p4);
+  p4.nastavCas(T);
+  assert.ok(/nejvýš 3/.test(p4.volej('reelNaplanovat', { id: 'reel_dorost_tesany', kdy: T, spoluautori: 'a, b, c, d' }).chyba));
+  p = novy(() => {}, { jenPribeh: true });
+  assert.deepStrictEqual([volani(p), 'spoluautori' in planReelu(p)], [[['STORIES', '', '']], false]);
 });
 
 test('plakáty na Instagram: jen příběh – obrázek 9:16 se zmínkami, popisek nemusí být; potom jde i jako příspěvek', () => {

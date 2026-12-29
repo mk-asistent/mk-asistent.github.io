@@ -42,7 +42,7 @@ const KALENDARE = [{ id: 'g1', nazev: 'Osobní', barva: '#2f6bff', zdroj: 'googl
 const zapasFotbal = (tym, dni, h, domaci, hoste, vysledek) => ({ id: tym + dni, tym, zacatek: new Date(den(dni, h)).toISOString(), domaci, hoste,
   doma: /Vnorovy/.test(domaci), misto: '', vysledek, stav: vysledek ? 'odehrano' : 'naplanovano', url: '#' });
 const motor = {
-  info: () => ({ verze: 'test', akce: Object.keys(motor).filter((a) => !(bezPlanuTest && AKCE_PLANU.indexOf(a) >= 0)).concat(['polozkaUpravy', 'polozkaTermin', 'pitiJidloPresun', 'plakatPlanPopisek', 'igJenPribeh']), ucet: 'tester@example.com', posta: { osobniAdresa: 'tester@example.com', pracovniAdresa: 'prace@firma.test', lzeOdesilatZPracovni: false, podpisy: { osobni: 'Michal', pracovni: '' } },
+  info: () => ({ verze: 'test', akce: Object.keys(motor).filter((a) => !(bezPlanuTest && AKCE_PLANU.indexOf(a) >= 0)).concat(['polozkaUpravy', 'polozkaTermin', 'pitiJidloPresun', 'plakatPlanPopisek', 'igJenPribeh', 'igSpoluautor']), ucet: 'tester@example.com', posta: { osobniAdresa: 'tester@example.com', pracovniAdresa: 'prace@firma.test', lzeOdesilatZPracovni: false, podpisy: { osobni: 'Michal', pracovni: '' } },
     kalendare: KALENDARE, skupinyHostu: [{ nazev: 'Dorost – rodiče', adresy: ['rodic1@x.test', 'rodic2@x.test'] }], jmeniny: jmeninyOblibeni.slice(),
     pocasi: { misto: pocasiDomov ? pocasiDomov.misto : 'Veselí nad Moravou', domov: !!pocasiDomov } }),
   pocasiDomov: (d) => {
@@ -320,7 +320,7 @@ const motor = {
     reelyNaplanovano.push(d);
     const r = REELY_TEST.find((x) => x.id === d.id);
     reelyPlan[d.id] = Object.assign({ kdy: d.kdy, stav: 'ceka', oznacit: String(d.oznacit || '').split(/[\s,]+/).filter(Boolean).map((u) => u.replace(/^@/, '').toLowerCase()), upraveno: true },
-      d.jenPribeh ? { jenPribeh: true } : { pribeh: !!d.pribeh });
+      d.jenPribeh ? { jenPribeh: true } : { pribeh: !!d.pribeh }, d.spoluautori ? { spoluautori: d.spoluautori.split(', ') } : null);
     if (d.jenPribeh || !d.popisek) delete reelyPopisky[d.id];
     else { reelyPopisky[d.id] = d.popisek; if (r && d.popisek !== r.popisek) reelyUpravy[d.id] = d.popisek; }
     delete reelyZverejneno[d.id]; // vyšel jen příběh → i jako reel
@@ -5544,6 +5544,50 @@ function vychoziVikendTestu() {
       Object.keys(reelyPlan).forEach((k) => delete reelyPlan[k]);
       Object.keys(reelyPopisky).forEach((k) => delete reelyPopisky[k]);
       await ctx.close();
+    }
+  });
+
+  await test('Reely: spoluautoři – nejvýš 3, do motoru jen u reelu (ne u příběhu), „spolu s“ na kartě, po znovuotevření zůstanou; PC i telefon', async () => {
+    for (const v of [VELIKOSTI[3], VELIKOSTI[0]]) {
+      Object.keys(reelyPlan).forEach((k) => delete reelyPlan[k]);
+      reelyZverejneno = {};
+      const { ctx, page, chybyStranky } = await novaStranka(prohlizec, v);
+      try {
+        await page.goto(WEB);
+        if (v.nazev === 'pc') await page.click('#rail [data-cil="reely"]');
+        else {
+          await page.click('#dl-fotbal [data-cil="fotbal"].sipka');
+          await page.click('#p-fotbal .reely-tl');
+        }
+        const D = '[data-panel="reel-detail"] ', POLE = D + '[data-rd="spoluautori"]';
+        await page.click('#p-reely [data-reel-vyber="reel_dorost_tesany"]');
+        await page.waitForSelector(D + '[data-rd-kam="reel"]');
+        await page.click(D + '[data-rd-kam="pribeh"]');
+        await page.waitForSelector(POLE, { state: 'detached' });
+        await page.click(D + '[data-rd-kam="reel"]');
+        await page.fill(POLE, '@prvni, @druhy, @treti, @ctvrty');
+        await page.fill(D + '[data-rd="kdy"]', iso(den(1)) + 'T10:00');
+        const pred = reelyNaplanovano.length;
+        await page.click(D + '[data-rd-ulozit]');
+        await page.waitForFunction(() => /nejvýš 3/.test(document.querySelector('[data-panel="reel-detail"] [data-rd-chyba]').textContent));
+        jistota(reelyNaplanovano.length === pred, 'čtyři spoluautoři do motoru nejdou');
+        await page.fill(POLE, '@Klub_Ukazka, liga.ukazka');
+        await page.click(D + '[data-rd-ulozit]');
+        await page.waitForSelector('#p-reely .reel[data-reel="reel_dorost_tesany"] .tag--plan');
+        const z = reelyNaplanovano[reelyNaplanovano.length - 1] || {};
+        jistota(z.spoluautori === 'klub_ukazka, liga.ukazka' && !z.jenPribeh, 'spoluautoři do motoru: ' + JSON.stringify(z));
+        await page.waitForFunction(() => /spolu s @klub_ukazka, @liga.ukazka/.test(document.querySelector('[data-panel="reel-detail"]').textContent));
+        jistota(await page.inputValue(POLE) === '@klub_ukazka, @liga.ukazka', 'pole drží plán');
+        const pres = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        jistota(pres <= 0, 'stránka nepřetéká: ' + pres);
+        await page.locator(POLE).scrollIntoViewIfNeeded();
+        await page.screenshot({ path: path.join(VYSTUP, v.nazev + '_reel_spoluautori.png') });
+        jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
+      } finally {
+        Object.keys(reelyPlan).forEach((k) => delete reelyPlan[k]);
+        Object.keys(reelyPopisky).forEach((k) => delete reelyPopisky[k]);
+        await ctx.close();
+      }
     }
   });
 

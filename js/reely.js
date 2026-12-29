@@ -20,7 +20,7 @@ import { toast, toastAkce, kostra, chybaHtml, segment, potvrd, doSchranky } from
 import { pripoj as pripojNabidku } from './nabidka.js';
 import { otevriPanel, zavriPanel, elementPanelu, jeOtevreny, horniPanel } from './panely.js';
 import * as ig from './ig.js';
-import { uctyKOznaceni, casKratce } from './ig_prubeh.js';
+import { uctyKOznaceni, casKratce, MAX_SPOLUAUTORU } from './ig_prubeh.js';
 import * as pribehy from './pribehy.js';
 import { navrhyHtml } from './ig_navrhy.js';
 import * as skupiny from './ig_skupiny.js';
@@ -192,9 +192,10 @@ function stitekHtml(r, kratce) {
   const p = plan(r);
   const kartaIg = p ? ig.stavKartaAtr('reel', r.id) : ''; // najetí / klepnutí = kroky s časy
   const ucty = !kratce && p && p.oznacit && p.oznacit.length ? '<span class="tag tag--seda">' + (p.jenPribeh ? 'zmíní ' : 'označí ') + esc(p.oznacit.map((u) => '@' + u).join(', ')) + '</span>' : '';
+  const spolu = !kratce && p && p.spoluautori && p.spoluautori.length ? '<span class="tag tag--seda">spolu s ' + esc(p.spoluautori.map((u) => '@' + u).join(', ')) + '</span>' : '';
   if (p && p.stav === 'ceka') {
     return '<span class="tag tag--plan"' + kartaIg + '>' + IKONY.kalendar + (p.jenPribeh ? 'příběh ' : '') + (p.kdy > Date.now() ? 'vyjde ' : 'na řadě od ') +
-      esc(kdyPlan(p.kdy)) + (p.pribeh && !p.jenPribeh ? ' + příběh' : '') + '</span>' + ucty;
+      esc(kdyPlan(p.kdy)) + (p.pribeh && !p.jenPribeh ? ' + příběh' : '') + '</span>' + ucty + spolu;
   }
   if (p && (p.stav === 'nahrava' || p.stav === 'zverejnuji')) return '<span class="tag tag--plan"' + kartaIg + '>' + IKONY.obnovit + 'zveřejňuje se</span>';
   if (zverejneno(r)) {
@@ -254,7 +255,8 @@ function formular(r) {
   const p = plan(r);
   const ceka = !!(p && p.stav === 'ceka');
   f = { id: r.id, kdy: ceka ? doPole(p.kdy) : vychoziCas(), kam: vychoziKam(r), ukladam: false, chyba: '',
-    oznacit: ceka && p.oznacit ? p.oznacit.map((u) => '@' + u).join(', ') : oznaceniTymu(r) };
+    oznacit: ceka && p.oznacit ? p.oznacit.map((u) => '@' + u).join(', ') : oznaceniTymu(r),
+    spoluautori: ceka && p.spoluautori ? p.spoluautori.map((u) => '@' + u).join(', ') : '' };
   if (!popisekReelu(r) && umiMotor('igJenPribeh') && !ceka) f.kam = 'pribeh'; // bez popisku jde jen příběh
   return f;
 }
@@ -348,6 +350,11 @@ function instagramHtml(r) {
     kam + dlouhe +
     // účty k označení se skupinami (Michal 16. 10.) – klepnutí na skupinu přidá / ubere její lidi přímo v poli
     skupiny.oznaceniHtml({ popisek: vPribehu ? 'Zmínit účty v příběhu' : 'Označit účty', atribut: 'data-rd="oznacit" data-pole="oznacit"', hodnota: fm.oznacit }) +
+    // společný příspěvek (Michal 29. 12.) – u příběhu spoluautoři nejsou; obálka z PC jde s reelem sama
+    (umiMotor('igSpoluautor') && !jen ? '<label><span class="label">Spoluautoři (nejvýš ' + MAX_SPOLUAUTORU + ')</span><input class="field" data-rd="spoluautori" data-pole="spoluautori" ' +
+      'value="' + esc(fm.spoluautori || '') + '" placeholder="nepovinné, např. @klub_ukazka" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+      '<p class="napoveda">Dostanou pozvánku a po přijetí je reel i na jejich profilu. ' +
+      (r.obalkaOdkaz ? 'Obálka jde s reelem.' : 'Obálka k reelu chybí – Instagram ukáže první snímek videa.') + '</p>' : '') +
     '<label><span class="label">' + (p && p.stav === 'ceka' ? 'Vyjde' : 'Naplánovat na') + '</span><input class="field" type="datetime-local" data-rd="kdy" data-pole="kdy" value="' + esc(fm.kdy) + '"></label>' +
     '<p class="napoveda">' + (jen ? 'Jen příběh – bez příspěvku a bez popisku, po 24 h zmizí.' : fm.kam === 'oba' ? 'Reel s popiskem a stejné video i do příběhu.' : 'Reel s popiskem.') +
       ' Účty bez @ nebo s ním, oddělené čárkou (nejvýš 20) – ' + (jen ? 'v příběhu se zmíní' : vPribehu ? 'zmíní se v příběhu, reel zůstane bez označení' : 'na reelu se označí') +
@@ -509,10 +516,13 @@ async function odesliPlan(r, hned) {
   if (!jen && popisek.trim().length > POPISEK_MAX) { ukazChybuFormulare('Popisek je delší než 2 200 znaků – Instagram ho nevezme.'); return; }
   const u = uctyKOznaceni(fm.oznacit);
   if (u.chyba) { ukazChybuFormulare(u.chyba); return; }
+  const spolu = jen ? { ucty: [], chyba: '' } : uctyKOznaceni(fm.spoluautori);
+  if (spolu.chyba || spolu.ucty.length > MAX_SPOLUAUTORU) { ukazChybuFormulare(spolu.chyba || 'Spoluautoři můžou být nejvýš ' + MAX_SPOLUAUTORU + '.'); return; }
   const co = jen ? 'jen příběh' : fm.kam === 'oba' ? 'reel i příběh' : 'reel';
   if (hned) {
     const ano = await potvrd('Zveřejnit hned?', { ikona: IKONY.instagram, ton: 'ok', text: r.nazev + ' – ' + co + ' na ' + ucetIg() + ' teď' +
-      (u.ucty.length ? (jen ? ', zmíní ' : ', označí ') + u.ucty.map((x) => '@' + x).join(', ') : '') + '.', ano: 'Zveřejnit teď', ne: 'Počkat' });
+      (u.ucty.length ? (jen ? ', zmíní ' : ', označí ') + u.ucty.map((x) => '@' + x).join(', ') : '') +
+      (spolu.ucty.length ? ', spolu s ' + spolu.ucty.map((x) => '@' + x).join(', ') : '') + '.', ano: 'Zveřejnit teď', ne: 'Počkat' });
     if (!ano) return;
   }
   ukazChybuFormulare('');
@@ -521,7 +531,7 @@ async function odesliPlan(r, hned) {
   try {
     if (ed && ed.id === r.id && ed.zmena) await ulozPopisek(); // rozepsaný popisek nejdřív uložit
     const v = await volej('reelNaplanovat', Object.assign({ id: r.id, kdy: hned ? Date.now() : kdyPlanu, oznacit: fm.oznacit, pribeh: fm.kam === 'oba' },
-      jen ? { jenPribeh: true } : { popisek: popisek.trim() }));
+      jen ? { jenPribeh: true } : { popisek: popisek.trim() }, spolu.ucty.length ? { spoluautori: spolu.ucty.join(', ') } : null));
     uloziste.pis('asistent.ig.kamReel', fm.kam);
     stav.reely.plan = v.plan || {};
     stav.reely.popiskyPlanu = v.popisky || {};

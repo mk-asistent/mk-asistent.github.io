@@ -1145,7 +1145,7 @@ const akce = {
   reelNaplanovat: (d) => {
     const r = reelyUkazka.find((x) => x.id === d.id);
     reelyPlan[d.id] = Object.assign({ kdy: Number(d.kdy), stav: 'ceka', oznacit: String(d.oznacit || '').split(/[\s,]+/).filter(Boolean).map((u) => u.replace(/^@/, '')), upraveno: true },
-      d.jenPribeh ? { jenPribeh: true } : { pribeh: !!d.pribeh });
+      d.jenPribeh ? { jenPribeh: true } : { pribeh: !!d.pribeh }, d.spoluautori ? { spoluautori: String(d.spoluautori).split(/[\s,]+/).filter(Boolean) } : null);
     if (d.popisek && !d.jenPribeh) { reelyPopisky[d.id] = d.popisek; if (r && d.popisek !== r.popisek) reelyUpravy[d.id] = d.popisek; } else delete reelyPopisky[d.id];
     if (d.jenPribeh || (r && r.popisek === d.popisek)) delete reelyPopisky[d.id];
     if (reelyZverejneno[d.id]) delete reelyZverejneno[d.id]; // vyšel jen příběh → i jako reel

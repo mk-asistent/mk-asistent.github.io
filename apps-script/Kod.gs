@@ -44,7 +44,7 @@
  * Postup nasazení: README.md v kořeni repozitáře.
  */
 
-const VERZE = '2026-12-21.1';
+const VERZE = '2026-12-29.1';
 const NAZEV_SLOZKY = 'CLAUDE_SCHRANKA';
 const CASOVE_PASMO = 'Europe/Prague';
 const DNI_POSTY = 30;  // Doručená pošta za 30 dní (oznámení starší 14 dní aplikace schová)
@@ -163,8 +163,9 @@ function vysledekRid_(rid) {
 // pitiJidloPresun = pitiJidlo s jak: 'presun' (přesun zápisu na jiný den) a zpětné dny s novým hodnocením od Clauda;
 // plakatPlanPopisek = plakatNaplanovat bere popisek (drží se k plánu) a účty k označení (Michal 15. 10.: „jako u reelu“);
 // igJenPribeh = reelNaplanovat i plakatNaplanovat berou jenPribeh (jen příběh, bez příspěvku) a zmínky jdou i do příběhu
-// (Michal 15. 10.: „dokážeme dělat i příběhy? A třeba i se zmínkami?“)
-const SCHOPNOSTI = ['polozkaUpravy', 'polozkaTermin', 'pitiJidloPresun', 'plakatPlanPopisek', 'igJenPribeh'];
+// (Michal 15. 10.: „dokážeme dělat i příběhy? A třeba i se zmínkami?“);
+// igSpoluautor = reelNaplanovat bere spoluautori (společný příspěvek) a reel jde ven s obálkou z PC (Michal 29. 12.)
+const SCHOPNOSTI = ['polozkaUpravy', 'polozkaTermin', 'pitiJidloPresun', 'plakatPlanPopisek', 'igJenPribeh', 'igSpoluautor'];
 
 const AKCE = {
   info: function () {
@@ -229,7 +230,7 @@ const AKCE = {
   navrhyNastavit: function (d) { return nastavNavrhy_(d.rezim); },
   reely: function (d) { return reely_(!!d.znovu); },
   reelStav: function (d) { return nastavStavReelu_(d.id, d.zverejneno); },
-  reelNaplanovat: function (d) { return naplanujReel_(d.id, d.kdy, d.oznacit, d.popisek, !!d.pribeh, !!d.jenPribeh); },
+  reelNaplanovat: function (d) { return naplanujReel_(d.id, d.kdy, d.oznacit, d.popisek, !!d.pribeh, !!d.jenPribeh, d.spoluautori); },
   reelZrusitPlan: function (d) { return zrusPlanReelu_(d.id); },
   // Michal 15. 10.: „mít tam možnost opravit ten popisek“ – úprava popisku reelu v aplikaci (REELY/upravy.json, Vrátit původní)
   reelPopisekUlozit: function (d) { return reelPopisekUlozit_(d); },
@@ -3198,6 +3199,7 @@ const REELY_ = (function () {
       const idVidea = r.video ? videa[txt(r.video)] : '';
       // krátká ukázka do příběhu (PC: pribeh_ukazka.py → videa/pribeh_<id>.mp4) – Instagram bere do příběhu 3–60 s
       const delkaUkazky = Number(r.pribeh_delka_s) || 0;
+      const idObalky = r.obalka ? videa[txt(r.obalka)] : ''; // obálka 9:16 (PC: videa/obalka_<id>.jpg)
       const idUkazky = r.pribeh_video && delkaUkazky >= 3 && delkaUkazky <= 60.5 ? videa[txt(r.pribeh_video)] : '';
       return {
         id: r.id, nazev: zapasy.length ? zapasy.map(popis).join(' + ') : txt(r.nazev || r.id), varianta: txt(r.varianta),
@@ -3205,6 +3207,7 @@ const REELY_ = (function () {
         datum: txt(r.datum_zapasu), vyrobeno: txt(r.vyrobeno), delka: Number(r.delka_s) || 0, velikost: Number(r.velikost_mb) || 0,
         video: !!r.video, odkaz: idVidea ? 'https://drive.google.com/file/d/' + idVidea + '/view' : '',
         pribehOdkaz: idUkazky ? 'https://drive.google.com/file/d/' + idUkazky + '/view' : '', pribehDelka: idUkazky ? delkaUkazky : 0,
+        obalkaOdkaz: idObalky ? 'https://drive.google.com/file/d/' + idObalky + '/view' : '',
         popisek: txt(r.popisek), nahled: NAHLED.test(txt(r.nahled)) ? r.nahled : '', zapasy: zapasy
       };
     });
@@ -3266,6 +3269,7 @@ const IG_POPISEK = 'REELY_POPISEK:'; // + id reelu = popisek upravený v aplikac
 const IG_UCET_JMENO = /^[a-z0-9._]{1,30}$/i;
 
 const IG_MAX_OZNACENI = 20;          // Instagram označí na příspěvku nejvýš 20 lidí (zmínky v příběhu stejně)
+const IG_MAX_SPOLUAUTORU = 3;        // společný příspěvek: nejvýš 3 pozvaní spoluautoři (dokumentace IG User Media)
 
 /** Účty k označení: „@dorost_agro, klub“ nebo pole → ['dorost_agro', 'klub'] (nejvýš 20, jen platná jména). */
 function igOznacit_(x) {
@@ -3600,14 +3604,23 @@ function igPribehParametry_(media, oznacit) {
  * Účty, které Instagram označit nedovolí („The following user(s) cannot be accessed: a, b“ – 26. a 29. 11. 2026 kvůli tomu
  * nevyšly dva naplánované reely): příspěvek i příběh se zkusí znovu bez nich, ať vyjde včas; vynechané účty jsou
  * v neoznaceni (aplikace je ukáže, Michal je doznačí ručně na Instagramu).
+ * Spoluautoři a obálka (29. 12. 2026): dokumentace je má u reelů, ale neříká, jestli i s přihlášením přes Instagram, ani jakou
+ * chybu vrátí. Když je Instagram odmítne, reel vyjde bez nich – nejdřív bez spoluautorů, pak i bez obálky; co se vynechalo
+ * a proč, je ve vynechano { spoluautori?, obalka? }.
  */
 function igKontejner_(ucet, parametry) {
   try {
-    return { id: String(igVolej_(ucet.id + '/media', 'post', parametry).id), zminkyChyba: '', neoznaceni: [] };
+    return { id: String(igVolej_(ucet.id + '/media', 'post', parametry).id), zminkyChyba: '', neoznaceni: [], vynechano: {} };
   } catch (e) {
-    if (!parametry.user_tags) throw e;
     const text = String((e && e.message) || e);
-    const odmitnute = igOdmitnuteUcty_(text);
+    const bezPole = function (pole, nazev) {
+      const dalsi = Object.assign({}, parametry);
+      delete dalsi[pole];
+      const r = igKontejner_(ucet, dalsi);
+      r.vynechano[nazev] = text.slice(0, 150);
+      return r;
+    };
+    const odmitnute = parametry.user_tags ? igOdmitnuteUcty_(text) : [];
     if (odmitnute.length) {
       const tagy = JSON.parse(parametry.user_tags);
       const odmitnuty = function (t) { return odmitnute.indexOf(String((t && t.username) || '').toLowerCase()) >= 0; };
@@ -3617,13 +3630,16 @@ function igKontejner_(ucet, parametry) {
         if (vynechane.length < tagy.length) dalsi.user_tags = JSON.stringify(tagy.filter(function (t) { return !odmitnuty(t); }));
         else delete dalsi.user_tags;
         const r = igKontejner_(ucet, dalsi);
-        return { id: r.id, zminkyChyba: r.zminkyChyba, neoznaceni: vynechane.concat(r.neoznaceni) };
+        return { id: r.id, zminkyChyba: r.zminkyChyba, neoznaceni: vynechane.concat(r.neoznaceni), vynechano: r.vynechano };
       }
     }
-    if (parametry.media_type !== 'STORIES') throw e;
+    if (parametry.cover_url && /cover|image/i.test(text)) return bezPole('cover_url', 'obalka'); // chyba mluví o obálce
+    if (parametry.collaborators) return bezPole('collaborators', 'spoluautori');
+    if (parametry.cover_url) return bezPole('cover_url', 'obalka');
+    if (parametry.media_type !== 'STORIES' || !parametry.user_tags) throw e;
     const bez = Object.assign({}, parametry);
     delete bez.user_tags;
-    return { id: String(igVolej_(ucet.id + '/media', 'post', bez).id), zminkyChyba: text.slice(0, 150), neoznaceni: [] };
+    return { id: String(igVolej_(ucet.id + '/media', 'post', bez).id), zminkyChyba: text.slice(0, 150), neoznaceni: [], vynechano: {} };
   }
 }
 
@@ -3721,7 +3737,7 @@ function zkratPlan_(plan) {
   const stare = poradi.filter(function (k) { return plan[k] && !igRozpracovana_(plan[k]); }).reverse(); // nejstarší první
   const dlouhy = function () { return JSON.stringify(plan).length > IG_PLAN_ZNAKU; };
   for (let i = 0; i < stare.length && dlouhy(); i++) {
-    ['kroky', 'stavIg', 'stavIgPribeh', 'kontrola', 'vypadek', 'pokusy', 'zacatek', 'neoznaceni'].forEach(function (k) { delete plan[stare[i]][k]; });
+    ['kroky', 'stavIg', 'stavIgPribeh', 'kontrola', 'vypadek', 'pokusy', 'zacatek', 'neoznaceni', 'vynechano'].forEach(function (k) { delete plan[stare[i]][k]; });
   }
   for (let i = 0; i < stare.length && dlouhy(); i++) delete plan[stare[i]];
 }
@@ -3732,8 +3748,9 @@ const IG_PRIBEH_VIDEO_S = 60;       // video v příběhu nejvýš 60 s (dokumen
  *  oznacit = účty k označení (user_tags; v příběhu zmínky), popisek = text z okna plánu (drží se k plánu a je to i Michalova
  *  úprava popisku – karta ukáže totéž), pribeh = stejné video rovnou i do příběhu (Michal 9. 10.), jenPribeh = jen příběh,
  *  bez příspěvku (Michal 15. 10.; popisek se nepoužije – příběh ho nemá). Reel, který vyšel jen v příběhu, jde naplánovat
- *  znovu (třeba jako reel) – „zveřejněno“ se mu tím vrátí. */
-function naplanujReel_(id, kdy, oznacit, popisek, pribeh, jenPribeh) {
+ *  znovu (třeba jako reel) – „zveřejněno“ se mu tím vrátí. spoluautori = nejvýš 3 účty pozvané ke společnému příspěvku
+ *  (Michal 29. 12.; jen u reelu – příběh spoluautory nemá). */
+function naplanujReel_(id, kdy, oznacit, popisek, pribeh, jenPribeh, spoluautori) {
   if (!REELY_.platneId(id)) throw new Error('Neplatný reel.');
   igKlic_();
   const t = Number(kdy);
@@ -3751,6 +3768,8 @@ function naplanujReel_(id, kdy, oznacit, popisek, pribeh, jenPribeh) {
   const zPribehu = !!stary && stary.stav === 'hotovo' && !!stary.jenPribeh; // vyšel jen příběh – reel jde poslat znovu
   if (stavReelu_()[id] && !zPribehu) throw new Error('Reel už je označený jako zveřejněný.');
   const ucty = igOznacit_(oznacit);
+  const spolu = jenPribeh ? [] : igOznacit_(spoluautori);
+  if (spolu.length > IG_MAX_SPOLUAUTORU) throw new Error('Spoluautoři můžou být nejvýš ' + IG_MAX_SPOLUAUTORU + '.');
   const text = jenPribeh || popisek == null ? '' : String(popisek).replace(/\r\n/g, '\n').trim();
   if (text.length > 2200) throw new Error('Popisek je delší než 2 200 znaků – Instagram ho nevezme.');
   const puvodni = String(reel.popisek || '').trim();
@@ -3762,6 +3781,7 @@ function naplanujReel_(id, kdy, oznacit, popisek, pribeh, jenPribeh) {
     p[id] = igNovaPolozka_(z, { kdy: t, stav: 'ceka', oznacit: ucty, upraveno: vlastni });
     if (jenPribeh) p[id].jenPribeh = true;
     else if (pribeh) p[id].pribeh = true;
+    if (spolu.length) p[id].spoluautori = spolu;
   });
   if (vlastni) vlastnosti_().setProperty(IG_POPISEK + id, text); else vlastnosti_().deleteProperty(IG_POPISEK + id);
   // popisek z okna = i Michalova úprava popisku (karta ukáže, co půjde ven); stejný jako z PC = úprava pryč
@@ -3899,7 +3919,7 @@ function igKrok_(d) {
 /** Zkusit znovu: položka od začátku (čeká, hned), stejné nastavení; starý kontejner jen k ověření, jestli nevyšel. */
 function igZnovu_(z, ted) {
   const nova = { kdy: ted, stav: 'ceka', znovu: ted };
-  ['oznacit', 'upraveno', 'pribeh', 'jenPribeh'].forEach(function (k) { if (z[k] !== undefined) nova[k] = z[k]; });
+  ['oznacit', 'upraveno', 'pribeh', 'jenPribeh', 'spoluautori'].forEach(function (k) { if (z[k] !== undefined) nova[k] = z[k]; });
   const k = z.kontejner || z.kontejnerOverit, kp = z.kontejnerPribeh || z.kontejnerPribehOverit;
   if (k) nova.kontejnerOverit = k;
   if (k && kp) nova.kontejnerPribehOverit = kp;
@@ -3958,7 +3978,7 @@ function igZverejni_(id, volby) {
   const nazev = function () { const r = reel(false); return (r && r.nazev) || ''; };
   return igPublikuj_({
     vlastnost: 'REELY_PLAN', id: id, video: true, cekani: volby && volby.cekani,
-    priprav: function () {
+    priprav: function (z) {
       const r = reel(true);
       const m = r && /\/file\/d\/([^/?#]+)/.exec(r.odkaz || '');
       if (!m) throw new Error('Video reelu na Disku není.');
@@ -3968,9 +3988,10 @@ function igZverejni_(id, volby) {
       const delka = Number(r.delka) || 0;
       const mu = /\/file\/d\/([^/?#]+)/.exec(r.pribehOdkaz || '');
       const dlouhe = !mu && delka > IG_PRIBEH_VIDEO_S + 0.5;
-      return { souborId: m[1], pribehId: mu ? mu[1] : m[1],
+      const mo = z.jenPribeh || z.bezObalky ? null : /\/file\/d\/([^/?#]+)/.exec(r.obalkaOdkaz || '');
+      return { souborId: m[1], pribehId: mu ? mu[1] : m[1], obalkaId: mo ? mo[1] : '',
         pribehNejde: dlouhe ? 'Video má ' + Math.floor(delka / 60) + ':' + ('0' + Math.round(delka % 60)).slice(-2) + ' – do příběhu jde nejvýš ' + IG_PRIBEH_VIDEO_S + ' s.' : '',
-        kontejner: function (z, url, sPribehem) {
+        kontejner: function (z, url, sPribehem, urlObalky) {
           // jen příběh (bez příspěvku): kontejner STORIES se zmínkami, bez popisku
           if (z.jenPribeh) return igPribehParametry_({ video_url: url }, z.oznacit);
           // popisek: z okna plánu, jinak Michalova úprava z aplikace, jinak ten z PC
@@ -3978,6 +3999,8 @@ function igZverejni_(id, volby) {
           // označení: jde-li reel i do příběhu, účty se zmíní jen v něm a příspěvek zůstane bez označení (Michal 30. 11.:
           // „chtěl bych to dávat na příběh s těmi označeními, příspěvek nepotřebujeme mít označen“); bez příběhu na reelu
           if (!sPribehem && z.oznacit && z.oznacit.length) parametry.user_tags = JSON.stringify(z.oznacit.map(function (u) { return { username: u }; }));
+          if (z.spoluautori && z.spoluautori.length) parametry.collaborators = JSON.stringify(z.spoluautori);
+          if (urlObalky) parametry.cover_url = urlObalky;
           return parametry;
         },
         // příběh ke reelu: stejné video, zmínky stejných účtů (bez popisku – příběh ho nemá)
@@ -3996,7 +4019,7 @@ function igZverejni_(id, volby) {
  * z aplikace). Na položce pracuje vždy jen jeden běh: zámek `bezi` (do kdy) v položce – druhý běh ji nechá být, takže se
  * nic nezdvojí ani při Zveřejnit teď ze dvou zařízení naráz se spouštěčem.
  * o = { vlastnost, id, video, cekani, priprav(z) → { souborId, pribehId?, pribehNejde? (důvod, proč příběh založit nejde),
- *       kontejner(z, url, sPribehem), pribeh(url, z) },
+ *       obalkaId? (obálka reelu – když soubor chybí, jde se bez ní), kontejner(z, url, sPribehem, urlObalky), pribeh(url, z) },
  *       chyba(z) / hotovo(z) → { titulek, text } (upozornění do iPhonu), poZverejneni() }
  * Položka s jenPribeh = jen příběh: hlavní kontejner je STORIES (priprav ho tak vrátí), druhý kontejner se nezakládá.
  * Vrací 'obsazeno' (pracuje jiný běh), 'nic', 'pracuje' (pokračuje se příště), 'hotovo' nebo 'chyba'.
@@ -4092,7 +4115,7 @@ function igKroky_(o) {
 
   // 1) Příprava: tajný odkaz na soubory a kontejner (u příběhu druhý) – nevyjde-li příběh, hlavní příspěvek platí
   if (!z.kontejner) {
-    let p, hlavni, pribehSoubor;
+    let p, hlavni, pribehSoubor, obalka = null;
     try {
       p = o.priprav(z);
       hlavni = DriveApp.getFileById(p.souborId);
@@ -4100,14 +4123,16 @@ function igKroky_(o) {
     } catch (e) {
       return chyba(String((e && e.message) || e));
     }
-    soubory = [hlavni].concat(pribehSoubor && pribehSoubor !== hlavni ? [pribehSoubor] : []);
+    if (p.obalkaId) { try { obalka = DriveApp.getFileById(p.obalkaId); } catch (e) { /* bez obálky */ } }
+    soubory = [hlavni].concat(pribehSoubor && pribehSoubor !== hlavni ? [pribehSoubor] : [], obalka ? [obalka] : []);
     try {
       ucet = ucet || igUcet_();
       krok('priprava', { stav: 'nahrava', zacatek: Date.now(), pokusy: 0, sdileno: soubory.map(function (f) { return f.getId(); }),
         stavIg: null, stavIgPribeh: null, kontrola: null, vypadek: null, chyba: null, znovu: null });
       soubory.forEach(function (f) { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); });
       // jen příběh: hlavní kontejner je příběh (zmínky, které Instagram odmítne, vypadnou – igKontejner_)
-      const k = igKontejner_(ucet, p.kontejner(z, url(hlavni), !!(z.pribeh && pribehSoubor)));
+      const k = igKontejner_(ucet, p.kontejner(z, url(hlavni), !!(z.pribeh && pribehSoubor), obalka ? url(obalka) : ''));
+      const vynechano = Object.assign({}, z.bezObalky ? z.vynechano : null, k.vynechano);
       let kp = '', pribehChyba = '', zminkyChyba = k.zminkyChyba;
       const neoznaceni = k.neoznaceni.slice(); // účty, které Instagram označit nedovolil – příspěvek vyjde bez nich
       if (z.pribeh && pribehSoubor) {
@@ -4119,7 +4144,8 @@ function igKroky_(o) {
         } catch (e) { pribehChyba = String((e && e.message) || e).slice(0, 150); }
       } else if (z.pribeh) pribehChyba = p.pribehNejde || 'Obrázek pro příběh chybí.';
       krok('zpracovani', { kontejner: k.id, kontejnerPribeh: kp, pribehChyba: pribehChyba, zminkyChyba: zminkyChyba || null,
-        neoznaceni: neoznaceni.length ? neoznaceni : null });
+        neoznaceni: neoznaceni.length ? neoznaceni : null, obalka: obalka && !vynechano.obalka ? true : null,
+        vynechano: Object.keys(vynechano).length ? vynechano : null });
     } catch (e) {
       skryj();
       return chyba(String((e && e.message) || e));
@@ -4149,6 +4175,12 @@ function igKroky_(o) {
   }
   if (sp && sp.status_code === 'IN_PROGRESS' && !dlouho) return 'pracuje'; // příspěvek je hotový, příběh ještě ne – příště obojí
   skryj(); // Instagram soubory má (nebo je odmítl) – tajný odkaz pryč
+  if (s.status_code === 'ERROR' && z.obalka) {
+    // mohla za to obálka – jednou zkusit bez ní (kontejner nevyšel, nic se nezdvojí); vadné video spadne i podruhé
+    nastav({ stav: 'nahrava', kontejner: '', kontejnerPribeh: '', bezObalky: true, obalka: null, sdileno: null,
+      vynechano: Object.assign({}, z.vynechano, { obalka: String(s.status || s.status_code).slice(0, 150) }) });
+    return 'pracuje';
+  }
   if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') return chyba('Instagram ' + (o.video ? 'video' : 'obrázek') + ' odmítl: ' + (s.status || s.status_code));
 
   // 3) Zveřejnění – jen kontejner, který ještě nevyšel (PUBLISHED = vyšel minule, jen se ztratila odpověď)
@@ -4184,7 +4216,8 @@ function igKroky_(o) {
   upozorni(function () {
     const u = o.hotovo(z);
     return { titulek: u.titulek, text: u.text + (pribehChyba ? ' (příběh nevyšel)' : mediaPribeh ? ' + příběh' : '') +
-      (z.neoznaceni && z.neoznaceni.length ? ' · ' + z.neoznaceni.length + ' účtů Instagram označit nedovolil' : '') };
+      (z.neoznaceni && z.neoznaceni.length ? ' · ' + z.neoznaceni.length + ' účtů Instagram označit nedovolil' : '') +
+      (z.vynechano ? ' · bez: ' + [z.vynechano.spoluautori ? 'spoluautorů' : '', z.vynechano.obalka ? 'obálky' : ''].filter(Boolean).join(' a ') : '') };
   }, ['white_check_mark'], 3, odkaz);
   return 'hotovo';
 }
