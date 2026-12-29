@@ -98,7 +98,7 @@ $('#menu').addEventListener('click', () => {
   pripraveno = true;
   vyberZapas(S.prace && stranka() === 'editor' ? S.prace.zapas : ''); if (!zapas()) vyberZapas();
   await pripravZnaky();
+  nactiData(); // před vykreslením, ať karta napíše „Načítám zápasy…“
   prekresli();
   window.studioPripraveno = true;
-  nactiData();
 })();

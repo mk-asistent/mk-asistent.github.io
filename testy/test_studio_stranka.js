@@ -225,6 +225,10 @@ test('motor bez Studia: šablony jdou dál', () => studio(TELEFON, { 'asistent.p
   await p.waitForSelector('#platno');
 }, (k) => k.route('https://script.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: false, chyba: 'Neznámá akce.' }) }))));
 
+test('pomalý motor: karta píše, že zápasy načítá', () => studio(TELEFON, { 'asistent.pripojeni': { url: 'https://script.google.com/macros/s/ZKOUSKA/exec', klic: 'hlavni' } }, async (p) => {
+  assert.ok(/Načítám zápasy/.test(await p.locator('.zapas-karta').textContent()), 'během načítání nesmí tvrdit, že zápas není');
+}, (k) => k.route('https://script.google.com/**', () => { /* odpověď nepřijde */ })));
+
 test('tmavý režim a iPad', () => studio({ viewport: { width: 1024, height: 768 }, colorScheme: 'dark' }, DEMO, async (p) => {
   await p.waitForSelector('.zk__tym'); await nahledyHotove(p);
   assert.ok(await preteka(p) <= 0);
