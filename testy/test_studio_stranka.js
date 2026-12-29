@@ -20,6 +20,7 @@ async function studio(volby, pripojeni, fn, uprav) {
   p.on('pageerror', (e) => chyby.push(String(e)));
   p.on('console', (m) => { if (m.type() === 'error' && !/favicon|net::ERR/.test(m.text())) chyby.push(m.text()); });
   await p.addInitScript((d) => { if (!localStorage.getItem('test.start')) { localStorage.setItem('test.start', '1'); Object.keys(d).forEach((x) => localStorage.setItem(x, JSON.stringify(d[x]))); } }, pripojeni || {});
+  await p.clock.setSystemTime(new Date().setHours(20, 0, 0, 0)); // ukázkový zápas je dnes v 15:00 – test nesmí záviset na denní době
   if (uprav) await uprav(k, p);
   try {
     await p.goto(adresa + '/studio/' + (volby.hash || ''));
