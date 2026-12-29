@@ -1,7 +1,7 @@
 // Studio – start, adresy stránek (#/sablony, #/zapas, #/sestava, #/odeslane, #/editor), klepnutí a nabídka.
 
 import { IKONY } from '../../js/ikony.js';
-import { S, $, $$, esc, hooky, VERZE_STUDIA, nactiZdroje, nactiPismo, nactiData, obnovFotky, pripravZnaky, vyberZapas, zapas, jePripojeno, jeDemo, jeHost, maAsistenta, jeMichal, pripoj, odpoj, toast, okno, prejdi } from './jadro.js';
+import { S, $, $$, esc, hooky, VERZE_STUDIA, nactiZdroje, nactiPismo, nactiData, obnovFotky, pripravZnaky, vyberZapas, zapas, jePripojeno, mojeFronta, jeDemo, jeHost, maAsistenta, jeMichal, pripoj, odpoj, toast, okno, prejdi } from './jadro.js';
 import { pristupZOdkazu } from './udaje.js';
 import { vykresliPrehled, vykresliZapas, klikPrehled, piseSkore } from './prehled.js';
 import { vykresliEditor, klikEditor, pisEditor, otevri, otevriKarusel, kresliHned } from './editor.js';
@@ -51,7 +51,7 @@ obsah.addEventListener('focusout', () => setTimeout(() => {
 }, 150));
 addEventListener('hashchange', () => { if (!vezmiPristup()) prekresli(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && pripraveno) nactiData(); });
-addEventListener('online', () => nactiData());
+addEventListener('online', async () => { await nactiData(); if (mojeFronta().length) { toast('Signál je zpátky. Co čeká, najdeš v Odeslaných.'); prekresli(); } });
 
 // ---------------------------------------------------------------- přístup a nabídka
 

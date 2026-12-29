@@ -6192,7 +6192,7 @@ test('Studio – přístupy: klíč se vrátí jednou a nikde nezůstane čiteln
   // změna práva platí hned; neznámé a zděděné id ne
   const u = p.volej('studioPristupUpravit', { id, prava: 'zverejnit', jmeno: 'Ukázka Dva' });
   assert.deepStrictEqual([u.data.pristupy[0].jmeno, u.data.pristupy[0].prava], ['Ukázka Dva', 'zverejnit']);
-  assert.deepStrictEqual(json(p.volej('studioData', {}, klic).data.kdo), { jmeno: 'Ukázka Dva', prava: 'zverejnit', michal: false });
+  assert.deepStrictEqual(json(p.volej('studioData', {}, klic).data.kdo), { id, jmeno: 'Ukázka Dva', prava: 'zverejnit', michal: false });
   ['constructor', '__proto__', 'p_neni', undefined].forEach((x) => assert.strictEqual(p.volej('studioPristupZrusit', { id: x }).ok, false, String(x)));
   // zrušení: klíč neplatí hned (i když je jeho otisk ještě v mezipaměti)
   const stare = p.cache.get('STUDIO_OTISKY');
@@ -6214,7 +6214,7 @@ test('Studio – klíč přístupu projde jen přes STUDIO_AKCE: každá jiná a
   const p = studioProstredi();
   const klic = p.pristup('Ukázka', 'zverejnit').pristup;
   const smi = json(vm.runInContext('Object.keys(STUDIO_AKCE)', p.ctx)), vse = json(vm.runInContext('Object.keys(AKCE)', p.ctx));
-  assert.deepStrictEqual(smi.slice().sort(), ['studioData', 'studioHraci', 'studioKrok', 'studioObrazky', 'studioSestava', 'studioUlozit', 'studioYoutube', 'studioZrusit']);
+  assert.deepStrictEqual(smi.slice().sort(), ['studioData', 'studioFotkaTymu', 'studioFotkaTymuUlozit', 'studioHraci', 'studioKrok', 'studioObrazky', 'studioSestava', 'studioUlozit', 'studioYoutube', 'studioZrusit']);
   assert.ok(vse.length > 100 && smi.every((a) => vse.indexOf(a) >= 0), 'hlavní klíč umí i akce Studia');
   // žádná funkce z AKCE se ani nespustí
   vm.runInContext('var SPUSTENO = []; Object.keys(AKCE).forEach(function (a) { var f = AKCE[a]; AKCE[a] = function (d) { SPUSTENO.push(a); return f(d); }; });', p.ctx);
@@ -6353,7 +6353,8 @@ test('Studio – uložení: kontroly vstupu, příběh a příspěvek na Instagr
   assert.ok(/nesedí/.test(chyba({ kdy: STUDIO_T - 864e5 })) && /nesedí/.test(chyba({ kdy: STUDIO_T + 61 * 864e5 })) && /nesedí/.test(chyba({ kdy: 'x' })));
   assert.ok(!p.schranka.deti.REELY, 'při chybě se na Disku nic nezaložilo');
   // příspěvek: hned (kdy = teď, pak studioKrok ted)
-  const id = p.volej('studioUlozit', zadostStudia('prispevek', 'P', { kdy: STUDIO_T }), klic).data.id;
+  const zadost = zadostStudia('prispevek', 'P', { kdy: STUDIO_T }), prvni = p.volej('studioUlozit', zadost, klic).data, id = prvni.id;
+  assert.ok(zadost.otisk && prvni.polozky[0].otisk === zadost.otisk, 'podle otisku aplikace pozná, že zásilku motor přijal');
   let o = p.volej('studioKrok', { id, ted: true }, klic);
   assert.strictEqual(o.ok, true, o.chyba);
   assert.deepStrictEqual(Object.keys(o.data).sort(), ['polozky', 'ted']);
@@ -6493,6 +6494,29 @@ test('Studio – karusel: výpadek uprostřed → další běh pokračuje se ste
   assert.deepStrictEqual([p.plan()[id3].stav, p.verejne()], ['chyba', []]);
 });
 
+test('Studio – společná fotka týmu: uložení nahradí starou, čte se jen odpovědí motoru, cizí jména souborů a typy neprojdou', () => {
+  const p = studioProstredi();
+  const klic = p.pristup('Ukázka', 'zverejnit').pristup, foto = (n) => 'data:image/jpeg;base64,/9j/' + Buffer.from('fotka' + n).toString('base64').replace(/=+$/, '') ;
+  assert.deepStrictEqual(json(p.volej('studioData', {}, klic).data.tymy), {});
+  assert.ok(!p.schranka.deti.REELY, 'čtení nic nezakládá');
+  ['', '../A', '__proto__', 'Starší žáci', 'a'.repeat(21)].forEach((tym) => ['studioFotkaTymu', 'studioFotkaTymuUlozit'].forEach((a) => assert.ok(/Neplatný tým/.test(p.volej(a, { tym, obrazek: foto(1) }, klic).chyba), a + tym)));
+  assert.ok(/JPEG/.test(p.volej('studioFotkaTymuUlozit', { tym: 'A', obrazek: 'data:image/png;base64,AAAA' }, klic).chyba));
+  assert.ok(/nemá/.test(p.volej('studioFotkaTymu', { tym: 'A' }, klic).chyba) && !p.schranka.deti.REELY, 'ani dotaz na fotku nic nezaloží');
+  let r = p.volej('studioFotkaTymuUlozit', { tym: 'starsi-zaci', obrazek: foto(1) }, klic);
+  assert.ok(r.ok && r.data.tymy['starsi-zaci'] > 0, JSON.stringify(r));
+  p.nastavCas(STUDIO_T + 60e3);
+  r = p.volej('studioFotkaTymuUlozit', { tym: 'starsi-zaci', obrazek: foto(2) });
+  assert.deepStrictEqual(Object.keys(r.data.tymy), ['starsi-zaci']);
+  const zpet = p.volej('studioFotkaTymu', { tym: 'starsi-zaci' }, klic).data;
+  assert.strictEqual(Buffer.from(zpet.obrazek.split(',')[1], 'base64').toString('latin1'), Buffer.from(foto(2).split(',')[1], 'base64').toString('latin1'));
+  const slozka = p.schranka.deti.REELY.deti.studio.deti.tymy, zive = slozka.soubory.filter((f) => !f.isTrashed());
+  assert.deepStrictEqual([zive.length, p.verejne()], [1, []], 'stará v koši, nic veřejného');
+  // fotka, kterou na Disk dal Claude; jiné soubory se neukážou
+  slozka.createFile('B.jpg', 'x'); slozka.createFile('poznamka.txt', 'x');
+  p.cache.delete('studio:tymy'); // mezipaměť (10 min) tady sama nevyprší
+  assert.deepStrictEqual(Object.keys(p.volej('studioData', {}, klic).data.tymy).sort(), ['B', 'starsi-zaci']);
+});
+
 test('Studio – denní kontrola sdílení najde i zapomenutý odkaz v podsložkách Studia', () => {
   const p = studioProstredi();
   const id = p.volej('studioUlozit', zadostStudia('karusel', 'U')).data.id;
@@ -6508,7 +6532,7 @@ test('Studio – data: zápasy v okně −10 až +21 dní, jen povolená pole, h
   // bez dat z fotbalu i s rozbitým souborem stránka jede dál
   let d = p.volej('studioData', {}, klic);
   assert.deepStrictEqual([d.ok, json(d.data.zapasy), json(d.data.hraci), json(d.data.youtube)], [true, [], {}, { vychozi: '', zapasy: {} }]);
-  assert.deepStrictEqual(Object.keys(d.data).sort(), ['hraci', 'kdo', 'polozky', 'ted', 'verze', 'youtube', 'zapasy']);
+  assert.deepStrictEqual(Object.keys(d.data).sort(), ['hraci', 'kdo', 'polozky', 'ted', 'tymy', 'verze', 'youtube', 'zapasy']);
   assert.ok(!p.schranka.deti.REELY, 'čtení nic nezakládá');
   const den = (n) => new Date(STUDIO_T + n * 864e5).toISOString();
   const z = (id, n, navic) => Object.assign({ id, tym: 'A', kod: 'KOD', kolo: 5, zacatek: den(n), domaci: 'FK Agro Vnorovy', hoste: 'Soupeř', doma: true, misto: 'Vnorovy', vysledek: n < 0 ? '3:1' : '',

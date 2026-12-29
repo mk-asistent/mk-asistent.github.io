@@ -3,11 +3,11 @@
 
 import { IKONY } from '../../js/ikony.js';
 import { zmenaOblasti } from '../../js/ucet.js';
-import { S, $, esc, hooky, sablona, format, hodnotyStrany, kresliStranu, zapasNeboPrazdny, prubeh, youtube, motor, prevezmi, jeMichal, smiZverejnit, jePripojeno, ulozPraci, toast, okno, kopiruj, chybaHtml } from './jadro.js';
+import { S, $, esc, hooky, sablona, format, hodnotyStrany, kresliStranu, nactiPismo, zapasNeboPrazdny, prubeh, youtube, motor, prevezmi, doFronty, zFronty, mojeFronta, jeMichal, smiZverejnit, jePripojeno, ulozPraci, toast, okno, kopiruj, chybaHtml } from './jadro.js';
 import * as U from './udaje.js';
 
 const KVALITA = 0.92;
-let ven = null; // připravené obrázky otevřeného okna: {soubory: [File], data: [dataURL], nahled}
+let ven = null; // připravené obrázky otevřeného okna: {soubory: [File], urls, nahled, otazka}
 
 const naBlob = (c, q) => new Promise((ok, ne) => c.toBlob((b) => (b ? ok(b) : ne(new Error('Obrázek se nepodařilo uložit.'))), 'image/jpeg', q));
 const naData = (b) => new Promise((ok, ne) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ne(new Error('Obrázek se nepodařilo přečíst.')); r.readAsDataURL(b); });
@@ -15,14 +15,16 @@ const umiSdilet = (s) => { try { return !!(navigator.canShare && navigator.canSh
 
 /** Soubory se kreslí dopředu: iPhone sdílení pustí jen přímo v klepnutí, bez čekání. */
 async function priprav() {
-  const p = S.prace, c = document.createElement('canvas'), soubory = [], zaklad = 'vnorovy-' + (sablona(p.strany[0].sablona).id.replace(/_/g, '-'));
+  if (!(await nactiPismo())) throw new Error('Nenačetlo se klubové písmo a obrázek by vypadal jinak. Zkontroluj signál a otevři Studio znovu.');
+  const p = S.prace, potvrzeni = otazka(p), c = document.createElement('canvas'), soubory = [], zaklad = 'vnorovy-' + (sablona(p.strany[0].sablona).id.replace(/_/g, '-'));
   for (let i = 0; i < p.strany.length; i++) {
     kresliStranu(c, p.strany[i], p.druh, {}, p.zapas);
     soubory.push(new File([await naBlob(c, KVALITA)], zaklad + (p.strany.length > 1 ? '-' + (i + 1) : '') + '.jpg', { type: 'image/jpeg' }));
   }
   const m = document.createElement('canvas'); kresliStranu(c, p.strany[0], p.druh, {}, p.zapas);
+  if (otazka(p) !== potvrzeni) return priprav(); // skóre se během kreslení změnilo – věta musí sedět k obrázku
   m.width = 270; m.height = Math.round(270 * c.height / c.width); m.getContext('2d').drawImage(c, 0, 0, m.width, m.height);
-  return { soubory, urls: soubory.map((s) => URL.createObjectURL(s)), nahled: m.toDataURL('image/jpeg', 0.6) };
+  return { soubory, urls: soubory.map((s) => URL.createObjectURL(s)), nahled: m.toDataURL('image/jpeg', 0.6), otazka: potvrzeni };
 }
 
 /** Proč obrázek ještě nejde pustit ven: povinná fotka, nezadané skóre, výhra u jiného výsledku. */
@@ -89,22 +91,35 @@ function uloz() {
   toast(ven.soubory.length > 1 ? 'Uloženo ' + ven.soubory.length + ' obrázků' : 'Uloženo');
 }
 
+/** Poslední kontrola před zveřejněním: řekne výsledek slovy. */
+function otazka(p) {
+  const z = zapasNeboPrazdny(p.zapas), veta = p.strany.map((s) => U.vetaVysledku(sablona(s.sablona), z, prubeh(z.id), hodnotyStrany(s, p.zapas).souper)).find(Boolean);
+  return veta ? veta + '. Zveřejnit?' : 'Opravdu zveřejnit na klubový účet?';
+}
+
 async function posli(el, d) {
   const cas = $('[data-kdy] .je', d), naCas = cas && cas.dataset.id === 'cas', p = S.prace;
   let kdy = Date.now();
   if (naCas) { kdy = new Date($('[data-cas]', d).value).getTime(); if (!(kdy > Date.now())) return toast('Vyber čas v budoucnu.', true); }
   // zveřejnění hned se potvrzuje druhým klepnutím
-  if (smiZverejnit() && !naCas && !el.dataset.jiste) { el.dataset.jiste = '1'; el.textContent = 'Opravdu zveřejnit na klubový účet?'; setTimeout(() => { if (el.isConnected && !el.disabled) { el.dataset.jiste = ''; el.textContent = 'Zveřejnit teď'; } }, 5000); return; }
+  if (smiZverejnit() && !naCas && !el.dataset.jiste) { el.dataset.jiste = '1'; el.textContent = ven.otazka; setTimeout(() => { if (el.isConnected && !el.disabled) { el.dataset.jiste = ''; el.textContent = 'Zveřejnit teď'; } }, 5000); return; }
   el.disabled = true; el.textContent = 'Posílám…';
+  let data = null, zasilka = null, ulozeno = false;
   try {
     const obrazky = await Promise.all(ven.soubory.map(naData));
     const otisk = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(obrazky.join('|')))), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
-    const r = await motor('studioUlozit', { druh: p.druh, nazev: sablona(p.strany[0].sablona).nazev.replace(/^\d+ — /, ''), obrazky, nahled: ven.nahled, otisk, popisek: p.druh === 'pribeh' ? '' : p.popisek, kdy });
-    prevezmi({ polozky: r.polozky }); d.close();
+    data = { druh: p.druh, nazev: sablona(p.strany[0].sablona).nazev.replace(/^\d+ — /, ''), obrazky, nahled: ven.nahled, otisk, popisek: p.druh === 'pribeh' ? '' : p.popisek, kdy };
+    zasilka = { vzniklo: Date.now(), otazka: ven.otazka, data }; ulozeno = await doFronty(zasilka); // dřív než odejde: iPhone může stránku kdykoli ukončit
+    const r = await motor('studioUlozit', data);
+    await zFronty(zasilka.id); prevezmi({ polozky: r.polozky }); d.close();
     toast(!smiZverejnit() ? 'Posláno ke schválení' : naCas ? 'Naplánováno' : 'Zveřejňuji…');
     hooky.prejdi('odeslane');
     if (smiZverejnit() && !naCas) sleduj(r.id);
-  } catch (e) { toast(e.message, true); el.disabled = false; el.dataset.jiste = ''; el.textContent = 'Zkusit znovu'; }
+  } catch (e) {
+    // bez signálu (nebo se ztracenou odpovědí) zůstane ve frontě a po návratu se nabídne; sám nikdy neodejde
+    if (ulozeno && /^(sit|format)$/.test(e.kod)) { d.close(); hooky.prejdi('odeslane'); return toast('Bez signálu. Uložil jsem to, odešleš později.', true); }
+    if (ulozeno) await zFronty(zasilka.id);
+    toast(e.message, true); el.disabled = false; el.dataset.jiste = ''; el.textContent = 'Zkusit znovu'; }
 }
 
 // ---------------------------------------------------------------- Odeslané
@@ -141,16 +156,41 @@ const DRUHY = { pribeh: 'Příběh', prispevek: 'Příspěvek', karusel: 'Karuse
 
 export function vykresliOdeslane(el) {
   const l = ((S.data && S.data.polozky) || []).slice().sort((a, b) => ((b.plan || {}).stav === 'navrh') - ((a.plan || {}).stav === 'navrh') || (b.vytvoreno || 0) - (a.vytvoreno || 0));
-  el.innerHTML = '<h1>Odeslané</h1>' + chybaHtml() + (l.length ? '<div class="odeslane">' + l.map((p) => {
+  const ceka = mojeFronta().map((x) => '<article class="karta polozka"><button data-a="fronta-ukaz" data-id="' + esc(x.id) + '" aria-label="Ukázat celé"><img src="' + esc(x.data.nahled) + '" alt=""></button><div><b>' + esc(x.data.nazev) + '</b><small>' + DRUHY[x.data.druh] + ' · ' + esc(U.kdyKratce(x.vzniklo, Date.now())) + '</small><span class="stitek stitek--ceka">Čeká na signál</span>' +
+    '<div class="tlacitka"><button class="tl tl--male tl--hlavni" data-a="fronta-poslat" data-id="' + esc(x.id) + '">' + (!smiZverejnit() ? 'Poslat ke schválení' : x.data.kdy > Date.now() ? 'Naplánovat' : 'Zveřejnit teď') + '</button><button class="tl tl--male" data-a="fronta-pryc" data-id="' + esc(x.id) + '">Zahodit</button></div></div></article>').join('');
+  el.innerHTML = '<h1>Odeslané</h1>' + chybaHtml() + (ceka ? '<div class="odeslane">' + ceka + '</div>' : '') + (l.length ? '<div class="odeslane">' + l.map((p) => {
     const [t, text] = stav(p), navrh = !p.plan || !p.plan.stav || p.plan.stav === 'navrh', b = (a, n, tr) => '<button class="tl tl--male ' + (tr || '') + '" data-a="' + a + '" data-id="' + esc(p.id) + '">' + n + '</button>';
     return '<article class="karta polozka"><button data-a="ukaz" data-id="' + esc(p.id) + '" aria-label="Ukázat celé"><img src="' + esc(p.nahled || '') + '" alt=""></button><div><b>' + esc(p.nazev) + '</b><small>' + DRUHY[p.druh] + (p.pocet > 1 ? ' · ' + p.pocet + ' stran' : '') + (p.kdo ? ' · ' + esc(p.kdo) : '') + '</small><span class="stitek stitek--' + t + '">' + esc(text) + '</span>' +
       '<div class="tlacitka">' + (navrh && jeMichal() ? b('schvalit', 'Schválit', 'tl--hlavni') : '') + (t === 'chyba' && smiZverejnit() ? b('znovu', 'Zkusit znovu') : '') + (p.plan && p.plan.odkaz ? '<a class="tl tl--male" target="_blank" rel="noopener" href="' + esc(/^https:\/\//.test(p.plan.odkaz) ? p.plan.odkaz : '#') + '">Otevřít</a>' : '') +
       ((p.moje || jeMichal()) && t !== 'ok' ? b('zrusit', navrh ? 'Zahodit' : 'Zrušit') : '') + '</div></div></article>';
-  }).join('') + '</div>' : '<p class="prazdno">Co pošleš přes Asistenta, uvidíš tady i s tím, jestli to vyšlo.</p>');
+  }).join('') + '</div>' : ceka ? '' : '<p class="prazdno">Co pošleš přes Asistenta, uvidíš tady i s tím, jestli to vyšlo.</p>');
+}
+
+/** Odeslání z fronty: nejdřív se zeptá motoru, jestli to minule přece jen nepřijal (prevezmi ji pak z fronty vyřadí). */
+async function posliZFronty(id, naCas) {
+  const smel = smiZverejnit();
+  try {
+    prevezmi(await motor('studioData'));
+    const x = mojeFronta().find((y) => y.id === id);
+    if (!x) return toast('Tohle už odeslané je.');
+    if (smiZverejnit() !== smel) return toast('Mezitím se změnilo tvoje oprávnění. Zkontroluj to a pošli znovu.', true);
+    if (naCas && !(x.data.kdy > Date.now())) return toast('Zadaný čas mezitím uplynul. Potvrď zveřejnění hned.', true);
+    const r = await motor('studioUlozit', Object.assign({}, x.data, { kdy: naCas ? x.data.kdy : Date.now() }));
+    await zFronty(id); prevezmi({ polozky: r.polozky });
+    toast(!smiZverejnit() ? 'Posláno ke schválení' : naCas ? 'Naplánováno' : 'Zveřejňuji…');
+    if (smiZverejnit() && !naCas) sleduj(r.id);
+  } catch (e) { toast(e.message, true); }
 }
 
 export async function klikOdeslane(el) {
   const a = el.dataset.a, id = el.dataset.id, p = polozka(id);
+  if (a === 'fronta-poslat') {
+    const x = mojeFronta().find((y) => y.id === id), naCas = !!x && x.data.kdy > Date.now();
+    if (x && smiZverejnit() && !naCas && !el.dataset.jiste) { el.dataset.jiste = '1'; el.textContent = x.otazka; setTimeout(() => { if (el.isConnected && !el.disabled) prekresliOdeslane(); }, 5000); return; }
+    el.disabled = true; el.textContent = 'Posílám…'; await posliZFronty(id, naCas); return prekresliOdeslane();
+  }
+  if (a === 'fronta-ukaz') { const x = mojeFronta().find((y) => y.id === id); return x && okno('<h2>' + esc(x.data.nazev) + '</h2><div class="pas pas--hotove">' + x.data.obrazky.map((o, i) => '<img src="' + esc(o) + '" alt="Obrázek ' + (i + 1) + '">').join('') + '</div>' + (x.data.popisek ? '<p class="popisek">' + esc(x.data.popisek) + '</p>' : ''), null, 'okno--hotovo'); }
+  if (a === 'fronta-pryc') { await zFronty(id); return prekresliOdeslane(); }
   if (!p) return hooky.akce(el);
   if (a === 'ukaz') return ukaz(p);
   if (a === 'schvalit') return schval(p);

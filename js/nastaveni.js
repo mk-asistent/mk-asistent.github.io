@@ -23,7 +23,7 @@ const AKCENTY = [['#1f3d2c', 'Lesní zelená'], ['#1d4250', 'Ocelová'], ['#2a3f
 const BARVY_KALENDARE = ['#2f5bd3', '#0f7c8c', '#2e7a4d', '#a8620c', '#8e5bd3', '#c0392b', '#b5407a', '#37474f'];
 const n = { upravaPripojeni: false, ukazKod: false, novaBarva: BARVY_KALENDARE[1], pracuje: false, sekce: 'pripojeni', klicZdravi: '',
   // Studio: seznam přístupů z motoru, rozepsaný nový a odkaz právě vytvořeného (nese klíč – jen v paměti, do zařízení se neukládá)
-  studio: null, studioNacitam: false, studioChyba: '', studioJmeno: '', studioPrava: 'navrh', studioOdkaz: null,
+  studio: null, studioNacitam: false, studioChyba: '', studioJmeno: '', studioPrava: 'zverejnit', studioOdkaz: null,
   upozorneni: null, upozorneniNacitam: false, upozorneniChyba: '', domovDotaz: '', domovVysledky: null, domovChyba: '' };
 // Rozbalené návody přežijí překreslení okna (data z motoru dorazí za pár vteřin a okno se překreslí – návod se
 // dřív zavřel a stránka „uskočila“ zpět, Michal 5. 10.). Pamatuje se, co Michal sám rozbalil nebo zavřel.
@@ -804,7 +804,7 @@ function klikStudia(el, panel) {
         n.studio = d.pristupy;
         n.studioOdkaz = { id: d.id, jmeno, odkaz: odkazStudia(d.pristup) };
         n.studioJmeno = '';
-        n.studioPrava = 'navrh';
+        n.studioPrava = 'zverejnit';
         obnovPanel('nastaveni');
         const novy = elementPanelu('nastaveni') && elementPanelu('nastaveni').querySelector('[data-studio-novy]');
         if (novy) novy.scrollIntoView({ block: 'nearest' });

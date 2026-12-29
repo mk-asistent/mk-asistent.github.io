@@ -277,11 +277,12 @@ function panter(ctx, v, h, zdroje) {
 
 const T = (ctx, h, v) => textVrstva(ctx, v, h, true);
 
+/** Znak a název klubu, pod ním tým (`pod`); bez týmu je název svisle uprostřed znaku. */
 function hlavicka(ctx, v, h) {
+  const pod = doplnText(v.pod, h);
   znakDo(ctx, h.znaky && h.znaky.nas, h.nas, v.x, v.y, 74, 94);
-  T(ctx, h, { text: 'FK AGRO VNOROVY', x: v.x + 95, y: v.y + 17, w: 420, vel: 36, vaha: 800, kurziva: false, mezery: 1.1, barva: v.barva });
-  T(ctx, h, { text: 'OD ROKU 1930', x: v.x + 95, y: v.y + 58, w: 420, vel: 26, vaha: 600, kurziva: false, mezery: 4.2, barva: v.barva ? v.barva : '#c5c6ca' });
-  if (v.vpravo) T(ctx, h, { text: v.vpravo, x: v.x + v.w - 400, y: v.y + 36, w: 400, vel: 31, vaha: 700, kurziva: false, mezery: 2, zarov: 'vpravo', velka: true, barva: v.barva });
+  T(ctx, h, { text: 'FK AGRO VNOROVY', x: v.x + 95, y: v.y + (pod ? 17 : 34), w: 420, vel: 36, vaha: 800, kurziva: false, mezery: 1.1, barva: v.barva });
+  if (pod) T(ctx, h, { text: pod, x: v.x + 95, y: v.y + 56, w: 420, vel: 29, vaha: 600, kurziva: false, mezery: 3, velka: true, barva: v.barva || '#d6d7da' });
 }
 
 function pata(ctx, v, h) {
@@ -500,5 +501,10 @@ export function ocistiZnak(img) {
     if (a) pridej(n - 1); if (a < W - 1) pridej(n + 1); if (n >= W) pridej(n - W); if (n < W * (H - 1)) pridej(n + W);
   }
   x.putImageData(d, 0, 0);
-  return c;
+  // tenký bílý okraj: tmavé linky znaku by na tmavém podkladu zmizely
+  const r = Math.max(2, Math.round(Math.max(W, H) * 0.012)), bily = platno(W, H), b = bily.getContext('2d'), ven = platno(W + 2 * r, H + 2 * r), v = ven.getContext('2d');
+  b.drawImage(c, 0, 0); b.globalCompositeOperation = 'source-in'; b.fillStyle = '#fff'; b.fillRect(0, 0, W, H);
+  for (let i = 0; i < 16; i++) v.drawImage(bily, r + r * Math.cos(i * Math.PI / 8), r + r * Math.sin(i * Math.PI / 8));
+  v.drawImage(c, r, r);
+  return ven;
 }

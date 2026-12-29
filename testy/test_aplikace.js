@@ -10105,10 +10105,10 @@ function vychoziVikendTestu() {
       const radek = await page.textContent(S + '.kal-polozka--studio');
       jistota(/Kája Zkušební/.test(radek) && /naposledy/.test(radek) && await page.inputValue(S + '[data-nast-studio-prava]') === 'navrh', kde + 'řádek přístupu: ' + radek);
       jistota(/ničemu dalšímu z Asistenta se nedostane/.test(await page.textContent(S)), kde + 'co přístup neumí');
-      // bez jména nic; výchozí právo je „Jen připraví“; rozepsané jméno přežije překreslení okna
+      // bez jména nic; výchozí právo je „Smí zveřejnit“ (Michal 29. 12.); rozepsané jméno přežije překreslení okna
       await klepni(S + '[data-nast="studio-pridat"]');
       jistota(poslano('studioPristupNovy').length === pred, kde + 'bez jména se nic nevytvoří');
-      jistota(await page.getAttribute(S + '[data-nast-studio-nove="navrh"]', 'aria-pressed') === 'true', kde + 'výchozí právo je návrh');
+      jistota(await page.getAttribute(S + '[data-nast-studio-nove="zverejnit"]', 'aria-pressed') === 'true', kde + 'výchozí právo je zveřejnit');
       await page.fill(S + '[data-nast-studio-jmeno]', 'Ukázka Nová');
       await page.evaluate(() => import('/js/panely.js').then((m) => m.obnovPanel('nastaveni')));
       jistota(await page.inputValue(S + '[data-nast-studio-jmeno]') === 'Ukázka Nová', kde + 'jméno po překreslení');
@@ -10280,7 +10280,7 @@ function vychoziVikendTestu() {
       return o;
     });
     jistota(!volano.some((d) => d.nazev === 'Zkouška' || d.jmeno === 'Zkouška'), 'ukázka volala motor');
-    jistota(Object.keys(v.data).sort().join() === 'hraci,kdo,polozky,ted,verze,youtube,zapasy' && v.data.kdo.michal === true, 'studioData: ' + Object.keys(v.data));
+    jistota(Object.keys(v.data).sort().join() === 'hraci,kdo,polozky,ted,tymy,verze,youtube,zapasy' && v.data.kdo.michal === true, 'studioData: ' + Object.keys(v.data));
     const dnes = v.data.zapasy.filter((z) => iso(Date.parse(z.zacatek)) === iso(Date.now()));
     jistota(dnes.length === 1 && dnes[0].nazevTymu && dnes[0].soutez, 'jeden dnešní zápas: ' + dnes.length);
     const sGoly = v.data.zapasy.find((z) => z.goly && z.goly.length);

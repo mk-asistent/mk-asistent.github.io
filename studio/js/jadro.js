@@ -7,18 +7,20 @@ import { volej, ChybaApi } from '../../js/api.js';
 import { znakSoupere } from '../../js/plakat.js';
 import { kresli, nactiObrazek, ocistiZnak, ROZMERY } from './kresli.js';
 import * as U from './udaje.js';
-import { ulozFotku, nactiFotku, uklidFotky } from './pamet.js';
+import { ulozFotku, nactiFotku, uklidFotky, ulozZasilku, smazZasilku, nactiZasilky } from './pamet.js';
 
 export { esc, uloziste };
 export const VERZE_STUDIA = '1.0';
-const K = { pripojeni: 'studio.pripojeni', data: 'studio.data', prubeh: 'studio.prubeh', sestavy: 'studio.sestavy', prace: 'studio.prace', vlastni: 'studio.vlastni', trener: 'studio.trener' };
+const K = { pripojeni: 'studio.pripojeni', data: 'studio.data', prubeh: 'studio.prubeh', sestavy: 'studio.sestavy', prace: 'studio.prace', vlastni: 'studio.vlastni', trener: 'studio.trener', tymy: 'studio.tymy' };
 
 export const S = {
   data: uloziste.cti(K.data), sablony: [], zdroje: { dres: null, pantery: {} }, nas: null, ukazka: null,
   prubeh: uloziste.cti(K.prubeh) || {},   // {idZapasu: {nase, jejich, goly: [{min, jmeno}]}} – skóre z hřiště
   sestavy: uloziste.cti(K.sestavy) || {}, // {idZapasu: {zaklad, nahradnici, trener, rozestaveni, kdy, tym}}
   vlastni: uloziste.cti(K.vlastni) || [], // zápasy, které v rozlosování nejsou (příprava, turnaj)
+  tymy: uloziste.cti(K.tymy) || {},       // {tým: {f: {id, x, y, zoom}, kdy}} – společná fotka týmu; kdy = verze na Disku, 0 = jen v zařízení
   prace: uloziste.cti(K.prace),           // rozdělaná věc: {druh, zapas, aktivni, strany: [{sablona, texty, fotky, panter, zapasy}], popisek}
+  fronta: [],                             // co motor ještě nepotvrdil: [{kdo, vzniklo, otazka, data: žádost studioUlozit}]
   zapasId: '', fotky: new Map(), nacitam: false, chyba: '', oddil: ''
 };
 export const hooky = {};
@@ -52,6 +54,28 @@ export async function motor(akce, data) {
 export function prevezmi(zmeny) {
   S.data = Object.assign({}, S.data, zmeny);
   uloziste.pis(K.data, S.data);
+  if (zmeny.polozky) srovnejFrontu();
+}
+
+// Fronta: zásilka se uloží do zařízení dřív, než odejde, a zmizí, až ji motor potvrdí (odpověď se může ztratit, i když ji přijal –
+// pak se pozná podle otisku v seznamu odeslaných). Sama nikdy neodchází.
+const kdoJsem = () => { const k = (S.data && S.data.kdo) || {}; return k.id || k.jmeno || ''; };
+/** Jen zásilky přihlášeného člověka; cizí v zařízení počkají na svého. */
+export const mojeFronta = () => S.fronta.filter((x) => x.kdo === kdoJsem());
+export async function doFronty(x) {
+  x.kdo = kdoJsem(); x.id = [x.data.druh, x.data.otisk, x.kdo].join('|');
+  if (!(await ulozZasilku(x))) return false;
+  S.fronta = S.fronta.filter((y) => y.id !== x.id).concat(x);
+  return true;
+}
+/** Ze stránky zmizí hned; kdyby ji zařízení nesmazalo, příště ji podle otisku vyřadí srovnejFrontu. */
+export function zFronty(id) {
+  S.fronta = S.fronta.filter((x) => x.id !== id);
+  return smazZasilku(id);
+}
+function srovnejFrontu() {
+  const l = (S.data && S.data.polozky) || [];
+  mojeFronta().filter((x) => l.some((p) => p.moje && p.druh === x.data.druh && p.otisk === x.data.otisk)).forEach((x) => zFronty(x.id));
 }
 
 /** Proč se nenačetla data (bez signálu, neplatný přístup) – nahoře na stránkách, které z nich žijí. */
@@ -125,7 +149,8 @@ async function nactiZnak(nazev) {
 export async function pripravZnaky(jmena) {
   const z = zapas(), vse = (jmena || []).slice();
   if (z) { vse.push(z.domaci, z.hoste); U.zapasyVikendu(zapasy(), z).forEach((x) => vse.push(x.souper)); }
-  await Promise.all([...new Set(vse)].map(nactiZnak));
+  await Promise.all([...new Set(vse)].map(nactiZnak).concat(tymovaZeZarizeni()));
+  srovnejTymovou();
 }
 
 export async function nactiZdroje() {
@@ -135,10 +160,10 @@ export async function nactiZdroje() {
   Object.assign(S, { sablony, zdroje: { dres, pantery: pozy }, nas, ukazka });
 }
 
-/** Písmo pro plátno: bez čekání by se první obrázek nakreslil náhradním. Bez sítě a bez mezipaměti jde dál s náhradním. */
+const REZY = ['600 40px', '700 40px', '800 40px', 'italic 700 40px', 'italic 800 40px'].map((f) => f + ' "Barlow Condensed"'), ZNAKY = 'ĚŠČŘŽÝÁÍÉÚŮĎŤŇabc0123';
+/** Písmo pro plátno: → true, když jsou všechny řezy i s háčky načtené. Kreslit jde i bez něj, ven takový obrázek nesmí (hotovo.js). */
 export function nactiPismo() {
-  const rezy = ['600 40px', '700 40px', '800 40px', 'italic 700 40px', 'italic 800 40px'].map((f) => document.fonts.load(f + ' "Barlow Condensed"', 'ĚŠČŘŽÝÁÍÉÚŮĎŤŇabc0123'));
-  return Promise.race([Promise.all(rezy), new Promise((ok) => setTimeout(ok, 6000))]).catch(() => null);
+  return Promise.race([Promise.all(REZY.map((f) => document.fonts.load(f, ZNAKY))).then((l) => l.every((r) => r.length > 0)), new Promise((ok) => setTimeout(ok, 6000, false))]).catch(() => false);
 }
 
 const MAX_FOTKY = 2400;
@@ -146,34 +171,90 @@ const MAX_FOTKY = 2400;
 export async function pridejFotku(soubor) {
   const url = URL.createObjectURL(soubor);
   try {
-    const img = await nactiObrazek(url).catch(() => { throw new Error('Tuhle fotku telefon neumí otevřít. Zkus jinou (JPG nebo PNG).'); });
-    const k = Math.min(1, MAX_FOTKY / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
-    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    S.fotky.set(id, c);
-    c.toBlob((b) => { if (b) ulozFotku(id, b); }, 'image/jpeg', 0.92);
-    return { id, x: 0, y: 0, zoom: 1 };
+    return pridejObrazek(await nactiObrazek(url).catch(() => { throw new Error('Tuhle fotku telefon neumí otevřít. Zkus jinou (JPG nebo PNG).'); }));
   } finally { URL.revokeObjectURL(url); }
+}
+const zapisy = new Map(); // fotky, které se teď ukládají do zařízení: id → Promise<true | false>
+function pridejObrazek(img) {
+  const c = naPlatno(img), id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  S.fotky.set(id, c);
+  zapisy.set(id, new Promise((ok) => c.toBlob((b) => ok(b ? ulozFotku(id, b) : false), 'image/jpeg', 0.92)));
+  return { id, x: 0, y: 0, zoom: 1 };
+}
+function naPlatno(img) {
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, MAX_FOTKY / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+async function zeZarizeni(id) {
+  const b = await nactiFotku(id);
+  if (!b) return;
+  const url = URL.createObjectURL(b);
+  try { S.fotky.set(id, await nactiObrazek(url)); } catch (e) { /* poškozená se vynechá */ } finally { URL.revokeObjectURL(url); }
 }
 const fotkyPrace = () => (S.prace ? S.prace.strany.flatMap((s) => (s.fotky || []).filter(Boolean).map((f) => f.id)) : []);
 /** Po startu: fotky rozdělané práce zpátky do paměti, ostatní pryč. */
 export async function obnovFotky() {
   const ids = [...new Set(fotkyPrace())];
-  await Promise.all(ids.map(async (id) => {
-    const b = await nactiFotku(id);
-    if (!b) return;
-    const url = URL.createObjectURL(b);
-    try { S.fotky.set(id, await nactiObrazek(url)); } catch (e) { /* poškozená se vynechá */ } finally { URL.revokeObjectURL(url); }
-  }));
-  uklidFotky(ids);
+  await Promise.all(ids.map(zeZarizeni));
+  S.fronta = await nactiZasilky(); srovnejFrontu();
+  uklidFotky(ids.concat(Object.values(S.tymy).map((t) => t.f.id)));
+}
+
+// ---------------------------------------------------------------- společná fotka týmu
+
+export const klicTymu = () => { const z = zapas(); return z ? U.klicTymu(z.tym) : ''; }; // bez zápasu tým neznáme
+/** Šablona se společnou fotkou ji dostane sama, když ji tým vybraného zápasu má. Odebranou fotku (`bezFotky`) nevrací. */
+export function sFotkouTymu(st) {
+  const t = S.tymy[klicTymu()];
+  if (t && (sablona(st.sablona) || {}).fotkaTymu && !st.fotky[0] && !st.bezFotky) st.fotky[0] = Object.assign({}, t.f);
+  return st;
+}
+async function tymovaZeZarizeni() {
+  const k = klicTymu(), t = S.tymy[k];
+  if (!t || S.fotky.has(t.f.id)) return;
+  await zeZarizeni(t.f.id);
+  if (!S.fotky.has(t.f.id)) { delete S.tymy[k]; uloziste.pis(K.tymy, S.tymy); } // zařízení ji mezitím smazalo – stáhne se znovu
+}
+/** → true, když je fotka i na Disku (uvidí ji ostatní); false = zatím jen v zařízení. */
+export async function ulozTymovou(f) {
+  const k = klicTymu();
+  if (!k) throw new Error('Nejdřív vyber zápas, ať vím, kterého týmu fotka je.');
+  if ((await zapisy.get(f.id)) === false) throw new Error('Fotka se do telefonu neuložila, asi v něm není místo.');
+  const t = S.tymy[k];
+  S.tymy[k] = { f: Object.assign({}, f), kdy: t && t.f.id === f.id ? t.kdy : 0, od: Date.now() };
+  uloziste.pis(K.tymy, S.tymy);
+  await srovnejTymovou();
+  return !!(S.tymy[k] && S.tymy[k].kdy);
+}
+let srovnavam = false;
+/** Fotku uloženou tady pošle na Disk, novější z Disku (od druhého člověka) stáhne. Starý motor `tymy` nemá – zůstává v zařízení. */
+async function srovnejTymovou() {
+  const k = klicTymu(), t = S.tymy[k], naDisku = S.data && S.data.tymy;
+  if (!k || !naDisku || srovnavam || (t ? t.kdy && (naDisku[k] || t.kdy) === t.kdy : !naDisku[k])) return;
+  srovnavam = true;
+  try {
+    if (t && !t.kdy && !(naDisku[k] > t.od)) { // novější z Disku vyhrává
+      prevezmi(await motor('studioFotkaTymuUlozit', { tym: k, obrazek: naPlatno(S.fotky.get(t.f.id)).toDataURL('image/jpeg', 0.9) }));
+      t.kdy = S.data.tymy[k];
+    } else {
+      const r = await motor('studioFotkaTymu', { tym: k }), img = await nactiObrazek(r.obrazek);
+      if (S.tymy[k] !== t) { srovnavam = false; return srovnejTymovou(); } // mezitím si tu člověk uložil jinou
+      S.tymy[k] = { f: pridejObrazek(img), kdy: naDisku[k] };
+      if (S.prace && S.prace.zapas === S.zapasId) { S.prace.strany.forEach(sFotkouTymu); ulozPraci(); }
+      if (hooky.prekresli) hooky.prekresli();
+    }
+    uloziste.pis(K.tymy, S.tymy);
+  } catch (e) { /* bez signálu: zkusí se při příštím načtení */ }
+  srovnavam = false;
 }
 
 // ---------------------------------------------------------------- rozdělaná práce a kreslení
 
 export const sablona = (id) => S.sablony.find((s) => s.id === id);
 export const format = (druh) => (druh === 'pribeh' ? 'pribeh' : 'prispevek');
-export const novaStrana = (id) => ({ sablona: id, texty: {}, fotky: [], panter: {} });
+export const novaStrana = (id) => sFotkouTymu({ sablona: id, texty: {}, fotky: [], panter: {} });
 let casovac = 0;
 export function ulozPraci() { clearTimeout(casovac); casovac = setTimeout(() => (S.prace ? uloziste.pis(K.prace, S.prace) : uloziste.smaz(K.prace)), 250); }
 

@@ -74,7 +74,7 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC]]) {
     await snimek(p, jmeno + '_hotovo');
     // zveřejnit až druhým klepnutím
     await p.locator('.okno [data-a="poslat"]').click();
-    assert.ok(/Opravdu/.test(await p.locator('.okno [data-a="poslat"]').innerText()));
+    assert.ok(/^(Vedeme|Je to|Prohráváme) \d+:\d+, soupeř .+\. Zveřejnit\?$/.test(await p.locator('.okno [data-a="poslat"]').innerText()), 'výsledek slovy');
     await p.locator('.okno [data-a="poslat"]').click();
     await p.waitForSelector('.polozka');
     await p.waitForFunction(() => Array.from(document.querySelectorAll('.polozka')).some((x) => /gól/i.test(x.textContent) && /Vyšlo/.test(x.textContent)), null, { timeout: 15000 });
@@ -160,6 +160,129 @@ test('rozdělaná práce přežije zavření', () => studio(TELEFON, DEMO, async
   assert.ok(po < 2, 'stejný obrázek i s fotkou (rozdíl ' + po.toFixed(2) + ')');
 }));
 
+test('společná fotka týmu: jednou uložená se nabídne sama, i po zavření; inkasovali jen změní skóre', () => studio(TELEFON, DEMO, async (p) => {
+  await p.waitForSelector('.zk__tym');
+  await klik(p, 'inkasovali');
+  await p.waitForFunction(() => /0:1|1:0/.test(document.querySelector('.zk__skore').textContent));
+  assert.strictEqual(await p.locator('#platno').count(), 0, 'inkasovali neotevírá obrázek');
+  const otevri = async () => { await p.locator('.cip', { hasText: 'Sestava' }).click(); await p.locator('.mrizka [data-id="sestava_tym"]').click(); await p.waitForSelector('#platno'); };
+  await otevri();
+  assert.strictEqual(await p.locator('[data-a="foto-tymu"]').count(), 0, 'bez fotky není co pamatovat');
+  await p.setInputFiles('#vstup-foto', FOTKA);
+  await p.waitForSelector('[data-a="foto-tymu"]');
+  await klik(p, 'foto-tymu');
+  await p.waitForFunction(() => { const t = JSON.parse(localStorage.getItem('studio.tymy') || '{}').A; return t && t.kdy > 0; });
+  await p.waitForTimeout(2500); await snimek(p, 'telefon_sestava_tym');
+  const s = await otisk(p);
+  await p.reload(); await p.waitForFunction(() => window.studioPripraveno);
+  await p.locator('.ed-hlava [data-kam="sablony"]').click();
+  await otevri();
+  await p.waitForSelector('[data-a="foto-tymu"]');
+  assert.ok(await p.evaluate(() => JSON.parse(localStorage.getItem('studio.tymy')).A.f.id === JSON.parse(localStorage.getItem('studio.prace')).strany[0].fotky[0].id), 'nový obrázek má fotku týmu');
+  await klik(p, 'foto-pryc');
+  await p.locator('.ed-zalozky [data-id="vzhled"]').click(); await p.locator('.pas--male [data-id="sestava_spolecne"]').click();
+  assert.ok(await p.evaluate(() => new Promise((ok) => setTimeout(() => ok(!JSON.parse(localStorage.getItem('studio.prace')).strany[0].fotky[0]), 600))), 'odebraná fotka se sama nevrátí');
+  assert.ok(s);
+}));
+
+test('fotku týmu uloženou jinde Studio stáhne z motoru', () => {
+  const obrazek = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, 'studio_fotka.jpg')).toString('base64'), volani = [];
+  return studio(Object.assign({ hash: '#/sablony' }, TELEFON), { 'studio.pripojeni': { url: 'https://script.google.com/macros/s/ZKOUSKA/exec', klic: 'st_' + 'b'.repeat(64) } }, async (p) => {
+    await p.waitForFunction(() => { const t = JSON.parse(localStorage.getItem('studio.tymy') || '{}').A; return t && t.kdy === 1234; });
+    await p.locator('.cip', { hasText: 'Sestava' }).click(); await p.locator('.mrizka [data-id="sestava_tym"]').click();
+    await p.waitForSelector('[data-a="foto-tymu"]');
+    assert.deepStrictEqual(volani.filter((v) => /Tymu/.test(v.akce)).map((v) => [v.akce, v.tym]), [['studioFotkaTymu', 'A']], 'jen jednou a nic zpátky');
+  }, (k) => k.route('https://script.google.com/**', (r) => {
+    const d = JSON.parse(r.request().postData()); volani.push(d);
+    const z = { id: 'z1', tym: 'A', zacatek: new Date(Date.now() + 864e5).toISOString(), domaci: 'FK Agro Vnorovy', hoste: 'FK Mutěnice', doma: true, misto: '', vysledek: '' };
+    const data = d.akce === 'studioFotkaTymu' ? { tym: 'A', obrazek } : { verze: 'test', kdo: { jmeno: 'Kája Zkušební', prava: 'zverejnit', michal: false }, ted: Date.now(), zapasy: [z], hraci: {}, youtube: {}, tymy: { A: 1234 }, polozky: [] };
+    r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
+  }));
+});
+
+test('bez signálu: obrázek počká v zařízení, sám neodejde a po návratu jde poslat', () => {
+  let signal = true; const ulozene = [];
+  return studio(TELEFON, { 'studio.pripojeni': { url: 'https://script.google.com/macros/s/ZKOUSKA/exec', klic: 'st_' + 'c'.repeat(64) } }, async (p, k) => {
+    await p.waitForSelector('.zk__tym');
+    await klik(p, 'konec'); await p.waitForSelector('#platno');
+    await p.locator('.ed-zalozky [data-id="skore"]').click();
+    for (let i = 0; i < 2; i++) await p.locator('[data-a="skore"][data-o="1"]').first().click();
+    await p.locator('.ed-zalozky [data-id="vzhled"]').click(); await p.locator('.pas--male [data-id="konec_vyhra_panter"]').click();
+    await klik(p, 'hotovo');
+    const poslat = p.locator('.okno [data-a="poslat"]:not([disabled])');
+    await poslat.waitFor(); await poslat.click();
+    assert.strictEqual(await poslat.innerText(), 'Vyhráli jsme 2:0, soupeř Mutěnice. Zveřejnit?');
+    signal = false; await k.setOffline(true);
+    await poslat.click();
+    await p.waitForSelector('[data-a="fronta-poslat"]', { timeout: 30000 });
+    await snimek(p, 'telefon_bez_signalu');
+    assert.strictEqual(ulozene.length, 0);
+    signal = true; await k.setOffline(false);
+    await p.waitForFunction(() => /Signál je zpátky/.test(document.querySelector('#toast').textContent));
+    await p.reload(); await p.waitForFunction(() => window.studioPripraveno);
+    await p.waitForSelector('[data-a="fronta-poslat"]');
+    assert.strictEqual(ulozene.length, 0, 'samo nic neodešlo');
+    await klik(p, 'fronta-poslat');
+    assert.strictEqual(await p.locator('[data-a="fronta-poslat"]').innerText(), 'Vyhráli jsme 2:0, soupeř Mutěnice. Zveřejnit?');
+    assert.strictEqual(ulozene.length, 0, 'první klepnutí se jen zeptá');
+    await klik(p, 'fronta-poslat');
+    await p.waitForFunction(() => /Vyšlo/.test(document.querySelector('#obsah').textContent));
+    assert.strictEqual(ulozene.length, 1);
+    assert.strictEqual(await p.locator('[data-a="fronta-poslat"]').count(), 0, 'fronta je prázdná');
+  }, (k) => k.route('https://script.google.com/**', (r) => {
+    if (!signal) return r.abort();
+    const d = JSON.parse(r.request().postData());
+    if (d.akce === 'studioUlozit') ulozene.push(d);
+    const z = { id: 'z1', tym: 'A', zacatek: new Date(Date.now() - 100 * 6e4).toISOString(), domaci: 'FK Agro Vnorovy', hoste: 'FK Mutěnice', doma: true, misto: '', vysledek: '' };
+    const polozky = ulozene.map((u) => ({ id: 'studio_1', druh: u.druh, nazev: u.nazev, nahled: u.nahled, popisek: '', kdo: 'Kája Zkušební', moje: true, pocet: 1, vytvoreno: Date.now(), plan: { stav: 'hotovo', zverejneno: Date.now() } }));
+    const data = d.akce === 'studioData' ? { verze: 'test', kdo: { jmeno: 'Kája Zkušební', prava: 'zverejnit', michal: false }, ted: Date.now(), zapasy: [z], hraci: {}, youtube: {}, tymy: {}, polozky } : { id: 'studio_1', polozky };
+    r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
+  }));
+});
+
+test('ztracená odpověď: motor obrázek přijal, po návratu zmizí z fronty a nepošle se podruhé; jiný člověk frontu nevidí', () => {
+  let ztrati = true, kdo = 'Kája Zkušební'; const ulozene = [];
+  return studio(TELEFON, { 'studio.pripojeni': { url: 'https://script.google.com/macros/s/ZKOUSKA/exec', klic: 'st_' + 'd'.repeat(64) } }, async (p) => {
+    await p.waitForSelector('.zk__tym');
+    await p.locator('.cip', { hasText: 'Klub' }).click(); await p.locator('.mrizka [data-id="narozeniny"]').click(); await p.waitForSelector('#platno');
+    await klik(p, 'hotovo');
+    const poslat = p.locator('.okno [data-a="poslat"]:not([disabled])');
+    await poslat.waitFor(); await poslat.click();
+    assert.strictEqual(await poslat.innerText(), 'Opravdu zveřejnit na klubový účet?');
+    await poslat.click();
+    await p.waitForSelector('[data-a="fronta-poslat"]', { timeout: 40000 });
+    assert.ok(ulozene.length >= 1, 'motor ho dostal');
+    const pocet = ulozene.length;
+    kdo = 'Jiný Člověk'; await p.reload(); await p.waitForFunction(() => window.studioPripraveno);
+    await p.waitForFunction(() => /Jiný Člověk/.test(document.body.textContent));
+    assert.strictEqual(await p.locator('[data-a="fronta-poslat"]').count(), 0, 'cizí zásilka není vidět');
+    kdo = 'Kája Zkušební'; ztrati = false; await p.reload(); await p.waitForFunction(() => window.studioPripraveno);
+    await p.waitForFunction(() => /Vyšlo/.test(document.querySelector('#obsah').textContent) && !document.querySelector('[data-a="fronta-poslat"]'));
+    assert.strictEqual(ulozene.length, pocet, 'podruhé se neposlal');
+  }, (k) => k.route('https://script.google.com/**', (r) => {
+    const d = JSON.parse(r.request().postData());
+    if (d.akce === 'studioUlozit') { ulozene.push(d); if (ztrati) return r.abort(); }
+    const z = { id: 'z1', tym: 'A', zacatek: new Date(Date.now() + 864e5).toISOString(), domaci: 'FK Agro Vnorovy', hoste: 'FK Mutěnice', doma: true, misto: '', vysledek: '' };
+    const u = ulozene[0], polozky = u && !ztrati ? [{ id: 'studio_1', druh: u.druh, nazev: u.nazev, nahled: u.nahled, otisk: u.otisk, popisek: '', kdo, moje: true, pocet: 1, vytvoreno: Date.now(), plan: { stav: 'hotovo', zverejneno: Date.now() } }] : [];
+    const data = d.akce === 'studioData' ? { verze: 'test', kdo: { jmeno: kdo, prava: 'zverejnit', michal: false }, ted: Date.now(), zapasy: [z], hraci: {}, youtube: {}, tymy: {}, polozky } : { id: 'studio_1', polozky };
+    r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
+  }));
+});
+
+test('písmo: bez něj nejde obrázek ven, po prvním otevření funguje i bez signálu', async () => {
+  await studio(TELEFON, DEMO, async (p) => {
+    await p.locator('.cip', { hasText: 'Klub' }).click(); await p.locator('.mrizka [data-id="narozeniny"]').click(); await p.waitForSelector('#platno');
+    await klik(p, 'hotovo');
+    await p.waitForFunction(() => /klubové písmo/.test(document.body.textContent));
+    assert.ok(await p.locator('.okno [data-a="ulozit"]').isDisabled(), 'uložit nejde');
+  }, (k) => k.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort()));
+  await studio(Object.assign({ serviceWorkers: 'allow' }, TELEFON), DEMO, async (p, k) => {
+    await p.waitForFunction(async () => (await caches.has('studio-pismo')) && (await (await caches.open('studio-pismo')).keys()).some((r) => /googleapis/.test(r.url)) && !!navigator.serviceWorker.controller);
+    await k.setOffline(true); await p.reload(); await p.waitForFunction(() => window.studioPripraveno, null, { timeout: 20000 });
+    assert.ok(await p.evaluate(async () => (await document.fonts.load('italic 800 40px "Barlow Condensed"', 'GÓL Ř')).length > 0), 'písmo ze zařízení');
+  });
+});
+
 test('vlastní zápas a bez připojení', () => studio(TELEFON, {}, async (p) => {
   assert.ok(/bez připojení/.test(await p.locator('#obsah').innerText()));
   await klik(p, 'vlastni');
@@ -221,7 +344,7 @@ test('šířky PC', () => studio({ viewport: { width: 1280, height: 800 } }, DEM
 test('motor bez Studia: šablony jdou dál', () => studio(TELEFON, { 'asistent.pripojeni': { url: 'https://script.google.com/macros/s/ZKOUSKA/exec', klic: 'hlavni' } }, async (p) => {
   await p.waitForFunction(() => /s novou verzí motoru/.test(document.querySelector('#obsah').textContent));
   await p.locator('.cip', { hasText: 'Víkend a klub' }).click();
-  await p.locator('.mrizka [data-id="diky"]').click();
+  await p.locator('.mrizka [data-id="narozeniny"]').click();
   await p.waitForSelector('#platno');
 }, (k) => k.route('https://script.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: false, chyba: 'Neznámá akce.' }) }))));
 

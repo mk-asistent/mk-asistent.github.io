@@ -25,9 +25,14 @@ function dotaz(rezim, fn) {
   }));
 }
 
-export const ulozFotku = (id, blob) => dotaz('readwrite', (s) => s.put(blob, id)).catch(() => null);
+export const ulozFotku = (id, blob) => dotaz('readwrite', (s) => s.put(blob, id)).then(() => true, () => false);
+// Zásilky čekající na motor: každá má svůj záznam (id = člověk, druh a otisk obrázků), dvě okna ani dva lidé si je nepřepíšou. true = zapsáno.
+const ZASILKA = 'fronta:';
+export const ulozZasilku = (x) => dotaz('readwrite', (s) => s.put(x, ZASILKA + x.id)).then(() => true, () => false);
+export const smazZasilku = (id) => dotaz('readwrite', (s) => s.delete(ZASILKA + id)).then(() => true, () => false);
+export const nactiZasilky = () => dotaz('readonly', (s) => s.getAll(IDBKeyRange.bound(ZASILKA, ZASILKA + '\uffff'))).catch(() => []);
 export const nactiFotku = (id) => dotaz('readonly', (s) => s.get(id)).catch(() => null);
 /** Smaže fotky, které už žádná rozdělaná práce nepoužívá. */
 export const uklidFotky = (nechat) => dotaz('readonly', (s) => s.getAllKeys())
-  .then((klice) => Promise.all((klice || []).filter((k) => nechat.indexOf(k) < 0).map((k) => dotaz('readwrite', (s) => s.delete(k)))))
+  .then((klice) => Promise.all((klice || []).filter((k) => String(k).indexOf(ZASILKA) && nechat.indexOf(k) < 0).map((k) => dotaz('readwrite', (s) => s.delete(k)))))
   .catch(() => null);

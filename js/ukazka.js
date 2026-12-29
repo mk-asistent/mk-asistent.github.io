@@ -374,6 +374,8 @@ const studioHraciUkazka = {
 };
 Object.keys(studioHraciUkazka).forEach((t) => { studioHraciUkazka[t] = studioHraciUkazka[t].map((h) => ({ jmeno: h[1], cislo: h[0] })); });
 const studioYoutubeUkazka = { vychozi: '', zapasy: {} };
+const studioTymyUkazka = {}; // společné fotky týmů { tym: { obrazek, kdy } }
+const tymyUkazka = () => Object.fromEntries(Object.keys(studioTymyUkazka).map((k) => [k, studioTymyUkazka[k].kdy]));
 const STUDIO_JA = 'Michal', STUDIO_OBRAZEK = 'data:image/jpeg;base64,' + SNIMEK_UKAZKA;
 const studioPristupyUkazka = [{ id: 'p_ukazka000001', jmeno: 'Kája Zkušební', prava: 'navrh', vytvoreno: ted - 9 * 24 * H, naposledy: ted - 2 * H }];
 const studioUkazka = [
@@ -1215,7 +1217,9 @@ const akce = {
   },
   // Studio: návrh od někoho jiného čeká na schválení; zveřejnění jen projde fázemi jako u reelů (nic nikam nejde)
   studioData: () => ({ verze: 'ukázka', kdo: { jmeno: STUDIO_JA, prava: 'zverejnit', michal: true }, ted: Date.now(), zapasy: studioZapasyUkazka(), hraci: kopie(studioHraciUkazka),
-    youtube: kopie(studioYoutubeUkazka), polozky: studioPolozky() }),
+    youtube: kopie(studioYoutubeUkazka), tymy: tymyUkazka(), polozky: studioPolozky() }),
+  studioFotkaTymu: (d) => { const f = studioTymyUkazka[d.tym]; if (!f) throw new Error('Tým společnou fotku nemá.'); return { tym: d.tym, obrazek: f.obrazek }; },
+  studioFotkaTymuUlozit: (d) => { studioTymyUkazka[d.tym] = { obrazek: String(d.obrazek), kdy: Date.now() }; return { tymy: tymyUkazka() }; },
   studioHraci: (d) => {
     const novi = (d.hraci || []).map((h) => Object.assign({ jmeno: String(h.jmeno) }, h.cislo ? { cislo: Number(h.cislo) } : null)), stari = studioHraciUkazka[d.tym] || [];
     studioHraciUkazka[d.tym] = novi.map((h) => Object.assign({}, stari.find((x) => x.jmeno === h.jmeno), h)).concat(stari.filter((x) => !novi.some((h) => h.jmeno === x.jmeno)));

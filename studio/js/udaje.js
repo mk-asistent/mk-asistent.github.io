@@ -5,6 +5,10 @@ import { DNY, DNY_KR, MESICE, dm, hhmm, klub, pulnoc, terminDatum, pridejDny } f
 import { nazevNaPlakat, vikendZapasu } from '../../js/plakat.js';
 
 export const TYMY = { A: 'A tým', B: 'B tým', dorost: 'Dorost' };
+/** Týmy, které v rozlosování nejsou – jdou vybrat u vlastního zápasu. */
+export const MLADEZ = ['Starší žáci', 'Mladší žáci', 'Starší přípravka', 'Mladší přípravka', 'Minipřípravka'];
+/** Tým → jméno souboru společné fotky: A, B, dorost, „Starší žáci“ → starsi-zaci. */
+export const klicTymu = (t) => (TYMY[t] ? t : String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^[^a-z]+|-+$/g, '').slice(0, 20));
 export const SKUPINY = [
   ['dnes', 'Den zápasu'], ['zitra', 'Den zápasu'], ['stream', 'Den zápasu'], ['prichod', 'Den zápasu'], ['vykop', 'Den zápasu'],
   ['sestava', 'Sestava'],
@@ -56,6 +60,14 @@ export function vysledekProNas(z, prubeh) {
   return r > 0 ? 'vyhra' : r < 0 ? 'prohra' : 'remiza';
 }
 
+/** Výsledek slovy z našeho pohledu – na tlačítko před zveřejněním („Vyhráli jsme 3:1, soupeř Dubňany“). */
+export function vetaVysledku(s, z, prubeh, souper) {
+  const sk = maSkore(s) && skoreZapasu(z, prubeh);
+  if (!sk) return '';
+  const slova = s.skupina === 'konec' || s.skupina === 'hrac' ? { vyhra: 'Vyhráli jsme', remiza: 'Remíza', prohra: 'Prohráli jsme' } : { vyhra: 'Vedeme', remiza: 'Je to', prohra: 'Prohráváme' };
+  return slova[vysledekProNas(z, prubeh)] + ' ' + (z.doma ? sk : sk.slice().reverse()).join(':') + ', soupeř ' + (souper || nazevSoupere(z.doma ? z.hoste : z.domaci));
+}
+
 /** Hodnoty do šablon ze zápasu, skóre z hřiště a sestavy. Znaky a fotky doplní stránka. */
 export function hodnotyZapasu(z, prubeh, sestava) {
   const t = cas(z), d = new Date(t), nas = z.tym === 'B' ? 'FK Agro Vnorovy B' : 'FK Agro Vnorovy';
@@ -97,9 +109,9 @@ export function faze(z, ted) {
 }
 
 const HODI_SE = {
-  klid: ['program', 'vysledky', 'pozvanka', 'otazka'], zitra: ['zitra_odpocet', 'dnes_panter', 'stream_prenos', 'program'],
-  dnes: ['dnes_foto', 'dnes_panter', 'dnes_znaky', 'stream_prenos', 'sestava_hriste'], pred: ['sestava_hriste', 'sestava_tvar', 'nahradnici', 'prichod_brany', 'stream_panter', 'vykop_jdeme'],
-  hraje: ['gol_foto', 'gol_panter', 'inkasovali_stav', 'polocas_foto', 'moment_pres_celou'], po: ['KONEC', 'hrac_zapasu', 'vysledky', 'diky']
+  klid: ['program', 'vysledky', 'narozeniny'], zitra: ['dnes_panter', 'dnes_znaky', 'stream_panter', 'program'],
+  dnes: ['dnes_panter', 'dnes_znaky', 'stream_panter', 'sestava_tym'], pred: ['sestava_tym', 'sestava_usi', 'stream_panter', 'dnes_panter'],
+  hraje: ['gol_foto', 'gol_panter', 'gol_pismo', 'polocas_foto', 'moment_pres_celou'], po: ['KONEC', 'hrac_zapasu', 'vysledky']
 };
 const KONEC = { vyhra: ['konec_vyhra_foto', 'konec_vyhra_panter', 'konec_vyhra_strelci'], remiza: ['konec_remiza'], prohra: ['konec_prohra'] };
 export const sablonyKonce = (vysledek) => KONEC[vysledek] || KONEC.vyhra.concat(KONEC.remiza, KONEC.prohra);
@@ -272,10 +284,9 @@ export function popisky(s, h, z) {
 // ---------------------------------------------------------------- karusely
 
 export const KARUSELY = [
-  { id: 'zapas', nazev: 'Zápas v obrazech', popis: 'titul, fotky, výsledek, závěr', strany: ['k_titul_foto', 'k_foto_cela', 'k_dve_fotky', 'KONEC', 'k_zaver'] },
+  { id: 'zapas', nazev: 'Zápas v obrazech', popis: 'titul, fotky, výsledek, závěr', strany: ['k_titul_foto', 'k_foto_cela', 'k_foto_cela', 'KONEC', 'k_zaver'] },
   { id: 'vikend', nazev: 'Víkend klubu', popis: 'výsledky všech týmů a fotky', strany: ['k_titul_pismo', 'vysledky', 'k_foto_popisek', 'k_foto_popisek', 'k_zaver'] },
-  { id: 'tym', nazev: 'Představení týmu', popis: 'fotka týmu, číslo a slovo trenéra', strany: ['k_titul_foto', 'k_foto_popisek', 'k_cislo', 'k_text', 'k_zaver'] },
-  { id: 'sestava', nazev: 'Sestava ve dvou', popis: 'základ a náhradníci', strany: ['sestava_tvar', 'nahradnici'] },
+  { id: 'tym', nazev: 'Představení týmu', popis: 'fotka týmu, číslo a pozvánka', strany: ['k_titul_foto', 'k_foto_popisek', 'k_cislo', 'k_zaver'] },
   { id: 'fotky', nazev: 'Jen fotky', popis: 'vybereš víc fotek, každá dostane stranu', strany: ['k_foto_cela', 'k_foto_cela', 'k_zaver'] }
 ];
 export const stranyKaruselu = (id, vysledek) => (KARUSELY.find((k) => k.id === id) || KARUSELY[0]).strany.map((s) => (s === 'KONEC' ? sablonyKonce(vysledek)[0] : s));

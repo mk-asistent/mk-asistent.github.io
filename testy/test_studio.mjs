@@ -20,12 +20,27 @@ test('hodnoty zápasu', () => {
   assert.equal(U.kratkaSoutez('9. liga dospělí sk. C'), '9. liga');
 });
 
+test('písmo: stránka i uložení dopředu berou stejný styl, šablony jen řezy, které načítáme', () => {
+  const cti = (f) => fs.readFileSync(new URL('../studio/' + f, import.meta.url), 'utf8'), css = /PISMO_CSS = '([^']+)'/.exec(cti('sw.js'))[1];
+  assert.ok(cti('index.html').includes('href="' + css.replace(/&/g, '&amp;') + '"'), 'index.html a sw.js');
+  const rezy = /ital,wght@([^&]+)/.exec(css)[1].split(';').join(' '), chybi = new Set();
+  JSON.stringify(JSON.parse(cti('sablony.json')), (k, v) => {
+    if (v && v.t === 'text') { const r = ((v.kurziva === undefined ? (v.vaha || 700) >= 800 : v.kurziva) ? 1 : 0) + ',' + (v.vaha || 700); if (!rezy.includes(r)) chybi.add(r); }
+    return v;
+  });
+  assert.deepEqual([...chybi], []);
+});
+
 test('výsledek a nabídka po zápase', () => {
   assert.equal(U.vysledekProNas(zapas({ vysledek: '3:1' })), 'vyhra');
   assert.equal(U.vysledekProNas(zapas({ vysledek: '3:1', doma: false })), 'prohra');
   assert.equal(U.vysledekProNas(zapas()), '');
   assert.deepEqual(U.hodiSe('po', 'prohra').slice(0, 1), ['konec_prohra']);
   assert.ok(!U.hodiSeVysledku({ id: 'konec_vyhra_panter', skupina: 'konec' }, 'prohra'));
+  // slova na tlačítku před zveřejněním: vždy z našeho pohledu
+  const veta = (sk, vysledek, doma) => U.vetaVysledku({ skupina: sk }, zapas(doma === false ? { vysledek, doma, domaci: 'Soupeř', hoste: 'FK Agro Vnorovy' } : { vysledek }));
+  assert.equal(veta('konec', '3:1'), 'Vyhráli jsme 3:1, soupeř Dubňany'); assert.equal(veta('konec', '3:1', false), 'Prohráli jsme 1:3, soupeř Soupeř');
+  assert.equal(veta('gol', '1:0'), 'Vedeme 1:0, soupeř Dubňany'); assert.equal(veta('polocas', '1:1'), 'Je to 1:1, soupeř Dubňany'); assert.equal(veta('dnes', '1:1'), ''); assert.equal(U.vetaVysledku({ skupina: 'gol' }, zapas()), '');
 });
 
 test('výchozí zápas a fáze', () => {
@@ -70,6 +85,11 @@ test('sestava: stejné příjmení, neznámí hráči, prázdno', () => {
   assert.deepEqual(U.rozeberSestavu('', HRACI), { zaklad: [], nahradnici: [], trener: '', navic: [] });
   assert.equal(U.rozeberSestavu('10 Karel Dlouhý\n9 Ota Krátký', []).zaklad.length, 2);
 });
+test('klíč týmu pro společnou fotku', () => {
+  assert.deepEqual(['A', 'dorost', 'Starší žáci', 'Minipřípravka', '', null].map(U.klicTymu), ['A', 'dorost', 'starsi-zaci', 'minipripravka', '', '']);
+  const motor = /^[A-Za-z][A-Za-z0-9-]{0,19}$/; // STUDIO_TYM v Kod.gs
+  Object.keys(U.TYMY).concat(U.MLADEZ).forEach((t) => assert.ok(motor.test(U.klicTymu(t)), t));
+});
 test('kontrola sestavy', () => {
   const k = U.kontrolaSestavy({ zaklad: [{ jmeno: 'Adam Novák', cislo: 1 }, { jmeno: 'Petr Svoboda', cislo: 1 }, { jmeno: 'Adam Novák', cislo: '' }], nahradnici: [] });
   assert.equal(k.length, 4);
@@ -87,6 +107,11 @@ test('šablony: metadata, formáty, pole', () => {
     ['pribeh', 'prispevek'].forEach((f) => (s[f] || []).filter((v) => v.t === 'panter').forEach((v) => assert.ok(pozy.includes(v.poza), s.id + ': póza ' + v.poza)));
   });
   ['klid', 'zitra', 'dnes', 'pred', 'hraje', 'po'].forEach((f) => ['', 'vyhra', 'remiza', 'prohra'].forEach((v) => U.hodiSe(f, v).forEach((id) => assert.ok(ids.includes(id), f + ': ' + id))));
+  // co Michal nevybral (`stranou`), se samo nenabízí; výherní „střelci“ se vyřadí až na stránce
+  const stranou = l.filter((s) => s.stranou).map((s) => s.id);
+  ['klid', 'zitra', 'dnes', 'pred', 'hraje'].forEach((f) => assert.deepEqual(U.hodiSe(f, '').filter((id) => stranou.includes(id)), [], f));
+  U.KARUSELY.forEach((k) => assert.deepEqual(k.strany.filter((id) => stranou.includes(id)), [], k.id));
+  assert.ok(!stranou.includes(U.sablonyKonce('vyhra')[0]) && !/1930/.test(JSON.stringify(l)));
   // panter nikdy po inkasovaném gólu ani po prohře
   l.filter((s) => /inkasovali|prohra/.test(s.id)).forEach((s) => assert.ok(!['pribeh', 'prispevek'].some((f) => (s[f] || []).some((v) => v.t === 'panter')), s.id));
   U.KARUSELY.forEach((k) => ['vyhra', 'remiza', 'prohra', ''].forEach((v) => U.stranyKaruselu(k.id, v).forEach((id) => assert.ok(l.find((s) => s.id === id && s.prispevek), k.id + ': ' + id))));

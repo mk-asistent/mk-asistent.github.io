@@ -1,5 +1,5 @@
 // Studio – sestava: jednou vyplněná (ze snímku obrazovky, z vloženého textu, z minulého zápasu nebo ručně), použije ji
-// všech sedm šablon. Pořadí v základu = místo na hřišti (první je brankář).
+// všechny šablony sestavy. Pořadí v základu = místo na hřišti (první je brankář).
 
 import { IKONY } from '../../js/ikony.js';
 import { S, $, esc, hooky, zapas, zapasNeboPrazdny, sestava, ulozSestavu, minulaSestava, hraci, motor, prevezmi, toast, okno, sablona, ulozTrenera, uloziste } from './jadro.js';
@@ -84,7 +84,7 @@ export async function klikSestava(el) {
   if (a === 'sestava-hotovo') {
     uloz();
     const p = S.prace, vE = p && p.zapas === S.zapasId && p.strany.some((x) => (sablona(x.sablona) || {}).skupina === 'sestava');
-    return vE ? hooky.prejdi('editor') : hooky.otevri('sestava_hriste');
+    return vE ? hooky.prejdi('editor') : hooky.otevri('sestava_tym');
   }
   if (a === 'snimek') { const v = $('#vstup-snimek'); v.value = ''; return v.click(); }
   if (a === 'text') {

@@ -4,7 +4,7 @@
 //
 // VERZE = otisk obsahu souborů: po každé změně `node testy/sw_verze.js --zapsat`.
 
-const VERZE = 'studio-092da3b073a5';
+const VERZE = 'studio-1a7d228b8867';
 const SOUBORY = [
   './', 'index.html', 'studio.css', 'manifest.webmanifest', 'sablony.json',
   'js/start.js', 'js/jadro.js', 'js/udaje.js', 'js/pamet.js', 'js/kresli.js', 'js/prehled.js', 'js/editor.js', 'js/sestava.js', 'js/hotovo.js',
@@ -14,8 +14,10 @@ const SOUBORY = [
   'ikony/ikona-192.png', 'ikony/apple-touch-icon.png'
 ];
 const ZNAKY = 'studio-znaky', PISMO = 'studio-pismo';
+const PISMO_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&display=block&subset=latin-ext'; // stejně jako v index.html
 
 self.addEventListener('install', (e) => {
+  e.waitUntil(pismoDopredu().catch(() => null));
   e.waitUntil(caches.open(VERZE).then((c) => c.addAll(SOUBORY.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
@@ -35,9 +37,18 @@ self.addEventListener('fetch', (e) => {
     .then((r) => r || (e.request.mode === 'navigate' && /\/studio\//.test(url.pathname) ? c.match('index.html') : null))).then((r) => r || fetch(e.request)));
 });
 
+/** Písmo do zařízení hned napoprvé: první otevření ještě nejde přes tuhle službu a na hřišti by pak bez signálu chybělo. */
+async function pismoDopredu() {
+  const cache = await caches.open(PISMO), css = await fetch(PISMO_CSS);
+  if (!css.ok) return;
+  const soubory = [...new Set((await css.clone().text()).match(/https:\/\/fonts\.gstatic\.com\/[^)'"]+/g) || [])];
+  await Promise.all(soubory.map(async (u) => { if (await cache.match(u, { ignoreVary: true })) return; const r = await fetch(u); if (r.ok) await cache.put(u, r); }));
+  await cache.put(PISMO_CSS, css);
+}
+
 /** Ze zařízení, jinak ze sítě a uložit. Styl písma přichází bez CORS (stav 0) – i ten se uloží. */
 async function zMezipameti(nazev, pozadavek) {
-  const cache = await caches.open(nazev), ulozena = await cache.match(pozadavek);
+  const cache = await caches.open(nazev), ulozena = await cache.match(pozadavek, { ignoreVary: true });
   if (ulozena) return ulozena;
   const odpoved = await fetch(pozadavek);
   if (odpoved.ok || odpoved.type === 'opaque') cache.put(pozadavek, odpoved.clone()).catch(() => { /* příště */ });

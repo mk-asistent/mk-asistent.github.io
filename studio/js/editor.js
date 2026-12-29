@@ -2,7 +2,7 @@
 // texty, skóre se střelci, sestava, program víkendu, panter a strany karuselu. Ukládá se samo do zařízení.
 
 import { IKONY } from '../../js/ikony.js';
-import { S, $, $$, esc, hooky, zapasNeboPrazdny, zapas, prubeh, zmenPrubeh, sestava, sablona, format, novaStrana, hodnotyStrany, kresliStranu, kresliNahled, nahledy, pridejFotku, ulozPraci, pripravZnaky, toast, okno, prejdi, vyberZapas } from './jadro.js';
+import { S, $, $$, esc, hooky, zapasNeboPrazdny, zapas, prubeh, zmenPrubeh, sestava, sablona, format, novaStrana, hodnotyStrany, kresliStranu, kresliNahled, nahledy, pridejFotku, sFotkouTymu, ulozTymovou, ulozPraci, pripravZnaky, toast, okno, prejdi, vyberZapas } from './jadro.js';
 import { ROZMERY, mistaFotek, posunFotku, prijmeni } from './kresli.js';
 import { skoreHtml, klikSkore, piseSkore, dlHraci } from './prehled.js';
 import * as U from './udaje.js';
@@ -63,8 +63,11 @@ function fotkaHtml() {
   return (dve ? '<div class="prepinac">' + [1, 2].map((n) => '<button data-a="ktera" data-n="' + n + '" class="' + (n === ktera ? 'je' : '') + '">' + n + '. fotka</button>').join('') + '</div>' : '') +
     '<div class="tlacitka"><button class="tl tl--hlavni" data-a="foto">' + IKONY.foto + (f ? 'Jiná fotka' : 'Vybrat fotku') + '</button>' + (f ? '<button class="tl" data-a="foto-pryc">' + IKONY.smazat + 'Odebrat</button>' : '') + '</div>' +
     (f ? '<label class="posuvnik">Přiblížení<input type="range" min="1" max="4" step="0.01" data-zoom value="' + (f.zoom || 1) + '"' + (f.cela ? ' disabled' : '') + '></label>' +
-      '<label class="volba"><input type="checkbox" data-cela' + (f.cela ? ' checked' : '') + '>Celá fotka bez ořezu</label><p class="drobne">Fotku posuneš tažením v obrázku, přiblížíš dvěma prsty.</p>' : '');
+      '<label class="volba"><input type="checkbox" data-cela' + (f.cela ? ' checked' : '') + '>Celá fotka bez ořezu</label><p class="drobne">Fotku posuneš tažením v obrázku, přiblížíš dvěma prsty.</p>' : '') +
+    (!sab().fotkaTymu ? '' : f ? '<button class="tl tl--male" data-a="foto-tymu">' + IKONY.lide + 'Zapamatovat pro ' + esc(tymTed()) + '</button><p class="drobne">Tahle fotka se pak u týmu nabídne sama.</p>' :
+      '<p class="drobne">Sem patří společná fotka týmu. Uložíš ji jednou a příště se nabídne sama.</p>');
 }
+const tymTed = () => hodnotyStrany(strana(), prace().zapas).tym || 'tenhle tým';
 
 function sestavaHtml() {
   const s = sestava(prace().zapas), k = s ? U.kontrolaSestavy(s) : [];
@@ -100,7 +103,7 @@ function panterHtml() {
 /** Šablony, na které jde přepnout beze ztráty dat: stejná skupina a formát; u karuselu všechny, co mají příspěvek. */
 function jine() {
   const f = format(prace().druh), z = zapas(), v = z ? U.vysledekProNas(z, prubeh(z.id)) : '';
-  return S.sablony.filter((s) => s[f] && (prace().druh === 'karusel' ? s.skupina === 'karusel' || s.skupina === sab().skupina : U.oddilSkupiny(s.skupina) === U.oddilSkupiny(sab().skupina) && (s.skupina === sab().skupina || sab().skupina !== 'sestava')) && U.hodiSeVysledku(s, v))
+  return S.sablony.filter((s) => s[f] && (!s.stranou || s.id === sab().id) && (prace().druh === 'karusel' ? s.skupina === 'karusel' || s.skupina === sab().skupina : U.oddilSkupiny(s.skupina) === U.oddilSkupiny(sab().skupina) && (s.skupina === sab().skupina || sab().skupina !== 'sestava')) && U.hodiSeVysledku(s, v))
     .sort((a, b) => (b.skupina === sab().skupina) - (a.skupina === sab().skupina));
 }
 const vzhledHtml = () => '<div class="pas pas--male">' + jine().map((s) => '<button class="sab' + (s.id === sab().id ? ' je' : '') + '" data-a="vzhled" data-id="' + s.id + '"><canvas data-nahled="' + s.id + '"></canvas><span>' + esc(s.nazev.replace(/^\d+ — /, '')) + '</span></button>').join('') + '</div>';
@@ -166,11 +169,15 @@ export function klikEditor(el) {
     if (p.druh === 'karusel' && p.strany.length > 1 && id !== 'karusel') return toast('Karusel má víc stran. Nejdřív je odeber, nebo začni nový obrázek.', true);
     p.druh = id; ulozPraci(); return vykresliEditor(koren);
   }
-  if (a === 'vzhled') { st.sablona = id; ktera = 1; const y = $('.pas--male', koren).scrollLeft; zmena(true); $('.pas--male', koren).scrollLeft = y; return; }
+  if (a === 'vzhled') { st.sablona = id; sFotkouTymu(st); ktera = 1; const y = $('.pas--male', koren).scrollLeft; zmena(true); $('.pas--male', koren).scrollLeft = y; return; }
   if (a === 'texty-zpet') { st.texty = {}; return zmena(true); }
   if (a === 'ktera') { ktera = +el.dataset.n; return panel(); }
   if (a === 'foto') return vyberFotku(false);
-  if (a === 'foto-pryc') { st.fotky[ktera - 1] = null; return zmena(true); }
+  if (a === 'foto-tymu') {
+    const kdo = tymTed(); el.disabled = true;
+    return ulozTymovou(st.fotky[0]).then((vsem) => toast(kdo + ': fotka uložená' + (vsem ? ' pro všechny' : ' v tomhle zařízení')), (e) => toast(e.message, true)).then(() => { el.disabled = false; });
+  }
+  if (a === 'foto-pryc') { if (ktera === 1) st.bezFotky = true; st.fotky[ktera - 1] = null; return zmena(true); }
   if (a === 'strelec') { zmenPrubeh((x) => { if (!x.goly.length) x.goly.push({ min: U.minutaGolu(zapas(), Date.now()), jmeno: '' }); x.goly[x.goly.length - 1].jmeno = id; }); return zmena(true); }
   if (a === 'zap-pridat' || a === 'zap-pryc') { const l = seznamZapasu(); if (a === 'zap-pryc') l.splice(+el.dataset.i, 1); else l.push({ tym: '', souper: '', doma: true, den: '', cas: '', skore: '' }); return zmena(true); }
   if (a === 'strana') { p.aktivni = +el.dataset.i; ktera = 1; ulozPraci(); strany(); panel(); return kresliHned(); }
@@ -205,7 +212,7 @@ export function pisEditor(el) {
 function znaky(jmena) { clearTimeout(casZnaku); casZnaku = setTimeout(() => pripravZnaky(jmena).then(kresliHned), 500); }
 
 function pridatStranu() {
-  const l = S.sablony.filter((s) => s.prispevek).sort((a, b) => (b.skupina === 'karusel') - (a.skupina === 'karusel'));
+  const l = S.sablony.filter((s) => s.prispevek && !s.stranou).sort((a, b) => (b.skupina === 'karusel') - (a.skupina === 'karusel'));
   const d = okno('<h2>Přidat stranu</h2><button class="tl" data-a="vic-fotek">' + IKONY.foto + 'Vybrat víc fotek naráz</button><div class="mrizka mrizka--male">' + l.map((s) => '<button class="sab" data-a="nova" data-id="' + s.id + '"><canvas data-nahled="' + s.id + '"></canvas><span>' + esc(s.nazev.replace(/^\d+ — /, '')) + '</span></button>').join('') + '</div>', (el) => {
     d.close();
     if (el.dataset.a === 'vic-fotek') return vyberFotku(true);

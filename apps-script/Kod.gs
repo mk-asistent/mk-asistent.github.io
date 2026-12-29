@@ -46,7 +46,7 @@
  * Postup nasazení: README.md v kořeni repozitáře.
  */
 
-const VERZE = '2026-12-30.1';
+const VERZE = '2026-12-30.2';
 const NAZEV_SLOZKY = 'CLAUDE_SCHRANKA';
 const CASOVE_PASMO = 'Europe/Prague';
 const DNI_POSTY = 30;  // Doručená pošta za 30 dní (oznámení starší 14 dní aplikace schová)
@@ -153,7 +153,7 @@ const CTENI_MOTORU = ['info', 'schranka', 'posta', 'vlakno', 'hledat', 'kalendar
   'treninky', 'treninkyKarty', 'treninkCvik', 'treninkyNahledy', 'treninkNahled', 'treninkVideo', // Tréninky
   'vzdelavani', // Vzdělávání: kurzy (VZDELAVANI/kurzy)
   'archeroUkoly', // Archero: zaškrtnuté úkoly (ARCHERO/ukoly.json)
-  'studioPristupy', 'studioData', 'studioObrazky', // Studio: přístupy, data stránky, obrázky položky
+  'studioPristupy', 'studioData', 'studioObrazky', 'studioFotkaTymu', // Studio: přístupy, data stránky, obrázky položky, fotka týmu
   'cestaky', 'reelyPlan', 'reelKlipy', 'reelKlip', 'dilObrazky']; // Cesťáky; Reely → Plán, Zápasy, Nápady (REELY/plan.json…) –: zápasy, výchozí a moje úpravy (CESTAKY): cviky, celé karty a videa (TRENINKY)
 
 /** Výsledek dřívějšího běhu téhož požadavku (JSON), nebo null; když ještě běží, počká na něj (nejvýš ~25 s). */
@@ -4968,6 +4968,7 @@ function pribehZverejni_(id, volby) {
 //     studio.json { '<id>': { druh, nazev, nahled, popisek, kdo: { id, jmeno }, vytvoreno, pocet, otisk, soubory: [id na Disku],
 //                             vyslo?: { zverejneno, odkaz } } }, obrázky v podsložce <id>/01.jpg…
 //     hraci.json { '<tym>': [{ jmeno, cislo? }] } · nastaveni.json { youtube: { vychozi, zapasy: { '<id zápasu>': odkaz } } }
+//     tymy/<tým>.jpg – společná fotka týmu do sestavy (A, B, dorost, starsi-zaci…); smí ji tam dát i Claude
 // Zveřejnění jako reely, plakáty a příběhy: plán STUDIO_PLAN (bez popisků – ty jsou na Disku), igPublikuj_, spouštěč i igKrok.
 // Navíc stav 'navrh' = poslal člověk, který smí jen připravovat: nic ho samo nezveřejní, dokud ho Michal neschválí.
 
@@ -5214,14 +5215,14 @@ function studioPolozky_(kdo, znovu) {
     } else if (x.vyslo) Object.assign(p, { stav: 'hotovo', kdy: x.vyslo.zverejneno, zverejneno: x.vyslo.zverejneno, odkaz: x.vyslo.odkaz || '' });
     else Object.assign(p, { stav: 'chyba', kdy: x.vytvoreno, chyba: 'Uložení se nedokončilo – ulož ji ve Studiu znovu.' });
     return { id: id, druh: x.druh, nazev: x.nazev, nahled: x.nahled || '', popisek: x.popisek || '', kdo: (x.kdo || {}).jmeno || '', moje: (x.kdo || {}).id === kdo.id,
-      pocet: Number(x.pocet) || 1, vytvoreno: Number(x.vytvoreno) || 0, plan: p };
+      pocet: Number(x.pocet) || 1, vytvoreno: Number(x.vytvoreno) || 0, otisk: x.otisk || '', plan: p };
   }).sort(function (a, b) { return b.vytvoreno - a.vytvoreno; });
 }
 
 function studioData_(kdo) {
   const data = studioFotbal_(), ted = Date.now();
-  return { verze: VERZE, kdo: { jmeno: kdo.jmeno, prava: kdo.prava, michal: kdo.michal }, ted: ted, zapasy: studioZapasy_(data, ted),
-    hraci: studioHraci_(studioSoubor_('hraci.json'), data), youtube: studioYoutubeVen_(studioSoubor_('nastaveni.json')), polozky: studioPolozky_(kdo) };
+  return { verze: VERZE, kdo: { id: kdo.id, jmeno: kdo.jmeno, prava: kdo.prava, michal: kdo.michal }, ted: ted, zapasy: studioZapasy_(data, ted),
+    hraci: studioHraci_(studioSoubor_('hraci.json'), data), youtube: studioYoutubeVen_(studioSoubor_('nastaveni.json')), tymy: studioTymy_(), polozky: studioPolozky_(kdo) };
 }
 
 /** Akce studioHraci { tym, hraci: [{ jmeno, cislo? }] }: hráči ze sestavy do seznamu – naposledy použití první, číslo platí
@@ -5249,6 +5250,61 @@ function studioHraciUlozit_(d) {
     return s;
   });
   return { hraci: studioHraci_(ulozeni, studioFotbal_()) };
+}
+
+/** Společné fotky týmů na Disku: { '<tým>': čas změny } (mezipaměť 10 min). Čtení nic nezakládá. */
+function studioTymy_() {
+  const c = nactiZCache_('studio:tymy');
+  if (c) return c;
+  const ven = {}, kde = studioSlozkaTymu_();
+  if (kde) {
+    const it = kde.getFiles();
+    while (it.hasNext()) {
+      const f = it.next(), tym = f.getName().replace(/\.jpg$/i, '');
+      if (tym !== f.getName() && STUDIO_TYM.test(tym) && !f.isTrashed()) ven[tym] = Math.max(Number(Object.prototype.hasOwnProperty.call(ven, tym) && ven[tym]) || 0, f.getLastUpdated().getTime());
+    }
+  }
+  ulozDoCache_('studio:tymy', ven, 600);
+  return ven;
+}
+
+/** Složka fotek týmů, nebo null – čtení ji nezakládá. */
+function studioSlozkaTymu_() {
+  let kde = koren_();
+  ['REELY', 'studio', 'tymy'].forEach(function (n) { const it = kde && kde.getFoldersByName(n); kde = it && it.hasNext() ? it.next() : null; });
+  return kde;
+}
+
+function studioTym_(tym) {
+  if (!STUDIO_TYM.test(String(tym || ''))) throw new Error('Neplatný tým.');
+  return String(tym);
+}
+
+/** Akce studioFotkaTymu { tym }: společná fotka – jen v odpovědi motoru, bez odkazu na Disk. */
+function studioFotkaTymu_(d) {
+  const tym = studioTym_(d.tym), kde = studioSlozkaTymu_(), it = kde && kde.getFilesByName(tym + '.jpg');
+  let f = null;
+  while (it && it.hasNext()) { const x = it.next(); if (!f || x.getLastUpdated() > f.getLastUpdated()) f = x; }
+  if (!f) throw new Error('Tým společnou fotku nemá.');
+  return { tym: tym, obrazek: 'data:image/jpeg;base64,' + Utilities.base64Encode(f.getBlob().getBytes()) };
+}
+
+/** Akce studioFotkaTymuUlozit { tym, obrazek }: nová společná fotka, dosavadní do koše → { tymy }. */
+function studioFotkaTymuUlozit_(d) {
+  const tym = studioTym_(d.tym), base64 = studioJpeg_(d.obrazek, MAX_FOTKA_PRIBEHU, 'Fotka týmu');
+  const zamek = LockService.getScriptLock();
+  zamek.waitLock(20000);
+  try {
+    const slozka = podslozka_(slozkaStudia_(), 'tymy'), it = slozka.getFilesByName(tym + '.jpg'), stare = [];
+    while (it.hasNext()) stare.push(it.next());
+    if (!stare.length && Object.keys(studioTymy_()).length >= MAX_TYMU_STUDIA) throw new Error('Týmů je moc.');
+    slozka.createFile(Utilities.newBlob(Utilities.base64Decode(base64), 'image/jpeg', tym + '.jpg'));
+    stare.forEach(function (f) { f.setTrashed(true); });
+    smazCache_('studio:tymy');
+    return { tymy: studioTymy_() };
+  } finally {
+    zamek.releaseLock();
+  }
 }
 
 /** Akce studioYoutube { zapas?, odkaz }: odkaz na stream zápasu, bez zápasu výchozí; prázdný = smazat. */
@@ -5481,6 +5537,8 @@ const STUDIO_AKCE = {
   studioHraci: function (d) { return studioHraciUlozit_(d); },
   studioYoutube: function (d) { return studioYoutube_(d); },
   studioSestava: function (d) { return studioSestava_(d); },
+  studioFotkaTymu: function (d) { return studioFotkaTymu_(d); },
+  studioFotkaTymuUlozit: function (d) { return studioFotkaTymuUlozit_(d); },
   studioUlozit: function (d, kdo) { return studioUlozit_(d, kdo); },
   studioObrazky: function (d, kdo) { return studioObrazky_(d, kdo); },
   studioZrusit: function (d, kdo) { return studioZrusit_(d, kdo); },
