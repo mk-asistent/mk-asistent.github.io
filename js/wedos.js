@@ -10,7 +10,7 @@
 
 import { stav, zmeneno } from './stav.js';
 import { jeDemo } from './api.js';
-import { esc, kdyKratce, uloziste } from './pomocne.js';
+import { esc, kdyKratce, dm, hhmm, uloziste } from './pomocne.js';
 import { obnovPanel, jeOtevreny, elementPanelu } from './panely.js';
 import { toast, potvrd } from './ui.js';
 import { IKONY } from './ikony.js';
@@ -23,11 +23,9 @@ const ID = /^w[0-9a-f]{15}$/;     // id konverzace / zprávy WEDOS (Gmail má id
 const OBNOVIT_PO = 4 * 60e3;      // starší kopie → při otevření požádat server o čerstvou (jako ucet.obnovStare)
 const NEJDRIV_ZNOVU = 60e3;       // automaticky nejvýš jednou za minutu (ruční Obnovit kdykoli)
 const DETAIL_PLATI = 5 * 60e3;    // detail v paměti zařízení
-const SERVER_STOJI = 24 * 3600e3; // déle neověřená kopie (noc je 7 h) = server neběží → říct to nad seznamem
 
 const w = { nastaveni: undefined, nacita: null, nactenoKdy: 0, obnovuje: false, chyba: '', naposledy: 0, otisk: '', posluchaci: [], detaily: {},
-  pracuje: false, startObnovy: false, bezi: {}, stoji: false };
-const stoji = (kdy) => !!kdy && Date.now() - kdy > SERVER_STOJI;
+  pracuje: false, startObnovy: false, bezi: {}, pruh: '' };
 
 // ---------------------------------------------------------------- nastavení (uzivatele/{uid}.wedos)
 
@@ -129,13 +127,12 @@ ucet.naStav(() => {
   const k = ucet.kopieServeru('wedos');
   const o = k ? k.otisk + ':' + k.potvrzeno : '';
   if (o !== w.otisk) {
-    const stalo = w.stoji;
-    w.stoji = stoji(k && (k.potvrzeno || k.kdy));
-    const zmenaObsahu = !k || !w.otisk || w.otisk.split(':')[0] !== k.otisk || w.stoji !== stalo; // i pruh nad seznamem
+    const zmenaObsahu = !k || !w.otisk || w.otisk.split(':')[0] !== k.otisk;
     w.otisk = o;
     if (zmenaObsahu) { w.detaily = {}; zmeneno(); }
     oznam();
   }
+  if (pruh() !== w.pruh) { w.pruh = pruh(); zmeneno(); } // server se zastavil nebo zase rozjel (obsah schránky je stejný)
   // první kopie po otevření aplikace: starší než 4 minuty → server ať se podívá do schránky
   if (!w.startObnovy && zapnuto()) { w.startObnovy = true; obnovStare(); }
 });
@@ -281,11 +278,14 @@ export function odeslat(data) {
 
 /** Pruh nad seznamem, když se pracovní schránka naposledy nenačetla (špatné heslo, server) nebo ji server přestal obnovovat. */
 export function pruhHtml() {
+  w.pruh = pruh();
+  return w.pruh ? '<p class="pruh pruh-varovani">' + esc(w.pruh) + '</p>' : '';
+}
+function pruh() {
   if (!zapnuto()) return '';
   const s = stavSpojeni();
-  if (!s.chyba) return !stoji(s.kdy) ? ''
-    : '<p class="pruh pruh-varovani">Pracovní pošta se neobnovuje. Naposledy načtená ' + esc(kdyKratce(s.kdy)) + ', novější zprávy tu chybí.</p>';
-  return '<p class="pruh pruh-varovani">Pracovní pošta: ' + esc(s.chyba) + (s.kdy ? ' Ukazuju naposledy načtenou (' + esc(kdyKratce(s.kdy)) + ').' : '') + '</p>';
+  if (s.chyba) return 'Pracovní pošta: ' + s.chyba + (s.kdy ? ' Ukazuju naposledy načtenou (' + kdyKratce(s.kdy) + ').' : '');
+  return ucet.staraKopie(s.kdy) ? 'Pracovní pošta se neobnovuje. Naposledy načtená ' + dm(s.kdy) + ' v ' + hhmm(s.kdy) + ', novější zprávy tu chybí.' : '';
 }
 
 /** Účet Pracovní bez konverzací: proč (chyba, první načtení, prázdná Doručená); '' = jen prázdný filtr. */

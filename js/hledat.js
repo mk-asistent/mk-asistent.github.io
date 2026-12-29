@@ -42,12 +42,13 @@ function dataKnihovny() {
 
 // Vzdělávání: témata kurzů z dat uložených v zařízení (stránka je ukládá) – název tématu před shodou jen v obsahu
 let kurzyHledani;
+const hodnoty = (x) => (x && typeof x === 'object' ? Object.values(x).map(hodnoty).join(' ') : String(x == null ? '' : x)); // text bez názvů polí
 function hledejTemata(slova) {
   if (kurzyHledani === undefined) { const v = uloziste.cti('asistent.data.vzdelavani'); kurzyHledani = (v && v.data && v.data.kurzy) || []; }
   const nalezy = [];
   kurzyHledani.forEach((k) => (k.temata || []).forEach((t, i) => {
     const vNazvu = odpovida(slova, t.nazev);
-    if (vNazvu || odpovida(slova, t.nazev, t.veta, k.nazev, JSON.stringify([t.myslenky, t.cisla, t.doPraxe, t.pozor]))) nalezy.push({ kurz: k.id, i, nazev: t.nazev, pod: k.nazev, vNazvu });
+    if (vNazvu || odpovida(slova, t.nazev, t.veta, k.nazev, hodnoty([t.myslenky, t.cisla, t.doPraxe, t.pozor]))) nalezy.push({ kurz: k.id, i, nazev: t.nazev, pod: k.nazev, vNazvu });
   }));
   return nalezy.sort((a, b) => b.vNazvu - a.vNazvu).slice(0, MAX_SKUPINA);
 }

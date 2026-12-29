@@ -922,6 +922,7 @@ const fbVolano = [];     // volané serverové funkce
 const fbVolanoData = []; // s jakými daty (obnovHned: vse, jen)
 let fbObnova = null;     // co udělá obnovHned (nastaví test)
 let fbZpozdeni = 0;      // za jak dlouho odpoví databáze na odběr kopií (pomalá síť)
+let fbOvereni = 0;       // za jak dlouho Firebase po otevření ověří přihlášení (skutečná se ptá serveru)
 function fbObsluha(op, a) {
   const smi = (cesta) => !!a.uid && cesta.indexOf('uzivatele/' + a.uid) === 0;
   if (op === 'prihlas') return a.email === FB_UZIVATEL.email && a.heslo === FB_UZIVATEL.heslo ? { uid: FB_UZIVATEL.uid } : { chyba: 'auth/invalid-credential' };
@@ -935,6 +936,7 @@ function fbObsluha(op, a) {
     fbDocs[a.cesta] = nove;
     return {};
   }
+  if (op === 'overeni') return new Promise((hotovo) => setTimeout(() => hotovo({}), fbOvereni));
   if (op === 'kolekce') {
     if (!smi(a.cesta)) return { chyba: 'permission-denied' };
     const pred = a.cesta + '/';
@@ -958,7 +960,7 @@ const FB_SDK = {
   'firebase-auth.js': `
     const ulozeny = () => { try { return JSON.parse(localStorage.getItem('__fb.user') || 'null'); } catch (e) { return null; } };
     export const indexedDBLocalPersistence = 'idb', browserLocalPersistence = 'local';
-    export function initializeAuth(app) { return { app, currentUser: ulozeny(), authStateReady() { return Promise.resolve(); } }; }
+    export function initializeAuth(app) { return { app, currentUser: ulozeny(), authStateReady() { return this.currentUser ? window.__fb('overeni', {}) : Promise.resolve(); } }; }
     export async function signInWithEmailAndPassword(auth, email, heslo) {
       const r = await window.__fb('prihlas', { email, heslo });
       if (r.chyba) throw Object.assign(new Error('Firebase: Error (' + r.chyba + ').'), { code: r.chyba });
@@ -984,13 +986,16 @@ const FB_SDK = {
     export function persistentMultipleTabManager() { return 'vic oken'; }
     export function persistentLocalCache(v) { if (v.tabManager !== 'vic oken') throw new Error('jen jedno okno'); return { trvala: true }; }
     export function initializeFirestore(app, v) { return { app, trvala: v.localCache.trvala }; }
-    export async function terminate(db) { db.konec = true; }
+    // __fb.visi = databáze v zařízení uvázla: co na ni čeká, neskončí ani chybou (ověřeno na skutečné knihovně)
+    const visi = (db) => (db.trvala && localStorage.getItem('__fb.visi') ? new Promise(() => {}) : null);
+    export async function terminate(db) { db.konec = true; await visi(db); }
     export async function clearIndexedDbPersistence(db) {
+      if (localStorage.getItem('__fb.visi')) await new Promise(() => {});
       if (db.bezi && !db.konec) throw chyba({ chyba: 'failed-precondition' });
       localStorage.removeItem(MEZ);
     }
     window.addEventListener('storage', (e) => { if (e.key === MEZ && e.newValue == null) bezi.forEach((o) => { if (o.db.trvala) { o.db.konec = true; o.aborted(); } }); });
-    const ziva = (db) => { db.bezi = true; return db.konec ? new Promise(() => {}) : null; };
+    const ziva = (db) => { db.bezi = true; return db.konec ? new Promise(() => {}) : visi(db); };
     export function doc(db, ...c) { return { cesta: c.join('/'), db }; }
     export function collection(db, ...c) { return { cesta: c.join('/'), db }; }
     export async function getDoc(ref) {
@@ -1030,7 +1035,7 @@ const FB_SDK = {
         snimek(r.docs, false);
         setTimeout(kolo, 150);
       };
-      setTimeout(() => { if (!konec && ref.db.trvala && mez()[ref.cesta]) snimek(mez()[ref.cesta], true); kolo(); }, 10);
+      setTimeout(async () => { await visi(ref.db); if (!konec && ref.db.trvala && mez()[ref.cesta]) snimek(mez()[ref.cesta], true); kolo(); }, 10);
       return () => { konec = true; bezi.delete(odber); };
     }`,
   'firebase-functions.js': `
@@ -5204,6 +5209,7 @@ function vychoziVikendTestu() {
     const { ctx, page, chybyStranky } = await novaStranka(prohlizec, VELIKOSTI[3]);
     await ctx.addInitScript((ja) => {
       if (localStorage.getItem('__test.cisti')) Object.keys(localStorage).filter((k) => /^(__test\.cisti|asistent\.(data\.|kopie))/.test(k)).forEach((k) => localStorage.removeItem(k));
+      if (localStorage.getItem('__test.mez')) { localStorage.setItem('__fb.mezipamet', localStorage.getItem('__test.mez')); localStorage.removeItem('__test.mez'); }
       if (localStorage.getItem('__test.ucet')) return;
       localStorage.setItem('__test.ucet', '1');
       localStorage.setItem('asistent.ucet', JSON.stringify({ email: ja.email }));
@@ -5215,25 +5221,40 @@ function vychoziVikendTestu() {
       await vidi(page, 'Kopie jedna');
       await page.waitForTimeout(400);
       jistota(await page.evaluate(() => !!localStorage.getItem('__fb.mezipamet') && !localStorage.getItem('asistent.mezipamet')), 'databáze jede s mezipamětí v zařízení a počítadlo pokusů je pryč');
-      // pomalá síť: kopie ze zařízení hned, bez motoru; co server mezitím změnil, přijde za ní
+      // pomalá síť: kopie ze zařízení hned po ověření přihlášení, bez motoru; co server mezitím změnil, přijde za ní
       fbZpozdeni = 2500;
+      fbOvereni = 400;
       kopie('Kopie dvě', Date.now());
       volano.length = 0;
       await otevriBezMinula(page);
       await vidi(page, 'Kopie jedna', 2000);
       await vidi(page, 'Kopie dvě', 6000);
       jistota(!volano.some((d) => d.akce === 'posta'), 'kopie platí – pošta nemá jít na motor: ' + volano.map((d) => d.akce).join());
-      // server stojí déle než den: na síť (tady 3,5 s) se nečeká, čte se rovnou z motoru a stará kopie se neukáže
+      // server stojí déle než den (řekla to síť): na Firebase (tady 3,5 s) se nečeká, čte se rovnou z motoru a stará kopie se neukáže
       fbZpozdeni = 0;
+      fbOvereni = 0;
       kopie('Kopie z minulého týdne', Date.now() - 5 * 864e5);
-      await page.waitForFunction(() => /minulého týdne/.test(localStorage.getItem('__fb.mezipamet')));
+      await page.waitForFunction(() => /minulého týdne/.test(localStorage.getItem('__fb.mezipamet')) && localStorage.getItem('asistent.serverStoji'));
+      const tydenStara = await page.evaluate(() => localStorage.getItem('__fb.mezipamet'));
       fbZpozdeni = 3500;
+      fbOvereni = 3500;
       volano.length = 0;
       const od = Date.now();
       await otevriBezMinula(page);
       while (!volano.some((d) => d.akce === 'posta') && Date.now() - od < 6000) await page.waitForTimeout(50);
-      jistota(volano.some((d) => d.akce === 'posta') && Date.now() - od < 3000, 'vypnutý server zdržel čtení z motoru: ' + (Date.now() - od) + ' ms');
+      jistota(volano.some((d) => d.akce === 'posta') && Date.now() - od < 2500, 'vypnutý server zdržel čtení z motoru: ' + (Date.now() - od) + ' ms');
       jistota(!(await page.isVisible('#posta-seznam :text("z minulého týdne")')), 'stará kopie se nesmí ukázat');
+      // server běží, jen tohle zařízení bylo pět dní vypnuté: na čerstvou kopii se počká a motor pošta nepotřebuje
+      fbZpozdeni = 0;
+      fbOvereni = 0;
+      kopie('Kopie po pauze', Date.now());
+      await page.waitForFunction(() => !localStorage.getItem('asistent.serverStoji')); // server se rozjel → příznak zmizí sám
+      await page.evaluate((mez) => localStorage.setItem('__test.mez', mez), tydenStara);
+      fbZpozdeni = 700;
+      volano.length = 0;
+      await otevriBezMinula(page);
+      await vidi(page, 'Kopie po pauze');
+      jistota(!volano.some((d) => d.akce === 'posta'), 'zařízení den vypnuté, server běží – pošta nemá jít na motor: ' + volano.map((d) => d.akce).join());
       // dvě okna: Smazat uložená data v jednom ukončí databázi i druhému – to si otevře novou a živé změny dostává dál
       fbZpozdeni = 0;
       const druhe = await ctx.newPage();
@@ -5271,6 +5292,38 @@ function vychoziVikendTestu() {
       jistota(!chybyStranky.length && !chybyDruhe.length, 'chyby stránky: ' + chybyStranky.concat(chybyDruhe).join(' | '));
     } finally {
       fbZpozdeni = 0;
+      fbOvereni = 0;
+      await ctx.close();
+    }
+  });
+
+  await test('účet: uvázlá databáze v zařízení – přihlášení projde jen s pamětí, odhlášení i Odpojit doběhnou a kopie smaže příští otevření', async () => {
+    const u = 'uzivatele/' + FB_UZIVATEL.uid;
+    Object.keys(fbDocs).forEach((k) => delete fbDocs[k]);
+    fbDocs[u] = { pripojeni: { url: MOTOR, klic: KLIC }, upraveno: Date.now() };
+    const { ctx, page, chybyStranky } = await novaStranka(prohlizec, VELIKOSTI[3]);
+    const odhlas = () => page.evaluate(async () => { const od = Date.now(); await (await import('/js/ucet.js')).odhlas(); return Date.now() - od; });
+    try {
+      await page.goto(WEB);
+      // zařízení bez účtu: Odpojit nesmí čekat na Firebase
+      jistota(await odhlas() < 1000 && !(await page.evaluate(() => localStorage.getItem('ucet.smazatMezipamet'))), 'bez účtu není co mazat');
+      await page.evaluate(() => localStorage.setItem('__fb.visi', '1'));
+      const p = await page.evaluate((ja) => import('/js/ucet.js').then((m) => m.prihlas(ja.email, ja.heslo)), FB_UZIVATEL);
+      jistota(p && p.url === MOTOR, 'přihlášení s uvázlou databází: ' + JSON.stringify(p));
+      jistota(await page.evaluate(() => /bez/.test(localStorage.getItem('asistent.mezipamet'))), 'dál jen s pamětí');
+      // uvázne až při odhlášení: doběhne, na smazání zůstane značka a dokončí ho příští otevření – i v odpojeném zařízení
+      await page.evaluate(() => { ['asistent.mezipamet', '__fb.visi'].forEach((k) => localStorage.removeItem(k)); localStorage.setItem('__fb.mezipamet', '{"zbytek":[]}'); });
+      await page.reload();
+      await pripraveno(page);
+      await page.evaluate(() => localStorage.setItem('__fb.visi', '1'));
+      const ms = await odhlas();
+      jistota(ms < 10000, 'odhlášení viselo ' + ms + ' ms');
+      jistota(await page.evaluate(() => !!localStorage.getItem('ucet.smazatMezipamet') && !!localStorage.getItem('__fb.mezipamet') && !localStorage.getItem('__fb.user')), 'smazání čeká na příští otevření');
+      await page.evaluate(() => { localStorage.removeItem('__fb.visi'); localStorage.setItem('asistent.pripojeni', 'null'); });
+      await page.reload();
+      await page.waitForFunction(() => !localStorage.getItem('__fb.mezipamet') && !localStorage.getItem('ucet.smazatMezipamet'), null, { timeout: 5000 });
+      jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
+    } finally {
       await ctx.close();
     }
   });
@@ -5500,7 +5553,7 @@ function vychoziVikendTestu() {
       kopie([souhrn(W2, { neprectena: false })], { druh: 'heslo', text: 'Přihlášení michal@firma.test k poště WEDOS se nepovedlo – zkontroluj adresu a heslo.', kdy: Date.now() });
       await page.waitForFunction(() => /Pracovní pošta: Přihlášení/.test((document.querySelector('#posta-seznam .pruh-varovani') || {}).textContent || ''), null, { timeout: 6000 });
       // server schránku přestal obnovovat (vypnutý) – stará pošta nesmí vypadat jako aktuální; po obnově pruh zmizí
-      const pruh = () => page.waitForFunction(() => /se neobnovuje\. Naposledy načtená .+novější zprávy tu chybí/.test((document.querySelector('#posta-seznam .pruh-varovani') || {}).textContent || ''), null, { timeout: 6000 });
+      const pruh = () => page.waitForFunction(() => /se neobnovuje\. Naposledy načtená \d+\. \d+\. v \d+:\d\d, novější zprávy tu chybí/.test((document.querySelector('#posta-seznam .pruh-varovani') || {}).textContent || ''), null, { timeout: 6000 });
       kopie([souhrn(W2, { neprectena: false })]);
       fbDocs[u + '/data/_stav'] = { kdy: T - 28 * 864e5, potvrzeno: { wedos: T - 28 * 864e5 }, chyby: [] };
       await pruh();

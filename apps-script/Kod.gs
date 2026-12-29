@@ -2999,7 +2999,8 @@ function fotbalLehce_(data) {
 }
 
 function otiskFotbalu_(data, tymy) {
-  return md5_(tymy.join(',') + '|' + JSON.stringify(data.zapasy.map(function (z) { return [z.id, z.zacatek, z.misto, z.vysledek, z.domaci, z.hoste]; })));
+  const barvy = (data.tymy || []).filter(function (t) { return tymy.indexOf(t.klic) >= 0; }).map(barvaTymu_); // nová barva = přebarvit
+  return md5_(tymy.join(',') + '|' + barvy.join(',') + '|' + JSON.stringify(data.zapasy.map(function (z) { return [z.id, z.zacatek, z.misto, z.vysledek, z.domaci, z.hoste]; })));
 }
 
 // ---------------------------------------------------------------- Reely: hotové reely z fotbalu (domácí PC → Disk → aplikace)

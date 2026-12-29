@@ -1644,5 +1644,5 @@ document.querySelector('#panely .panel-pozadi').addEventListener('click', () => 
 // ---------------------------------------------------------------- spuštění
 
 nast.aplikujVzhled();
-if (jePripojeno()) start(); else nast.vykresliUvod(start);
+if (jePripojeno()) start(); else { ucet.dokonciSmazani(); nast.vykresliUvod(start); }
 // service worker, nová verze a záchrana při prázdné obrazovce: js/start.js (běží i bez modulů)

@@ -1490,6 +1490,8 @@ test('fotbal: zápasy ze schránky, převod vybraných týmů do kalendářů �
   kalD.setColor('#123456');
   p.volej('fotbalKalendar', { tymy: ['A', 'dorost'] });
   assert.strictEqual(kalD.getColor(), '#123456');
+  const seBarvou = (barva) => p.ctx.otiskFotbalu_({ tymy: [{ klic: 'jiny', barva }], zapasy: [] }, ['jiny']);
+  assert.notStrictEqual(seBarvou('#112233'), seBarvou('#445566'), 'nová barva týmu = kalendář se obnoví i bez změny zápasů');
   assert.deepStrictEqual(['zaci1', 'jiny'].map((k) => p.ctx.barvaTymu_({ klic: k, barva: '#112233' })), ['#7c4fc4', '#112233']);
   assert.strictEqual(p.ctx.kratkyKlub_('FK Hodonín "B"'), 'Hodonín B');
   assert.strictEqual(p.ctx.kratkyKlub_('TJ Sokol Těšany'), 'Těšany');
