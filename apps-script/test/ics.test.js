@@ -166,4 +166,28 @@ test('rychlost: 300 opakovaných událostí na 6 týdnů do 1,5 s', () => {
   assert.ok(ms < 1500, 'trvalo ' + ms + ' ms');
 });
 
+test('vadný kalendář motor nezahltí: tisíce hodnot v pravidle, obří TZID, mnoho náročných událostí – a zdravá událost zůstane', () => {
+  const dny = Array.from({ length: 60000 }, (_, i) => (i % 5 + 1) + ['MO', 'TU', 'WE', 'TH', 'FR'][i % 5]).join(',');
+  const cisla = Array.from({ length: 60000 }, (_, i) => i % 31 + 1).join(',');
+  const t0 = Date.now();
+  const v = rozbal(ics(
+    ['BEGIN:VEVENT', 'UID:zla1', 'SUMMARY:Zlá', 'DTSTART;VALUE=DATE:20200101', 'RRULE:FREQ=YEARLY;COUNT=100000;BYDAY=' + dny + ';BYMONTHDAY=' + cisla + ';BYMONTH=' + cisla + ';BYSETPOS=' + cisla, 'END:VEVENT'],
+    ['BEGIN:VEVENT', 'UID:zla2', 'SUMMARY:Zóna', 'DTSTART;TZID=' + 'a/'.repeat(60000) + '!:20261005T080000', 'END:VEVENT'],
+    ['BEGIN:VEVENT', 'UID:dobra', 'SUMMARY:Porada', 'DTSTART;TZID=/mozilla.org/20050126_1/Europe/Prague:20261005T080000', 'RRULE:FREQ=WEEKLY;BYDAY=MO,MO,MO', 'END:VEVENT']),
+  Z(2026, 10, 1), Z(2026, 10, 15));
+  assert.ok(Date.now() - t0 < 4000, 'trvalo ' + (Date.now() - t0) + ' ms');
+  assert.deepStrictEqual(v.filter((x) => x.nazev === 'Porada').map((x) => x.zacatek), [Z(2026, 10, 5, 6), Z(2026, 10, 12, 6)]);
+  // statisíce dat navíc (RDATE) nebo výjimek (EXDATE)
+  const data = Array.from({ length: 300000 }, (_, i) => new Date(Date.UTC(2026, 9, 1) + i * 60e3).toISOString().slice(0, 16).replace(/[-:]/g, '') + '00Z').join(',');
+  const t1 = Date.now();
+  ['RDATE:', 'EXDATE:'].forEach((radek) => {
+    const w = rozbal(ics(['BEGIN:VEVENT', 'UID:data', 'SUMMARY:Data', 'DTSTART:20261001T000000Z', 'DTEND:20261001T000100Z', 'RRULE:FREQ=DAILY', radek + data, 'END:VEVENT']), Z(2026, 9, 30), Z(2027, 9, 1));
+    assert.ok(w.length > 300 && w.length <= 5000, radek + ' ' + w.length);
+  });
+  assert.ok(Date.now() - t1 < 4000, 'data trvala ' + (Date.now() - t1) + ' ms');
+  // po vyčerpání času se další události ukážou aspoň prvním výskytem
+  const u = ctx.nactiUdalostiIcs_(ics(['BEGIN:VEVENT', 'UID:d', 'SUMMARY:D', 'DTSTART;VALUE=DATE:20261001', 'RRULE:FREQ=DAILY', 'END:VEVENT']))[0];
+  assert.strictEqual(ctx.vyskyty_(u, Z(2026, 9, 30), Z(2026, 10, 20), {}, Date.now() - 1).length, 1);
+});
+
 console.log(`\n${ok} testů prošlo` + (process.exitCode ? ', některé SELHALY' : ''));

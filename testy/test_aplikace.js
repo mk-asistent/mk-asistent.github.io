@@ -961,6 +961,12 @@ const FB_SDK = {
       localStorage.setItem('__fb.user', JSON.stringify(auth.currentUser));
       return { user: auth.currentUser };
     }
+    export const EmailAuthProvider = { credential: (email, heslo) => ({ email, heslo }) };
+    export async function reauthenticateWithCredential(uzivatel, udaje) {
+      const r = await window.__fb('prihlas', udaje);
+      if (r.chyba) throw Object.assign(new Error('Firebase: Error (' + r.chyba + ').'), { code: r.chyba });
+      return { user: uzivatel };
+    }
     export async function signOut(auth) { auth.currentUser = null; localStorage.removeItem('__fb.user'); }`,
   'firebase-firestore.js': `
     const uid = () => { try { return (JSON.parse(localStorage.getItem('__fb.user') || 'null') || {}).uid; } catch (e) { return null; } };
@@ -3356,6 +3362,14 @@ function vychoziVikendTestu() {
       jistota(/5 hodnot, 3 mimo normu/.test(t) && /Zopakovat moč/.test(t) && /Dobré zprávy/.test(t), 'odemčená karta: ' + t.slice(0, 200));
       jistota(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, 'telefon přetéká');
       await page.locator('#zd-krev').screenshot({ path: path.join(VYSTUP, 'krev_telefon.png') });
+      // odemčené hodnoty nesmí zůstat čitelně v zařízení – ani ve snímku stránky pro rychlý start
+      const vZarizeni = () => page.evaluate(() => {
+        window.dispatchEvent(new Event('pagehide')); // tím se snímek ukládá
+        return { snimek: localStorage.getItem('asistent.data.snimek') || '', vse: JSON.stringify(Object.assign({}, localStorage)) };
+      });
+      let ulozene = await vZarizeni();
+      jistota(ulozene.snimek.length > 500, 'snímek stránky Zdraví se ukládá: ' + ulozene.snimek.length);
+      jistota(!/3,09|LDL|Leukocyty|Zopakovat moč/.test(ulozene.vse), 'v zařízení nesmí být odemčené hodnoty');
       await page.setViewportSize({ width: 1650, height: 1000 });
       await page.waitForTimeout(300);
       await page.locator('#zd-krev').screenshot({ path: path.join(VYSTUP, 'krev_pc.png') });
@@ -4593,10 +4607,12 @@ function vychoziVikendTestu() {
     const PDF = /UKAZKOVE_PDF = '([^']+)'/.exec(fs.readFileSync(path.join(KOREN, 'js', 'ukazka.js'), 'utf8'))[1];
     motor.vlakno = (d) => {
       const v = puvodniVlakno(d);
-      if (d.id === 'v2') v.zpravy[v.zpravy.length - 1].prilohy = [{ nazev: 'protokol.pdf', velikost: 1100 }, { nazev: 'tabulka.xlsx', velikost: 2300 }];
+      if (d.id === 'v2') v.zpravy[v.zpravy.length - 1].prilohy = [{ nazev: 'protokol.pdf', velikost: 1100 }, { nazev: 'tabulka.xlsx', velikost: 2300 },
+        { nazev: 'faktura.pdf', velikost: 90 }];
       return v;
     };
     motor.postaPriloha = (d) => (d.i === 0 ? { nazev: 'protokol.pdf', typ: 'application/pdf', velikost: 1100, data: PDF }
+      : d.i === 2 ? { nazev: 'faktura.pdf', typ: 'text/html', velikost: 90, data: Buffer.from('<html><script>document.title="x"</script></html>').toString('base64') }
       : { nazev: 'tabulka.xlsx', typ: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', velikost: 2300, data: Buffer.from('xlsx').toString('base64') });
     try {
       const { ctx, page, chybyStranky } = await novaStranka(prohlizec, VELIKOSTI[3]);
@@ -4639,6 +4655,16 @@ function vychoziVikendTestu() {
       jistota(await page.locator(okno + ' [data-pri-stahnout]').count() === 1, 'xlsx: Stáhnout');
       await page.keyboard.press('Escape');
       await page.waitForSelector(okno, { state: 'detached' });
+      // stránka vydávaná za PDF (název a typ píše odesílatel): žádný náhled ani otevření v prohlížeči, jen stažení
+      await page.click('.priloha[data-priloha-i="2"]');
+      await page.waitForFunction((o) => document.querySelector(o + ' .pri-zprava') && /neumí/.test(document.querySelector(o + ' .pri-zprava').textContent), okno);
+      jistota(!/Otevřít v prohlížeči/.test(await page.textContent(okno)) && await page.locator(okno + ' [data-pri-stahnout]').count() === 1, 'podvržené PDF: ' + await page.textContent(okno));
+      const typy = await page.evaluate(() => import('/js/priloha.js').then((m) => [[0x25, 0x50, 0x44, 0x46, 0x2d], [0x0a, 0x25, 0x50, 0x44, 0x46, 0x2d, 0x31], [0x89, 0x50, 0x4e, 0x47],
+        [0xff, 0xd8, 0xff, 0xe0], [0x47, 0x49, 0x46, 0x38], [0x3c, 0x73, 0x76, 0x67], [],
+        [0x50, 0x4b, 3, 4, 0x25, 0x50, 0x44, 0x46, 0x2d, 0x31], [0x42, 0x4d, 0x57, 0x20, 0x58, 0x33, 0x20, 0x4d, 0x35, 0x20], [0x42, 0x4d, 9, 0, 0, 0, 0, 0, 0, 0]].map((b) => m.typPodleObsahu(new Uint8Array(b)))));
+      jistota(typy.join() === 'application/pdf,application/pdf,image/png,image/jpeg,image/gif' + ',application/octet-stream'.repeat(4) + ',image/bmp', 'typy podle obsahu: ' + typy);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector(okno, { state: 'detached' });
       // chyba motoru → hláška a Zkusit znovu (paměť drží jen úspěšné)
       await page.evaluate(() => import('/js/stav.js').then(({ stav }) => { stav.vlakna.v2.data.zpravy.forEach((z) => { z.id = z.id + '-x'; }); stav.vlakna.v2.verze = (stav.vlakna.v2.verze || 0) + 1; }));
       chybaMotoru.postaPriloha = 'Gmail teď neodpovídá.';
@@ -4656,6 +4682,75 @@ function vychoziVikendTestu() {
       motor.vlakno = puvodniVlakno;
       delete motor.postaPriloha;
     }
+  });
+
+  await test('pošta: skutečná adresa odesílatele, varování při odpovědi jinam, styly a obrázky z webu až po Zobrazit, odkaz ?otevri= sám nic neotevře', async () => {
+    const puvodniVlakno = motor.vlakno;
+    motor.vlakno = (d) => {
+      const v = puvodniVlakno(d), z = v.zpravy[v.zpravy.length - 1];
+      if (d.id === 'v2') Object.assign(z, { od: 'Česká banka', odAdresa: 'info@podvod.test', odpovedNa: '"Podpora <info@podvod.test>" <pomoc@jinam.test>',
+        html: '<link rel="preconnect" href="https://sledovani.example"><svg><style><link rel="dns-prefetch" href="//sledovani.example"></style></svg>' +
+          '<meta http-equiv="refresh" content="0;url=https://sledovani.example/x"><link rel="stylesheet" href="https://sledovani.example/styl.css"><style>@import "https://sledovani.example/dalsi.css";</style><p>Protokol</p>' });
+      if (d.id === 'v1') Object.assign(z, { odpovedNa: 'Trenér <trener@mail.klub.test>' });
+      return v;
+    };
+    try {
+      const { ctx, page } = await novaStranka(prohlizec, VELIKOSTI[3]);
+      // „request“ prohlížeč hlásí i u požadavků, které pravidla (CSP) zastavila → počítá se až dokončený, zastavený musí být „csp“
+      const zWebu = [], zastaveno = [];
+      page.on('requestfinished', (r) => { if (/sledovani\.example/.test(r.url())) zWebu.push(r.url()); });
+      page.on('requestfailed', (r) => { if (/sledovani\.example/.test(r.url())) zastaveno.push((r.failure() || {}).errorText); });
+      await page.route('https://sledovani.example/**', (r) => { zWebu.push('route ' + r.request().url()); return r.fulfill({ contentType: 'text/css', body: 'p { color: rgb(1, 2, 3) }' }); });
+      // adresa z cizího odkazu: jen Pošta a nabídka Otevřít – konverzace se nenačte ani neoznačí jako přečtená
+      const pred = volano.length;
+      await page.goto(WEB + '?otevri=vlakno:v2');
+      await page.waitForSelector('#p-posta:not([hidden]) #posta-seznam [data-vlakno="v2"]');
+      await page.waitForSelector('#toast.videt button');
+      await page.waitForTimeout(600);
+      jistota(!volano.slice(pred).some((d) => (d.akce === 'vlakno' && d.id === 'v2') || d.akce === 'oznacit' || d.akce === 'postaOznacit'), 'cizí adresa sama e-mail neotevře');
+      jistota(await page.locator('#posta-detail .zprava').count() === 0, 'detail prázdný');
+      await page.click('#toast.videt button');
+      await page.waitForSelector('#posta-detail .zprava-adresa');
+      jistota(await page.textContent('#posta-detail .zprava-adresa') === 'info@podvod.test', 'skutečná adresa odesílatele');
+      jistota(/jinou adresu: pomoc@jinam\.test/.test(await page.textContent('#posta-detail .zprava-jinam')), 'varování');
+      await page.waitForSelector('#posta-detail .zprava-obrazky');
+      await page.waitForTimeout(500);
+      jistota(!zWebu.length && zastaveno.every((x) => /csp/i.test(x)), 'před Zobrazit se z webu nesmí nic načíst: ' + zWebu + ' / ' + zastaveno);
+      // <link rel="preconnect"> pravidla nezastaví a tenhle prohlížeč ho neprovádí → v rámci nesmí vůbec být; po Zobrazit jen styl
+      const odkazyVen = () => page.evaluate(() => Array.from(document.querySelector('#posta-detail iframe[data-html-zpravy]').contentDocument.querySelectorAll('link, meta[http-equiv="refresh" i], base[href]')).map((x) => x.rel || x.localName).join());
+      jistota(await odkazyVen() === '', 'v rámci zůstal odkaz ven: ' + await odkazyVen());
+      await page.locator('#posta-detail').screenshot({ path: path.join(VYSTUP, 'pc_posta_odesilatel.png') });
+      await page.click('#posta-detail .zprava-obrazky button');
+      await cekej(() => zWebu.some((u) => /styl\.css/.test(u)), 6000, 'styl po Zobrazit');
+      jistota(await odkazyVen() === 'stylesheet', 'po Zobrazit jen styl: ' + await odkazyVen());
+      // cizí stránka v okně, které samo otevřelo aplikaci (opener má stejný původ), lístek nemá; naše mini okno a služba ano
+      for (const nas of [false, true]) {
+        const zPred = volano.length;
+        const [okno2] = await Promise.all([ctx.waitForEvent('page'), page.evaluate((n) => import('/js/pomocne.js')
+          .then((m) => (n ? m.pisListek('vlakno:v2') : 0)).then(() => { window.open('./?otevri=vlakno:v2'); }), nas)]);
+        await okno2.waitForSelector(nas ? '#posta-detail .zprava-adresa' : '#toast.videt button');
+        if (!nas) {
+          await okno2.waitForTimeout(500);
+          jistota(!volano.slice(zPred).some((d) => d.akce === 'vlakno' && d.id === 'v2') && await okno2.locator('#posta-detail .zprava').count() === 0, 'bez lístku se e-mail neotevře');
+        }
+        jistota(await okno2.evaluate(() => import('/js/pomocne.js').then((m) => m.platiListek('vlakno:v2'))) === false, 'lístek platí jen jednou');
+        await okno2.close();
+      }
+      // odpověď: v okně je vidět celá adresa, kam půjde
+      await page.evaluate(() => import('/js/posta.js').then((m) => m.otevriVlakno('v1')));
+      await page.waitForFunction(() => /trener@klub\.test/.test((document.querySelector('#posta-detail .zprava-adresa') || {}).textContent || ''));
+      jistota(await page.locator('#posta-detail .zprava-jinam').count() === 0, 'poddoména téže firmy bez varování');
+      await ctx.close();
+      // telefon: dlouhá adresa nic neroztáhne
+      const t = await novaStranka(prohlizec, VELIKOSTI[0]);
+      await t.page.goto(WEB);
+      await t.page.waitForSelector('#aplikace:not([hidden])');
+      await t.page.evaluate(() => import('/js/posta.js').then((m) => m.otevriVlakno('v2')));
+      await t.page.waitForSelector('[data-panel="vlakno"] .zprava-jinam');
+      jistota(await t.page.evaluate(() => { const e = document.querySelector('[data-panel="vlakno"] .panel-telo'); return e.scrollWidth - e.clientWidth; }) <= 1, 'telefon přetéká');
+      await t.page.screenshot({ path: path.join(VYSTUP, 'telefon_posta_odesilatel.png') });
+      await t.ctx.close();
+    } finally { motor.vlakno = puvodniVlakno; }
   });
 
   await test('schránka: konverzace v položce – bubliny u sebe, odpověď z pole hned v chatu (Enter na PC), položka zůstane otevřená, Dopsat = pole', async () => {
@@ -4934,6 +5029,25 @@ function vychoziVikendTestu() {
     jistota(ulozeno && ulozeno.pripojeni && ulozeno.pripojeni.url === MOTOR && ulozeno.pripojeni.klic === KLIC, 'připojení v účtu: ' + JSON.stringify(ulozeno));
     jistota(/Přihlášeno · michal@test\.cz/.test(await page.textContent(N + '[data-sekce="pripojeni"]')), 'stav účtu v Nastavení');
     await page.locator(N + '[data-sekce="pripojeni"]').screenshot({ path: path.join(VYSTUP, 'pc_ucet.png') });
+    // kód pro připojení (= klíč k poště) ukáže zařízení s účtem až po hesle
+    await page.click(N + '[data-nast="kod-zarizeni"]');
+    await page.fill('.okno-pozadi.videt input[type="password"]', 'spatne heslo uplne');
+    await page.click('.okno-pozadi.videt [data-okno="ano"]');
+    await page.waitForFunction(() => /nesedí/.test((document.querySelector('#toast.videt') || {}).textContent || ''));
+    jistota(await page.locator(N + '[data-kod-pripojeni]').count() === 0, 'po špatném hesle se kód nesmí ukázat');
+    await page.click(N + '[data-nast="kod-zarizeni"]');
+    await page.fill('.okno-pozadi.videt input[type="password"]', FB_UZIVATEL.heslo);
+    await page.click('.okno-pozadi.videt [data-okno="ano"]');
+    await page.waitForSelector(N + '[data-kod-pripojeni]');
+    jistota(await page.inputValue(N + '[data-kod-pripojeni]') === MOTOR + '#' + KLIC, 'kód po správném hesle');
+    // odhlášení účtu heslo neobejde – kód je zase až po přihlášení
+    await page.click(N + '[data-nast="ucet-odhlasit"]');
+    await page.click('.okno-pozadi.videt [data-okno="ano"]');
+    await page.waitForSelector(N + '[data-ucet-form]');
+    jistota(await page.locator(N + '[data-kod-pripojeni]').count() === 0, 'odhlášení kód schová');
+    await page.click(N + '[data-nast="kod-zarizeni"]');
+    await page.waitForFunction(() => /přihlas účtem/.test((document.querySelector('#toast.videt') || {}).textContent || ''));
+    jistota(await page.locator(N + '[data-kod-pripojeni]').count() === 0, 'po odhlášení se kód nesmí ukázat');
     jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
     await ctx.close();
     // nový telefon: nic v něm není, přihlásí se účtem a připojení k motoru si vezme z účtu
@@ -10717,10 +10831,18 @@ function vychoziVikendTestu() {
     try {
       const pred = volano.length;
       await page.goto(WEB + '?sdilet=tip&title=' + encodeURIComponent('Příspěvek na X') + '&text=&url=' + encodeURIComponent('https://x.com/ukazka/status/1'));
+      // adresu umí otevřít i cizí odkaz → tip se jen předvyplní, odešle ho až Uložit
+      const pole = '#p-schranka [data-zapis]';
+      await page.waitForFunction((s) => (document.querySelector(s) || {}).value, pole);
+      jistota(await page.inputValue(pole) === 'TIP k prověření: https://x.com/ukazka/status/1\nPříspěvek na X', 'pole: ' + await page.inputValue(pole));
+      await page.waitForFunction(() => /klepni Uložit/.test((document.querySelector('#toast.videt') || {}).textContent || ''));
+      await page.waitForTimeout(500);
+      jistota(!volano.slice(pred).some((d) => d.akce === 'poznamka'), 'bez klepnutí se nesmí nic odeslat');
+      await page.screenshot({ path: path.join(VYSTUP, 'pc_sdilet_tip.png') });
+      await page.click('#p-schranka .zapis [data-ulozit]');
       await cekej(() => volano.slice(pred).some((d) => d.akce === 'poznamka'), 9000, 'poznámka z odkazu');
       const pozn = volano.slice(pred).filter((d) => d.akce === 'poznamka');
       jistota(pozn.length === 1 && pozn[0].text === 'TIP k prověření: https://x.com/ukazka/status/1\nPříspěvek na X', 'text tipu: ' + JSON.stringify(pozn.map((d) => d.text)));
-      await page.waitForFunction(() => /Tip poslán Claudovi/.test(document.body.textContent));
       jistota(!/sdilet/.test(page.url()), 'adresa po sdílení uklizená: ' + page.url());
       // záložní cesta: odkaz zkopírovaný ve schránce Windows → Schránka → Vložit tip
       await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: WEB.replace(/\/$/, '') });
@@ -10731,6 +10853,7 @@ function vychoziVikendTestu() {
       await cekej(() => volano.slice(pred2).some((d) => d.akce === 'poznamka'), 9000, 'poznámka ze schránky Windows');
       const t2 = volano.slice(pred2).find((d) => d.akce === 'poznamka').text;
       jistota(t2 === 'TIP k prověření: https://github.com/ukazka/nastroj\nMrkni na', 'tip ze schránky: ' + t2);
+      await page.waitForFunction(() => /Tip poslán Claudovi/.test(document.body.textContent));
       jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
     } finally { await ctx.close(); }
   });

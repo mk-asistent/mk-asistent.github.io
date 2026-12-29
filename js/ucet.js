@@ -21,6 +21,7 @@ const KONFIGURACE = { apiKey: 'AIzaSyCmDWoFls9B_ciy6Pr-8eqrE7wPAOiSdqo', authDom
   appId: '1:411060741218:web:4fb0807954c0db35161d3b' };
 const REGION = 'europe-west1';         // funkce v Belgii – vedle databáze (eur3)
 const UCET = 'asistent.ucet';        // { email } – v tomhle zařízení je zapnutý účet (přihlášení drží Firebase)
+const ODHLASENO = 'asistent.ucetOdhlaseny'; // účet tu byl, Michal ho odhlásil (připojení k motoru zůstalo)
 const PLATNOST = 'asistent.kopie';   // { zmena: ms, primo: { id: ms } } – co v zařízení proběhlo po kopiích ze serveru
 const MAX_STARI = 30 * 60e3;         // starší kopie = server asi nejede → motor
 // fotbal, nastavení a reely server obnovuje jen jednou za hodinu / půl hodiny (mění se málo) – kopie platí déle
@@ -88,6 +89,8 @@ const s = { fb: null, fbSlib: null, fnSlib: null, uzivatel: null, kopie: {}, ser
   signal: {}, moje: {}, cekaVse: false, cekaJen: [], dalsi: null };
 
 export const nastaveno = () => !!KONFIGURACE.apiKey;
+/** Účet tu byl a Michal ho odhlásil – připojení k motoru zůstalo, kód pro další zařízení ale až po přihlášení. */
+export const odhlaseno = () => !!uloziste.cti(ODHLASENO);
 export const zapnuty = () => nastaveno() && !!uloziste.cti(UCET);
 export const prihlasen = () => !!s.uzivatel;
 
@@ -328,12 +331,24 @@ export async function prihlas(email, heslo) {
     throw new Error(chybaPrihlaseni(e));
   }
   uloziste.pis(UCET, { email: s.uzivatel.email || String(email).trim() });
+  uloziste.smaz(ODHLASENO);
   const doc = await fb.fs.getDoc(fb.fs.doc(fb.db, 'uzivatele', s.uzivatel.uid));
   const p = doc.exists() ? doc.data().pripojeni : null;
   s.pripraveno = null;
   spust();
   oznam(s.naStav);
   return p && p.url && p.klic ? { url: p.url, klic: p.klic } : null;
+}
+
+/** Ověří heslo přihlášeného účtu (před ukázáním klíče motoru); špatné heslo = chyba česky. */
+export async function overHeslo(heslo) {
+  if (!s.uzivatel) throw new Error('Účet není přihlášený.');
+  const fb = await nactiFirebase();
+  try {
+    await fb.auth.reauthenticateWithCredential(s.uzivatel, fb.auth.EmailAuthProvider.credential(s.uzivatel.email, String(heslo || '')));
+  } catch (e) {
+    throw new Error(chybaPrihlaseni(e));
+  }
 }
 
 /** Uloží adresu motoru a klíč do účtu (odtud je bere server a nová zařízení). */
@@ -392,6 +407,7 @@ export async function ulozDoUctu(pole) {
 
 /** Odhlásí účet v tomhle zařízení (připojení k motoru zůstává, jen bez kopií ze serveru). */
 export async function odhlas() {
+  if (zapnuty()) uloziste.pis(ODHLASENO, true);
   if (s.odber) { s.odber(); s.odber = null; }
   clearTimeout(s.casovac);
   uloziste.smaz(UCET);

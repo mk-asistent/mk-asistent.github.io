@@ -151,11 +151,38 @@ export function rozdelAdresy(text) {
   return vysledek;
 }
 
+/** Adresa z „Jméno <adresa>“ (stejně jako motor adresa_). */
+export function adresaZ(od) {
+  // jméno si píše odesílatel a může v něm být jiná adresa („Banka <info@banka.cz>“ <někdo@jinde>) → jméno v uvozovkách
+  // a poznámky v závorkách pryč, platí poslední <…>
+  let s = String(od || '').replace(/"(?:[^"\\]|\\.)*"(?!@)/g, ' ');
+  for (let i = 0; i < 5 && /\([^()]*\)/.test(s); i++) s = s.replace(/\([^()]*\)/g, ' ');
+  const m = s.match(/<[^<>]+>/g);
+  return (m ? m[m.length - 1].slice(1, -1) : s).trim();
+}
+
 export function jmenaAdres(s) {
   return rozdelAdresy(s).map((a) => {
     const m = /^\s*"?([^"<]*?)"?\s*<([^>]+)>/.exec(a);
-    return m ? (m[1].trim() || m[2].trim()) : a.trim();
+    return m ? (m[1].trim() || adresaZ(a)) : a.trim();
   }).filter(Boolean).join(', ');
+}
+
+// ---------------------------------------------------------------- jednorázový lístek k adrese ?otevri=…
+// Adresu ?otevri=vlakno:… umí otevřít i cizí stránka. Lístek k ní přiloží jen naše mini okno a služba (sw.js, klepnutí na
+// oznámení – proto Cache, localStorage služba nemá); bez něj aplikace e-mail jen nabídne.
+
+export async function pisListek(cil) {
+  try { await (await caches.open('asistent-listek')).put('./listek', new Response(JSON.stringify({ cil, kdy: Date.now() }))); } catch (e) { /* e-mail se jen nabídne */ }
+}
+
+export async function platiListek(cil) {
+  try {
+    const cache = await caches.open('asistent-listek');
+    const l = await (await cache.match('./listek')).json();
+    await cache.delete('./listek');
+    return l.cil === cil && Date.now() - l.kdy < 60000;
+  } catch (e) { return false; }
 }
 
 // ---------------------------------------------------------------- úložiště v zařízení (jen pohodlí – může být prázdné)

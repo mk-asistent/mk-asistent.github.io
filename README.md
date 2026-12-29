@@ -159,7 +159,10 @@ schránky), Kopírovat text, Smazat (Vrátit). Motor: `schranka` posílá i `moj
 stránce (pdf.js 4.10.38 v `js/vendor`, ověřené npm × cdnjs, načte se až při prvním náhledu a pak jde i bez sítě),
 obrázek celý, jiný soubor jen **Stáhnout** (na telefonu **Uložit / sdílet**). Zoom − / % / +, **Otevřít v prohlížeči**
 (PC – hledání v textu, tisk), **Otevřít v Gmailu**. Motor `postaPriloha {zprava, i, nazev}` → base64 (nejvýš 15 MB),
-načtené přílohy si aplikace pamatuje do zavření (~60 MB). Pracovní pošta z WEDOS náhled zatím nemá.
+načtené přílohy si aplikace pamatuje do zavření (~60 MB). Pracovní pošta z WEDOS náhled zatím nemá. Typ se pozná
+**podle obsahu souboru** (`typPodleObsahu`), ne podle názvu – co není PDF ani obrázek, jde jen stáhnout.
+**Od koho a kam** (od 29. 12.): otevřená zpráva ukazuje i skutečnou adresu odesílatele, a když má odpověď odejít na jinou
+doménu, je u ní varování. Dokud Michal neklepne Zobrazit, nenačte se z webu nic – obrázky, písma ani styly.
 **Klid při klikání** (od 20. 10.): čip filtru s nulou zůstane (ztlumený), počet u záložky a skupiny drží místo,
 otevřený e-mail zůstane v seznamu filtru (Nepřečtené…) do změny filtru a překreslí se jen změněné řádky.
 
@@ -505,7 +508,7 @@ přibližná poloha mimo domov má „≈“ a v detailu radu (iPhone: Polohové
   souhrn v 6:00** (od 25. 10. nečeká na WHOOP; připravenost v něm je, když už je zapsaná, jinak přijde zvlášť, až ji WHOOP
   pošle), v neděli 19–21 h **přehled příštího týdne** (počty událostí po dnech, zápasy týmů, úkoly
   s termínem, předpověď); WHOOP se kvůli upozornění stahuje nejvýš jednou za hodinu. Přes ntfy jdou jen počty a časy,
-  žádné názvy událostí ani texty.
+  žádné názvy událostí ani texty a nic o zdraví (u připravenosti a doplňků jen „podívej se do Asistenta“).
 
 ## Instagram – naplánované reely, Zveřejnit teď a průběh
 Na stránce Reely jde reel **naplánovat na Instagram** (datum a čas, výchozí nejbližší 18:00) nebo **zveřejnit teď** (stejné
@@ -518,7 +521,9 @@ Michalova úprava popisku v `REELY/upravy.json` – soubor `popisky\*.txt` na PC
 - klíč `IG_TOKEN` ve Vlastnostech skriptu (vloží Michal, platí 60 dní, motor ho jednou týdně obnoví), plán `REELY_PLAN`;
 - spouštěč **`instagramKazdych10Min`** (Spouštěče → Minutový časovač → Každých 10 minut) – jeden reel za běh;
 - Instagram si video stahuje z adresy → video na Disku má jen po dobu stahování tajný odkaz (Michal souhlasil 5. 10.),
-  hned potom se sdílení vypne; video jde beze změny (stejný soubor jako z PC – H.264 1080×1920), přepočítá ho až Instagram;
+  hned potom se sdílení vypne a ověří (`skryjSoubor_`). Co se nepovede, zkouší spouštěč každý běh, a jednou denně projde
+  složky `REELY/videa`, `REELY/pribehy` a `PLAKATY`, jestli někde odkaz nezůstal (`uklidSdileni_`, poslední výsledek
+  v `REELY/_uklid_sdileni.json`; po hodině nezdarů upozornění); video jde beze změny (stejný soubor jako z PC – H.264 1080×1920), přepočítá ho až Instagram;
 - popisek je ten z `popisky\*.txt`, pokud ho Michal v aplikaci neupravil (úprava v `REELY/upravy.json`, popisek plánu);
 - po vložení klíče jednou spustit `overInstagram` (vypíše účet).
 
@@ -725,7 +730,8 @@ na serveru (motor se tam jmenuje `Kód`, ostatní soubory – starý `Index.html
 takže push nic nesmaže; stejná oprávnění) → `clasp push` → nová verze stávajícího nasazení (adresa `…/exec` zůstává)
 → ověření, že adresa vrací novou verzi (`/exec?verze=1`). ID projektu a nasazení jsou jen v `nastaveni.json` vedle skriptu
 (mimo git). Jednorázově na každém PC: Google Apps Script API zapnuté (script.google.com/home/usersettings) a
-`npx -y @google/clasp@3.4.1 login`. Když přibude oprávnění, skript kód nahraje, ale nasazení počká, až Michal v editoru
+`npx -y @google/clasp@3.4.1 login`; po úspěšném nasazení se skript zase odhlásí, takže přihlášení je potřeba před každým
+nasazením. Když přibude oprávnění, skript kód nahraje, ale nasazení počká, až Michal v editoru
 spustí `povolitTabulky` a klikne Povolit (pak skript pustit znovu).
 
 **Ručně** (náhradní cesta, nebo nový projekt):
@@ -763,13 +769,14 @@ Vlastnosti skriptu (⚙ → Vlastnosti skriptu) – všechny nepovinné kromě k
 | `IG_SPOUSTEC` | kdy naposledy běžel spouštěč `instagramKazdych10Min` (aplikace pozná „spouštěč neběží“) |
 | `REELY_POPISEK:<id>` | popisek naplánovaného reelu (do zveřejnění nebo zrušení plánu; úprava popisku je v `REELY/upravy.json`) |
 | `PRIBEHY_PLAN` | plán příběhů z fotek (jako `REELY_PLAN`; fotky v `REELY/pribehy`) |
+| `IG_SDILENO_UKLID`, `IG_UKLID_DEN` | soubory, které se nepodařilo vrátit na soukromé { id: počet nezdarů }, a den poslední kontroly sdílení |
 | `REELY_NAVRHY_POZADANO` | kdy aplikace požádala Clauda o návrhy popisku reelu { id: ms } (nejvýš 60) |
 | `FOTBAL`, `DRUHY_KALENDARU`, `ICS_KALENDARE`, `SKRYTE_KALENDARE`, … | spravuje motor sám |
 
 ## Instalace aplikace
 Adresa: <https://mk-asistent.github.io> (organizace `mk-asistent`, vlastní adresa kvůli oddělení dat).
 - **iPhone / iPad:** Safari → Sdílet → **Přidat na plochu** → v aplikaci se **přihlásit účtem** (e-mail a heslo),
-  jinak „Připojit adresou a klíčem“ a vložit „kód pro připojení“ (Nastavení → Připojení → Připojit další zařízení na PC).
+  jinak „Připojit adresou a klíčem“ a vložit „kód pro připojení“ (Nastavení → Připojení → Připojit další zařízení na PC; se zapnutým účtem ho ukáže až po hesle).
 - **Účet:** založí se v konzoli Firebase (registrace je vypnutá). Na připojeném zařízení Nastavení → Připojení → Účet →
   přihlásit – adresa motoru a klíč se uloží do účtu (odtud je bere server a nová zařízení). Po novém klíči motoru
   (`novyKlic`) na připojeném zařízení „Změnit adresu nebo klíč“ – uloží se i do účtu.
@@ -799,9 +806,10 @@ na ně nečeká.
 - **Sdílet → Asistent** (od 25. 10.): manifest `share_target` (GET `./?sdilet=tip&title&text&url`) – nainstalovaný
   Asistent je v nabídce Sdílet ve Windows / v Chromu. `app.js zkratkaZAdresy` → `schranka.posliTip` → akce `poznamka`
   s textem `TIP k prověření: <odkaz>` (+ titulek; `textTipu` v `js/rozbor.js`, odkaz i z pole `text`) – stejně jako
-  zkratka „Tip pro Clauda“ v iPhonu, hlídač ho pozná podle začátku textu. „Tip poslán Claudovi ✓“, okno ze sdílení se
-  samo zavře; nepřipojeno / chyba → tip zůstane v poli zápisu ve Schránce. Záloha bez instalace: Schránka → **Vložit
-  tip** (odkaz ze schránky Windows, `navigator.clipboard.readText`) a záložka v liště (NAVOD schránky).
+  zkratka „Tip pro Clauda“ v iPhonu, hlídač ho pozná podle začátku textu. Od 29. 12. se tip jen **předvyplní do pole ve
+  Schránce a odešle ho až Uložit** – adresu `?sdilet=` umí otevřít i cizí odkaz. Ze stejného důvodu `?otevri=vlakno:…`
+  z cizí stránky ukáže jen Poštu s nabídkou Otevřít. Záloha bez instalace: Schránka → **Vložit tip** (odkaz ze schránky
+  Windows, `navigator.clipboard.readText`; posílá hned) a záložka v liště (NAVOD schránky).
 - **Odznak na ikoně** (Badging API, `navigator.setAppBadge`): počet e-mailů, které **hoří + čekají na odpověď** (jako „čeká“
   na Přehledu – hoří, čeká, otázka), nebo **jen hoří**, nebo vypnuto. Jen nainstalovaná aplikace, dokud běží (i minimalizovaná).
 - **Oznámení ve Windows** (`showNotification` ze služby – jdou i při minimalizovaném okně): nová konverzace **hoří**, nová
@@ -813,7 +821,8 @@ na ně nečeká.
   věc jednou (`asistent.data.oznameno` v zařízení, 30 dní); víc než 3 naráz = jedno souhrnné; **tiché hodiny 22–6**; každý
   druh jde vypnout. **Soukromí:** výchozí jen odesílatel a stav (PC v práci vidí ostatní), volba „I předmět“. Oprávnění se
   žádá až klepnutím na Zapnout oznámení. Klepnutí na oznámení: `sw.js notificationclick` → okno aplikace se ukáže a otevře
-  ten e-mail / věc (`app.js otevriCil`), když žádné neběží, otevře nové s `?otevri=…`. Dvě okna (hlavní + mini) se střídají
+  ten e-mail / věc (`app.js otevriCil`), když žádné neběží, otevře nové s `?otevri=…` a jednorázovým lístkem v mezipaměti
+  (`platiListek` – bez něj, tedy z cizího odkazu, aplikace e-mail jen nabídne). Dvě okna (hlavní + mini) se střídají
   přes Web Locks. **Zavřená aplikace = nic** (do iPhonu dál ntfy) – proto „Spustit aplikaci při přihlášení“. Bez účtu se
   pošta obnoví jen při otevření a Obnovit (Nastavení to řekne).
 - **Mini okno** (`#mini`, `js/mini.js`, `mini.css`): ~360 × 640 – hoří a čeká v poště (klepnutí otevře e-mail v hlavním

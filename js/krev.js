@@ -4,7 +4,7 @@
 // Zamknout nebo odhlášení ho smaže. Obsah: { odbery: [{ datum, duvod, laborator, shrnuti, ukoly: [], skupiny: [{ nazev,
 // polozky: [{ n, h (číslo) | t (text), j, min, max, mimo, dobre, pozn }] }] }] } – nejnovější odběr první.
 
-import { esc } from './pomocne.js';
+import { esc, uloziste } from './pomocne.js';
 import { IKONY } from './ikony.js';
 import { hlavickaKarty, okno, toast } from './ui.js';
 
@@ -59,9 +59,10 @@ async function nactiKlic() {
     return z;
   } catch (e) { return null; }
 }
-/** Zamknout / odhlášení: klíč pryč ze zařízení. */
+/** Zamknout / odhlášení: klíč pryč ze zařízení (i snímek stránky – starší verze do něj ukládala odemčené hodnoty). */
 export async function vymaz() {
   odemceno = null; pameti = null; zkouseno = '';
+  uloziste.smaz('asistent.data.snimek');
   try { const d = await db(); d.transaction('klic', 'readwrite').objectStore('klic').delete('k'); d.close(); } catch (e) { /* nic */ }
 }
 

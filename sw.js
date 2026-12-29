@@ -11,7 +11,7 @@
 //
 // VERZE = otisk obsahu souborů aplikace: po každé změně `node testy/sw_verze.js --zapsat` (testy jinak selžou).
 
-const VERZE = 'asistent-44fda03560a2';
+const VERZE = 'asistent-ea1a16b4057c';
 const SOUBORY = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
   'js/start.js', 'js/app.js', 'js/krouzky.js', 'js/api.js', 'js/pomocne.js', 'js/stav.js', 'js/ui.js', 'js/ikony.js', 'js/panely.js',
@@ -121,6 +121,8 @@ self.addEventListener('notificationclick', (e) => {
       okno.postMessage({ typ: 'asistent-oznameni', cil });
       return;
     }
+    // jednorázový lístek (js/pomocne.js platiListek): podle něj aplikace pozná, že adresu neotevřela cizí stránka
+    try { await (await caches.open('asistent-listek')).put('./listek', new Response(JSON.stringify({ cil, kdy: Date.now() }))); } catch (chyba) { /* e-mail se jen nabídne */ }
     await self.clients.openWindow('./' + (cil ? '?otevri=' + encodeURIComponent(cil) : ''));
   })());
 });

@@ -2078,6 +2078,8 @@ li.vybrany > .radek-posta, li.vybrany > .radek-posta:hover { background: var(--a
 .zprava-kdo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .zprava-kdo b { font-weight: 650; font-size: 13.5px; }
 .zprava-kdo small { color: var(--muted); font-size: 12px; }
+.zprava-kdo .zprava-adresa { overflow-wrap: anywhere; }
+.zprava-jinam { margin: 0 10px 8px; overflow-wrap: anywhere; }
 .zprava-cas { flex: none; font-size: 12px; color: var(--dim); align-self: flex-start; padding-top: 2px; }
 .zprava.sbalena .zprava-hlava { background: var(--bg-soft); }
 .zprava-html { margin: 0 10px 10px; background: #fff; border-radius: var(--radius); overflow: hidden; }

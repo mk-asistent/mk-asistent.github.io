@@ -5,7 +5,7 @@
 import { stav, priZmene, zmeneno, prejdi, umiMotor, staryMotor, hooky, naPc } from './stav.js';
 import { jePripojeno, jeDemo, volej } from './api.js';
 import { esc, pulnoc, pridejDny, datumDlouhe, iniciala, odstin, tvar, velkePrvni, rozdilDni, uloziste, terminDatum, dm, isoDatum, DNY_KR, kdyKratce,
-  prvniRadek, prepisSPolem } from './pomocne.js';
+  prvniRadek, prepisSPolem, platiListek } from './pomocne.js';
 import { kostra, chybaHtml, hlavickaKarty, okno, toastAkce, toast } from './ui.js';
 import { IKONY, ikonaPocasi } from './ikony.js';
 import { zavriPanel, horniPanel, otevriPanel, zavriAPak, jeOtevreny, obnovPanel, elementPanelu } from './panely.js';
@@ -107,7 +107,10 @@ function start() {
 // (manifest shortcuts): ?zkratka=posta | prehled | jidlo, ./#mini = mini okno. Klepnutí na oznámení otevře ?otevri=<cíl>
 // (když žádné okno aplikace neběží – sw.js notificationclick), jinak přijde zpráva ze služby (otevriCil níž).
 
-/** Zkratka v adrese → stránka hned (před prvním vykreslením), akce po startu (vrací funkci). Adresa se pak uklidí. */
+/**
+ * Zkratka v adrese → stránka hned (před prvním vykreslením), akce po startu (vrací funkci). Adresa se pak uklidí.
+ * Adresu umí otevřít i cizí odkaz → sama o sobě nesmí nic odeslat ani změnit (tip i konverzace čekají na klepnutí).
+ */
 function zkratkaZAdresy() {
   let q;
   try { q = new URLSearchParams(location.search); } catch (e) { return null; }
@@ -131,6 +134,13 @@ function zkratkaZAdresy() {
     };
   }
   if (sdileno) return () => schranka.posliTip(sdileno, true);
+  if (cil && cil.startsWith('vlakno:')) {
+    return async () => {
+      if (await platiListek(cil)) { otevriCil(cil); return; }
+      otevriCil('posta');
+      toastAkce('Otevřít e-mail z odkazu?', 'Otevřít', () => otevriCil(cil));
+    };
+  }
   if (cil) return () => otevriCil(cil);
   return null;
 }
@@ -281,7 +291,8 @@ function ulozSnimek() {
     return;
   }
   const stranka = $('p-' + stav.pohled).cloneNode(true);
-  stranka.querySelectorAll('iframe, video, audio, canvas, #posta-detail > *').forEach((x) => x.remove());
+  // odemčené krevní testy (#zd-krev) do snímku nikdy – ležely by v zařízení čitelně, i když jsou v datech zašifrované
+  stranka.querySelectorAll('iframe, video, audio, canvas, #posta-detail > *, #zd-krev').forEach((x) => x.remove());
   // otevřená vyjetá karta (js/bubliny.js) je mimo snímek – a zvýrazněná dlaždice, u které je, do něj taky nepatří
   const horni = $('horni').cloneNode(true);
   [horni, stranka].forEach((el) => el.querySelectorAll('[data-karta][aria-expanded]').forEach((x) => { x.removeAttribute('aria-expanded'); x.removeAttribute('aria-controls'); }));

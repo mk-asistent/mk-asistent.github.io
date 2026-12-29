@@ -25,13 +25,25 @@ function velikost(b) {
   return b < 1024 ? b + ' B' : b < 1048576 ? Math.round(b / 1024) + ' kB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
 }
 
-/** pdf | obrazek | soubor – podle typu a přípony */
-export function druhPrilohy(nazev, typ) {
-  const n = String(nazev || '').toLowerCase(), t = String(typ || '').toLowerCase();
-  if (t === 'application/pdf' || /\.pdf$/.test(n)) return 'pdf';
-  if (/^image\/(png|jpe?g|gif|webp|bmp)$/.test(t) || /\.(png|jpe?g|gif|webp|bmp)$/.test(n)) return 'obrazek';
-  return 'soubor';
+/**
+ * Typ podle prvních bajtů souboru. Název a typ píše odesílatel – „faktura.pdf“ s typem text/html by se v prohlížeči
+ * otevřela jako stránka na adrese aplikace. Co není PDF ani obrázek, je jen soubor ke stažení.
+ */
+export function typPodleObsahu(b) {
+  const je = (od, znaky) => Array.from(znaky).every((z, i) => b[od + i] === z.charCodeAt(0));
+  if (je(0, 'PK\x03\x04')) return 'application/octet-stream'; // zip (docx, xlsx) s PDF uvnitř není PDF
+  // PDF smí mít před hlavičkou pár bajtů navíc (čtečky je hledají v prvních 1024)
+  for (let i = 0; i < Math.min(b.length - 4, 1024); i++) if (je(i, '%PDF-')) return 'application/pdf';
+  if (b[0] === 0x89 && je(1, 'PNG')) return 'image/png';
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (je(0, 'GIF8')) return 'image/gif';
+  if (je(0, 'RIFF') && je(8, 'WEBP')) return 'image/webp';
+  if (je(0, 'BM') && je(6, '\0\0\0\0')) return 'image/bmp'; // BMP má v hlavičce čtyři nuly, text začínající „BM“ ne
+  return 'application/octet-stream';
 }
+
+/** pdf | obrazek | soubor */
+const druhPrilohy = (typ) => (typ === 'application/pdf' ? 'pdf' : /^image\//.test(typ) ? 'obrazek' : 'soubor');
 
 function zBase64(b64) {
   const bin = atob(b64);
@@ -40,16 +52,10 @@ function zBase64(b64) {
   return u;
 }
 
-function typSouboru(data) {
-  if (data.typ) return data.typ;
-  const d = druhPrilohy(data.nazev, '');
-  return d === 'pdf' ? 'application/pdf' : 'application/octet-stream';
-}
-
 /** info = { zprava, i, nazev, velikost, odkaz (vlákno v Gmailu) } */
 export function otevriPrilohu(info) {
   zavriPdf();
-  akt = { klic: info.zprava + ':' + info.i, info, stav: 'nacita', druh: druhPrilohy(info.nazev, ''), zoom: 1 };
+  akt = { klic: info.zprava + ':' + info.i, info, stav: 'nacita', druh: 'soubor', zoom: 1 };
   otevriPanel({
     id: OKNO, trida: 'panel-okno panel-priloha',
     titul: () => (akt ? akt.info.nazev : 'Příloha'),
@@ -74,6 +80,7 @@ function nacti(a) {
   volej('postaPriloha', { zprava: a.info.zprava, i: a.info.i, nazev: a.info.nazev })
     .then((data) => {
       data.bajty = zBase64(data.data);
+      data.typ = typPodleObsahu(data.bajty);
       data.b64 = data.data;
       delete data.data;
       ulozDoPameti(a.klic, data);
@@ -100,8 +107,8 @@ function ulozDoPameti(klic, data) {
 
 function hotovo(a, data) {
   a.data = data;
-  a.druh = druhPrilohy(data.nazev, data.typ);
-  a.soubor = typeof File === 'function' ? new File([data.bajty], data.nazev, { type: typSouboru(data) }) : null;
+  a.druh = druhPrilohy(data.typ);
+  a.soubor = typeof File === 'function' ? new File([data.bajty], data.nazev, { type: data.typ }) : null;
   a.stav = 'hotovo';
   obnovPanel(OKNO);
 }
@@ -129,7 +136,7 @@ function teloHtml() {
   }
   const d = akt.data;
   if (akt.druh === 'obrazek') {
-    return '<div class="pri-obrazek"><img src="data:' + esc(typSouboru(d)) + ';base64,' + d.b64 + '" alt="' + esc(d.nazev) + '"></div>';
+    return '<div class="pri-obrazek"><img src="data:' + d.typ + ';base64,' + d.b64 + '" alt="' + esc(d.nazev) + '"></div>';
   }
   if (akt.druh === 'pdf') return '<div class="pri-pdf" data-pri-pdf><p class="pri-pdf__stav">Otevírám PDF…</p></div>';
   return '<div class="pri-zprava"><i class="kruh">' + IKONY.priloha + '</i><b>' + esc(d.nazev) + '</b><span>' + esc(velikost(d.velikost)) +
@@ -273,7 +280,7 @@ function zavriPdf() {
 // ---------------------------------------------------------------- tlačítka v okně (vlastní posluchač – app.js je nezná)
 
 function adresaSouboru() {
-  if (!akt.url) akt.url = URL.createObjectURL(new Blob([akt.data.bajty], { type: typSouboru(akt.data) }));
+  if (!akt.url) akt.url = URL.createObjectURL(new Blob([akt.data.bajty], { type: akt.data.typ }));
   return akt.url;
 }
 

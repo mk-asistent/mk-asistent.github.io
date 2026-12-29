@@ -9,7 +9,7 @@
 // Načítá se až při prvním použití (app.js mini(), Nastavení), vzhled mini.css (taky až teď). Na telefonu se neukazuje.
 
 import { stav, zmeneno, umiMotor, hooky, umiPlovouci } from './stav.js';
-import { esc, pulnoc, pridejDny, hhmm, dm, DNY_KR, iniciala, odstin, kdyKratce, isoDatum, tvar, klub, rozdilDni } from './pomocne.js';
+import { esc, pulnoc, pridejDny, hhmm, dm, DNY_KR, iniciala, odstin, kdyKratce, isoDatum, tvar, klub, rozdilDni, pisListek } from './pomocne.js';
 import { IKONY } from './ikony.js';
 import * as posta from './posta.js';
 import * as kal from './kalendar.js';
@@ -308,7 +308,7 @@ export function doHlavnihoOkna(cil) {
   let ozvalo = false;
   let kanal = null;
   try { kanal = new BroadcastChannel(KANAL); } catch (e) { kanal = null; }
-  const otevriNove = () => { try { window.open('./?otevri=' + encodeURIComponent(cil), '_blank'); } catch (e) { /* nic */ } };
+  const otevriNove = async () => { await pisListek(cil); try { window.open('./?otevri=' + encodeURIComponent(cil), '_blank'); } catch (e) { /* nic */ } };
   if (!kanal) { otevriNove(); return; }
   kanal.onmessage = (e) => { if (e.data && e.data.typ === 'otevreno' && e.data.cil === cil) { ozvalo = true; toast('Otevřeno v hlavním okně Asistenta'); } };
   kanal.postMessage({ typ: 'otevri', cil });

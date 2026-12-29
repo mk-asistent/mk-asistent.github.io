@@ -13,7 +13,7 @@ import { stav, zmeneno, umiMotor, prejdi } from './stav.js';
 import { volej } from './api.js';
 import {
   esc, kdyKratce, kdyDlouze, prvniRadek, iniciala, odstin, sOdkazy, velikost, jmenaAdres, rozdelAdresy, uloziste,
-  pulnoc, pridejDny, isoDatum, terminDatum, dm, rozdilDni, tvar
+  pulnoc, pridejDny, isoDatum, terminDatum, dm, rozdilDni, tvar, adresaZ
 } from './pomocne.js';
 import { otevriPanel, obnovPanel, zavriPanel, zavriAPak, jeOtevreny, elementPanelu, horniPanel } from './panely.js';
 import { toast, toastAkce, kostra, chybaHtml, segment, prizpusobVysku, potvrd, kopiruj } from './ui.js';
@@ -994,20 +994,35 @@ function vlaknoHtml(id) {
   return h + '</div>';
 }
 
+/** Adresy pro odpověď (Reply-To) s jinou doménou než odesílatel – odpověď by šla jinam, než e-mail vypadá. Poddoména je táž firma. */
+function jinaAdresaOdpovedi(z) {
+  const domena = (a) => a.toLowerCase().split('@').pop();
+  const od = domena(String(z.odAdresa || ''));
+  if (z.odeMe || !z.odpovedNa || !od) return '';
+  return rozdelAdresy(z.odpovedNa).map(adresaZ).filter((a) => {
+    const d = domena(a);
+    return d !== od && !d.endsWith('.' + od) && !od.endsWith('.' + d);
+  }).join(', ');
+}
+
 /** vlaknoNahled = id vlákna, když jdou přílohy otevřít v náhledu (js/priloha.js), jinak '' */
 function zpravaHtml(z, rozbalena, vlaknoNahled) {
   const kdo = z.odeMe ? 'Já' : z.od;
+  // jméno si odesílatel píše sám – skutečnou adresu ukázat vždy
+  const adresa = !z.odeMe && z.odAdresa && z.odAdresa !== z.od ? z.odAdresa : '';
   const hlava = '<button type="button" class="zprava-hlava" data-rozbal-zpravu="' + esc(z.id) + '" aria-expanded="' + rozbalena + '">' +
     '<span class="avatar maly" style="--h:' + odstin(z.od) + '" aria-hidden="true">' + esc(iniciala(z.od)) + '</span>' +
-    '<span class="zprava-kdo"><b>' + esc(kdo) + '</b><small class="orez-1">' +
+    '<span class="zprava-kdo"><b>' + esc(kdo) + '</b>' + (rozbalena && adresa ? '<small class="zprava-adresa">' + esc(adresa) + '</small>' : '') + '<small class="orez-1">' +
       (rozbalena ? 'komu: ' + esc(jmenaAdres(z.komu)) + (z.kopie ? ' · kopie: ' + esc(jmenaAdres(z.kopie)) : '') +
         (z.odpovedNa ? ' · odpověď na: ' + esc(jmenaAdres(z.odpovedNa)) : '') : esc(prvniRadek(z.text, 120))) +
     '</small></span><span class="zprava-cas cisla">' + esc(kdyDlouze(z.kdy)) + '</span></button>';
   if (!rozbalena) return '<article class="zprava sbalena">' + hlava + '</article>';
+  const jinam = jinaAdresaOdpovedi(z);
+  const varovani = jinam ? '<p class="pruh pruh-varovani zprava-jinam">Odpověď půjde na jinou adresu: <b>' + esc(jinam) + '</b></p>' : '';
   // obrázky z webu až na klepnutí – načtení by odesílateli prozradilo otevření i adresu (Gmail je proxuje, my ne)
   const skryteObrazky = z.html && maVzdaleneObrazky(z.html) && !stav.obrazky[z.id];
   const telo = z.html
-    ? (skryteObrazky ? '<div class="zprava-obrazky">' + IKONY.obrazek + '<span>Obrázky z webu jsou skryté.</span>' +
+    ? (skryteObrazky ? '<div class="zprava-obrazky">' + IKONY.obrazek + '<span>Obrázky a styly z webu jsou skryté.</span>' +
         '<button type="button" class="odkaz" data-obrazky="' + esc(z.id) + '">Zobrazit</button></div>' : '') +
       '<div class="zprava-html"><iframe sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" data-html-zpravy="' + esc(z.id) + '" title="Text e-mailu"></iframe></div>'
     : '<div class="zprava-text">' + sOdkazy(z.text || '') + '</div>';
@@ -1017,7 +1032,7 @@ function zpravaHtml(z, rozbalena, vlaknoNahled) {
         IKONY.priloha + '<span class="orez-1">' + esc(p.nazev) + '</span><small>' + esc(velikost(p.velikost)) + '</small></button></li>'
       : '<li>' + IKONY.priloha + '<span class="orez-1">' + esc(p.nazev) + '</span><small>' + esc(velikost(p.velikost)) + '</small></li>').join('') + '</ul>'
     : '';
-  return '<article class="zprava">' + hlava + telo + prilohy + '</article>';
+  return '<article class="zprava">' + hlava + varovani + telo + prilohy + '</article>';
 }
 
 /** Akce nad konverzací. Široké okno: Hotovo a Připomenout s popiskem; telefon a panel: jen ikony. */
@@ -1103,7 +1118,23 @@ function dalsiKrokHtml(m) {
 }
 
 function maVzdaleneObrazky(html) {
-  return /<img[^>]+src\s*=\s*["']?\s*https?:|url\(\s*["']?\s*https?:/i.test(html);
+  return /\s(?:src|srcset|background)\s*=\s*["']?\s*(?:https?:|\/\/)|url\(\s*["']?\s*(?:https?:|\/\/)|<link[^>]+href\s*=\s*["']?\s*(?:https?:|\/\/)|@import\s+["']\s*(?:https?:|\/\/)/i.test(html);
+}
+
+/**
+ * HTML e-mailu bez <link>, <meta> a <base>: <link rel="preconnect"> se k cizímu serveru připojí i přes pravidla (CSP) rámce,
+ * a odesílatel by poznal otevření. Styly z webu zůstanou, až když je Michal povolí. Opakuje se, dokud po novém přečtení
+ * nic nezbývá (složené značky umí po prvním vyčištění vytvořit nové).
+ */
+function bezOdkazuVen(html, sWebem) {
+  for (let i = 0; i < 5; i++) {
+    const d = new DOMParser().parseFromString(html, 'text/html');
+    const ven = Array.from(d.querySelectorAll('link, meta, base')).filter((x) => !(sWebem && x.matches('link[rel="stylesheet" i]')));
+    if (!ven.length) return html;
+    ven.forEach((x) => x.remove());
+    html = d.documentElement.outerHTML;
+  }
+  return '<p>E-mail se nedá bezpečně zobrazit – otevři ho v Gmailu.</p>';
 }
 
 /** Tělo HTML e-mailu: bezpečný rámec (bez skriptů), přizpůsobení šířce displeje a výšce obsahu. */
@@ -1114,10 +1145,12 @@ function pripravTelaZprav(koren) {
     const z = st.data.zpravy.find((x) => x.id === ramec.dataset.htmlZpravy);
     if (!z) return;
     ramec.addEventListener('load', () => prizpusobRamec(ramec), { once: true });
-    // druhá, přísnější pravidla uvnitř rámce: dokud Michal neklepne „Zobrazit“, žádné obrázky ani písma z webu
-    const zakazObrazku = stav.obrazky[z.id] ? '' :
-      '<meta http-equiv="Content-Security-Policy" content="img-src data: cid:; media-src \'none\'; font-src data:">';
-    ramec.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank">' + zakazObrazku +
+    // druhá, přísnější pravidla uvnitř rámce: dokud Michal neklepne „Zobrazit“, nejde z webu nic – obrázky, písma ani styly
+    // (i vzdálený styl by odesílateli prozradil otevření); vložené stránky a skripty nikdy
+    const pravidla = 'default-src \'none\'; ' + (stav.obrazky[z.id]
+      ? 'style-src \'unsafe-inline\' https:; img-src data: cid: https: http:; font-src data: https:'
+      : 'style-src \'unsafe-inline\'; img-src data: cid:; font-src data:');
+    ramec.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + pravidla + '"><base target="_blank">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">' +
       // výška podle obsahu: newslettery s výškou 100 % nebo 100vh by jinak zůstaly oříznuté
       '<style>html,body{margin:0;padding:0;background:#fff;color:#1b231e;overflow:hidden;height:auto!important;min-height:0!important}' +
@@ -1125,7 +1158,7 @@ function pripravTelaZprav(koren) {
       'body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:4px 2px 10px;overflow-wrap:anywhere}' +
       'img{max-width:100%;height:auto}a{color:#1f6b45}pre{white-space:pre-wrap}' +
       'blockquote{margin:0 0 0 .4em;padding-left:.8em;border-left:3px solid #e8e0d2;color:#555}</style></head><body>' +
-      z.html + '</body></html>';
+      bezOdkazuVen(z.html, stav.obrazky[z.id]) + '</body></html>';
   });
 }
 
@@ -1225,7 +1258,7 @@ function psaniHtml(koncept) {
     h += '<p class="pruh pruh-varovani">Z pracovní adresy zatím odesílat nejde – v Gmailu chybí „Odesílat poštu jako“. Návod je v Nastavení → Pošta.</p>';
   }
   if (p.rezim === 'odpoved' || p.rezim === 'vsem') {
-    h += '<div class="psani-radek"><span class="psani-popisek">Komu</span><span class="psani-hodnota">' + esc(jmenaAdres(p.komu)) + '</span></div>';
+    h += '<div class="psani-radek"><span class="psani-popisek">Komu</span><span class="psani-hodnota">' + esc(rozdelAdresy(p.komu).join(', ')) + '</span></div>';
   } else {
     h += '<label class="psani-radek"><span class="psani-popisek">Komu</span><input type="text" data-psani-komu data-naseptavac autocomplete="off" ' +
       'inputmode="email" autocapitalize="off" spellcheck="false" placeholder="jméno nebo adresa…" value="' + esc(koncept.komu || '') + '"></label>';

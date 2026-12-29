@@ -732,8 +732,9 @@ function navrhZapisu(zapis, text) {
 
 /**
  * Odkaz sdílený do Asistenta (Windows / Chrome „Sdílet“ → manifest share_target, tlačítko Vložit tip) → poznámka
- * „TIP k prověření: …“ do schránky, stejně jako zkratka „Tip pro Clauda“ v iPhonu. zeSdileni: okno otevřelo sdílení →
- * po úspěchu se samo zavře. Nepovede-li se, tip zůstane v poli zápisu ve Schránce.
+ * „TIP k prověření: …“ do schránky, stejně jako zkratka „Tip pro Clauda“ v iPhonu. zeSdileni: text přišel z adresy –
+ * tu umí otevřít i cizí odkaz (e-mail, stránka), proto se nic neposílá samo, jen se předvyplní pole a čeká na Uložit.
+ * Tlačítko Vložit tip posílá hned; nepovede-li se to, tip zůstane taky v poli.
  */
 export function posliTip(d, zeSdileni) {
   const text = textTipu(d);
@@ -744,16 +745,15 @@ export function posliTip(d, zeSdileni) {
       const pole = document.querySelector('#p-schranka [data-zapis]');
       if (pole) { pole.value = text; vstupSchranka({ target: pole }); pole.focus(); }
     }, 50);
-    toast(proc + ' Tip je v poli – klepni Uložit.', true);
+    toast((proc ? proc + ' ' : '') + 'Tip je v poli – klepni Uložit.', !!proc);
   };
   if (!jePripojeno()) { doPole('Asistent není připojený k motoru.'); return; }
+  if (zeSdileni) { doPole(''); return; }
   toast('Posílám tip Claudovi…');
   volej('poznamka', { text }).then((p) => {
     if (stav.schranka && p) stav.schranka.nove.unshift(p);
     zmeneno();
     toast('Tip poslán Claudovi ✓');
-    // okno ze sdílení má jen jeden záznam historie → skript ho smí zavřít (jinak prohlížeč zavření nepustí a nic se nestane)
-    if (zeSdileni && history.length <= 1) setTimeout(() => window.close(), 1500);
   }).catch((e) => doPole('Neuloženo – ' + e.message + '.'));
 }
 

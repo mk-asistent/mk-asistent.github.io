@@ -569,7 +569,7 @@ function nastaveniHtml() {
   const vstup = (cesta, hodnota, popisek, cely, placeholder) => '<label' + (cely ? ' class="pl-cely"' : '') + '><span class="label">' + esc(popisek) + '</span>' +
     '<input class="field" data-pl-nast="' + cesta + '" value="' + esc(hodnota) + '"' + (placeholder ? ' placeholder="' + esc(placeholder) + '"' : '') + ' autocomplete="off" spellcheck="false"></label>';
   const vik = vikendy();
-  if (vik.indexOf(n.popiskyOd) < 0) vik.push(n.popiskyOd);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(n.popiskyOd) && vik.indexOf(n.popiskyOd) < 0) vik.push(n.popiskyOd);
   return '<summary class="card-hlava"><span class="nadpis">' + IKONY.nastaveni + '<span>Nastavení plakátu</span></span><span class="vpravo">' + IKONY.vpravo + '</span></summary>' +
     '<div class="pl-telo">' +
       '<h3 class="pl-h">Týmy na plakátu</h3><div class="pl-mrizka pl-mrizka--3">' + tymy.map((k) => vstup('tymy.' + k, n.tymy[k], nazevTymu(k))).join('') + '</div>' +
@@ -1033,7 +1033,7 @@ function akceIgHtml(plan, ig, text) {
   const s = p.sobota;
   let akce = '';
   if (plan && plan.stav === 'hotovo' && !(plan.jenPribeh && umiMotor('igJenPribeh'))) {
-    if (plan.odkaz) akce += '<a class="btn btn--ghost" href="' + esc(plan.odkaz) + '" target="_blank" rel="noopener noreferrer">' + IKONY.odkaz + '<span>Na Instagramu</span></a>';
+    if (/^https:\/\//.test(plan.odkaz || '')) akce += '<a class="btn btn--ghost" href="' + esc(plan.odkaz) + '" target="_blank" rel="noopener noreferrer">' + IKONY.odkaz + '<span>Na Instagramu</span></a>';
   } else if (!umiMotor('plakatNaplanovat') || !ig.nastaveno || (plan && (plan.stav === 'nahrava' || plan.stav === 'zverejnuji'))) {
     akce = '';
   } else if (plan && plan.stav === 'ceka') {

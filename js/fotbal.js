@@ -162,7 +162,7 @@ export function nactiFotbalPlne() {
 
 const strana = (z) => (z.doma ? 'domaci' : 'hoste');
 const jmenoKratce = (j) => { const c = String(j || '').split(/\s+/); return c.length > 1 ? c[0] + ' ' + c[1].charAt(0) + '.' : j; };
-const minuta = (m) => (m == null ? '' : m + '′');
+const minuta = (m) => (m == null ? '' : esc(m) + '′');
 
 /** Střelci a karty našeho týmu za sezónu (z detailů zápasů). Vlastní góly soupeře se počítají zvlášť. */
 function statistikyTymu(d, klic) {
@@ -194,18 +194,18 @@ function detailZapasuHtml(z, det) {
   if (!det) return '<div class="zapas-detail"><p class="muted small">Detail zápasu ještě není stažený – doplní ho další běh úlohy fotbal.cz.</p>' + odkazHtml(z.url, 'Zápis na fotbal.cz') + '</div>';
   const nase = strana(z);
   const goly = (det.goly || []).map((g) => '<li class="' + (g.strana === nase ? 'nas' : '') + '"><span class="min cisla">' + minuta(g.min) + '</span>' + IKONY.zapas +
-    '<span>' + esc(g.hrac) + (g.pozn ? ' <small>(' + esc(g.pozn) + ')</small>' : '') + '</span><small class="strana">' + (g.strana === nase ? klub(z.doma ? z.domaci : z.hoste) : souper(z)) + '</small></li>').join('');
+    '<span>' + esc(g.hrac) + (g.pozn ? ' <small>(' + esc(g.pozn) + ')</small>' : '') + '</span><small class="strana">' + esc(g.strana === nase ? klub(z.doma ? z.domaci : z.hoste) : souper(z)) + '</small></li>').join('');
   const karty = (det.karty || []).map((k) => '<li class="' + (k.strana === nase ? 'nas' : '') + '"><span class="min cisla">' + minuta(k.min) + '</span><i class="karta karta--' + (k.barva === 'cervena' ? 'c' : 'z') + '" aria-label="' +
-    (k.barva === 'cervena' ? 'červená' : 'žlutá') + ' karta"></i><span>' + esc(k.hrac) + '</span><small class="strana">' + (k.strana === nase ? klub(z.doma ? z.domaci : z.hoste) : souper(z)) + '</small></li>').join('');
+    (k.barva === 'cervena' ? 'červená' : 'žlutá') + ' karta"></i><span>' + esc(k.hrac) + '</span><small class="strana">' + esc(k.strana === nase ? klub(z.doma ? z.domaci : z.hoste) : souper(z)) + '</small></li>').join('');
   return '<div class="zapas-detail">' +
-    '<p class="zapas-meta">' + (det.polocas ? 'Poločas ' + esc(det.polocas) : '') + (det.divaku ? (det.polocas ? ' · ' : '') + det.divaku + ' diváků' : '') + (z.misto ? ' · ' + esc(z.misto) : '') + '</p>' +
+    '<p class="zapas-meta">' + (det.polocas ? 'Poločas ' + esc(det.polocas) : '') + (det.divaku ? (det.polocas ? ' · ' : '') + esc(det.divaku) + ' diváků' : '') + (z.misto ? ' · ' + esc(z.misto) : '') + '</p>' +
     (goly ? '<h4>Góly</h4><ul class="zapas-udalosti">' + goly + '</ul>' : '<p class="muted small">Bez gólů.</p>') +
     (karty ? '<h4>Karty</h4><ul class="zapas-udalosti">' + karty + '</ul>' : '') +
     odkazHtml(z.url, 'Zápis na fotbal.cz') + '</div>';
 }
 
 function odkazHtml(url, text) {
-  return url ? '<a class="odkaz-ven" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + IKONY.sipka + '</a>' : '';
+  return /^https:\/\//.test(url || '') ? '<a class="odkaz-ven" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + IKONY.sipka + '</a>' : '';
 }
 
 function zapasRadekHtml(z, d) {
@@ -216,7 +216,7 @@ function zapasRadekHtml(z, d) {
   const t = cas(z);
   return '<li class="zapas-radek' + (otevreny ? ' otevreny' : '') + '" data-zapas-id="' + esc(z.id) + '"><button type="button" class="zapas-hlava" data-fotbal-zapas="' + esc(z.id) + '" aria-expanded="' +
     otevreny + '"' + karta('zapas', true, z.id) + '>' +
-    '<span class="zapas-kdy"><b>' + DNY_KR[new Date(t).getDay()] + ' ' + dm(t) + '</b><small>' + (z.kolo ? z.kolo + '. kolo' : hhmm(t)) + '</small></span>' +
+    '<span class="zapas-kdy"><b>' + DNY_KR[new Date(t).getDay()] + ' ' + dm(t) + '</b><small>' + (z.kolo ? esc(z.kolo) + '. kolo' : hhmm(t)) + '</small></span>' +
     '<span class="zapas-tymy"><span class="' + (z.doma ? 'nas' : '') + '">' + esc(klub(z.domaci)) + '</span> – <span class="' + (z.doma ? '' : 'nas') + '">' + esc(klub(z.hoste)) + '</span>' +
       (strelciNasi.length ? '<small>' + IKONY.zapas + esc(strelciNasi.join(', ')) + '</small>' : '') + '</span>' +
     '<span class="fotbal-vysledek fotbal-vysledek--' + v + '"><i>' + v + '</i>' + esc(z.vysledek) + '</span></button>' +
@@ -239,8 +239,8 @@ function tabulkaHtml(tab, t) {
   return '<div class="fotbal-pad"><div class="segment" role="group" aria-label="Tabulka">' + [['celkem', 'Celkem'], ['doma', 'Doma'], ['venku', 'Venku']].map((p) =>
     '<button type="button" class="chip" data-fotbal-tabulka="' + p[0] + '" aria-pressed="' + (pohledTabulky === p[0]) + '">' + p[1] + '</button>').join('') + '</div></div>' +
     '<div class="tabulka-obal"><table class="fotbal-tabulka"><thead><tr><th>#</th><th class="klub">Klub</th><th>Z</th><th class="vrp">V</th><th class="vrp">R</th><th class="vrp">P</th><th>Skóre</th><th>B</th></tr></thead><tbody>' +
-    radky.map((r) => '<tr class="' + (nas.test(r.klub) ? 'nas' : '') + '" data-tab-klub="' + esc(r.klub) + '"' + karta('tabulka', false, r.klub) + '><td class="cisla">' + r.poradi + '.</td><td class="klub">' + esc(klub(r.klub)) + '</td><td class="cisla">' + r.z +
-      '</td><td class="cisla vrp">' + r.v + '</td><td class="cisla vrp">' + r.r + '</td><td class="cisla vrp">' + r.p + '</td><td class="cisla">' + esc(r.skore) + '</td><td class="cisla"><b>' + r.body + '</b></td></tr>').join('') +
+    radky.map((r) => '<tr class="' + (nas.test(r.klub) ? 'nas' : '') + '" data-tab-klub="' + esc(r.klub) + '"' + karta('tabulka', false, r.klub) + '><td class="cisla">' + esc(r.poradi) + '.</td><td class="klub">' + esc(klub(r.klub)) + '</td><td class="cisla">' + esc(r.z) +
+      '</td><td class="cisla vrp">' + esc(r.v) + '</td><td class="cisla vrp">' + esc(r.r) + '</td><td class="cisla vrp">' + esc(r.p) + '</td><td class="cisla">' + esc(r.skore) + '</td><td class="cisla"><b>' + esc(r.body) + '</b></td></tr>').join('') +
     '</tbody></table></div><div class="fotbal-odkazy">' + odkazHtml(t.urlTabulka, 'Tabulka na fotbal.cz') + odkazHtml(t.url, 'Celé rozlosování') + '</div>';
 }
 
@@ -269,15 +269,15 @@ export function vykresliFotbal(el) {
     '<button type="button" class="chip chip--tym" style="--b:' + esc(x.barva || 'var(--accent)') + '" data-fotbal-vyber="' + esc(x.klic) + '" aria-pressed="' + (x.klic === t.klic) + '">' +
     esc(x.nazev) + '</button>').join('') + '</div><span class="fotbal-odkazy-stranek">' + (hooky.reelyTlacitko ? hooky.reelyTlacitko() : '') +
     (hooky.plakatTlacitko ? hooky.plakatTlacitko() : '') + '</span></div>';
-  const souhrn = [esc(t.soutez || '')].concat(radekNas ? ['<b>' + radekNas.poradi + '. místo</b>', radekNas.body + ' ' + (radekNas.body === 1 ? 'bod' : radekNas.body >= 2 && radekNas.body <= 4 ? 'body' : 'bodů'),
-    radekNas.v + '–' + radekNas.r + '–' + radekNas.p, 'skóre ' + esc(radekNas.skore)] : []).filter(Boolean);
+  const souhrn = [esc(t.soutez || '')].concat(radekNas ? ['<b>' + esc(radekNas.poradi) + '. místo</b>', esc(radekNas.body) + ' ' + (radekNas.body === 1 ? 'bod' : radekNas.body >= 2 && radekNas.body <= 4 ? 'body' : 'bodů'),
+    esc(radekNas.v + '–' + radekNas.r + '–' + radekNas.p), 'skóre ' + esc(radekNas.skore)] : []).filter(Boolean);
   if (souhrn.length) h += '<p class="fotbal-souhrn">' + souhrn.join(' · ') + '</p>';
   h += '<div class="fotbal-mrizka"><div class="fotbal-sloupec">';
   if (dalsi) {
     const tt = cas(dalsi), dny = rozdilDni(tt);
     h += '<section class="card fotbal-dalsi-zapas" data-zapas-id="' + esc(dalsi.id) + '">' + hlavickaKarty(IKONY.kalendar, 'Další zápas', '<span class="muted small">' + (dny === 0 ? 'dnes' : dny === 1 ? 'zítra' : 'za ' + dny + ' dní') + '</span>') +
       '<div class="dalsi-zapas"><b>' + esc(klub(dalsi.domaci)) + ' – ' + esc(klub(dalsi.hoste)) + '</b><span>' + DNY_KR[new Date(tt).getDay()] + ' ' + dm(tt) + ' · ' + hhmm(tt) +
-      ' · ' + (dalsi.doma ? 'doma' : 'venku') + (dalsi.misto ? ', ' + esc(dalsi.misto) : '') + (dalsi.kolo ? ' · ' + dalsi.kolo + '. kolo' : '') + '</span>' +
+      ' · ' + (dalsi.doma ? 'doma' : 'venku') + (dalsi.misto ? ', ' + esc(dalsi.misto) : '') + (dalsi.kolo ? ' · ' + esc(dalsi.kolo) + '. kolo' : '') + '</span>' +
       (dalsi.puvodniTermin ? '<small>Přeloženo z ' + esc(dalsi.puvodniTermin) + '</small>' : '') + '</div></section>';
   }
   h += '<section class="card">' + hlavickaKarty(IKONY.zapas, 'Výsledky', '<span class="muted small">' + odehrane.length + ' ' + tvarZapasu(odehrane.length) + '</span>') +
@@ -453,9 +453,9 @@ function kartaTabulkyHtml(el) {
   const c = najdi(tab.celkem);
   if (!c) return '';
   const nas = jeNas(c.klub);
-  let h = hlavaKarty('<span class="bk-ikona bk-ikona--fotbal">' + IKONY.tabulka + '</span>', t.soutez || 'Tabulka', c.poradi + '.<small> místo</small>', esc(c.klub),
-    '<b class="bk-body cisla">' + c.body + '<small> b</small></b>');
-  const pul = (nazev, r) => (r ? '<li><b>' + nazev + '</b><span class="cisla">' + r.v + '–' + r.r + '–' + r.p + '</span><span class="cisla">' + esc(r.skore) + '</span><span class="cisla">' + r.body + ' b</span></li>' : '');
+  let h = hlavaKarty('<span class="bk-ikona bk-ikona--fotbal">' + IKONY.tabulka + '</span>', t.soutez || 'Tabulka', esc(c.poradi) + '.<small> místo</small>', esc(c.klub),
+    '<b class="bk-body cisla">' + esc(c.body) + '<small> b</small></b>');
+  const pul = (nazev, r) => (r ? '<li><b>' + nazev + '</b><span class="cisla">' + esc(r.v + '–' + r.r + '–' + r.p) + '</span><span class="cisla">' + esc(r.skore) + '</span><span class="cisla">' + esc(r.body) + ' b</span></li>' : '');
   h += '<ul class="bk-tabulka">' + pul('Celkem', c) + pul('Doma', najdi(tab.doma)) + pul('Venku', najdi(tab.venku)) + '</ul>';
   const zapasy = d.zapasy.filter((z) => z.tym === t.klic).sort((a, b) => cas(b) - cas(a));
   if (nas) {

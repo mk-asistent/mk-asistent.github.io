@@ -4,7 +4,7 @@ import { stav, zmeneno, staryMotor, umiMotor, hooky, naPc, umiPlovouci } from '.
 import { volej, pripojeni, jeDemo, ulozPripojeni, zapomenPripojeni } from './api.js';
 import { esc, uloziste, kdyKratce } from './pomocne.js';
 import { otevriPanel, obnovPanel, jeOtevreny, elementPanelu, zavriAPak } from './panely.js';
-import { toast, potvrd, segment } from './ui.js';
+import { toast, potvrd, okno, segment } from './ui.js';
 import { IKONY } from './ikony.js';
 import { smazUlozene as smazKalendar, nactiKalendar } from './kalendar.js';
 import { nactiPostu, vsechnyZpravy, stavZpravy } from './posta.js';
@@ -16,7 +16,7 @@ import * as ucet from './ucet.js';
 import * as wedos from './wedos.js'; // WEDOS – pracovní schránka přímo: oddíl v Nastavení → Pošta (ovládání v js/wedos.js)
 import * as skupiny from './ig_skupiny.js'; // Instagram: skupiny lidí k označení (ovládání v js/ig_skupiny.js)
 
-export const VERZE_APLIKACE = '2026-12-29';
+export const VERZE_APLIKACE = '2026-12-29.2';
 
 // předvolby hlavní barvy – tlumené tmavé odstíny jako ve stylu Fixtrack (lesní zelená je výchozí)
 const AKCENTY = [['#1f3d2c', 'Lesní zelená'], ['#1d4250', 'Ocelová'], ['#2a3f8f', 'Modrá'], ['#4b2d63', 'Švestková'], ['#7a3a1d', 'Cihlová'], ['#2b2f33', 'Grafitová']];
@@ -92,6 +92,19 @@ const ADRESA_MOTORU = /^https:\/\/script\.google\.com\/macros\/(u\/\d+\/)?s\/[\w
 function rozdelKod(text) {
   const m = /^(\S+?\/exec)[\s#]+(\S{32,})$/.exec(String(text || '').trim());
   return m && ADRESA_MOTORU.test(m[1]) ? { url: m[1], klic: m[2] } : null;
+}
+
+/** Kód pro připojení je klíč k poště – v zařízení s účtem ho ukázat až po hesle účtu (stačil by odemčený telefon nebo PC). */
+async function ukazKodPripojeni() {
+  if (ucet.odhlaseno()) { toast('Nejdřív se přihlas účtem – kód otevírá celou poštu.', true); return; }
+  if (ucet.zapnuty()) {
+    const heslo = await okno({ nadpis: 'Ukázat kód pro připojení', text: 'Kód otevírá celou poštu. Zadej heslo účtu Asistenta.',
+      pole: { popisek: 'Heslo účtu', typ: 'password' }, ano: 'Ukázat' });
+    if (!heslo) return;
+    try { await ucet.overHeslo(heslo); } catch (e) { toast(e.message, true); return; }
+  }
+  n.ukazKod = true;
+  obnovPanel('nastaveni');
 }
 
 async function zkusPripojit(koren, tlacitko) {
@@ -259,8 +272,8 @@ function sekcePripojeni() {
       const p = pripojeni() || {};
       h += '<label><span class="label">Kód pro připojení dalšího zařízení</span><input class="field kod-pripojeni" data-kod-pripojeni readonly value="' +
         esc(p.url + '#' + p.klic) + '"></label>' +
-        '<p class="napoveda">Je v něm adresa i klíč (heslo k poště). Pošli si ho bezpečně – třeba e-mailem sám sobě –, v telefonu ho vlož ' +
-        'do pole Adresa a e-mail pak smaž.</p>';
+        '<p class="napoveda">Je v něm adresa i klíč (heslo k poště). E-mailem ho neposílej – ' + (ucet.zapnuty()
+          ? 'na novém zařízení se stačí přihlásit účtem.' : 'na novém zařízení ho vlož do pole Adresa.') + '</p>';
     }
     h += '<div class="akce">' +
       (n.ukazKod ? '<button type="button" class="btn btn--primary btn--sm" data-nast="kopirovat-kod">Kopírovat kód</button>'
@@ -671,8 +684,9 @@ function sekceUpozorneni() {
   if (staryMotor()) return h + '<p>Upozornění ukáže nová verze motoru.</p>' + novaVerzeMotoruHtml() + '</section>';
   if (!umiMotor('upozorneniZapnout')) return h + '<p>Zapnutí upozornění ukáže nová verze motoru.</p></section>';
   h += '<p class="napoveda">Do 10 minut: 🔥 nová konverzace, která hoří (6–22 h), ⚠ výstraha ČHMÚ (oranžová a vyšší), reel zveřejněný ' +
-    'na Instagramu, nebo když nevyšel. Ráno souhrn dne s připraveností, připomínka doplňku, když ho do nastaveného času neodškrtneš (režim doplňků), v neděli večer přehled týdne. Jde to přes službu ntfy.sh – ' +
-    'posílají se jen počty a časy, žádná jména, předměty ani texty.</p>';
+    'na Instagramu, nebo když nevyšel. Ráno souhrn dne, připomínka doplňku, když ho do nastaveného času neodškrtneš (režim doplňků), v neděli večer přehled týdne. Jde to přes službu ntfy.sh – ' +
+    'posílají se jen počty a časy, žádná jména, předměty, texty ani údaje o zdraví. ' +
+    '<b>Asistent tě z upozornění nikdy nežádá o heslo</b> – kdyby takové přišlo, je podvržené.</p>';
   const u = n.upozorneni;
   if (!u) {
     if (n.upozorneniChyba) {
@@ -787,7 +801,7 @@ export function klikNastaveni(el) {
   }
   if (akce === 'ucet-odhlasit') {
     potvrd('Odhlásit účet?', { text: 'Toto zařízení zůstane připojené k motoru, jen bez dat ze serveru (načítá se zase jen z motoru).', ano: 'Odhlásit' })
-      .then((ano) => { if (ano) ucet.odhlas().then(() => { toast('Účet odhlášen'); obnovPanel('nastaveni'); }); });
+      .then((ano) => { if (ano) ucet.odhlas().then(() => { n.ukazKod = false; toast('Účet odhlášen'); obnovPanel('nastaveni'); }); });
     return true;
   }
   if (akce === 'kopirovat-adresu') {
@@ -821,10 +835,10 @@ export function klikNastaveni(el) {
     return true;
   }
   if (akce === 'zmenit-pripojeni') { n.upravaPripojeni = true; obnovPanel('nastaveni'); return true; }
-  if (akce === 'kod-zarizeni') { n.ukazKod = true; obnovPanel('nastaveni'); return true; }
+  if (akce === 'kod-zarizeni') { ukazKodPripojeni(); return true; }
   if (akce === 'kopirovat-kod') {
     const pole = panel.querySelector('[data-kod-pripojeni]');
-    const hotovo = () => toast('Kód zkopírovaný – po vložení v telefonu ho smaž, kam sis ho poslal');
+    const hotovo = () => toast('Kód zkopírovaný – jinde než v novém zařízení ho nenechávej');
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pole.value).then(hotovo, () => { pole.select(); toast('Označeno – zkopíruj Ctrl+C'); });
     else { pole.select(); toast('Označeno – zkopíruj Ctrl+C'); }
     return true;
