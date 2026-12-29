@@ -9,7 +9,7 @@ export const DATA = {
     podnadpis: 'Level 110 · N97 · H63 · i12',
     postup: { N: [97, '39/50'], H: [63, '9/10'], I: [12, '20/30'] }, // rozdělaná kapitola; podle ní se počítá přehled kapitol i „kterou do Quick Raidu“
     zamceno: { N: [88, 89, 90, 91, 92, 93, 94, 95, 96], H: [61, 62], I: [] }, // Quick Raid chce dvě dohrání; 88, 90, 93, 94 a 95 byly ve videu zamčené, ostatní nejisté
-    shrnuti: 'Za den přibylo skoro 9 tisíc útoku a 38 tisíc HP: Shadex je Ancient Legendary, Magmar Perfect Epic a všechny čtyři totemy jsou žluté. Dál všechno míří k Tridentu, potom k prstenu Warsignet. Úlomky na výběr dostane Wukong a hned po něm Athena. Klíče počkají na akce.',
+    shrnuti: 'Za den přibylo skoro 9 tisíc útoku a 38 tisíc HP: Shadex je Ancient Legendary, Magmar Perfect Epic a všechny čtyři totemy jsou žluté. Dál všechno míří k Tridentu, potom k prstenu Warsignet. Úlomky na výběr dostane Athena, a když v krabici není, Wukong. Klíče počkají na akce.',
     cisla: [
       ["Úroveň účtu", "110", "hotovo 41 %, na 111 odhad 31. 12. až 4. 1."],
       ["ATK", "300 278", "+8 747 za den"],
@@ -90,7 +90,7 @@ export const DATA = {
     {"nazev":"SS zbroj", "obr":"i_kolaz_vybava", "ikona":"i_warplate", "otazka":"sszbroj", "znamka":"ok", "stav":"Hotová, Mythic, Lv.100", "tip":"Další stupeň Mythic +1 počká, chybí S zbroj v Ancient Legendary."},
     {"nazev":"Trident", "obr":"s_trident", "ikona":"x_krabice_zbran", "otazka":"trident", "znamka":"cil", "stav":"Chybí 1 S zbraň a 6 obyčejných Epic zbraní", "tip":"Přihlas se do Age of Voyages, v jejím obchodě bývá S zbraň. Obyčejné zbraně sbírej farmením, Wish dej na Stalker Staff."},
     {"nazev":"Empyrium", "obr":"s_empyrium", "ikona":"e_scepter", "otazka":"empyrium", "znamka":"cil", "stav":"Stardust Scepter ★0 nasazený, 8/30", "tip":"Die of Destiny do druhého slotu: úlomky za 750 rukavic v Ball Shopu, máš jich 623. Do 30. 12. 17:00."},
-    {"nazev":"Hrdinové", "obr":"s_assist", "ikona":"h_wukong", "otazka":"hrdinove", "znamka":"ted", "stav":"30 z 32 · Wukong ★4, 35/120", "tip":"Úlomky na výběr dál Wukongovi, do Hero Assist Lv.30 chybí 25. Hned po něm odemknout Athenu."},
+    {"nazev":"Hrdinové", "obr":"s_assist", "ikona":"h_wukong", "otazka":"hrdinove", "znamka":"ted", "stav":"30 z 32 · Wukong ★4, 35/120", "tip":"Z krabice ber Athenu, do odemčení chybí 35. Když v ní není, Wukonga, do Hero Assist Lv.30 chybí 25."},
     {"nazev":"Draci (Dragon Magic)", "obr":"s_drak", "ikona":"x_dr_shadex", "otazka":"draci", "znamka":"ted", "stav":"Shadex 76 · Magmar 50 · Necrogon 57", "tip":"Shadex je Ancient Legendary. Další je Swordian, chybí mu 2 S sochy v Epic."},
     {"nazev":"Mazlíčci", "obr":"s_pety", "ikona":"p_penguin", "otazka":"mazlicci", "znamka":"ted", "stav":"Unicorn 89 · Penguin King 79 · Capy 81", "tip":"Penguin King na 80. Pet truhly i Core drž pro trojici Capy, Unicorn a Penguin."},
     {"nazev":"Totemy", "obr":"s_totemy3", "ikona":"tt_jewel", "otazka":"totemy", "znamka":"ted", "stav":"Všechny čtyři žluté na +4", "tip":"Hotovo. Dvě krabice počkají na pátou a šestou pozici."},
@@ -112,7 +112,7 @@ export const DATA = {
     "Trident teď brzdí obyčejné zbraně. Sbírej je v Quick Raidu Normal 87, ve Wish a v truhlách. Žádnou nerozebírej.",
     "Kapitoly: do 2. 1. přes N97 až na N100-40 a hned za ní N101, potom H63 a i12.",
     "Quick Raid jen Normal 87. Normal 94 a výš se otevřou až po druhém ručním dohrání, to jsem dřív radil špatně.",
-    "Úlomky hrdinů: Wukong do Hero Assist Lv.30, hned potom odemknout Athenu. King Arthur zatím ne.",
+    "Úlomky hrdinů: odemknout Athenu, souběžně Wukong do Hero Assist Lv.30. King Arthur zatím ne.",
     "Level 111 vyjde mezi 31. 12. a 4. 1.: Hero Duo, denní eventy a zbytek energie do kapitol.",
     "Zlato: 45 mil. nech ležet na level 111."
   ],
@@ -255,7 +255,7 @@ export const DATA = {
    "nazev": "Plán do 4. ledna",
    "znamka": "ted",
    "otazka": "Co dělat v jakém pořadí do 4. ledna?",
-   "kratce": "Do 2. 1. tlač Normal co nejdál, dokud Golden Bell oslabuje příšery. Hned se přihlas do Age of Voyages, podle tabulky hráčů začíná 31. 12. v 17:00. Ball Shop stihni do 30. 12. Potom level 111, Wukong v Hero Assist, Athena a Trident. Klíče a SS sochy nech být. Kam to celé míří, je v záložce Cíl.",
+   "kratce": "Do 2. 1. tlač Normal co nejdál, dokud Golden Bell oslabuje příšery. Hned se přihlas do Age of Voyages, podle tabulky hráčů začíná 31. 12. v 17:00. Ball Shop stihni do 30. 12. Potom level 111, odemknout Athenu, Wukong v Hero Assist a Trident. Klíče a SS sochy nech být. Kam to celé míří, je v záložce Cíl.",
    "obrazky": [],
    "zdroj": "Zdroj: tvoje video 25. 12. 2026, archero.wiki, Archero Wiki by DQ (data hry 8.5.0), Gemini Notebook, rady hráčů z karty Co kdo doporučuje a Astra. (?) = ověřit ve hře.",
    "bloky": [
@@ -420,9 +420,9 @@ export const DATA = {
        "25 úlomků Wukonga a 12 fialových Trialstone"
       ],
       [
-       "hned potom",
-       "Athena na Lv.60 (všem Attack +8 %)",
-       "35 úlomků, zlato a Sapphire"
+       "souběžně",
+       "Athena: odemknout, Lv.110 a porovnat s Wukongem",
+       "35 úlomků; 55 mil. zlata a 15 520 Sapphire máš"
       ],
       [
        "potom",
@@ -486,7 +486,7 @@ export const DATA = {
    "nazev": "Co kdo doporučuje",
    "znamka": "ted",
    "otazka": "Co radí wiki, YouTube, fóra a notebook? V čem se shodnou s naším plánem a v čem ne?",
-   "kratce": "Hlavní cíl se nemění: Trident, k němu Wukong do Hero Assist Lv.30. Z rad hráčů jsem převzal hlavně tři změny: Warbracer až nakonec, Athenu hned po Wukongovi a tlačit kapitoly do 2. ledna. Kde se názory liší, jsou tu oba.",
+   "kratce": "Hlavní cíl se nemění: Trident, k němu Wukong do Hero Assist Lv.30. Z rad hráčů jsem převzal hlavně tři změny: Warbracer až nakonec, úlomky na výběr do Atheny a tlačit kapitoly do 2. ledna. Kde se názory liší, jsou tu oba.",
    "bloky": [
     {
      "pozor": "Není to hlas celé komunity. Anglicky je skoro všechno od jednoho kanálu (ARCHERO PLAY, Attack přes 1,5 mil.), japonsky z archero.wiki a čínsky od jednoho hráče, který z nákupů uvádí jen Permanent Privilege Card (小馬宅日常). Náš plán z archero.wiki vychází, takže shoda s ní není nezávislé potvrzení. Reddit a korejská fóra mi stránky nepustily."
@@ -591,9 +591,9 @@ export const DATA = {
       },
       {
        "o": "hdf_athena",
-       "n": "Athena hned po Wukong Assist 30",
-       "s": "odemknout a dát na Lv.60",
-       "t": "Kvůli bonusu všem hrdinům (Lv.60: Attack +8 %), ne jako hlavní hrdinka.",
+       "n": "Athena před Wukong Assist 30",
+       "s": "odemknout, Lv.110 a porovnat",
+       "t": "Lv.60 dá všem Attack +8 %. Zkušení hráči na Discordu ji navíc mají už na ★0 za lepší než Wukonga.",
        "z": "cil"
       },
       {
@@ -674,8 +674,8 @@ export const DATA = {
       [
        "Athena",
        "ARCHERO PLAY: úlomky dávat jí a Arthurovi, Wukong už podle něj není moc aktuální",
-       "wiki: silná jen zblízka, skok až na ★4; Wukong se vyvíjí nejsnáz",
-       "Wukong Assist 30, potom Athena kvůli bonusu všem; Astra souhlasí"
+       "wiki: silná jen zblízka, největší skok až na ★4; Wukong se vyvíjí nejsnáz",
+       "odemknout ji, dát na Lv.110 a porovnat s Wukongem; Astra souhlasí"
       ],
       [
        "Magic Tile",
@@ -1678,8 +1678,8 @@ export const DATA = {
       {
        "o": "sk_a_swift",
        "n": "Swift Counter",
-       "s": "nikdo ho nehodnotí · máš 0/30",
-       "t": "Úhyb +10 až 15 % (zdroje se liší). Po úhybu vyletí 5 mečů a na chvíli máš vyšší poškození, nejvýš jednou za 5 s. Sloty jsou jen tři a máš v nich tři hotové, takže by nic nepřidal, jen by některý vystřídal. Nevložený by dal jen malý stálý bonus. Odemkne se za 30 úlomků, ty jsem viděl jen v balíčku za 1 990 Kč. Nekupuj ho.",
+       "s": "máš 0/30",
+       "t": "Úhyb +10 až 15 % (zdroje se liší). Po úhybu vyletí 5 mečů a na chvíli máš vyšší poškození, nejvýš jednou za 5 s. Sloty jsou jen tři a máš v nich tři hotové, takže by nic nepřidal, jen by některý vystřídal. Nevložený by dal jen malý stálý bonus. Editor archero.wiki ho chválí k Atheně, ta uhýbá častěji než Wukong. Odemkne se za 30 úlomků, ty jsem viděl jen v balíčku za 1 990 Kč. Nekupuj ho.",
        "z": "nechat"
       }
      ]
@@ -3569,7 +3569,7 @@ export const DATA = {
     },
     [
      "Medaile: 3 sezóny s 3 000+ bodů = Attack +120, s 4 000+ = Attack +400 (trvale).",
-     "V obchodu eventu ber: úlomky Empyrium → S úlomky hrdinů (Wukong do Hero Assist Lv.30) → klíče → Bloodthirst Stone a Winged Breath.",
+     "V obchodu eventu ber: úlomky Empyrium → S úlomky hrdinů (Athena, jinak Wukong) → klíče → Bloodthirst Stone a Winged Breath.",
      "Gemy: 3. vstup za 100 jen když by v pondělí utekl milník 3 600. Revive za gemy ne (reklama / Revivals z Clan Shopu). Balíčky ne."
     ],
     {
@@ -5884,7 +5884,7 @@ export const DATA = {
    "nazev": "Hrdinové – jak dál",
    "znamka": "ted",
    "otazka": "Koho vylepšit a jak pokračovat, aby to dalo co nejvíc Wukongovi?",
-   "kratce": "Úlomky S hrdinů dávej dál Wukongovi, do Hero Assist Lv.30 mu chybí 25 a k tomu 12 fialových Trialstone. Hned potom odemkni Athenu: hrát za ni nebudeš, ale na Lv.60 dá všem hrdinům Attack +8 %. Teprve potom Wukong na Lv.40. King Arthur teď ne. Krabice s úlomky zatím neotevírej.",
+   "kratce": "Z krabice S hrdinů ber Athenu, když v ní je, jinak Wukonga. Athena chce do odemčení 35 úlomků, Wukong na Hero Assist Lv.30 ještě 25 a 12 fialových Trialstone. Potom Athenu na Lv.110 a porovnat s Wukongem. King Arthur teď ne. Krabice s úlomky obyčejných hrdinů zatím neotevírej.",
    "obrazky": [
     {
      "obr": "s_assist",
@@ -5936,7 +5936,7 @@ export const DATA = {
       [
        "Bonusy všem hrdinům",
        "celé, i bez nasazení",
-       "proto je dalším cílem Athena (Attack +8 %) a potom Dragon Girl (Attack +260)"
+       "proto je cílem Athena (Attack +8 %) a potom Dragon Girl (Attack +260)"
       ]
      ]
     },
@@ -5966,7 +5966,7 @@ export const DATA = {
     [
      "Hvězdy určují i strop Hero Assist: ★2 pustí na Lv.19, ★3 na 39 a ★4 na 59.",
      "Z tvých hrdinů ho nemají jen Blazo (★1, do ★2 chybí 3 úlomky) a Stella (★0, do ★2 chybí 25). Level už stačí oběma. Krabice kvůli tomu neotvírej, Wukongovi to nepomůže.",
-     "Athena ho otevře taky až na ★2. Po odemčení to je dalších 50 úlomků (20 na ★1 a 30 na ★2)."
+     "Athena ho otevře taky až na ★2. Po odemčení to je dalších 50 úlomků (20 na ★1 a 30 na ★2). Shari jí pomáhat nemůže, Bobo, Raidara a Wukong ano."
     ],
     {
      "nadpis": "Další cíle v pořadí"
@@ -5986,10 +5986,10 @@ export const DATA = {
        "Attack +85, po zásahu vyšší Attack a Dodge"
       ],
       [
-       "Hned potom",
-       "Athena odemknout a na Lv.60",
-       "35 úlomků (máš 25/60), potom asi 1,6 mil. zlata a 2 120 Sapphire (?)",
-       "všem Attack +8 %, na Lv.120 ještě Max HP +10 %"
+       "Souběžně, při výběru přednost",
+       "Athena odemknout a na Lv.110",
+       "35 úlomků (máš 25/60), potom asi 55 mil. zlata a 15 520 Sapphire",
+       "od Lv.60 všem Attack +8 %; na Lv.110 porovnat s Wukongem"
       ],
       [
        "Potom",
@@ -6028,7 +6028,7 @@ export const DATA = {
      "Taize ani Elaine fialové Trialstone teď nedávej, na Lv.10 pomůžou jen samy sobě.",
      "Luxury krabici a 12 oranžových nech pro Dragon Girl.",
      "3 fialové krabice (1 Elite, 2 Choice) nech pro Shari na Lv.40, Dragon Girl v nich není.",
-     "Krabice s úlomky S hrdinů: ber z nich Wukonga, dokud nemá 60. Potom se podívej, jestli nabízejí i Athenu."
+     "Krabice s úlomky S hrdinů: ber Athenu, když ji nabízejí. Jinak Wukonga."
     ],
     {
      "nadpis": "Všichni tvoji hrdinové"
@@ -6237,7 +6237,7 @@ export const DATA = {
       }
      ]
     },
-    "Zatím zamčení: Athena 25 z 60 a King Arthur 13 z 60. Athena je další cíl hned po Wukongovi, Arthur až dlouho po ní. Proč, je v kartě Athena a King Arthur.",
+    "Zatím zamčení: Athena 25 z 60 a King Arthur 13 z 60. Z krabic na výběr ber Athenu, Arthura až dlouho po ní. Proč, je v kartě Athena a King Arthur.",
     {
      "odkaz": [
       [
@@ -6262,13 +6262,424 @@ export const DATA = {
    "zdroj": "Zdroj: tvoje video 25. 12. 2026, archero.wiki, Archero Wiki by DQ (data hry 8.5.0), Gemini Notebook, rady hráčů z karty Co kdo doporučuje a Astra. (?) = ověřit ve hře."
   },
   {
+   "id": "athena_hra",
+   "skupina": "Hrdina a pomocníci",
+   "ikona": "hdf_athena",
+   "nazev": "Athena: jak s ní hrát",
+   "znamka": "cil",
+   "otazka": "Jak hrát s Athenou, co umí a co kdo doporučuje?",
+   "kratce": "Zkušení hráči ji mají za nejsilnější hrdinku na kapitoly, ale jen zblízka. Z dálky je slabá. Máš 25 ze 60 úlomků, takže zatím hraj za Wukonga. Až ji odemkneš, dej ji na Lv.110 a porovnej je na stejné kapitole.",
+   "bloky": [
+    {
+     "nadpis": "Jak s ní bojovat"
+    },
+    {
+     "foto": "n_athena_boj",
+     "popis": "Nákres, ne snímek ze hry. „TY“ je Athena."
+    },
+    [
+     "Choď k příšerám blízko, asi na dosah skillů Circle. Tam dává zhruba 1,5× poškození. Platí to i pro Strike, Circle a meče Swordiana.",
+     "Střídej střelbu a krátké přesuny. Když je místo čisté, jdi rovnou k další příšeře.",
+     "Drž plné HP. Zásahy za tebe ruší Aetherflash, v zásobě jsou nejvýš tři a nový přibude asi po 10 s.",
+     "Počítej s tím, že draci budou mít méně MP, protože tě málokdy něco trefí.",
+     "Kde se k příšerám blízko nedostaneš, bude lepší Wukong."
+    ],
+    {
+     "nadpis": "Co umí"
+    },
+    {
+     "tab": [
+      [
+       "Skill",
+       "Co dělá"
+      ],
+      [
+       "Glimmer Shadowshard",
+       "základní skill: zblízka asi 1,5× poškození, a když u tebe nikdo není, běháš rychleji"
+      ],
+      [
+       "Shadowshard Gale",
+       "zásah zblízka občas vyvolá vír asi na 3 s: deset zásahů po 200 % a výbuch za 300 %; když odejdeš, slábne"
+      ],
+      [
+       "Aetherflash",
+       "zruší jeden zásah a na chvíli zvedne Dodge; nejvýš 3 kusy, do další místnosti se nepřenáší"
+      ],
+      [
+       "Dash",
+       "od Lv.70: za pohybu Dodge +10 %"
+      ],
+      [
+       "Power of Aegis",
+       "od ★7: každý skill získaný v běhu dá Attack a Max HP +1 %, nejvýš 30×"
+      ]
+     ]
+    },
+    {
+     "nadpis": "Co přidají hvězdy"
+    },
+    {
+     "tab": [
+      [
+       "Hvězda",
+       "Úlomky",
+       "Co přidá"
+      ],
+      [
+       "★1",
+       "20",
+       "místnost začínáš s jedním Aetherflash, za každý držený máš poškození +8 %"
+      ],
+      [
+       "★2",
+       "30",
+       "všem hrdinům Attack +8 % a otevře se Hero Assist"
+      ],
+      [
+       "★3",
+       "50",
+       "po Aetherflash nebo Dodge Attack Speed +10 % a Movement Speed +5 %, sčítá se až 5×"
+      ],
+      [
+       "★4",
+       "80",
+       "největší skok: blízký bonus dostanou i Star a Meteor, Gale dává o 100 % víc a vyletí i na toho, kdo tě trefil"
+      ],
+      [
+       "★5",
+       "120",
+       "pod 50 % HP Dodge +15 % a poškození +15 %"
+      ],
+      [
+       "★6",
+       "180",
+       "větší Gale, který ruší střely, a jednou tě zachrání před smrtí"
+      ],
+      [
+       "★7",
+       "260",
+       "skill Power of Aegis"
+      ],
+      [
+       "★8",
+       "400",
+       "všem hrdinům Dodge +5 %"
+      ]
+     ]
+    },
+    {
+     "nadpis": "Co přidají levely"
+    },
+    {
+     "tab": [
+      [
+       "Level",
+       "Co přidá",
+       "Komu"
+      ],
+      [
+       "20",
+       "poškození Meteor a Star +10 %",
+       "všem hrdinům"
+      ],
+      [
+       "40",
+       "Max HP +6 %",
+       "jen jí"
+      ],
+      [
+       "60",
+       "Attack +8 %",
+       "všem hrdinům"
+      ],
+      [
+       "120",
+       "Max HP +10 %",
+       "všem hrdinům"
+      ],
+      [
+       "140",
+       "Dodge +12 %",
+       "jen jí"
+      ],
+      [
+       "160",
+       "poškození hrdinům (PvP) +10 %",
+       "všem hrdinům"
+      ]
+     ]
+    },
+    "Level hrdiny nejde nad úroveň účtu, teď je strop 110. Cesta na Lv.110 stojí asi 55 mil. zlata a 15 520 Sapphire. Máš na to, i když necháš 45 mil. na level 111.",
+    {
+     "nadpis": "Co k ní sedí z tvých věcí"
+    },
+    {
+     "karty": [
+      {
+       "o": "x_ss_trident",
+       "n": "Trident",
+       "s": "cíl účtu",
+       "t": "Jeho štít chytá střely, a ona tak snáz drží plné HP. Do té doby Celestial Might.",
+       "z": "cil"
+      },
+      {
+       "o": "i_warplate",
+       "n": "Divine Insight: Warplate",
+       "s": "nasazená",
+       "t": "Wiki k ní chválí i Expedition Plate, protože dává nezranitelnost. Tvoje je ale jen Perfect Epic, Warplate je lepší.",
+       "z": "nechat"
+      },
+      {
+       "o": "x_dr_shadex",
+       "n": "Shadex",
+       "s": "Ancient Legendary",
+       "t": "Kryje tě při boji na tělo, k ní sedí výborně.",
+       "z": "nechat"
+      },
+      {
+       "o": "x_dr_swordian",
+       "n": "Swordian",
+       "s": "S Epic v batohu",
+       "t": "Podle wiki její nejlepší drak, blízký bonus platí i na jeho meče. Nasaď ho až na Legendary, zatím nech Necrogona.",
+       "z": "cil"
+      },
+      {
+       "o": "x_dr_magmar",
+       "n": "Magmar",
+       "s": "Perfect Epic",
+       "t": "Nech ho kvůli MP a ohni. U ní se bude dobíjet pomaleji, protože méně ztrácí HP.",
+       "z": "nechat"
+      },
+      {
+       "o": "e_lamp",
+       "n": "Evernight Lamp",
+       "s": "2/90",
+       "t": "Taky ruší zásahy, takže se s Aetherflash doplňuje. Za gemy ji nekupuj.",
+       "z": "mozna"
+      },
+      {
+       "o": "c_relic",
+       "n": "Relikvie Aegis Shield",
+       "s": "5/60",
+       "t": "Je dělaná přímo pro ni, pořádně funguje až od jejího ★2.",
+       "z": "mozna"
+      },
+      {
+       "o": "sk_a_swift",
+       "n": "Swift Counter",
+       "s": "0/30",
+       "t": "S Athenou by dával smysl, uhýbá víc než Wukong. Kupovat ho kvůli tomu nemá cenu.",
+       "z": "mozna"
+      },
+      {
+       "o": "sk_a_war",
+       "n": "War Frenzy",
+       "s": "ještě nemáš",
+       "t": "Bere 20 % Dodge. K Wukongovi ano, k Atheně ne.",
+       "z": "ne"
+      }
+     ]
+    },
+    {
+     "nadpis": "Skilly v běhu"
+    },
+    {
+     "kombo": [
+      {
+       "s": [
+        "sated"
+       ],
+       "text": "Sated ber první. Při plném HP dá +60 % poškození a Athena plné HP drží snáz než ostatní."
+      },
+      {
+       "s": [
+        "shield",
+        "circle",
+        "strike"
+       ],
+       "text": "Trefují zblízka, takže dostanou její bonus. Spinning Shield navíc chytá střely."
+      },
+      {
+       "s": [
+        "dodge"
+       ],
+       "text": "Dodge Master ji drží na plném HP."
+      },
+      {
+       "s": [
+        "star",
+        "meteor"
+       ],
+       "text": "Star a Meteor mají blízký bonus až od ★4."
+      }
+     ]
+    },
+    {
+     "nadpis": "V jakém pořadí"
+    },
+    {
+     "karty": [
+      {
+       "o": "hdf_athena",
+       "n": "Odemknout",
+       "s": "25/60, chybí 35",
+       "t": "Z krabice S hrdinů ber Athenu, pokud v ní je.",
+       "z": "ted"
+      },
+      {
+       "o": "hdf_athena",
+       "n": "Lv.60 a potom Lv.110",
+       "s": "zlato i Sapphire máš",
+       "t": "Lv.60 dá všem Attack +8 %. Na Lv.110 ji porovnej s Wukongem na H63 a na N97.",
+       "z": "cil"
+      },
+      {
+       "o": "hdf_athena",
+       "n": "★1 a ★2",
+       "s": "20 a 30 úlomků",
+       "t": "Jen když v porovnání vyhraje. ★2 pomůže i Wukongovi.",
+       "z": "mozna"
+      },
+      {
+       "o": "hdf_athena",
+       "n": "★3",
+       "s": "50 úlomků",
+       "t": "Teprve ★3 pustí její Hero Assist nad Lv.19.",
+       "z": "mozna"
+      },
+      {
+       "o": "hdf_athena",
+       "n": "★4, nebo Assist Lv.30",
+       "s": "★4 stojí 80 úlomků",
+       "t": "Wiki a Astra radí ★4. Zkušený hráč na Discordu dává přednost Assistu.",
+       "z": "mozna"
+      }
+     ],
+     "cislovat": true
+    },
+    "V Hero Assist jí může pomáhat Bobo, Raidara i Wukong, Shari ne.",
+    {
+     "nadpis": "Co kdo doporučuje"
+    },
+    {
+     "nazory": [
+      {
+       "kdo": "archero.wiki, 24. 12. 2026",
+       "text": "Silná hned po odemčení, ale jen zblízka. Skutečný skok přijde na ★4. K ní Swordian, Sated a Spinning Shield.",
+       "url": "https://archero.wiki/ja/%E5%9F%BA%E6%9C%AC/%E3%83%92%E3%83%BC%E3%83%AD%E3%83%BC/%E3%82%A2%E3%83%86%E3%83%8A"
+      },
+      {
+       "kdo": "archero.wiki, žebříček z 20. 12. 2026",
+       "text": "Nejvyšší známka na kapitoly i do PvP, nejhorší za to, jak těžko se shání. Bez placení radí nejdřív Melindu, Wukonga a Phorena.",
+       "url": "https://archero.wiki/ja/%E5%9F%BA%E6%9C%AC/%E3%82%88%E3%81%8F%E3%81%82%E3%82%8B%E8%B3%AA%E5%95%8F/%E6%9C%80%E5%BC%B7%E3%83%BB%E6%A0%BC%E4%BB%98%E3%81%91"
+      },
+      {
+       "kdo": "archero.wiki, měření s Tridentem",
+       "text": "Athena ★4 dala zblízka 3 757 mil. poškození za sekundu, z dálky jen 308 mil. Wukong ★4 měl 505 až 700 mil.",
+       "url": "https://archero.wiki/ja/%E6%A4%9C%E8%A8%BC%E3%83%8E%E3%83%BC%E3%83%88"
+      },
+      {
+       "kdo": "editor archero.wiki na Discordu, 28. 12. 2026",
+       "text": "Už na ★0 je velmi silná a na ★1 ji má za lepší než Wukonga ★8. Kdo neplatí, má podle něj odemknout nejdřív ji. War Frenzy k ní ne, Swift Counter ano.",
+       "url": "https://discord.com/channels/624521803137810443"
+      },
+      {
+       "kdo": "zkušený hráč na Discordu, 23. 12. 2026",
+       "text": "Na ★0 ji má za lepší než Wukonga ★4. Hero Assist na Lv.30 je podle něj víc než ★4.",
+       "url": "https://discord.com/channels/624521803137810443"
+      },
+      {
+       "kdo": "jiný hráč na Discordu, 28. 12. 2026",
+       "text": "Střídá Athenu ★1 s Wukongem ★5, protože silná je jen zblízka.",
+       "url": "https://discord.com/channels/624521803137810443"
+      },
+      {
+       "kdo": "hráč z Hero 98 na Discordu, 23. 10. 2026",
+       "text": "Mezi Athenou ★0 a Wukongem ★4 rozdíl neviděl. Editor wiki mu odpověděl, že bez útočících příšer se to nepozná.",
+       "url": "https://discord.com/channels/624521803137810443"
+      },
+      {
+       "kdo": "ARCHERO PLAY, asi srpen 2026",
+       "text": "Na kapitoly ji má první. V PvP je podle něj o kousek lepší King Arthur.",
+       "url": "https://www.youtube.com/watch?v=7Pt6XRko5qA"
+      },
+      {
+       "kdo": "PocketGamer, prosinec 2026",
+       "text": "Řadí ji do nejlepší skupiny S.",
+       "url": "https://www.pocketgamer.com/archero/tier-list/"
+      }
+     ]
+    },
+    {
+     "nadpis": "Kde se neshodnou"
+    },
+    {
+     "tab": [
+      [
+       "Téma",
+       "Jeden názor",
+       "Druhý názor",
+       "Co bych dělal já"
+      ],
+      [
+       "Kdy za ni hrát",
+       "zkušení hráči na Discordu: hned od ★0 nebo ★1",
+       "Gemini Notebook: až od ★4",
+       "odemknout, dát na Lv.110 a porovnat s Wukongem"
+      ],
+      [
+       "Koho dřív",
+       "editor wiki na Discordu: nejdřív ji",
+       "žebříček wiki: Melinda, Wukong, Phoren",
+       "Wukonga už máš, takže teď Athenu"
+      ],
+      [
+       "Assist Lv.30, nebo ★4",
+       "hráč na Discordu: Assist",
+       "Astra: ★4",
+       "rozhodnout, až bude na ★3"
+      ]
+     ]
+    },
+    {
+     "nadpis": "Co nikde není"
+    },
+    [
+     "Nikdo nezměřil Athenu ★0 proti Wukongovi ★4 s kladivem, jaké máš ty. Měření jsou s Tridentem. Tvůj Wukong má navíc tři pomocníky, ona do ★2 žádného.",
+     "Zdroje nepíšou, jestli se zásah zrušený přes Aetherflash počítá jako Dodge. Záleží na tom třeba Swift Counter.",
+     "Její outfity Nox Valkyrie (rychlejší Aetherflash) a Hoarfrost Oath (zmrazuje) byly jen ve zvláštních eventech po 100 Dazzling Coupon. Srovnání v číslech jsem nenašel."
+    ],
+    {
+     "odkaz": [
+      [
+       "athena",
+       "Komu dávat úlomky"
+      ],
+      [
+       "hrdinove",
+       "Hrdinové"
+      ],
+      [
+       "draci",
+       "Draci"
+      ],
+      [
+       "skilly",
+       "Skilly v běhu"
+      ]
+     ]
+    }
+   ],
+   "zdroj": "Zdroj: archero.wiki, Archero Wiki by DQ (data hry), Discord Archero 1 Official, YouTube, PocketGamer, Gemini Notebook a Astra, staženo 29. 12. 2026. Stav účtu z 25. 12. 2026."
+  },
+  {
    "id": "athena",
    "skupina": "Hrdina a pomocníci",
    "ikona": "hdf_athena",
-   "nazev": "Athena a King Arthur",
-   "znamka": "cil",
-   "otazka": "Dávat úlomky Atheně nebo King Arthurovi?",
-   "kratce": "Teď ne, úlomky na výběr dávej dál Wukongovi, chybí mu 25 do Hero Assist Lv.30. Hned potom je na řadě Athena, chybí jí 35 do odemčení a všem hrdinům přidá Attack. King Arthur (chybí 47) až dlouho po ní.",
+   "nazev": "Athena a King Arthur: komu úlomky",
+   "znamka": "ted",
+   "otazka": "Dávat úlomky Atheně, King Arthurovi, nebo Wukongovi?",
+   "kratce": "Z krabice, ve které je Athena, ber Athenu. Do odemčení jí chybí 35. Když v ní není, ber Wukonga, do Hero Assist Lv.30 mu chybí 25. King Arthur (chybí 47) až dlouho po nich.",
    "obrazky": [
     {
      "obr": "s_arthur_athena",
@@ -6280,35 +6691,44 @@ export const DATA = {
     {
      "karty": [
       {
+       "o": "hdf_athena",
+       "n": "Athena",
+       "s": "25/60, chybí 35",
+       "t": "Na Lv.60 dá všem hrdinům Attack +8 % a zkušení hráči ji mají za lepší než Wukonga.",
+       "z": "ted"
+      },
+      {
        "o": "h_wukong",
-       "n": "1. Wukong",
-       "s": "35 z 60 na Hero Assist Lv.30",
-       "t": "Nejrychlejší síla a je to hrdina, se kterým hraješ. Chce i 12 fialových Trialstone.",
+       "n": "Wukong na Hero Assist Lv.30",
+       "s": "35/60, chybí 25",
+       "t": "Souběžně: z krabic bez Atheny a z náhodných úlomků. Chce i 12 fialových Trialstone.",
        "z": "ted"
       },
       {
        "o": "hdf_athena",
-       "n": "2. Athena",
-       "s": "25/60, chybí 35",
-       "t": "Odemknout a zvednout na Lv.60. Hrát s ní nemusíš.",
-       "z": "cil"
-      },
-      {
-       "o": "h_wukong",
-       "n": "3. Wukong na Assist Lv.40",
-       "s": "dalších asi 90 úlomků a 100 Trialstone",
-       "t": "Až po Atheně.",
+       "n": "Kdo vyhraje porovnání",
+       "s": "Athena na Lv.110 proti Wukongovi",
+       "t": "Lepší z nich dostane další úlomky: Athena do hvězd, nebo Wukong na Assist Lv.40.",
        "z": "cil"
       },
       {
        "o": "h_arthur",
-       "n": "4. King Arthur",
+       "n": "King Arthur",
        "s": "13/60, chybí 47",
        "t": "Dva úlomky může dát Magic Tile. Jinak ho neřeš.",
        "z": "nechat"
       }
-     ]
+     ],
+     "cislovat": true
     },
+    {
+     "nadpis": "Proč Athena před Wukongovým Assistem"
+    },
+    [
+     "Attack +8 % platí pořád a pro všechny hrdiny. Assist Lv.30 dá Wukongovi hlavně Attack +20 %, ale jen na 3,5 s po zásahu.",
+     "Můžeš v ní získat silnějšího hrdinu na kapitoly. Porovnání tě bude stát jen zlato a Sapphire.",
+     "Astra to vidí stejně. Gemini Notebook radí obráceně: nejdřív Wukongův Assist, pak Athena jen na Lv.60."
+    ],
     {
      "nadpis": "Co dají všem hrdinům"
     },
@@ -6338,35 +6758,34 @@ export const DATA = {
     },
     "U tebe by Attack +8 % mohl dát asi 5 000 (?). Je to úměra podle hráče, kterému Athena nad Lv.120 přidala asi 25 000. Přesné číslo ukáže až hra.",
     {
-     "nadpis": "Kolik stojí Athena na Lv.60"
-    },
-    [
-     "60 úlomků, máš 25.",
-     "Asi 1,6 mil. zlata a 2 120 Sapphire (?). Obojí máš.",
-     "Úlomky ber z eventů. Krabice S hrdinů má tři varianty a Athena je jen ve třetí. Než ji otevřeš, klepni na ni."
-    ],
-    {
-     "pozor": "Balíček Athena ×15 za 20 000 gemů nekupuj. Do odemčení by ti stejně chybělo 20 úlomků."
-    },
-    {
-     "nadpis": "Kde se její úlomky daly sehnat"
+     "nadpis": "Kde se její úlomky dají sehnat"
     },
     {
      "tab": [
       [
        "Kde",
        "Kolik",
-       "Cena"
+       "Cena a podmínky"
       ],
       [
-       "Discount Gem Pack, do 29. 12.",
-       "15",
-       "20 000 gemů, navíc 40 Dragon klíčů, 10 Dazzling Coupon a 2 mil. zlata"
+       "Mystarium Treasure Hunt, od 29. 12. 17:00",
+       "?",
+       "v listopadu tam podle hráče na Discordu byly za 320 zlatých z eventu; jestli jsou i teď, uvidíš ve hře"
       ],
       [
-       "Lucky Ball Pack v Habby Store, do 29. 12.",
-       "6",
-       "499 Kč, jeden už máš"
+       "Krabice S hrdinů",
+       "1 za krabici",
+       "bývá v balíčcích Age of Voyages a Clash; Athena je jen ve třetí variantě (III)"
+      ],
+      [
+       "Náhodný úlomek S hrdiny",
+       "1",
+       "šance na Athenu 25 %"
+      ],
+      [
+       "Soulstone Shop, náhodný úlomek hrdiny",
+       "1",
+       "15 Soulstone, podle Discordu může padnout i Athena; fialové Trialstone mají přednost"
       ],
       [
        "Spend Gifts",
@@ -6374,23 +6793,25 @@ export const DATA = {
        "za utracených 10 000 gemů, vybráno"
       ],
       [
-       "Krabice S hrdinů",
-       "1 za krabici",
-       "bývá v balíčcích Age of Voyages a Clash, Athena je jen ve třetí variantě"
+       "Discount Gem Pack, do 29. 12. 17:00",
+       "15",
+       "20 000 gemů"
+      ],
+      [
+       "Lucky Ball Pack v Habby Store, do 29. 12.",
+       "6",
+       "499 Kč, jeden už máš"
       ]
      ]
     },
-    "Stálý obchod s jejími úlomky ve hře není.",
     {
-     "nadpis": "Co o ní říkají ostatní"
+     "pozor": "Balíček Athena ×15 za 20 000 gemů nekupuj. Do odemčení by ti stejně chybělo 20 úlomků."
+    },
+    {
+     "nadpis": "Další rady k úlomkům"
     },
     {
      "nazory": [
-      {
-       "kdo": "archero.wiki, 24. 12. 2026",
-       "text": "Je silná hned po odemčení, ale jen zblízka. Skutečný skok přijde na ★4.",
-       "url": "https://archero.wiki/ja/%E5%9F%BA%E6%9C%AC/%E3%83%92%E3%83%BC%E3%83%AD%E3%83%BC/%E3%82%A2%E3%83%86%E3%83%8A"
-      },
       {
        "kdo": "ARCHERO PLAY, 8. 8. 2026",
        "text": "Radí Athenu odemknout a zvednout přes Lv.120. Jemu to přidalo asi 25 000 Attack při účtu kolem 1,5 mil.",
@@ -6398,13 +6819,8 @@ export const DATA = {
       },
       {
        "kdo": "ARCHERO PLAY, 19. 7. 2026",
-       "text": "Opačný názor: úlomky dávat Atheně a Arthurovi, Wukong už není moc aktuální. Jeho účet má ale Attack přes 1,5 mil. a hraje za Arthura.",
+       "text": "Úlomky dávat Atheně a Arthurovi, Wukong podle něj už není moc aktuální.",
        "url": "https://www.youtube.com/watch?v=JxevC6uSpOA"
-      },
-      {
-       "kdo": "Hiroku, 1. 9. 2026",
-       "text": "V měření vyšla Athena ★6 před Arthurem ★6, Wukongem a Zeusem. Hvězdy ale nebyly stejné, takže to není čisté srovnání.",
-       "url": "https://www.youtube.com/watch?v=-cTMaoLjtus"
       },
       {
        "kdo": "archero.wiki, 24. 12. 2026",
@@ -6413,9 +6829,12 @@ export const DATA = {
       }
      ]
     },
-    "Pořadí Wukong Assist 30 → Athena → Wukong Assist 40 je moje a Astra s ním souhlasí: Athena stojí 35 úlomků proti asi 90 a bonus dostane i Wukong. Assist 40 dá +15 % proti bossům.",
     {
      "odkaz": [
+      [
+       "athena_hra",
+       "Jak s Athenou hrát"
+      ],
       [
        "hrdinove",
        "Hrdinové"
@@ -6431,7 +6850,7 @@ export const DATA = {
      ]
     }
    ],
-   "zdroj": "Zdroj: tvoje video 25. 12. 2026, archero.wiki, Archero Wiki by DQ (data hry 8.5.0), Gemini Notebook, rady hráčů z karty Co kdo doporučuje a Astra. (?) = ověřit ve hře."
+   "zdroj": "Zdroj: tvoje video 25. 12. 2026, archero.wiki, Archero Wiki by DQ (data hry), Discord Archero 1 Official, Gemini Notebook a Astra (29. 12. 2026). (?) = ověřit ve hře."
   },
   {
    "id": "mazlicci",
@@ -7575,9 +7994,9 @@ export const DATA = {
        "25 úlomků a 12 Trialstone"
       ],
       [
-       "Athena na Lv.60",
-       "60 úlomků, asi 1,6 mil. zlata a 2 120 Sapphire (?)",
-       "35 úlomků, jde po Wukongovi"
+       "Athena na Lv.110",
+       "60 úlomků, 55 mil. zlata a 15 520 Sapphire",
+       "35 úlomků"
       ],
       [
        "Dragon Girl v Hero Assist Lv.20",
@@ -9186,7 +9605,7 @@ export const DATA = {
           'Wukong v Hero Assist (úroveň 30) dává crit +7 % – nejlepší efekt pomocníka.',
           'Zeus ★2 HP +8 % všem (máš) · Lv120 HP +10 % všem. Zeus je král PvP s kladivem, v kapitolách průměrný.',
           'Awakening ☀ až po ★8 – potřebuje Sunfire Crystal z klanového obchodu.'],
-        'Verdikt: Wukong = hlavní hrdina na kapitoly, Zeus jen pro buffy. V PvP je první volba taky Wukong, Zeuse můžeš porovnat. Athena je nejsilnější, ale naplno až od ★4. Odemknout se vyplatí hned po Wukong Assist Lv.30, na Lv.60 dá všem Attack +8 %.',
+        'Verdikt: Wukong = hlavní hrdina na kapitoly, Zeus jen pro buffy. V PvP je první volba taky Wukong, Zeuse můžeš porovnat. Athena je nejsilnější, ale jen zblízka, a naplno až od ★4. Odemkni ji, dej na Lv.110 a porovnej s Wukongem. Na Lv.60 dá všem Attack +8 %.',
         'Hlavní hrdina Lv120 stojí ~96 mil. zlata kumulativně – do té doby zlato spíš do vybavení a talentů.'] },
     { nazev: 'Vybavení a fúze', kratce: 'Kvality od Common po Chaos',
       body: ['Běžné: C→G→R→E→PE→LE vždy 3 stejné. ALE = 2 LE stejné kategorie. M = 2 stejné ALE. M+1 a M+2 = + ALE stejného slotu. TT (Titan Tales) = + stejný M + 10 VC. TT+1/+2/+3 a Chaos (nejvyšší, Chaos+1 neexistuje) = + M a 20/50/100/200 VC.',

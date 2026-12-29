@@ -10,7 +10,7 @@ export const CIL = {
   etapy: [
     { kdy: 'do konce ledna', n: 'Sbírat a neutrácet', t: 'Level 111 a příští Growth Fund, 6 Epic zbraní na Trident, klíče nechat na eventy. Zvednout Penguina na Lv.80, materiál na to máš. Do 2. 1. co nejdál v Normal, dokud Golden Bell oslabuje příšery.' },
     { kdy: 'únor a březen', n: 'Trident', t: 'Jednu S zbraň koupit v Age of Voyages (start podle tabulky hráčů 31. 12., přihlásit se předem), druhou vybrat z krabice, kterou už máš. Když tam nebude, otevřít Prismastone klíče v Rebate.' },
-    { kdy: 'do léta', n: 'Wukong Assist 30, Athena, Assist 40 a Warsignet', t: 'Athenu jen odemknout a dát na Lv.60, bonus platí všem. Prsten nestojí Void Fragment, chybí dva Demon King Ring. Gemy šetřit na výročí, letos v něm byly konkrétní S zbraně.' },
+    { kdy: 'do léta', n: 'Athena, Wukong Assist 30 a Warsignet', t: 'Athenu odemknout, dát na Lv.110 a porovnat s Wukongem. Podle toho půjdou další úlomky jí, nebo na jeho Assist 40. Prsten nestojí Void Fragment, chybí dva Demon King Ring. Gemy šetřit na výročí, letos v něm byly konkrétní S zbraně.' },
     { kdy: 'do konce roku 2027', n: 'Trident M+1, potom Warplate M+1', t: 'Flawless Divinite na první už máš. Swordian na Legendary a oltář výbavy na 80 jdou cestou.' },
     { kdy: 'dál než rok', n: 'Dokončit zbytek', t: 'Warbracer, SS drak na Legendary, Judgment Wings, Evernight Lamp, šest žlutých totemů a Wukong ★8.' }
   ],
@@ -92,10 +92,10 @@ export const CIL = {
       nech: 'Laser Bat ALE; dva Laser Bat PE dej do Advance spiritů',
       krmivo: 'Ostatní spirity jsou první volba na oltář.' },
     { id: 'hrdina', o: 'h_wukong', n: 'Hrdina', cil: 'Wukong ★8 a Assist 40', z: 'zustava',
-      ted: 'Wukong ★4, Assist 29', krok: 'Assist 30, potom odemknout Athenu, Assist 40 a teprve pak hvězdy',
-      chybi: 'na Assist 30 ještě 25 úlomků a 12 fialových Trialstone; na 40 asi dalších 90 a 100 (?)',
-      nech: 'úlomky Wukonga, fialový Trialstone, Soulstones na Trialstone a Sunfire Crystal',
-      krmivo: 'Athena jen kvůli bonusu všem (Lv.60 Attack +8 %), nehraj za ni. Zeus ani Arthur ne.', odkaz: 'hrdinove' },
+      ted: 'Wukong ★4, Assist 29', krok: 'Athena odemknout a souběžně Assist 30; potom je porovnat, a když vyhraje Wukong, Assist 40 a hvězdy',
+      chybi: 'na Athenu 35 úlomků; na Assist 30 ještě 25 úlomků a 12 fialových Trialstone; na 40 asi dalších 90 a 100 (?)',
+      nech: 'úlomky Atheny a Wukonga, fialový Trialstone, Soulstones na Trialstone a Sunfire Crystal',
+      krmivo: 'Zeus ani Arthur ne. Athena se rozhodne po odemčení.', odkaz: 'athena_hra' },
     { id: 'draci', o: 'x_dr_shadex', n: 'Draci', cil: 'Shadex, Swordian a SS drak', z: 'mezikrok',
       ted: 'Shadex ALE Lv.76, Magmar PE Lv.50, Necrogon PE Lv.57', krok: 'Swordian na Perfect Epic a hned na Legendary',
       chybi: '2 S sochy v Epic: 15 S Sourcestone a 1 Swordian Rare; na SS draka Voideon nebo Thunderfrost Wings',
