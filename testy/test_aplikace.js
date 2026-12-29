@@ -5279,6 +5279,7 @@ function vychoziVikendTestu() {
       await page.evaluate(() => { localStorage.setItem('__fb.mezipamet', '{"zbytek":[]}'); localStorage.setItem('ucet.smazatMezipamet', 'true'); });
       await page.reload();
       await page.waitForFunction(() => !localStorage.getItem('__fb.mezipamet') && !localStorage.getItem('ucet.smazatMezipamet'), null, { timeout: 5000 });
+      await druhe.close(); // po novém přihlášení by se samo připojilo a psalo do společné mezipaměti
       // pojistka: odběr třikrát za sebou nic nepřinesl → týden jen s pamětí (kopie ze serveru dál chodí)
       await page.evaluate((ja) => {
         localStorage.setItem('asistent.ucet', JSON.stringify({ email: ja.email }));
