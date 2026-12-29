@@ -1799,6 +1799,7 @@ function vychoziVikendTestu() {
       await page.goto(WEB);
       await page.waitForSelector('.hero .hero__hori[data-hori-vlakno="v6"]');
       jistota(/1 hoří v poště/.test(await page.textContent('.hero__hori')), 'telefon: odkaz v hlavní kartě');
+      await pripraveno(page); // Přehled se po startu ještě jednou překreslí
       await page.locator('#dnes-mobil .hero').screenshot({ path: path.join(VYSTUP, 'telefon_hori_hero.png') });
       await page.click('.hero__hori');
       await page.waitForSelector('[data-panel="vlakno"].otevreny');
@@ -4933,6 +4934,7 @@ function vychoziVikendTestu() {
     await page.goto(WEB);
     await page.waitForSelector('#dnes-mobil .reel-krok');
     jistota(await page.locator('#dl-reel:not([hidden])').count() === 0, 'na telefonu jen jedna karta reelu');
+    await pripraveno(page); // Přehled se po startu ještě jednou překreslí
     await page.locator('#dnes-mobil .reel-krok').screenshot({ path: path.join(VYSTUP, 'telefon_dnes_reel.png') });
     await page.click('#dl-fotbal [data-cil="fotbal"].sipka');
     await page.waitForSelector('#p-fotbal .reely-tl');
@@ -5161,10 +5163,12 @@ function vychoziVikendTestu() {
     for (let i = 0; i < 50 && !fbVolanoData.some((d) => d.jen); i++) await page.waitForTimeout(100);
     jistota(fbVolanoData.some((d) => d.jen && d.jen.indexOf('schranka') >= 0 && d.jen.indexOf('posta') >= 0), 'obnova pošty i schránky po Připomenout: ' + JSON.stringify(fbVolanoData));
     // stará kopie (40 min – server nejel) → motor a žádost o obnovu na serveru; nová kopie pak přijde živě
+    await page.waitForTimeout(700); // doběhne obnova z minulého kroku (0,5 s) – jinak by novou kopii uložila ještě před znovunačtením
     const stare = Date.now() - 40 * 60e3;
     kopie('Stará kopie', stare);
     fbObnova = () => kopie('Po obnově na serveru', Date.now());
     await page.evaluate(() => localStorage.removeItem('asistent.kopie')); // zapomenout změnu z minulého kroku
+    await page.waitForFunction(() => /Stará kopie/.test(localStorage.getItem('__fb.mezipamet'))); // ať ji má zařízení i po znovunačtení
     volano.length = 0;
     fbVolano.length = 0;
     await page.reload();
@@ -5495,6 +5499,13 @@ function vychoziVikendTestu() {
       // chyba ze serveru: pruh nad seznamem; prázdná schránka: proč
       kopie([souhrn(W2, { neprectena: false })], { druh: 'heslo', text: 'Přihlášení michal@firma.test k poště WEDOS se nepovedlo – zkontroluj adresu a heslo.', kdy: Date.now() });
       await page.waitForFunction(() => /Pracovní pošta: Přihlášení/.test((document.querySelector('#posta-seznam .pruh-varovani') || {}).textContent || ''), null, { timeout: 6000 });
+      // server schránku přestal obnovovat (vypnutý) – stará pošta nesmí vypadat jako aktuální; po obnově pruh zmizí
+      const pruh = () => page.waitForFunction(() => /se neobnovuje\. Naposledy načtená .+novější zprávy tu chybí/.test((document.querySelector('#posta-seznam .pruh-varovani') || {}).textContent || ''), null, { timeout: 6000 });
+      kopie([souhrn(W2, { neprectena: false })]);
+      fbDocs[u + '/data/_stav'] = { kdy: T - 28 * 864e5, potvrzeno: { wedos: T - 28 * 864e5 }, chyby: [] };
+      await pruh();
+      fbDocs[u + '/data/_stav'] = { kdy: Date.now(), potvrzeno: { wedos: Date.now() }, chyby: [] };
+      await page.waitForSelector('#posta-seznam .pruh-varovani', { state: 'detached' });
       kopie([]);
       await page.waitForSelector('#posta-seznam .posta-prace-prazdna');
       jistota(/Za 30 dní nic v Doručené/.test(await page.textContent('#posta-seznam .posta-prace-prazdna')), 'prázdná pracovní schránka');
@@ -6493,6 +6504,7 @@ function vychoziVikendTestu() {
       await page.waitForSelector('#dnes-mobil .ig-karta');
       let karta = (await page.textContent('#dnes-mobil .ig-karta')).replace(/\s+/g, ' ');
       jistota(/Těšany 3:1/.test(karta) && /Nepovedlo se/.test(karta) && /Instagram zpracovává: Instagram video odmítl/.test(karta) && /Zkusit znovu/.test(karta), 'karta s chybou: ' + karta);
+      await pripraveno(page); // Přehled se po startu ještě jednou překreslí
       await page.locator('#dnes-mobil .ig-karta').screenshot({ path: path.join(VYSTUP, 'telefon_dnes_instagram_chyba.png') });
       await page.click('#dnes-mobil .ig-karta [data-ig-akce="znovu"]');
       await cekej(() => igKroky.some((x) => x.znovu), 6000, 'igKrok se znovu');

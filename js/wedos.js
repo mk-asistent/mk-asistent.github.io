@@ -23,9 +23,11 @@ const ID = /^w[0-9a-f]{15}$/;     // id konverzace / zprávy WEDOS (Gmail má id
 const OBNOVIT_PO = 4 * 60e3;      // starší kopie → při otevření požádat server o čerstvou (jako ucet.obnovStare)
 const NEJDRIV_ZNOVU = 60e3;       // automaticky nejvýš jednou za minutu (ruční Obnovit kdykoli)
 const DETAIL_PLATI = 5 * 60e3;    // detail v paměti zařízení
+const SERVER_STOJI = 24 * 3600e3; // déle neověřená kopie (noc je 7 h) = server neběží → říct to nad seznamem
 
 const w = { nastaveni: undefined, nacita: null, nactenoKdy: 0, obnovuje: false, chyba: '', naposledy: 0, otisk: '', posluchaci: [], detaily: {},
-  pracuje: false, startObnovy: false, bezi: {} };
+  pracuje: false, startObnovy: false, bezi: {}, stoji: false };
+const stoji = (kdy) => !!kdy && Date.now() - kdy > SERVER_STOJI;
 
 // ---------------------------------------------------------------- nastavení (uzivatele/{uid}.wedos)
 
@@ -127,7 +129,9 @@ ucet.naStav(() => {
   const k = ucet.kopieServeru('wedos');
   const o = k ? k.otisk + ':' + k.potvrzeno : '';
   if (o !== w.otisk) {
-    const zmenaObsahu = !k || !w.otisk || w.otisk.split(':')[0] !== k.otisk;
+    const stalo = w.stoji;
+    w.stoji = stoji(k && (k.potvrzeno || k.kdy));
+    const zmenaObsahu = !k || !w.otisk || w.otisk.split(':')[0] !== k.otisk || w.stoji !== stalo; // i pruh nad seznamem
     w.otisk = o;
     if (zmenaObsahu) { w.detaily = {}; zmeneno(); }
     oznam();
@@ -275,11 +279,12 @@ export function odeslat(data) {
 
 // ---------------------------------------------------------------- pro Poštu: pruh s chybou a prázdná pracovní pošta
 
-/** Pruh nad seznamem, když se pracovní schránka naposledy nenačetla (špatné heslo, server). */
+/** Pruh nad seznamem, když se pracovní schránka naposledy nenačetla (špatné heslo, server) nebo ji server přestal obnovovat. */
 export function pruhHtml() {
   if (!zapnuto()) return '';
   const s = stavSpojeni();
-  if (!s.chyba) return '';
+  if (!s.chyba) return !stoji(s.kdy) ? ''
+    : '<p class="pruh pruh-varovani">Pracovní pošta se neobnovuje. Naposledy načtená ' + esc(kdyKratce(s.kdy)) + ', novější zprávy tu chybí.</p>';
   return '<p class="pruh pruh-varovani">Pracovní pošta: ' + esc(s.chyba) + (s.kdy ? ' Ukazuju naposledy načtenou (' + esc(kdyKratce(s.kdy)) + ').' : '') + '</p>';
 }
 
