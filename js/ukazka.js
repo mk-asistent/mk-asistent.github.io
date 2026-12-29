@@ -363,6 +363,33 @@ const reelyNavrhy = { 'reel_benfika_nova-lhota': { varianty: ['Béčko doma pře
   'Osm gólů, nula obdržených a pořád první! 🔥 Benfika nezastavitelná.\n\nV neděli v 15:00 zase doma – přijďte fandit! 💚\n\n#fkagrovnorovy #benfika #fotbal'], kdy: ted - 3 * H } };
 // příběhy z fotek (motor: REELY/pribehy, PRIBEHY_PLAN) – v ukázce se fotka jen „nahraje“, nikam nic nejde
 const pribehyUkazka = [], pribehyPlan = {};
+// Studio (stránka studio/, motor: STUDIO_AKCE, REELY/studio) – jména hráčů i lidí s přístupem VYMYŠLENÁ, nikam nic nejde.
+// Dnešní zápas je tu navíc (fotbalUkazka má jen minulý a příští víkend), ať jde vyzkoušet skóre z hřiště i sestava.
+const studioDnes = fotbalZapas('A', 0, 15, 'FK Agro Vnorovy', 'FK Mutěnice', '', 'Vnorovy');
+const studioHraciUkazka = {
+  A: [[1, 'Vít Brankář'], [2, 'Jan Vymyšlený'], [3, 'Petr Příkladný'], [4, 'Tomáš Svoboda'], [5, 'Martin Dvořák'], [6, 'Karel Zkušební'], [7, 'Adam Ukázkový'], [8, 'Ondřej Beneš'], [9, 'Pavel Horák'],
+    [10, 'Filip Desítka'], [11, 'Jakub Křídelní'], [12, 'Marek Náhradník'], [14, 'David Střídající'], [15, 'Lukáš Král'], [17, 'Šimon Mladý']],
+  B: [[7, 'Adam Procházka'], [9, 'Jakub Veselý'], [10, 'Filip Marek'], [4, 'Vít Pokorný'], [8, 'Daniel Kučera']],
+  dorost: [[10, 'Vojtěch Mach'], [9, 'Matěj Černý'], [7, 'Adam Hájek'], [5, 'Šimon Bartoš']]
+};
+Object.keys(studioHraciUkazka).forEach((t) => { studioHraciUkazka[t] = studioHraciUkazka[t].map((h) => ({ jmeno: h[1], cislo: h[0] })); });
+const studioYoutubeUkazka = { vychozi: '', zapasy: {} };
+const STUDIO_JA = 'Michal', STUDIO_OBRAZEK = 'data:image/jpeg;base64,' + SNIMEK_UKAZKA;
+const studioPristupyUkazka = [{ id: 'p_ukazka000001', jmeno: 'Kája Zkušební', prava: 'navrh', vytvoreno: ted - 9 * 24 * H, naposledy: ted - 2 * H }];
+const studioUkazka = [
+  { id: 'studio_' + '1'.repeat(32), druh: 'prispevek', nazev: 'Pozvánka na zápas', popisek: 'Dnes hrajeme doma! ⚽ Přijďte fandit.\n\n#fkagrovnorovy', kdo: 'Kája Zkušební', vytvoreno: ted - 2 * H,
+    obrazky: [STUDIO_OBRAZEK], plan: { stav: 'navrh', kdy: den(1, 18) } },
+  { id: 'studio_' + '2'.repeat(32), druh: 'karusel', nazev: 'Víkend klubu', popisek: 'Jak dopadl víkend? Listujte. 👉', kdo: STUDIO_JA, vytvoreno: ted - 30 * H,
+    obrazky: [STUDIO_OBRAZEK, STUDIO_OBRAZEK, STUDIO_OBRAZEK], plan: { stav: 'hotovo', kdy: ted - 29 * H, zverejneno: ted - 29 * H, odkaz: '' } }
+];
+const studioPolozky = () => studioUkazka.map((x) => { const o = Object.assign(kopie(x), { nahled: x.nahled || x.obrazky[0], moje: x.kdo === STUDIO_JA, pocet: x.obrazky.length }); delete o.obrazky; return o; })
+  .sort((a, b) => b.vytvoreno - a.vytvoreno);
+const studioNajdi = (id) => { const x = studioUkazka.find((y) => y.id === id); if (!x) throw new Error('Položka už není.'); return x; };
+const studioZapasyUkazka = () => fotbalUkazka.zapasy.concat(studioDnes).map((z) => {
+  const t = fotbalUkazka.tymy.find((x) => x.klic === z.tym), d = fotbalUkazka.detaily[z.id];
+  return Object.assign({ id: z.id, tym: z.tym, nazevTymu: t.nazev, soutez: t.soutez, kolo: 10, zacatek: z.zacatek, domaci: z.domaci, hoste: z.hoste, doma: z.doma, misto: z.misto, vysledek: z.vysledek, stav: z.stav },
+    d ? { polocas: d.polocas, goly: d.goly.map((g) => ({ min: g.min, hrac: g.hrac.split(' ').reverse().join(' '), nase: (g.strana === 'domaci') === z.doma, pozn: g.pozn })) } : null);
+}).sort((a, b) => Date.parse(a.zacatek) - Date.parse(b.zacatek));
 // skupiny lidí k označení (motor: REELY/skupiny.json) – jen vymyšlená jména, skutečná jsou jen na Michalově Disku
 const skupinyUkazka = [{ id: 'sk_ukazka0001', nazev: 'Dorost – hráči', ucty: ['hrac_ukazka1', 'hrac_ukazka2', 'hrac_ukazka3'], barva: 'zelena' },
   { id: 'sk_ukazka0002', nazev: 'Trenéři', ucty: ['trener_ukazka'], barva: 'modra' }];
@@ -1186,6 +1213,47 @@ const akce = {
     if (i >= 0) pribehyUkazka.splice(i, 1);
     return { plan: kopie(pribehyPlan), pribehy: kopie(pribehyUkazka) };
   },
+  // Studio: návrh od někoho jiného čeká na schválení; zveřejnění jen projde fázemi jako u reelů (nic nikam nejde)
+  studioData: () => ({ verze: 'ukázka', kdo: { jmeno: STUDIO_JA, prava: 'zverejnit', michal: true }, ted: Date.now(), zapasy: studioZapasyUkazka(), hraci: kopie(studioHraciUkazka),
+    youtube: kopie(studioYoutubeUkazka), polozky: studioPolozky() }),
+  studioHraci: (d) => {
+    const novi = (d.hraci || []).map((h) => Object.assign({ jmeno: String(h.jmeno) }, h.cislo ? { cislo: Number(h.cislo) } : null)), stari = studioHraciUkazka[d.tym] || [];
+    studioHraciUkazka[d.tym] = novi.map((h) => Object.assign({}, stari.find((x) => x.jmeno === h.jmeno), h)).concat(stari.filter((x) => !novi.some((h) => h.jmeno === x.jmeno)));
+    return { hraci: kopie(studioHraciUkazka) };
+  },
+  studioYoutube: (d) => {
+    const odkaz = String(d.odkaz || '').trim();
+    if (odkaz && !/^https:\/\/((www\.|m\.)?youtube\.com|youtu\.be)\//.test(odkaz)) throw new Error('Vlož odkaz z YouTube (https://youtube.com/… nebo https://youtu.be/…).');
+    if (!d.zapas) studioYoutubeUkazka.vychozi = odkaz; else if (odkaz) studioYoutubeUkazka.zapasy[d.zapas] = odkaz; else delete studioYoutubeUkazka.zapasy[d.zapas];
+    return { youtube: kopie(studioYoutubeUkazka) };
+  },
+  studioSestava: () => ({ text: 'Základní sestava\n' + studioHraciUkazka.A.slice(0, 11).map((h) => h.cislo + ' ' + h.jmeno).join('\n') + '\nNáhradníci\n' +
+    studioHraciUkazka.A.slice(11).map((h) => h.cislo + ' ' + h.jmeno).join('\n') }),
+  studioUlozit: (d) => {
+    const id = 'studio_' + String(d.otisk || '').padStart(32, '0').slice(-32);
+    if (!(d.obrazky || []).length) throw new Error('Obrázek chybí.');
+    if (!studioUkazka.some((x) => x.id === id)) studioUkazka.push({ id, kdo: STUDIO_JA, vytvoreno: Date.now() });
+    Object.assign(studioNajdi(id), { druh: d.druh, nazev: String(d.nazev || ''), nahled: String(d.nahled || ''), popisek: d.druh === 'pribeh' ? '' : String(d.popisek || ''), obrazky: d.obrazky, plan: { stav: 'ceka', kdy: Number(d.kdy) } });
+    return { id, polozky: studioPolozky() };
+  },
+  studioObrazky: (d) => { const x = studioNajdi(d.id); return { id: x.id, druh: x.druh, popisek: x.popisek, obrazky: x.obrazky.slice() }; },
+  studioZrusit: (d) => { studioUkazka.splice(studioUkazka.indexOf(studioNajdi(d.id)), 1); return { polozky: studioPolozky() }; },
+  studioSchvalit: (d) => { const x = studioNajdi(d.id); if (x.plan.stav !== 'navrh') throw new Error('Tohle už návrh není.'); x.plan = { stav: 'ceka', kdy: Number(d.kdy) }; return { id: x.id, polozky: studioPolozky() }; },
+  studioKrok: (d) => {
+    const x = studioNajdi(d.id), t = Date.now();
+    if (x.plan.stav === 'navrh') throw new Error('Návrh ještě není schválený.');
+    if (x.plan.stav === 'nahrava') Object.assign(x.plan, { stav: 'hotovo', zverejneno: t, odkaz: '', kroky: Object.assign({}, x.plan.kroky, { zverejnuji: t, hotovo: t }) });
+    else if (x.plan.stav === 'ceka' && (d.ted || x.plan.kdy <= t + 60e3)) x.plan = { stav: 'nahrava', kdy: Math.min(x.plan.kdy, t), stavIg: 'IN_PROGRESS', kontrola: t, kroky: { priprava: t, zpracovani: t } };
+    return { ted: t, polozky: studioPolozky() };
+  },
+  studioPristupy: () => ({ pristupy: kopie(studioPristupyUkazka) }),
+  studioPristupNovy: (d) => {
+    const id = 'p_ukazka' + String(studioPristupyUkazka.length + 1).padStart(6, '0');
+    studioPristupyUkazka.push({ id, jmeno: String(d.jmeno || ''), prava: d.prava === 'zverejnit' ? 'zverejnit' : 'navrh', vytvoreno: Date.now(), naposledy: 0 });
+    return { id, pristup: 'st_' + '0'.repeat(64), pristupy: kopie(studioPristupyUkazka) }; // v ukázce klíč nic neotevře
+  },
+  studioPristupUpravit: (d) => { Object.assign(studioPristupyUkazka.find((x) => x.id === d.id), d.jmeno ? { jmeno: String(d.jmeno) } : null, d.prava ? { prava: d.prava } : null); return { pristupy: kopie(studioPristupyUkazka) }; },
+  studioPristupZrusit: (d) => { studioPristupyUkazka.splice(studioPristupyUkazka.findIndex((x) => x.id === d.id), 1); return { pristupy: kopie(studioPristupyUkazka) }; },
   reelZrusitPlan: (d) => { delete reelyPlan[d.id]; delete reelyPopisky[d.id]; return { plan: kopie(reelyPlan), popisky: kopie(reelyPopisky) }; },
   plakaty: () => kopie(Object.assign({}, plakatyUkazka, { ig: { nastaveno: true, ucet: 'klub_ukazka' }, skupiny: skupinyUkazka, jmena: jmenaUkazka, bezUctu: bezUctuUkazka })),
   plakatUlozit: (d) => {
@@ -1284,7 +1352,7 @@ const akce = {
     return { pridano: fotbalVKalendari.length * 3, upraveno: 0, beze_zmeny: 0, kalendare: {}, kalendareSeznam: kopie(kalendare) };
   },
   zdravi: () => zdraviUkazka(),
-  zmeny: () => ({ auto: 0, zdravi: 0 }),
+  zmeny: () => ({ auto: 0, zdravi: 0, studioNavrhu: studioUkazka.filter((x) => x.plan.stav === 'navrh').length }),
   // Knihovna: čtení, celá rešerše, požadavek (zůstane čekat – v ukázce ho nikdo nepřipraví), můj stav, zrušení
   knihovna: () => knihovnaKopie(),
   knihovnaReserse: (d) => {

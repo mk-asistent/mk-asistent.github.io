@@ -81,6 +81,7 @@ export const IKONY = {
   tisk: s('<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 14h10v6.5H7z"/><path d="M17 11.8h.01"/>'),
   blesk: s('<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/>'),
   stahnout: s('<path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 19.5h15"/>'),
+  studio: s('<rect x="9" y="3" width="11.5" height="18" rx="2.2"/><path d="M5.8 5.5v13M3 8v8M14.7 8.6l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z"/>'),
   instagram: s('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><path d="M17.2 6.8h.01"/>'),
   // Knihovna: otevřená kniha; hvězda (hodnocení)
   knihovna: s('<path d="M12 6.5C10.2 5 7.6 4.3 3.5 4.5v13c4.1-.2 6.7.5 8.5 2 1.8-1.5 4.4-2.2 8.5-2v-13c-4.1-.2-6.7.5-8.5 2z"/><path d="M12 6.5V19.5"/>'),

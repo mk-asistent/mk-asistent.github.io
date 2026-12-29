@@ -592,6 +592,24 @@ hodnot (`NASTAVENI` v `js/plakat_data.js`); platí pro plakáty podle rozlosová
 Motor: akce `plakaty`, `plakatUlozit`, `plakatNastaveni`, `plakatPopisek`, `plakatPopisekUlozit`, `plakatObrazky`,
 `plakatNaplanovat`, `plakatZrusitPlan` (data `CLAUDE_SCHRANKA/PLAKATY`); s účtem čte aplikace plakáty z kopie serveru.
 
+## Studio (příběhy, příspěvky a karusely klubu – od 30. 12. 2026)
+Samostatná stránka `studio/` ve stejném repu, vlastní aplikace na plochu i vlastní service worker (`studio/sw.js`; hlavní
+`sw.js` adresy pod `/studio/` neobsluhuje a mezipaměti `studio-…` nemaže). Michal: „potřeboval bych toho asistenta ale dát
+i někomu jinému .. aby měl přístup jen jakoby k tomuhle“ – proto do ní vede vlastní klíč, který v motoru nic jiného neumí.
+- **Přístupy** (Nastavení → **Studio**): jméno a co smí – **Jen připraví, já schválím** (výchozí) nebo **Smí zveřejnit**. Po
+  přidání se jednou ukáže odkaz `studio/#pristup=…` (adresa motoru a klíč `st_…`, jen za `#` – na server se neposílá);
+  kdo ho má, je ve Studiu. Ztracený odkaz = přístup zrušit a přidat znovu. Zrušený přestane platit hned; co už
+  z něj bylo naplánované, vyjde, dokud to Michal ve Studiu nezruší. Nejvýš 10 přístupů.
+- **Motor:** klíč `st_…` jde jen do tabulky `STUDIO_AKCE` (samostatná, ne výběr z `AKCE`): `studioData`, `studioHraci`,
+  `studioYoutube`, `studioSestava` (text ze snímku sestavy), `studioUlozit`, `studioObrazky`, `studioZrusit`, `studioKrok`.
+  Cokoli jiného odmítne. Ve vlastnosti `STUDIO_PRISTUPY` je jen otisk klíče. Přístup vidí jen svoje položky. Akce
+  `studioPristup…` a `studioSchvalit` umí jen hlavní klíč.
+- **Data:** `CLAUDE_SCHRANKA/REELY/studio/` – `studio.json` (položky, nejvýš 30), `<id>/01.jpg…`, `hraci.json`, `nastaveni.json`
+  (YouTube); plán ve vlastnosti `STUDIO_PLAN`. Píše jen motor.
+- **Zveřejnění** jde stejnou cestou jako reely a plakáty (`igKroky_`, spouštěč `instagramKazdych10Min`): příběh, příspěvek
+  a **karusel** (2–10 obrázků; každý má svůj kontejner, pak jeden společný). **Návrh** (`stav: navrh`) nezveřejní nic, dokud ho
+  Michal neschválí: na Přehledu řádek „návrhy ke schválení“, u Studia v pásu a menu počet, do ntfy upozornění bez jména.
+
 ## Cesťáky (cestovné na venkovní zápasy – od 16. 11. 2026)
 Stránka v pásu za Plakáty (přestěhovaná z webu dorostu, kde byla data ve veřejně čitelné databázi). Nahoře nastavení (sazba
 Kč/km, výchozí počet aut, počítat poháry), filtr týmu, dlaždice (celkem Kč, zápasů venku, km všemi auty, busem), souhrn týmy ×
@@ -959,6 +977,7 @@ zprávou v Doručené (Hotovo = archiv ji schová, i když tvoje odpověď zůst
 
 ## Bezpečnost
 - **Klíč je heslo k poště.** Při ztrátě zařízení: v editoru motoru spustit `novyKlic`.
+- Kdo má přístup do **Studia**, má vlastní klíč `st_…` jen na akce Studia – k poště ani jinam se s ním nedostane (test projde všechny akce motoru).
 - Zkratka Zdraví má **vlastní klíč jen pro zápis** – poštu neotevře. WHOOP secret je jen ve vlastnostech skriptu.
 - HTML e-maily běží v rámečku **bez skriptů**; obrázky z webu se načtou až na klepnutí „Zobrazit“.
 - Repozitář je veřejný (GitHub Pages zdarma jinak nejde): žádné adresy motoru, klíče, odkazy na kalendáře ani osobní

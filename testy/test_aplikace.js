@@ -147,7 +147,15 @@ const motor = {
     rezim: { kofeinDo: '14:00', treninkDny: [], zapasTymy: ['A'], hlavni: rezimHlavni || undefined, cilVahy: { kg: 70, do: iso(den(150)), od: { kg: 74, den: iso(den(-10)) } }, polozky: [{ id: 'kreatin', nazev: 'Kreatin', davka: '5 g', kdy: 'rano' },
       { id: 'kofein', nazev: 'Kofein', davka: 'před výkopem', kdy: 'zapas', jen: 'zapas' }, { id: 'horcik', nazev: 'Hořčík', davka: 'večer', kdy: 'vecer' }] } }),
   zdraviKlic: () => ({ klic: 'testovaci-klic-zdravi' }),
-  zmeny: () => ({ auto: 0, zdravi: 0 }),
+  zmeny: () => ({ auto: 0, zdravi: 0, studioNavrhu }),
+  studioPristupy: () => ({ pristupy: studioPristupyMock }),
+  studioPristupNovy: (d) => {
+    const id = 'p_test' + String(Date.now()).slice(-7);
+    studioPristupyMock.push({ id, jmeno: d.jmeno, prava: d.prava, vytvoreno: Date.now(), naposledy: 0 });
+    return { id, pristup: STUDIO_KLIC_TEST, pristupy: studioPristupyMock };
+  },
+  studioPristupUpravit: (d) => { Object.assign(studioPristupyMock.find((x) => x.id === d.id), { prava: d.prava }); return { pristupy: studioPristupyMock }; },
+  studioPristupZrusit: (d) => { studioPristupyMock = studioPristupyMock.filter((x) => x.id !== d.id); return { pristupy: studioPristupyMock }; },
   // jako motor 2026-10-10: den nejvýš 14 dní zpátky a ne do budoucna; přesun i smazání najdou zápis podle id v kterémkoli dni
   pitiJidlo: (d) => {
     pitiVolani.push({ den: d.den, jak: d.jak, ml: d.ml, co: d.co, bilkoviny: d.bilkoviny, id: d.id, doplnky: d.doplnky });
@@ -657,6 +665,8 @@ const vedomiTest = {};              // Beru na vědomí v napodobeném motoru: i
 const STITKY_VYCHOZI = [{ nazev: 'Fotbal', neprectenych: 1 }, { nazev: 'Účty', neprectenych: 0 }];
 let stitkyMotoru = STITKY_VYCHOZI;   // štítky Gmailu (test lišty skupin je rozšíří)
 const zpozdeniMotoru = {};          // akce → ms (pomalý motor: test přednačtení měří klepnutí s ním a bez něj)
+let studioNavrhu = 0, studioPristupyMock = []; // Studio: kolik návrhů čeká na schválení, kdo tam má přístup (jména vymyšlená)
+const STUDIO_KLIC_TEST = 'st_' + 'ab12'.repeat(16);
 const chybaMotoru = {};             // akce → text chyby, kterou motor vrátí (zápis na pozadí se nepovedl – aplikace ho má vrátit)
 const promoVlakna = [
   { id: 'k1', ucet: 'osobni', stav: 'info', od: 'Obchod Test', predmet: 'Dárek k svátku', ukazka: 'Kredit 200 Kč do neděle.', kdy: ted - 3 * H, neprectena: true, pocet: 1, odkaz: '#' },
@@ -10068,6 +10078,218 @@ function vychoziVikendTestu() {
     // zkratka Zdraví: návod na upozornění už v záložce Zdraví není
     await page.click('[data-panel="nastaveni"] [data-nast-sekce="zdravi"]');
     jistota(!/nastavUpozorneni/.test(await page.textContent('[data-panel="nastaveni"]')), 'starý návod pryč');
+    jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
+    await ctx.close();
+  });
+
+  // ---------- Studio (30. 12.): samostatná stránka studio/ i pro někoho dalšího – tady jen přístupy, odkazy a návrhy ke schválení
+  await test('Nastavení → Studio (PC 1920 a telefon 390): přidat přístup, odkaz jen jednou a klíč jen za #, změna práva, zrušení; se starým motorem záložka není', async () => {
+    for (const v of [{ nazev: 'pc', sirka: 1920, vyska: 1000, dotyk: false }, VELIKOSTI[0]]) {
+      studioPristupyMock = [{ id: 'p_test0000001', jmeno: 'Kája Zkušební', prava: 'navrh', vytvoreno: ted - 9 * 24 * H, naposledy: ted - 26 * H }];
+      const { ctx, page, chybyStranky } = await novaStranka(prohlizec, v);
+      const klepni = (s) => (v.dotyk ? page.tap(s) : page.click(s)), kde = v.nazev + ': ';
+      const S = '[data-panel="nastaveni"] [data-sekce="studio"] ';
+      const poslano = (akce) => volano.filter((d) => d.akce === akce);
+      const pred = poslano('studioPristupNovy').length;
+      await page.addInitScript(() => {
+        window.__zkopirovano = []; window.__sdileno = [];
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window.__zkopirovano.push(t); return Promise.resolve(); } } });
+        navigator.share = (o) => { window.__sdileno.push(o); return Promise.resolve(); };
+      });
+      await page.goto(WEB);
+      await pripraveno(page);
+      if (v.dotyk) { await klepni('.hlava-ja [data-menu]'); await klepni('[data-menu-nastaveni]'); } else await klepni('#rail [data-otevri-nastaveni]');
+      await klepni('[data-panel="nastaveni"] [data-nast-sekce="studio"]');
+      await page.waitForSelector(S + '.kal-polozka--studio');
+      const radek = await page.textContent(S + '.kal-polozka--studio');
+      jistota(/Kája Zkušební/.test(radek) && /naposledy/.test(radek) && await page.inputValue(S + '[data-nast-studio-prava]') === 'navrh', kde + 'řádek přístupu: ' + radek);
+      jistota(/ničemu dalšímu z Asistenta se nedostane/.test(await page.textContent(S)), kde + 'co přístup neumí');
+      // bez jména nic; výchozí právo je „Jen připraví“; rozepsané jméno přežije překreslení okna
+      await klepni(S + '[data-nast="studio-pridat"]');
+      jistota(poslano('studioPristupNovy').length === pred, kde + 'bez jména se nic nevytvoří');
+      jistota(await page.getAttribute(S + '[data-nast-studio-nove="navrh"]', 'aria-pressed') === 'true', kde + 'výchozí právo je návrh');
+      await page.fill(S + '[data-nast-studio-jmeno]', 'Ukázka Nová');
+      await page.evaluate(() => import('/js/panely.js').then((m) => m.obnovPanel('nastaveni')));
+      jistota(await page.inputValue(S + '[data-nast-studio-jmeno]') === 'Ukázka Nová', kde + 'jméno po překreslení');
+      // motor nejde → jméno zůstane a jde to zkusit znovu
+      chybaMotoru.studioPristupNovy = 'Zkušební výpadek.';
+      await klepni(S + '[data-nast="studio-pridat"]');
+      await page.waitForFunction(() => /Zkušební výpadek/.test(document.body.textContent));
+      delete chybaMotoru.studioPristupNovy;
+      await page.waitForFunction((s) => { const b = document.querySelector(s); return b && !b.disabled; }, S + '[data-nast="studio-pridat"]');
+      jistota(await page.inputValue(S + '[data-nast-studio-jmeno]') === 'Ukázka Nová', kde + 'jméno po chybě');
+      await klepni(S + '[data-nast-studio-nove="zverejnit"]');
+      await klepni(S + '[data-nast="studio-pridat"]');
+      await page.waitForSelector(S + '[data-studio-odkaz]');
+      const zadost = poslano('studioPristupNovy').pop();
+      jistota(zadost.jmeno === 'Ukázka Nová' && zadost.prava === 'zverejnit', kde + 'žádost ' + JSON.stringify([zadost.jmeno, zadost.prava]));
+      const odkaz = await page.inputValue(S + '[data-studio-odkaz]');
+      const m = /^(.*)#pristup=([^#]+)$/.exec(odkaz);
+      jistota(m && m[1] === WEB + 'studio/' && odkaz.indexOf('?') < 0, kde + 'odkaz ' + odkaz.replace(/pristup=.*/, 'pristup=…'));
+      jistota(JSON.stringify(JSON.parse(Buffer.from(decodeURIComponent(m[2]), 'base64').toString())) === JSON.stringify({ url: MOTOR, klic: STUDIO_KLIC_TEST }), kde + 'obsah odkazu');
+      jistota(/ukáže se jen teď/.test(await page.textContent(S)) && /jako klíč/.test(await page.textContent(S)), kde + 'věta o klíči');
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(VYSTUP, v.nazev + '_nastaveni_studio.png') });
+      const pretika = await page.evaluate(() => { const t = document.querySelector('[data-panel="nastaveni"] .panel-telo'); return [t.scrollWidth - t.clientWidth, document.documentElement.scrollWidth - innerWidth]; });
+      jistota(pretika[0] <= 0 && pretika[1] <= 0, kde + 'přetéká do strany ' + pretika);
+      await klepni(S + '[data-nast="studio-kopirovat"]');
+      await klepni(S + '[data-nast="studio-sdilet"]');
+      jistota(JSON.stringify(await page.evaluate(() => [window.__zkopirovano, window.__sdileno.map((x) => x.url)])) === JSON.stringify([[odkaz], [odkaz]]), kde + 'kopírovat a sdílet');
+      // klíč zůstává jen v okně: ne v zařízení ani v adrese; po odchodu ze záložky zmizí
+      jistota(!(await page.evaluate((k) => (JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + location.href + JSON.stringify(history.state)).indexOf(k) >= 0, STUDIO_KLIC_TEST.slice(0, 20))), kde + 'klíč uložený v zařízení');
+      await klepni('[data-panel="nastaveni"] [data-nast-sekce="vzhled"]');
+      await klepni('[data-panel="nastaveni"] [data-nast-sekce="studio"]');
+      await page.waitForSelector(S + '.kal-polozka--studio:nth-child(2)');
+      jistota(await page.locator('[data-studio-odkaz]').count() === 0 && !(await page.content()).includes(STUDIO_KLIC_TEST.slice(0, 20)), kde + 'odkaz se ukáže jen jednou');
+      jistota(/odkaz zatím nikdo neotevřel/.test(await page.textContent(S + '.kal-polozka--studio:nth-child(2)')), kde + 'nový přístup v seznamu');
+      // změna práva
+      await page.selectOption(S + '[data-nast-studio-prava="p_test0000001"]', 'zverejnit');
+      await cekej(() => studioPristupyMock[0].prava === 'zverejnit', 5000, kde + 'změna práva v motoru');
+      // zrušení až po potvrzení, s upozorněním na naplánované
+      await klepni(S + '[data-nast-studio-zrusit="p_test0000001"]');
+      jistota(/přestane platit hned/.test(await page.textContent('.okno')) && /naplánované, vyjde/.test(await page.textContent('.okno')), kde + 'text potvrzení');
+      await klepni('.okno-pozadi [data-okno="ne"]');
+      await page.waitForFunction(() => !document.querySelector('.okno-pozadi'));
+      jistota(!poslano('studioPristupZrusit').some((d) => d.id === 'p_test0000001') || v.dotyk, kde + 'bez potvrzení se neruší');
+      jistota(studioPristupyMock.length === 2, kde + 'bez potvrzení se neruší');
+      await klepni(S + '[data-nast-studio-zrusit="p_test0000001"]');
+      await klepni('.okno-pozadi [data-okno="ano"]');
+      await page.waitForFunction((s) => document.querySelectorAll(s).length === 1, S + '.kal-polozka--studio');
+      jistota(studioPristupyMock.length === 1 && studioPristupyMock[0].jmeno === 'Ukázka Nová', kde + 'zrušený přístup v motoru');
+      jistota(chybyStranky.every((x) => /Zkušební výpadek/.test(x)), kde + 'chyby stránky: ' + chybyStranky.join(' | '));
+      await ctx.close();
+    }
+    // starší motor bez Studia: žádná záložka, odkaz ani volba v „+“
+    const nechat = motor.studioPristupy;
+    delete motor.studioPristupy;
+    try {
+      const { ctx, page } = await novaStranka(prohlizec, VELIKOSTI[3]);
+      await page.goto(WEB);
+      await pripraveno(page);
+      await page.click('#rail [data-otevri-nastaveni]');
+      await page.waitForSelector('[data-panel="nastaveni"] [data-nast-sekce="aplikace"]');
+      jistota(await page.locator('[data-nast-sekce="studio"], [data-studio]').count() === 0, 'starý motor: Studio nemá být vidět');
+      await ctx.close();
+    } finally { motor.studioPristupy = nechat; }
+  });
+
+  await test('Studio na Přehledu (PC i telefon): návrhy ke schválení ve Vyžaduje pozornost, odkaz v pásu / menu a v „+“, po schválení řádek zmizí', async () => {
+    for (const v of [{ nazev: 'pc', sirka: 1920, vyska: 1000, dotyk: false }, VELIKOSTI[0]]) {
+      studioNavrhu = 2;
+      const { ctx, page, chybyStranky } = await novaStranka(prohlizec, v);
+      const klepni = (s) => (v.dotyk ? page.tap(s) : page.click(s)), kde = v.nazev + ': ';
+      await page.route('**/studio/', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<title>Studio</title><p id="studio-test">Studio</p>' }));
+      await page.addInitScript(() => localStorage.removeItem('asistent.videno')); // bez okna „Co je nového“ po návratu
+      const doStudia = async (jak) => { await page.waitForSelector('#studio-test'); jistota(page.url() === WEB + 'studio/', kde + jak + ' → ' + page.url()); };
+      try {
+        await page.goto(WEB);
+        await pripraveno(page);
+        const R = v.dotyk ? '#p-dnes .pozornost .pozor[data-studio]' : '#dl-pozornost [data-studio]';
+        await page.waitForSelector(R);
+        jistota(/2 návrhy ke schválení/.test(await page.textContent(R)) && /bez tvého schválení/i.test(await page.textContent(R)), kde + 'text řádku: ' + await page.textContent(R));
+        // stejný vzhled jako ostatní položky: stejná šířka a vnitřní okraj jako soused v seznamu
+        const mereni = await page.evaluate((s) => { const a = document.querySelector(s), li = a.closest('li'), seznam = li.parentElement;
+          const jine = Array.from(seznam.children).filter((x) => x !== li); const r = (x) => x.getBoundingClientRect();
+          return { sirka: Math.round(r(li).width), jine: jine.map((x) => Math.round(r(x).width)), preteka: a.scrollWidth - a.clientWidth, vyska: Math.round(r(a).height) }; }, R);
+        jistota(mereni.jine.length && mereni.jine.every((x) => Math.abs(x - mereni.sirka) <= 1) && mereni.preteka <= 0 && mereni.vyska >= 44, kde + 'řádek: ' + JSON.stringify(mereni));
+        if (!v.dotyk) await page.mouse.move(v.sirka - 5, 5);
+        await page.locator(R).scrollIntoViewIfNeeded();
+        await page.screenshot({ path: path.join(VYSTUP, v.nazev + '_prehled_studio.png') });
+        await klepni(R);
+        await doStudia('řádek na Přehledu');
+        // levý pás (PC) nebo menu (telefon), počet návrhů u odkazu
+        await page.goto(WEB);
+        await pripraveno(page);
+        const O = v.dotyk ? '.menu__btn[data-studio]' : '#rail [data-studio]';
+        if (v.dotyk) await klepni('.hlava-ja [data-menu]');
+        await page.waitForSelector(O);
+        jistota(/Studio/.test(await page.textContent(O)) && await page.textContent(O + ' .pocet') === '2', kde + 'odkaz s počtem');
+        jistota(await page.evaluate((s) => { const p = document.querySelector(s).previousElementSibling; return (p.dataset.cil || p.dataset.menuCil) === 'plakaty'; }, O), kde + 'odkaz je za Plakáty');
+        if (v.dotyk) { await page.waitForTimeout(300); await page.screenshot({ path: path.join(VYSTUP, 'telefon_menu_studio.png') }); }
+        await klepni(O);
+        await doStudia('odkaz v navigaci');
+        if (v.dotyk) {
+          await page.goto(WEB);
+          await pripraveno(page);
+          await klepni('#lista [data-rychle]');
+          await klepni('[data-rychle-akce="studio"]');
+          await doStudia('„+“');
+        }
+        // schváleno ve Studiu → po návratu do Asistenta nic nečeká
+        studioNavrhu = 0;
+        await page.goto(WEB);
+        await page.waitForFunction((s) => window.asistentPripraveno === true && !document.querySelector(s), R, { timeout: 10000 });
+        jistota(await page.locator('#rail [data-studio] .pocet').count() === 0, kde + 'počet u odkazu zmizel');
+        jistota(!chybyStranky.length, kde + 'chyby stránky: ' + chybyStranky.join(' | '));
+      } finally { studioNavrhu = 0; await ctx.close(); }
+    }
+  });
+
+  await test('Studio – sw.js: adresy Studia hlavní service worker neobsluhuje (ani úvodní stránkou) a mezipaměti „studio-…“ nemaže', async () => {
+    const ctx = await prohlizec.newContext();
+    const page = await ctx.newPage();
+    await page.goto(WEB + 'soukromi.html');
+    await page.evaluate(async () => {
+      await (await caches.open('studio-zkouska')).put('/studio/pokus', new Response('x'));
+      await caches.open('asistent-stara');
+      await navigator.serviceWorker.register('/sw.js');
+    });
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 });
+    await cekejVeStrance(page, async () => (await caches.keys()).indexOf('asistent-stara') < 0, null, 8000);
+    jistota((await page.evaluate(() => caches.keys())).indexOf('studio-zkouska') >= 0, 'mezipaměť Studia smazaná');
+    // kontrola, že služba opravdu běží: neznámá adresa webu dostane úvodní stránku Asistenta…
+    const jina = await page.goto(WEB + 'neco/jineho');
+    jistota(jina.fromServiceWorker() && /<div[^>]*id="aplikace"/.test(await jina.text()), 'služba neběží – test by nic neověřil');
+    // …Studio ne: jde na síť (server vrátí svoji odpověď, neexistující stránka 404), se lomítkem i bez něj
+    for (const cesta of ['studio/neexistuje', 'studio/js/neexistuje.js', 'studio/neexistuje?a=1']) {
+      const o = await page.goto(WEB + cesta);
+      jistota(!o.fromServiceWorker() && o.status() === 404, cesta + ': ' + o.status() + (o.fromServiceWorker() ? ' ze služby' : ''));
+    }
+    const bez = await page.goto(WEB + 'studio').catch(() => null);
+    jistota(!bez || !bez.fromServiceWorker(), 'studio bez lomítka obsloužila služba Asistenta');
+    // podobná adresa Studiu nepatří
+    jistota((await page.goto(WEB + 'studiovna')).fromServiceWorker(), 'studiovna není Studio');
+    await ctx.close();
+  });
+
+  await test('Studio – ukázka: všechny akce fungují pro { demo: true } – dnešní zápas, hráči, návrh ke schválení, uložení, zveřejnění naoko', async () => {
+    const { ctx, page, chybyStranky } = await novaStranka(prohlizec, VELIKOSTI[3]);
+    await page.goto(WEB);
+    await page.waitForSelector('#p-dnes .card');
+    const v = await page.evaluate(async () => {
+      const { volej } = await import('/js/api.js');
+      const v = (akce, data) => volej(akce, data, { demo: true });
+      const o = { data: await v('studioData') };
+      const navrh = o.data.polozky.find((x) => x.plan.stav === 'navrh');
+      o.obrazky = await v('studioObrazky', { id: navrh.id });
+      o.schvaleno = (await v('studioSchvalit', { id: navrh.id, kdy: Date.now() + 36e5 })).polozky.find((x) => x.id === navrh.id).plan.stav;
+      o.hraci = (await v('studioHraci', { tym: 'A', hraci: [{ jmeno: 'Nový Ukázkový', cislo: 77 }] })).hraci.A;
+      o.youtube = (await v('studioYoutube', { odkaz: 'https://youtu.be/ukazka' })).youtube;
+      o.spatny = await v('studioYoutube', { odkaz: 'https://example.com/' }).then(() => 'prošlo', (e) => e.message);
+      o.sestava = (await v('studioSestava', { obrazek: 'data:image/jpeg;base64,/9j/' })).text;
+      const u = await v('studioUlozit', { druh: 'karusel', nazev: 'Zkouška', obrazky: ['data:image/jpeg;base64,/9j/1', 'data:image/jpeg;base64,/9j/2'], nahled: '', otisk: 'abc123', popisek: 'x', kdy: Date.now() });
+      o.ulozeno = u.polozky.find((x) => x.id === u.id);
+      o.kroky = [];
+      for (let i = 0; i < 2; i++) o.kroky.push((await v('studioKrok', { id: u.id, ted: true })).polozky.find((x) => x.id === u.id).plan.stav);
+      o.zruseno = (await v('studioZrusit', { id: u.id })).polozky.some((x) => x.id === u.id);
+      const p = await v('studioPristupNovy', { jmeno: 'Zkouška', prava: 'navrh' });
+      o.pristup = /^st_/.test(p.pristup) && p.pristupy.length === 2 && (await v('studioPristupUpravit', { id: p.id, prava: 'zverejnit' })).pristupy[1].prava === 'zverejnit' &&
+        (await v('studioPristupZrusit', { id: p.id })).pristupy.length === 1 && (await v('studioPristupy')).pristupy.length === 1;
+      o.zmeny = (await v('zmeny')).studioNavrhu;
+      return o;
+    });
+    jistota(!volano.some((d) => d.nazev === 'Zkouška' || d.jmeno === 'Zkouška'), 'ukázka volala motor');
+    jistota(Object.keys(v.data).sort().join() === 'hraci,kdo,polozky,ted,verze,youtube,zapasy' && v.data.kdo.michal === true, 'studioData: ' + Object.keys(v.data));
+    const dnes = v.data.zapasy.filter((z) => iso(Date.parse(z.zacatek)) === iso(Date.now()));
+    jistota(dnes.length === 1 && dnes[0].nazevTymu && dnes[0].soutez, 'jeden dnešní zápas: ' + dnes.length);
+    const sGoly = v.data.zapasy.find((z) => z.goly && z.goly.length);
+    jistota(sGoly && sGoly.goly.some((g) => g.nase) && Object.keys(sGoly.goly[0]).sort().join() === 'hrac,min,nase,pozn', 'góly s „nase“');
+    jistota(v.data.hraci.A.length >= 11 && v.data.hraci.A.every((h) => h.jmeno && h.cislo), 'hráči áčka na sestavu');
+    jistota(v.data.polozky.some((x) => x.plan.stav === 'navrh' && !x.moje && x.nahled && x.kdo) && v.data.polozky.every((x) => !('obrazky' in x)), 'návrh ke schválení od někoho jiného');
+    jistota(v.obrazky.obrazky.length === 1 && /^data:image\/jpeg;base64,/.test(v.obrazky.obrazky[0]) && v.schvaleno === 'ceka', 'obrázky a schválení');
+    jistota(v.hraci[0].jmeno === 'Nový Ukázkový' && v.youtube.vychozi === 'https://youtu.be/ukazka' && /YouTube/.test(v.spatny) && /Základní sestava/.test(v.sestava), 'hráči, YouTube, sestava');
+    jistota(v.ulozeno.pocet === 2 && v.ulozeno.moje && v.ulozeno.plan.stav === 'ceka' && v.kroky.join() === 'nahrava,hotovo' && !v.zruseno, 'uložení a zveřejnění: ' + JSON.stringify([v.ulozeno.plan, v.kroky]));
+    jistota(v.pristup === true && v.zmeny === 0, 'přístupy a počet návrhů');
     jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
     await ctx.close();
   });

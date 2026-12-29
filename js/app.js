@@ -38,6 +38,9 @@ const SEKCE = [['dnes', 'Přehled'], ['schranka', 'Schránka'], ['posta', 'Pošt
 const ikonaSekce = (id) => IKONY[id === 'dnes' ? 'prehled' : id];
 // sekce, které ukáže jen motor, který je umí (starší verze motoru je schová)
 const viditelna = (s) => ['fotbal', 'treninky', 'vzdelavani', 'reely', 'plakaty', 'cestaky', 'auto', 'knihovna'].indexOf(s[0]) < 0 || umiMotor(s[0]);
+// Studio (studio/) – samostatná stránka na příběhy, příspěvky a karusely, smí do ní i někdo další; tady je jen odkaz za Plakáty
+const umiStudio = () => umiMotor('studioPristupy');
+const navrhuStudia = () => (umiStudio() ? stav.studioNavrhu : 0);
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 const TELEFON = window.matchMedia('(max-width: 759px)');
 const SIROKA_POSTA = window.matchMedia('(min-width: 1000px)'); // Pošta se seznamem a detailem vedle sebe
@@ -68,6 +71,7 @@ function start() {
   reely.nactiZUloziste();
   plakaty.nactiZUloziste();
   auto.nactiZUloziste();
+  stav.studioNavrhu = Number((uloziste.cti('asistent.data.studio') || {}).navrhu) || 0;
   // odkaz na kartu nebo rešerši knihovny (#knihovna/<id> – sdílený, znovunačtení) otevře stránku Knihovna, modul pak kartu
   if (/^#knihovna\//.test(location.hash)) stav.pohled = 'knihovna';
   if (!SEKCE.some((s) => s[0] === stav.pohled)) stav.pohled = 'dnes';
@@ -324,12 +328,13 @@ function obnovVse(znovu) {
   schranka.nactiSchranku();
   posta.nactiPostu(primo);
   kal.nactiKalendar(primo);
-  nast.nactiInfo();
+  const info = nast.nactiInfo();
   // počasí a zdraví server nechystá (jdou z motoru) – při pouhém návratu do aplikace nejvýš jednou za 30 / 15 minut
   if (znovu || stara('asistent.data.pocasi', 30)) pocasi.nactiPocasi(znovu);
   // s účtem se zdraví načte hned po signálu nebo značce změny (zkontrolujZmeny, poSignalu) – jinak jen záloha po 6 h
   if (znovu || stara('asistent.data.zdravi', ucet.zapnuty() ? 360 : 15)) zdravi.nactiZdravi(znovu);
-  zkontrolujZmeny();
+  // první otevření v zařízení: co motor umí, se teprve načítá
+  if (umiMotor('zmeny')) zkontrolujZmeny(); else info.then(zkontrolujZmeny);
   fotbal.nactiFotbal();
   reely.nactiReely(primo);
   if (stav.pohled === 'plakaty') plakaty.nactiPlakaty(znovu); // plakát se čte jen na své stránce
@@ -397,8 +402,17 @@ function stara(klic, minut) {
 /** Značky změn ze serveru: auto a zdraví se načtou znovu, jen když se k nim od posledního načtení zapisovalo – i mimo
  *  aplikaci (zkratka Zdraví, Claude zapsal diktát „vypil jsem…“). */
 function zkontrolujZmeny() {
-  if (!umiMotor('zmeny') || !ucet.zapnuty()) return;
+  const ucetZapnuty = ucet.zapnuty();
+  if (!umiMotor('zmeny') || !(ucetZapnuty || umiStudio())) return;
   volej('zmeny').then((z) => {
+    // návrhy ze Studia ke schválení – jediná značka, kterou potřebuje i zařízení bez účtu
+    const navrhu = Number(z && z.studioNavrhu) || 0;
+    if (navrhu !== stav.studioNavrhu) {
+      stav.studioNavrhu = navrhu;
+      uloziste.pis('asistent.data.studio', { navrhu, kdy: Date.now() });
+      zmeneno();
+    }
+    if (!ucetZapnuty) return;
     // nová verze motoru (nasazení) → nový seznam akcí hned, ne až po hodině nebo po Obnovit
     if (z && z.verze && stav.info && stav.info.verze && z.verze !== stav.info.verze) nast.nactiInfo(true);
     auto.zkontrolujZmenu(z && z.auto);
@@ -628,7 +642,8 @@ function vykresliRail(p) {
   const html =
     '<div class="rail__hlava"><button type="button" class="rail__logo" data-cil="dnes" aria-label="Asistent – Přehled, hlavní stránka">' +
       '<span class="znak">' + IKONY.dnes + '</span><div><b>Asistent</b><small>osobní přehled</small></div></button>' + pripnout + '</div>' +
-    SEKCE.filter(viditelna).map((s) => tl('data-cil="' + s[0] + '"', s[1], ikonaSekce(s[0]), odznakSekce(s[0], p), stav.pohled === s[0])).join('') +
+    SEKCE.filter(viditelna).map((s) => tl('data-cil="' + s[0] + '"', s[1], ikonaSekce(s[0]), odznakSekce(s[0], p), stav.pohled === s[0]) +
+      (s[0] === 'plakaty' && umiStudio() ? tl('data-studio', 'Studio', IKONY.studio, navrhuStudia(), false) : '')).join('') +
     '<div class="rail__spodek">' +
       // mini přehled (jen PC – Asistent na PC, js/mini.js): stejné okno přepne na malý přehled, Ctrl+Shift+A zpět
       (naPc() ? tl('data-mini-sem', 'Mini přehled', IKONA_MINI, 0, false) : '') +
@@ -778,8 +793,10 @@ function menuHtml() {
   const ucet = (stav.info && stav.info.ucet) || (jeDemo() ? 'ukázka' : '');
   return '<nav class="menu" aria-label="Sekce">' + SEKCE.filter(viditelna).map((s) => {
     const n = odznakSekce(s[0], p);
-    return '<button type="button" class="menu__btn" data-menu-cil="' + s[0] + '"' + (stav.pohled === s[0] ? ' aria-current="page"' : '') + '>' +
-      ikonaSekce(s[0]) + '<span>' + s[1] + '</span>' + (n ? '<span class="pocet cisla">' + n + '</span>' : '') + '</button>';
+    const tl = (atr, ikona, nazev, pocet) => '<button type="button" class="menu__btn" ' + atr + '>' + ikona + '<span>' + nazev + '</span>' +
+      (pocet ? '<span class="pocet cisla">' + pocet + '</span>' : '') + '</button>';
+    return tl('data-menu-cil="' + s[0] + '"' + (stav.pohled === s[0] ? ' aria-current="page"' : ''), ikonaSekce(s[0]), s[1], n) +
+      (s[0] === 'plakaty' && umiStudio() ? tl('data-studio', IKONY.studio, 'Studio', navrhuStudia()) : '');
   }).join('') + '</nav>' +
     '<div class="menu__spodek"><button type="button" class="menu__btn" data-menu-nastaveni>' + IKONY.nastaveni + '<span>Nastavení</span></button>' +
     (ucet ? '<p class="menu__ucet"><span class="avatar" style="--h:' + odstin(ucet) + '">' + esc(iniciala(String(ucet).split('@')[0].replace(/[._\d]+/g, ' '))) + '</span>' +
@@ -806,6 +823,7 @@ function otevriRychle() {
       (umiMotor('autoZapsat') ? volba('myti', IKONY.kapka, 'auto', 'Mytí auta', 'výdaj za myčku – částka jako minule, stačí Zapsat') : '') +
       // příběh na Instagram z fotky z telefonu (js/pribehy.js) – fotku vybere až v okně příběhu
       (pribehy.umi() ? volba('pribeh', IKONY.instagram, 'fialova', 'Příběh z fotky', 'na Instagram klubu, i se zmínkami účtů') : '') +
+      (umiStudio() ? volba('studio', IKONY.studio, 'fialova', 'Studio', 'příběh, příspěvek nebo karusel klubu ze šablony') : '') +
       // účtenka: popisek ke stálému poli pro fotku (js/auto.js – překreslení ho nesmaže) – klepnutí otevře nabídku iPhonu
       // (Fotky / Vyfotit / Soubory); po výběru se „+“ zavře a průběh je vidět v kartičce dole
       (umiMotor('autoUctenka') ? auto.popisekFotky('rychle__foto', '<i class="kruh kruh--auto">' + IKONY.foto + '</i><b>Účtenky</b>' +
@@ -824,6 +842,7 @@ function rychlaAkce(akce) {
   else if (akce === 'tankovani') auto.otevriZapis('tankovani');
   else if (akce === 'myti') auto.otevriRychlyVydaj(0);
   else if (akce === 'pribeh') pribehy.otevriNovy();
+  else if (akce === 'studio') location.href = 'studio/';
   else if (akce === 'knihovna') knihovna((m) => m.otevriPridani());
 }
 
@@ -838,7 +857,7 @@ function sipkaKarty(atributy, popisek) {
   return '<button type="button" class="sipka" ' + atributy + ' aria-label="' + popisek + '" title="' + popisek + '">' + IKONY.sipka + '</button>';
 }
 
-/** Co od tebe chce schránka a auto, seřazené: po termínu, dnes, auto, rozhodni, ostatní. Pošta má vlastní kartu (postaNaDnes). */
+/** Co od tebe chce schránka, auto a Studio, seřazené: po termínu, dnes, auto, Studio, rozhodni, ostatní. Pošta má vlastní kartu (postaNaDnes). */
 function pozornost(p) {
   const polozky = [];
   p.ceka.forEach((x) => {
@@ -848,8 +867,20 @@ function pozornost(p) {
   });
   // auto: přezutí, servis, pojištění… (z naposledy načtených dat auta)
   auto.pripominkyDnes().forEach((x) => polozky.push({ typ: 'auto', x, vaha: 2.5, kdy: x.od || 0 }));
+  // Studio: někdo připravil příspěvek a bez Michalova schválení nevyjde
+  if (navrhuStudia()) polozky.push({ typ: 'studio', x: navrhuStudia(), vaha: 2.6, kdy: 0 });
   return polozky.sort((a, b) => (a.vaha - b.vaha) || (b.kdy - a.kdy));
 }
+
+const navrhyStudiaText = (n) => n + ' ' + tvar(n, 'návrh', 'návrhy', 'návrhů') + ' ke schválení';
+/** Řádek „návrhy ze Studia“ ve Vyžaduje pozornost na PC (stejný vzhled jako připomínka auta). */
+const studioDnesHtml = (n) => '<li class="auto-dnes"><button type="button" class="auto-dnes__btn" data-studio><span class="auto-resit__ikona">' + IKONY.studio + '</span>' +
+  '<span class="auto-dnes__text"><b>' + navrhyStudiaText(n) + '</b><small>Příspěvky klubu ze Studia – bez tvého schválení nevyjdou</small></span>' +
+  '<span class="auto-resit__kdy">Studio</span></button></li>';
+/** Totéž na telefonu (karta jako ostatní položky pozornosti). */
+const studioPozorHtml = (n) => '<li><button type="button" class="pozor" data-studio><span class="pozor__hora"><i class="kruh kruh--oranz">' + IKONY.studio + '</i>' +
+  '<span class="pozor__text"><b>' + navrhyStudiaText(n) + '</b><small>Příspěvky klubu ze Studia</small></span></span>' +
+  '<span class="pozor__radek">' + IKONY.instagram + '<span>Bez tvého schválení nevyjdou</span></span></button></li>';
 
 /** „Veselí nad Moravou“ → „Veselí n. M.“, „Nové Město na Moravě“ → „Nové Město n. M.“ (místo na malé dlaždici). */
 function mistoKratce(s) {
@@ -1134,7 +1165,7 @@ function kartaPozornosti(p) {
   if (!stav.schranka) telo = stav.chyby.schranka ? chybaHtml(stav.chyby.schranka, 'data-schranka-znovu') : kostra(4);
   else if (!seznam.length) telo = '<div class="prazdne">Žádné úkoly ani rozhodnutí. Užij si to.</div>';
   else {
-    telo = '<ul class="seznam">' + seznam.slice(0, 10).map((x) => (x.typ === 'auto' ? auto.pripominkaDnesHtml(x.x) : schranka.polozkaHtml(x.x, true))).join('') + '</ul>' +
+    telo = '<ul class="seznam">' + seznam.slice(0, 10).map((x) => (x.typ === 'auto' ? auto.pripominkaDnesHtml(x.x) : x.typ === 'studio' ? studioDnesHtml(x.x) : schranka.polozkaHtml(x.x, true))).join('') + '</ul>' +
       (seznam.length > 10 ? '<p class="dlazdice__napoveda">a dalších ' + (seznam.length - 10) + ' ve schránce</p>' : '');
   }
   const pata = '<button type="button" class="dlazdice__pata" data-cil="schranka" data-filtr-schranky="vse">' + IKONY.schranka + 'Schránka' +
@@ -1277,6 +1308,7 @@ function kdyTerminu(t) {
 function pozorKartaHtml(x) {
   // připomínka auta (přezutí, STK…) není e-mail – dřív se ukázala jako pošta s časem místo názvu a otevřením „Neplatný argument“
   if (x.typ === 'auto') return auto.pripominkaPozorHtml(x.x);
+  if (x.typ === 'studio') return studioPozorHtml(x.x);
   if (x.typ === 'schranka') {
     const p = x.x;
     return '<li><button type="button" class="pozor" data-ukaz-polozku="' + esc(p.id) + '">' +
@@ -1471,6 +1503,7 @@ function obsluhaKliku(el) {
   if (el.hasAttribute('data-zavrit-panel')) { zavriPanel(); return; }
   if (el.hasAttribute('data-menu')) { otevriMenu(); return; }
   if (el.dataset.menuCil) { const cil = el.dataset.menuCil; zavriAPak(() => { if (!naSeznamKnihovny(cil)) prejdi(cil); zmeneno(); }); return; }
+  if (el.hasAttribute('data-studio')) { zavriAPak(() => { location.href = 'studio/'; }); return; }
   if (el.hasAttribute('data-menu-nastaveni')) { zavriAPak(() => nast.otevriNastaveni()); return; }
   if (el.hasAttribute('data-rychle')) { otevriRychle(); return; }
   if (el.dataset.rychleAkce) { const akce = el.dataset.rychleAkce; zavriAPak(() => rychlaAkce(akce)); return; }
@@ -1526,6 +1559,7 @@ document.addEventListener('input', (e) => {
   if (hledat.vstupHledat(e)) return;
   if (udalost.vstupUdalost(e)) return;
   if (moje.vstupMoje(e)) return;
+  if (nast.vstupNastaveni(e)) return;
   if (schranka.vstupSchranka(e)) return;
   posta.vstupPosta(e);
 });

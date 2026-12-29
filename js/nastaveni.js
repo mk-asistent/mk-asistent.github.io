@@ -4,7 +4,7 @@ import { stav, zmeneno, staryMotor, umiMotor, hooky, naPc, umiPlovouci } from '.
 import { volej, pripojeni, jeDemo, ulozPripojeni, zapomenPripojeni } from './api.js';
 import { esc, uloziste, kdyKratce } from './pomocne.js';
 import { otevriPanel, obnovPanel, jeOtevreny, elementPanelu, zavriAPak } from './panely.js';
-import { toast, potvrd, okno, segment } from './ui.js';
+import { toast, potvrd, okno, segment, doSchranky } from './ui.js';
 import { IKONY } from './ikony.js';
 import { smazUlozene as smazKalendar, nactiKalendar } from './kalendar.js';
 import { nactiPostu, vsechnyZpravy, stavZpravy } from './posta.js';
@@ -16,12 +16,14 @@ import * as ucet from './ucet.js';
 import * as wedos from './wedos.js'; // WEDOS – pracovní schránka přímo: oddíl v Nastavení → Pošta (ovládání v js/wedos.js)
 import * as skupiny from './ig_skupiny.js'; // Instagram: skupiny lidí k označení (ovládání v js/ig_skupiny.js)
 
-export const VERZE_APLIKACE = '2026-12-29.3';
+export const VERZE_APLIKACE = '2026-12-30.1';
 
 // předvolby hlavní barvy – tlumené tmavé odstíny jako ve stylu Fixtrack (lesní zelená je výchozí)
 const AKCENTY = [['#1f3d2c', 'Lesní zelená'], ['#1d4250', 'Ocelová'], ['#2a3f8f', 'Modrá'], ['#4b2d63', 'Švestková'], ['#7a3a1d', 'Cihlová'], ['#2b2f33', 'Grafitová']];
 const BARVY_KALENDARE = ['#2f5bd3', '#0f7c8c', '#2e7a4d', '#a8620c', '#8e5bd3', '#c0392b', '#b5407a', '#37474f'];
 const n = { upravaPripojeni: false, ukazKod: false, novaBarva: BARVY_KALENDARE[1], pracuje: false, sekce: 'pripojeni', klicZdravi: '',
+  // Studio: seznam přístupů z motoru, rozepsaný nový a odkaz právě vytvořeného (nese klíč – jen v paměti, do zařízení se neukládá)
+  studio: null, studioNacitam: false, studioChyba: '', studioJmeno: '', studioPrava: 'navrh', studioOdkaz: null,
   upozorneni: null, upozorneniNacitam: false, upozorneniChyba: '', domovDotaz: '', domovVysledky: null, domovChyba: '' };
 // Rozbalené návody přežijí překreslení okna (data z motoru dorazí za pár vteřin a okno se překreslí – návod se
 // dřív zavřel a stránka „uskočila“ zpět, Michal 5. 10.). Pamatuje se, co Michal sám rozbalil nebo zavřel.
@@ -37,7 +39,8 @@ document.addEventListener('toggle', (e) => {
 
 // záložky okna Nastavení – vždy je vidět jen jedna
 const ZALOZKY = [['pripojeni', 'Připojení'], ['posta', 'Pošta'], ['kalendare', 'Kalendáře'], ['pocasi', 'Počasí'], ['zdravi', 'Zdraví'], ['upozorneni', 'Upozornění'],
-  ['instagram', 'Instagram'], ['vzhled', 'Vzhled'], ['aplikace', 'Aplikace']];
+  ['instagram', 'Instagram'], ['studio', 'Studio'], ['vzhled', 'Vzhled'], ['aplikace', 'Aplikace']];
+const zalozky = () => ZALOZKY.filter((z) => z[0] !== 'studio' || umiMotor('studioPristupy'));
 
 // ---------------------------------------------------------------- vzhled
 
@@ -246,7 +249,9 @@ export function otevriNastaveni(sekce) {
   // z pruhu „Motor není připojený“ rovnou formulář s adresou a klíčem
   n.upravaPripojeni = sekce === 'pripojeni' && !!stav.chyby.info;
   n.ukazKod = false;
-  if (sekce && ZALOZKY.some((z) => z[0] === sekce)) n.sekce = sekce;
+  n.studioOdkaz = null;
+  n.studio = null; // „naposledy“ u přístupů čerstvé při každém otevření okna
+  if (sekce && zalozky().some((z) => z[0] === sekce)) n.sekce = sekce;
   else if (staryMotor() || stav.chyby.info) n.sekce = 'pripojeni';
   otevriPanel({ id: 'nastaveni', trida: 'panel-okno panel-nastaveni', titul: 'Nastavení', vykresli: nastaveniHtml });
   nactiInfo();
@@ -718,6 +723,112 @@ function sekceInstagramu() {
   return h + skupiny.spravaHtml() + '</section>';
 }
 
+// Studio (studio/, od 30. 12.): samostatná stránka na příběhy, příspěvky a karusely klubu, kterou smí používat i někdo další.
+// Každý má vlastní klíč (jen v odkazu, motor drží otisk) a motor s ním pustí jen akce Studia (STUDIO_AKCE v Kod.gs).
+const PRAVA_STUDIA = [['navrh', 'Jen připraví, já schválím'], ['zverejnit', 'Smí zveřejnit']];
+
+function sekceStudia() {
+  let h = '<section class="card nast-sekce" data-sekce="studio"><h3>Kdo smí do Studia</h3>' +
+    '<p class="napoveda">Studio je samostatná stránka na příběhy, příspěvky a karusely klubu. Koho přidáš, uvidí jen ji – zápasy, hráče a svoje příspěvky. ' +
+    'K poště, kalendáři, zdraví ani ničemu dalšímu z Asistenta se nedostane.</p>';
+  if (n.studioOdkaz) {
+    h += '<div class="nast-odkaz" data-studio-novy><p><b>Odkaz pro ' + esc(n.studioOdkaz.jmeno) + '</b> – ukáže se jen teď.</p>' +
+      '<input class="field kod-pripojeni" data-studio-odkaz readonly aria-label="Odkaz do Studia" value="' + esc(n.studioOdkaz.odkaz) + '">' +
+      '<p class="napoveda">Odkaz je jako klíč: kdo ho má, dostane se do Studia. Pošli ho jen tomu, pro koho je. Když se ztratí, přístup zruš a přidej znovu.</p>' +
+      '<div class="akce"><button type="button" class="btn btn--ghost btn--sm" data-nast="studio-hotovo">Hotovo, schovat</button>' +
+      (typeof navigator.share === 'function' ? '<button type="button" class="btn btn--ghost btn--sm" data-nast="studio-sdilet">Sdílet</button>' : '') +
+      '<button type="button" class="btn btn--primary btn--sm" data-nast="studio-kopirovat">Kopírovat odkaz</button></div></div>';
+  }
+  if (!n.studio) {
+    if (n.studioChyba) {
+      return h + '<p class="nast-stav chyba"><i></i>' + esc(n.studioChyba) + '</p>' +
+        '<div class="akce"><button type="button" class="btn btn--ghost btn--sm" data-nast="studio-nacist">Zkusit znovu</button></div></section>';
+    }
+    if (!n.studioNacitam) setTimeout(nactiPristupy);
+    return h + '<p class="muted">Načítám…</p></section>';
+  }
+  h += n.studio.length ? '<ul class="kal-polozky">' + n.studio.map((x) => '<li class="kal-polozka kal-polozka--studio"><span class="grow"><b>' + esc(x.jmeno) + '</b><small>' +
+      (x.naposledy ? 'naposledy ' + esc(kdyKratce(x.naposledy)) : 'odkaz zatím nikdo neotevřel') + '</small></span>' +
+      '<select class="field field--sm" data-nast-studio-prava="' + esc(x.id) + '" aria-label="Co smí ' + esc(x.jmeno) + '">' +
+      PRAVA_STUDIA.map((v) => '<option value="' + v[0] + '"' + (x.prava === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + '</select>' +
+      '<button type="button" class="btn btn--ghost btn--sm" data-nast-studio-zrusit="' + esc(x.id) + '" aria-label="Zrušit přístup – ' + esc(x.jmeno) + '">Zrušit</button></li>').join('') + '</ul>'
+    : '<p class="muted">Zatím jen ty.</p>';
+  return h + '<h3>Přidat přístup</h3>' +
+    '<label><span class="label">Jméno</span><input class="field" data-nast-studio-jmeno type="text" maxlength="40" autocomplete="off" placeholder="kdo bude příspěvky dělat" value="' + esc(n.studioJmeno) + '"></label>' +
+    segment(PRAVA_STUDIA, n.studioPrava, 'data-nast-studio-nove', 'Co smí') +
+    '<div class="akce"><button type="button" class="btn btn--ghost" data-studio>Otevřít Studio</button>' +
+    '<button type="button" class="btn btn--primary" data-nast="studio-pridat">Přidat přístup</button></div></section>';
+}
+
+function nactiPristupy() {
+  if (n.studioNacitam) return;
+  n.studioNacitam = true;
+  volej('studioPristupy')
+    .then((d) => { n.studio = d.pristupy; n.studioChyba = ''; })
+    .catch((e) => { n.studioChyba = e.message; })
+    .finally(() => { n.studioNacitam = false; if (n.sekce === 'studio') obnovPanel('nastaveni'); });
+}
+
+/** Odkaz do Studia: adresa motoru a klíč jen za # – prohlížeč je tak nikdy neposílá na server ani do záznamů. */
+function odkazStudia(klic) {
+  const adresa = new URL('studio/', location.href.split(/[?#]/)[0]).href;
+  return adresa + '#pristup=' + encodeURIComponent(btoa(JSON.stringify({ url: (pripojeni() || {}).url || '', klic })));
+}
+
+/** Ovládání záložky Studio; true = klepnutí patřilo sem. */
+function klikStudia(el, panel) {
+  const akce = el.dataset.nast;
+  if (el.dataset.nastStudioNove) { n.studioPrava = el.dataset.nastStudioNove; obnovPanelPoli(); return true; }
+  if (el.dataset.nastStudioZrusit) {
+    const x = (n.studio || []).find((y) => y.id === el.dataset.nastStudioZrusit);
+    if (!x) return true;
+    potvrd('Zrušit přístup – ' + x.jmeno + '?', { text: 'Odkaz přestane platit hned. Co už je naplánované, vyjde – zastavit se to dá ve Studiu.',
+      ton: 'nebezpeci', ano: 'Zrušit přístup', ne: 'Nechat' }).then((ano) => {
+      if (!ano) return;
+      volej('studioPristupZrusit', { id: x.id }).then((d) => {
+        n.studio = d.pristupy;
+        if (n.studioOdkaz && n.studioOdkaz.id === x.id) n.studioOdkaz = null;
+        toast('Přístup zrušený');
+        obnovPanelPoli();
+      }).catch((e) => toast(e.message, true));
+    });
+    return true;
+  }
+  if (akce === 'studio-nacist') { n.studioChyba = ''; nactiPristupy(); obnovPanel('nastaveni'); return true; }
+  if (akce === 'studio-pridat') {
+    const jmeno = panel.querySelector('[data-nast-studio-jmeno]').value.trim();
+    if (!jmeno) { toast('Napiš jméno', true); return true; }
+    el.disabled = true;
+    volej('studioPristupNovy', { jmeno, prava: n.studioPrava })
+      .then((d) => {
+        n.studio = d.pristupy;
+        n.studioOdkaz = { id: d.id, jmeno, odkaz: odkazStudia(d.pristup) };
+        n.studioJmeno = '';
+        n.studioPrava = 'navrh';
+        obnovPanel('nastaveni');
+        const novy = elementPanelu('nastaveni') && elementPanelu('nastaveni').querySelector('[data-studio-novy]');
+        if (novy) novy.scrollIntoView({ block: 'nearest' });
+      })
+      // po ztracené odpovědi může přístup v seznamu být (bez odkazu) – ukázat skutečný stav, ať ho jde zrušit
+      .catch((e) => { el.disabled = false; toast(e.message, true); nactiPristupy(); });
+    return true;
+  }
+  if (akce === 'studio-hotovo') { n.studioOdkaz = null; obnovPanelPoli(); return true; }
+  if (akce === 'studio-kopirovat') {
+    doSchranky(n.studioOdkaz.odkaz).then((ok) => {
+      if (ok) { toast('Odkaz zkopírovaný – pošli ho jen tomu, pro koho je'); return; }
+      panel.querySelector('[data-studio-odkaz]').select();
+      toast('Označeno – zkopíruj');
+    });
+    return true;
+  }
+  if (akce === 'studio-sdilet') { // hned v klepnutí – později by ho Safari odmítlo; zavřená nabídka není chyba
+    navigator.share({ title: 'Studio FK Agro Vnorovy', url: n.studioOdkaz.odkaz }).catch((e) => { if (e.name !== 'AbortError') toast('Sdílení nejde – použij Kopírovat', true); });
+    return true;
+  }
+  return false;
+}
+
 function nactiUpozorneni() {
   if (n.upozorneniNacitam) return;
   n.upozorneniNacitam = true;
@@ -728,10 +839,10 @@ function nactiUpozorneni() {
 }
 
 function nastaveniHtml() {
-  const s = ZALOZKY.some((z) => z[0] === n.sekce) ? n.sekce : 'pripojeni';
+  const s = zalozky().some((z) => z[0] === n.sekce) ? n.sekce : 'pripojeni';
   const obsah = { pripojeni: sekcePripojeni, posta: sekcePosty, kalendare: sekceKalendaru, pocasi: sekcePocasi, zdravi: sekceZdravi,
-    upozorneni: sekceUpozorneni, instagram: sekceInstagramu, vzhled: sekceVzhledu, aplikace: sekceAplikace }[s]();
-  return '<div class="nast-zalozky" role="tablist" aria-label="Části nastavení">' + ZALOZKY.map((z) =>
+    upozorneni: sekceUpozorneni, instagram: sekceInstagramu, studio: sekceStudia, vzhled: sekceVzhledu, aplikace: sekceAplikace }[s]();
+  return '<div class="nast-zalozky" role="tablist" aria-label="Části nastavení">' + zalozky().map((z) =>
     '<button type="button" class="chip" role="tab" data-nast-sekce="' + z[0] + '" aria-selected="' + (z[0] === s) + '" aria-pressed="' + (z[0] === s) + '">' + z[1] +
     (z[0] === 'pripojeni' && (staryMotor() || stav.chyby.info) ? ' <i class="tecka"></i>' : '') + '</button>').join('') + '</div>' +
     '<div class="nast">' + obsah + '</div>';
@@ -752,11 +863,13 @@ export function klikNastaveni(el) {
   const akce = el.dataset.nast;
   if (el.dataset.nastSekce) {
     n.sekce = el.dataset.nastSekce;
+    n.studioOdkaz = null;
     obnovPanel('nastaveni');
     const telo = panel && elementPanelu('nastaveni').querySelector('.panel-telo');
     if (telo) telo.scrollTop = 0;
     return true;
   }
+  if (klikStudia(el, panel)) return true;
   if (el.dataset.nastNavrhy) {
     el.disabled = true;
     volej('navrhyNastavit', { rezim: el.dataset.nastNavrhy })
@@ -978,6 +1091,13 @@ export function klikNastaveni(el) {
   return false;
 }
 
+/** Rozepsané jméno nového přístupu přežije překreslení okna (seznam i data z motoru dorazí za pár vteřin). */
+export function vstupNastaveni(e) {
+  if (!e.target.matches || !e.target.matches('[data-nast-studio-jmeno]')) return false;
+  n.studioJmeno = e.target.value;
+  return true;
+}
+
 /** Překreslí panel, ale rozepsané hodnoty v polích nechá. */
 function obnovPanelPoli() {
   const panel = elementPanelu('nastaveni');
@@ -1005,6 +1125,13 @@ export function zmenaNastaveni(e) {
   }
   if (t.dataset && t.dataset.nastKalDruh) {
     volej('kalendarUpravit', { id: t.dataset.nastKalDruh, druh: t.value }).then(poZmeneKalendaru).catch((chyba) => toast(chyba.message, true));
+    return true;
+  }
+  if (t.dataset && t.dataset.nastStudioPrava) {
+    volej('studioPristupUpravit', { id: t.dataset.nastStudioPrava, prava: t.value })
+      .then((d) => { n.studio = d.pristupy; toast(t.value === 'zverejnit' ? 'Uloženo ✓ – odteď smí zveřejnit' : 'Uloženo ✓ – odteď jen připraví'); })
+      .catch((chyba) => toast(chyba.message, true))
+      .then(obnovPanelPoli);
     return true;
   }
   if (t.dataset && t.dataset.nastPcDruh) {

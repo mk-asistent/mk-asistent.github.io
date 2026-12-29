@@ -2555,7 +2555,7 @@ input.field[type="date"], input.field[type="time"] { min-width: 0; }
 .nast-zalozky .chip { flex: none; }
 .nast-zalozky .tecka { display: inline-block; margin-left: 4px; }
 .panel-nastaveni .panel-telo { background: var(--surface); }
-.panel-nastaveni .nast-sekce { border: 0; box-shadow: none; padding: 4px 0 8px; }
+.panel-nastaveni .nast-sekce { border: 0; border-radius: 0; box-shadow: none; padding: 4px 0 8px; } /* zaoblený roh ořezával první písmeno nadpisu */
 .kroky { margin: 0; padding-left: 20px; }
 .kroky li + li { margin-top: 3px; }
 code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--sand); word-break: break-all; }
@@ -2594,6 +2594,9 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 .kal-polozka + .kal-polozka { border-top: 1px solid var(--line-soft); }
 .kal-polozka .tecka-kal { margin: 0; }
 .kal-polozka .grow { flex: 1; min-width: 0; }
+.kal-polozka--studio { flex-wrap: wrap; }
+.kal-polozka--studio .grow { flex: 1 1 160px; }
+.nast-odkaz { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-soft); }
 .kal-polozka small { display: block; color: var(--muted); font-size: 12px; }
 .prepinac { position: relative; flex: none; width: 40px; height: 24px; }
 .prepinac input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
@@ -3227,6 +3230,7 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 .rail__btn[data-cil="treninky"], .menu__btn[data-menu-cil="treninky"], .lista__btn[data-cil="treninky"] { --o: var(--o-treninky); }
 .rail__btn[data-cil="reely"], .menu__btn[data-menu-cil="reely"], .lista__btn[data-cil="reely"] { --o: var(--o-reely); }
 .rail__btn[data-cil="plakaty"], .menu__btn[data-menu-cil="plakaty"], .lista__btn[data-cil="plakaty"] { --o: var(--o-plakaty); }
+.rail__btn[data-studio], .menu__btn[data-studio] { --o: var(--o-reely); } /* odkaz na studio/ – Instagram klubu jako Reely */
 .rail__btn[data-cil="cestaky"], .menu__btn[data-menu-cil="cestaky"], .lista__btn[data-cil="cestaky"] { --o: var(--o-cestaky); }
 .rail__btn[data-cil="vzdelavani"], .menu__btn[data-menu-cil="vzdelavani"], .lista__btn[data-cil="vzdelavani"] { --o: var(--o-vzdelavani); }
 .aplikace { --stranka: var(--accent); }
@@ -3247,14 +3251,14 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 
 /* ---------- 3) levý pás: ikony v barvách stránek, aktivní položka podbarvená s proužkem a textem v barvě */
 .rail__btn svg { width: 19px; height: 19px; }
-.rail__btn[data-cil] svg { color: var(--o, var(--muted)); }
-.rail__btn[data-cil]:hover { background: color-mix(in srgb, var(--o) 11%, var(--surface)); }
+.rail__btn[data-cil] svg, .rail__btn[data-studio] svg { color: var(--o, var(--muted)); }
+.rail__btn[data-cil]:hover, .rail__btn[data-studio]:hover { background: color-mix(in srgb, var(--o) 11%, var(--surface)); }
 .rail__btn[data-cil][aria-current="page"] {
     background: color-mix(in srgb, var(--o) 20%, var(--surface)); color: color-mix(in srgb, var(--o) 50%, var(--text));
     box-shadow: inset 3px 0 0 var(--o); font-weight: 700;
 }
 .rail__btn[data-cil][aria-current="page"] svg { color: var(--o); }
-.menu__btn[data-menu-cil] svg { color: var(--o, currentColor); }
+.menu__btn[data-menu-cil] svg, .menu__btn[data-studio] svg { color: var(--o, currentColor); }
 /* telefon: ikony v černé liště v barvách stránek (aktivní zůstává limetková – vzor PriorAuth) */
 .lista__btn[data-cil]:not([aria-current="page"]) > svg { color: color-mix(in srgb, var(--o, #fff) 70%, #fff); }
 

@@ -11,7 +11,7 @@
 //
 // VERZE = otisk obsahu souborů aplikace: po každé změně `node testy/sw_verze.js --zapsat` (testy jinak selžou).
 
-const VERZE = 'asistent-3d1c915b0d47';
+const VERZE = 'asistent-74d7d6b69fb2';
 const SOUBORY = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
   'js/start.js', 'js/app.js', 'js/krouzky.js', 'js/api.js', 'js/pomocne.js', 'js/stav.js', 'js/ui.js', 'js/ikony.js', 'js/panely.js',
@@ -43,6 +43,10 @@ const ZNAKY = 'plakat-znaky';
 // knihovny v js/vendor (html2canvas, pdf.js – velké, načtou se až při použití): verze je v názvu souboru / složky,
 // nová verze aplikace je nemaže; uloží se při prvním použití, pak jdou i bez sítě
 const VENDOR = 'vendor';
+// Studio (studio/) je samostatná aplikace s vlastním service workerem (studio/sw.js) a mezipamětmi „studio-…“ – tahle služba
+// jeho adresy neobsluhuje (vrátila by na ně index.html Asistenta) a jeho mezipaměti nemaže
+const STUDIO = new URL('studio', self.location.href).pathname;
+const jeStudio = (adresa) => { const p = new URL(adresa).pathname; return p === STUDIO || p.indexOf(STUDIO + '/') === 0; };
 
 self.addEventListener('install', (e) => {
   // cache: 'reload' – mimo mezipaměť prohlížeče, ať se nová verze neposkládá ze starých kusů
@@ -54,7 +58,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((klice) => Promise.all(klice.filter((k) => k !== VERZE && k !== FIREBASE_CACHE && k !== ZNAKY && k !== VENDOR).map((k) => caches.delete(k))))
+      .then((klice) => Promise.all(klice.filter((k) => k !== VERZE && k !== FIREBASE_CACHE && k !== ZNAKY && k !== VENDOR && k.indexOf('studio-') !== 0).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -63,7 +67,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
   if (e.request.url.indexOf(FIREBASE) === 0) { e.respondWith(knihovnaFirebase(e.request)); return; }
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || jeStudio(url)) return;
   if (/\/plakat\/(znaky|qr)\//.test(url.pathname)) { e.respondWith(znakPlakatu(e.request)); return; }
   if (/\/js\/vendor\//.test(url.pathname)) { e.respondWith(zMezipameti(VENDOR, e.request)); return; }
   e.respondWith(zUlozeneVerze(e.request));
@@ -114,7 +118,7 @@ self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const cil = (e.notification.data && e.notification.data.cil) || '';
   e.waitUntil((async () => {
-    const okna = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const okna = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter((c) => !jeStudio(c.url));
     const okno = okna.find((c) => c.focused) || okna.find((c) => c.visibilityState === 'visible') || okna[0];
     if (okno) {
       try { await okno.focus(); } catch (chyba) { /* okno se ukázat nedalo – zpráva i tak */ }
