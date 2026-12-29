@@ -1,0 +1,45 @@
+{
+ "mava": {
+  "rozmer": [
+   713,
+   1350
+  ]
+ },
+ "vykukuje_nad": {
+  "rozmer": [
+   938,
+   760
+  ],
+  "hrana_y": 691.2
+ },
+ "vykukuje_oci": {
+  "rozmer": [
+   880,
+   520
+  ],
+  "hrana_y": 451.6
+ },
+ "vykukuje_bok": {
+  "rozmer": [
+   666,
+   1000
+  ],
+  "hrana_x": 592.5
+ },
+ "opira_se": {
+  "rozmer": [
+   639,
+   1350
+  ],
+  "bod_lokte": [
+   548.2,
+   765.1
+  ]
+ },
+ "gol": {
+  "rozmer": [
+   841,
+   1265
+  ]
+ }
+}
