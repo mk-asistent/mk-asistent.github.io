@@ -137,6 +137,7 @@ test('šablony: metadata, formáty, pole', () => {
   assert.ok(!stranou.includes(U.sablonyKonce('vyhra')[0]) && !/1930/.test(JSON.stringify(l)));
   // panter nikdy po inkasovaném gólu ani po prohře
   l.filter((s) => /inkasovali|prohra/.test(s.id)).forEach((s) => assert.ok(!['pribeh', 'prispevek'].some((f) => (s[f] || []).some((v) => v.t === 'panter')), s.id));
+  assert.ok(!U.stranyKaruselu('zapas', '').some((id) => /^konec/.test(id)), 'bez skóre žádná výhra'); assert.ok(U.stranyKaruselu('zapas', 'prohra').includes('konec_prohra'));
   U.KARUSELY.forEach((k) => ['vyhra', 'remiza', 'prohra', ''].forEach((v) => U.stranyKaruselu(k.id, v).forEach((id) => assert.ok(l.find((s) => s.id === id && s.prispevek), k.id + ': ' + id))));
 });
 

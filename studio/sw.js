@@ -4,7 +4,7 @@
 //
 // VERZE = otisk obsahu souborů: po každé změně `node testy/sw_verze.js --zapsat`.
 
-const VERZE = 'studio-32ce39348fce';
+const VERZE = 'studio-6a69168ba8fa';
 const SOUBORY = [
   './', 'index.html', 'studio.css', 'manifest.webmanifest', 'sablony.json',
   'js/start.js', 'js/jadro.js', 'js/udaje.js', 'js/pamet.js', 'js/kresli.js', 'js/prehled.js', 'js/editor.js', 'js/sestava.js', 'js/hotovo.js',

@@ -23,7 +23,11 @@ function zacni(druh, ids) {
   ulozPraci(); prejdi('editor');
 }
 export function otevri(id) { const s = sablona(id); if (s) zacni(s.pribeh ? 'pribeh' : s.skupina === 'karusel' ? 'karusel' : 'prispevek', [id]); }
-export function otevriKarusel(id) { const z = zapas(); zacni('karusel', U.stranyKaruselu(id, z ? U.vysledekProNas(z, prubeh(z.id)) : '', sadaTed())); }
+export function otevriKarusel(id) {
+  const z = zapas(), v = z ? U.vysledekProNas(z, prubeh(z.id)) : '', l = U.stranyKaruselu(id, v, sadaTed());
+  zacni('karusel', l);
+  if (l.length < U.stranyKaruselu(id, 'vyhra').length) toast('Skóre ještě není zadané. Stranu s výsledkem pak přidáš tlačítkem +.');
+}
 
 // ---------------------------------------------------------------- části panelu
 

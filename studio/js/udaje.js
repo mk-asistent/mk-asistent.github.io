@@ -309,7 +309,8 @@ export const KARUSELY = [
   { id: 'tym', nazev: 'Představení týmu', popis: 'fotka týmu, číslo a pozvánka', strany: ['k_titul_foto', 'k_foto_popisek', 'k_cislo', 'k_zaver'] },
   { id: 'fotky', nazev: 'Jen fotky', popis: 'vybereš víc fotek, každá dostane stranu', strany: ['k_foto_cela', 'k_foto_cela', 'k_zaver'] }
 ];
-export const stranyKaruselu = (id, vysledek, idSady) => (KARUSELY.find((k) => k.id === id) || KARUSELY[0]).strany.map((s) => (s === 'KONEC' ? sablonyKonce(vysledek || 'vyhra', idSady)[0] : s));
+/** Strany karuselu; bez zadaného skóre se strana s výsledkem vynechá (jinak by hlásila výhru 0:0). */
+export const stranyKaruselu = (id, vysledek, idSady) => (KARUSELY.find((k) => k.id === id) || KARUSELY[0]).strany.filter((s) => s !== 'KONEC' || vysledek).map((s) => (s === 'KONEC' ? sablonyKonce(vysledek, idSady)[0] : s));
 
 // ---------------------------------------------------------------- přístup z odkazu
 
