@@ -969,7 +969,9 @@ zprávou v Doručené (Hotovo = archiv ji schová, i když tvoje odpověď zůst
   funkce – CSP `connect-src`; knihovny Firebase z `gstatic.com`); nic jiného z ní neodejde.
 - **Firestore (účet):** adresa motoru a klíč (`uzivatele/{uid}`) a kopie dat pro rychlý start – přehled pošty (odesílatel,
   předmět, ukázka), schránka, kalendář na 2 měsíce, nastavení, fotbal a reely (`uzivatele/{uid}/data`). Čte je jen
-  přihlášený vlastník a server; registrace je vypnutá. **Zdraví a počasí na server nejdou.**
+  přihlášený vlastník a server; registrace je vypnutá. **Zdraví a počasí na server nejdou.** Tytéž kopie si aplikace drží
+  i v zařízení (IndexedDB), aby po otevření platily hned a ze sítě přišly jen změny; když server déle než den stojí, na síť se
+  nečeká a data jdou rovnou z motoru. Odhlášení účtu i Smazat uložená data je ze zařízení smaže.
 - Data, která zůstávají jen na Michalově Disku: zdraví a režim doplňků, plné FOTBAL.json, podklady a návrhy odpovědí na
   poštu, hlídaní odesílatelé pošty (`POSTA_HLIDANI.json` – vždy „hoří“), videa reelů (nezletilí hráči – videa se nesdílí, odkaz otevře jen Michalův účet).
 
