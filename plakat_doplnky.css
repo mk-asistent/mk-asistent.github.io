@@ -1,0 +1,464 @@
+/* Plakáty – doplňky k programu víkendu (Michal 30. 12. 2026): změna termínu, výsledky víkendu, nábor, jarní rozpis.
+   Načte se až s modulem js/plakat_doplnky_stranka.js. Předpony: pd- stránka a editor, pdz- změna, pdv- výsledky, pdn- nábor, pdr- rozpis
+   (HTML skládá js/plakat_doplnky.js). Vzhled Rozběh – šablony navrhla Astra, schválil Michal v Iris.
+   Pozor na html2canvas: žádné object-fit, mix-blend-mode, clip-path, mask ani filter; látka dresu je hotový obrázek. */
+
+/* ================================================================ stránka: náhled a editor */
+.pd-obrazky { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; padding: 14px; border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--o-fotbal) 6%, var(--sand)); border: 1px solid var(--line); }
+.pd-strana { --s: var(--pd-s, .3); flex: 0 0 auto; overflow: hidden; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  width: calc(var(--pd-w) * 1px * var(--s)); height: calc(var(--pd-h) * 1px * var(--s)); }
+.pd-strana > .pd-plocha { transform: scale(var(--s)); transform-origin: top left; }
+.pl-varovani.pd-chybi { margin: 0; }
+.pd-kdy { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+.pd-kdy .field { width: auto; min-width: 210px; }
+.pd-kdy .btn { border-radius: 999px; }
+.pd-zaskrt { display: flex; align-items: center; gap: 10px; min-height: 42px; font-size: 14px; cursor: pointer; }
+.pd-zaskrt input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--o); }
+.pd-tymy { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.pd-verzalky { text-transform: uppercase; }
+.pd-verzalky::placeholder { text-transform: none; }
+.pl-mrizka.pd-skore { grid-template-columns: minmax(84px, 1fr) minmax(0, 3fr); }
+.pd-vic { margin-top: 8px; }
+.pd-vic > summary { cursor: pointer; font-size: 13px; color: var(--muted); min-height: 32px; display: flex; align-items: center; }
+.pd-vic > summary::before { content: "+"; margin-right: 8px; font-weight: 700; }
+.pd-vic[open] > summary::before { content: "–"; }
+/* nejdřív vyplnit, pak poslat (u programu víkendu je Instagram první) */
+.plakaty.pd .plakaty-mrizka .pl-ig { order: 1; }
+.pd .pl-pridat { margin-bottom: 14px; }
+.pd .pl-ig textarea { display: block; margin-bottom: 10px; }
+@media screen and (hover: hover) {
+  #p-plakaty .pd-strana [data-pd-pole] { cursor: pointer; }
+  #p-plakaty .pd-strana [data-pd-pole]:hover { box-shadow: inset 0 0 0 calc(2px / var(--s)) #2f7bff; }
+}
+@media (max-width: 759px) {
+  .pd-obrazky { padding: 8px; }
+  .pd-obrazky--vic { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x proximity; } /* víc stran: posun do strany */
+  .pd-obrazky--vic > .pd-strana { scroll-snap-align: center; }
+  .pd-kdy .btn, .pd-kdy label, .pd-kdy .field { flex: 1 1 auto; }
+}
+
+/* ================================================================ plocha obrázku (Instagram 1080 px, A3 na výšku 990 × 1400). Čísla s dvojtečkou (skóre, čas) a telefon bez letter-spacing
+   a tabular-nums: html2canvas pak kreslí znaky po jednom a před dvojtečkou udělá díru. */
+.pd-plocha, .pd-plocha * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pd-plocha { position: relative; width: 1080px; height: 1350px; overflow: hidden; color: #101115; background: #f7f7f4; text-align: left;
+  font: 600 30px/1.15 "Barlow Condensed", sans-serif; font-synthesis: none; letter-spacing: normal; }
+.pd-plocha.pd-vyska { height: 1920px; }
+.pd-plocha.pd-a3 { width: 990px; height: 1400px; padding: 32px; background: #fff; }
+.pd-plocha img { display: block; }
+.pd-plocha small { line-height: inherit; }
+
+/* ================================================================ Změna termínu */
+.pdz { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: #f7f7f4; }
+.pdz.pdz-pribeh { height: 1920px; padding-top: 270px; }
+.pdz .pdz-latka { position: absolute; top: 0; right: 0; bottom: auto; left: 0; height: 330px; overflow: hidden; background: #101115; }
+.pdz .pdz-latka { background: #101115 url("plakat/latka/dres_ig.webp") center / cover no-repeat; }
+.pdz.pdz-pribeh .pdz-latka { height: 600px; }
+.pdz .pdz-stin { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; background: linear-gradient(90deg, rgba(16,17,21,.85), rgba(16,17,21,.59) 65%, rgba(16,17,21,.42)); }
+.pdz .pdz-obsah { position: relative; z-index: 2; height: 1350px; }
+.pdz .pdz-hlava { height: 330px; padding: 38px 68px 30px; color: #fff; border-bottom: 10px solid #dc202c; }
+.pdz .pdz-klub { height: 83px; display: flex; align-items: center; gap: 22px; font-size: 32px; font-weight: 800; letter-spacing: 3px; white-space: nowrap; }
+.pdz .pdz-klub img { max-width: 62px; max-height: 78px; width: auto; height: auto; }
+.pdz .pdz-nadpis { margin-top: 19px; font-size: 112px; font-style: italic; font-weight: 800; line-height: 1.18; letter-spacing: -1.5px; white-space: nowrap; }
+.pdz .pdz-zapas { margin: 0 68px; height: 258px; display: flex; align-items: center; gap: 30px; border-bottom: 3px solid #d3d3cf; }
+.pdz .pdz-znak { width: 154px; height: 170px; flex: 0 0 154px; display: flex; align-items: center; justify-content: center; }
+.pdz .pdz-znak img { max-width: 150px; max-height: 162px; width: auto; height: auto; }
+.pdz .pdz-bez-znaku { display: block; width: 18px; height: 100px; background: #dc202c; transform: skewX(-8deg); }
+.pdz .pdz-dvojice { flex: 1; min-width: 0; }
+.pdz .pdz-tym { display: flex; align-items: center; gap: 20px; font-weight: 800; font-size: 39px; line-height: 1.2; color: #dc202c; }
+.pdz .pdz-poradatel { color: #101115; font-weight: 700; font-size: 27px; letter-spacing: 2px; padding-left: 20px; border-left: 3px solid #c7c7c3; }
+.pdz .pdz-souper { margin-top: 5px; font-size: 72px; font-weight: 800; font-style: italic; line-height: 1.2; letter-spacing: -.5px; white-space: nowrap; }
+.pdz .pdz-souper.pdz-dlouhy { font-size: 61px; }
+.pdz .pdz-souper.pdz-velmi-dlouhy { font-size: 49px; }
+.pdz .pdz-hlavni { height: 465px; margin: 0 68px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.pdz .pdz-rubrika { display: flex; align-items: center; justify-content: center; gap: 17px; font-size: 32px; font-weight: 800; line-height: 1.25; letter-spacing: 3px; color: #dc202c; }
+.pdz .pdz-rubrika:before { content: ""; display: block; width: 9px; height: 29px; background: #dc202c; transform: skewX(-8deg); }
+.pdz .pdz-novy-den { margin-top: 10px; font-size: 99px; font-weight: 800; font-style: italic; line-height: 1.2; white-space: nowrap; }
+.pdz .pdz-novy-cas { color: #dc202c; font-size: 238px; font-weight: 800; font-style: italic; line-height: 1.07; white-space: nowrap; padding-right: 17px; }
+.pdz .pdz-stav { font-weight: 800; font-style: italic; font-size: 156px; line-height: 1.2; letter-spacing: -2px; white-space: nowrap; }
+.pdz .pdz-vysvetleni { max-width: 920px; margin-top: 23px; font-size: 49px; font-weight: 700; line-height: 1.25; }
+.pdz .pdz-duvod { margin-top: 25px; font-size: 34px; font-weight: 800; line-height: 1.25; letter-spacing: 1.5px; color: #dc202c; }
+.pdz .pdz-puvodni { height: 159px; margin: 0 68px; display: flex; align-items: center; justify-content: center; gap: 28px; border-top: 3px solid #d3d3cf; border-bottom: 3px solid #d3d3cf; }
+.pdz .pdz-puvodni-label { font-size: 27px; font-weight: 700; line-height: 1.2; letter-spacing: 2px; color: #53545a; }
+.pdz .pdz-skrt { position: relative; display: inline-flex; align-items: center; gap: 25px; padding: 0 8px; color: #53545a; font-size: 49px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.pdz .pdz-skrt:after { content: ""; position: absolute; left: -5px; right: -5px; top: 53%; height: 6px; background: #dc202c; transform: rotate(-2deg); transform-origin: center; }
+.pdz .pdz-pata { height: 138px; margin: 0 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.pdz .pdz-misto { display: flex; align-items: center; gap: 18px; font-weight: 800; font-size: 38px; line-height: 1.2; white-space: nowrap; }
+.pdz .pdz-misto:before { content: ""; width: 10px; height: 36px; background: #dc202c; transform: skewX(-8deg); }
+.pdz .pdz-ucet { font-size: 26px; font-weight: 700; letter-spacing: 1.5px; white-space: nowrap; }
+.pdz.pdz-pribeh .pdz-spodni-pruh { position: absolute; left: 0; bottom: 0; width: 100%; height: 120px; background: #101115; border-top: 8px solid #dc202c; overflow: hidden; }
+.pdz.pdz-pribeh .pdz-spodni-pruh:before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: url("plakat/latka/dres_ig.webp") center 80% / cover no-repeat; opacity: .20; }
+
+/* ================================================================ Nábor */
+.pdn { width: 100%; height: 100%; position: relative; overflow: hidden; display: flex; flex-direction: column; background: #101115; }
+.pdn .pdn-hero { position: relative; flex: none; height: 444px; background: #101115; }
+.pdn .pdn-cloth { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; background: #17181d; }
+.pdn .pdn-cloth { background: #17181d url("plakat/latka/dres_ig.webp") center / cover no-repeat; }
+.pdn .pdn-shade { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(104deg, rgba(16,17,21,.98) 0%, rgba(16,17,21,.93) 31%, rgba(16,17,21,.79) 52%, rgba(16,17,21,.13) 91%); }
+.pdn .pdn-brand { position: absolute; top: 39px; left: 65px; display: flex; align-items: center; gap: 18px; color: #f7f7f4; font-weight: 800; font-size: 33px; letter-spacing: 1.5px; z-index: 2; }
+.pdn .pdn-brand img { width: 62px; height: auto; }
+.pdn .pdn-intro { position: absolute; z-index: 2; top: 142px; left: 65px; width: 560px; color: #f7f7f4; }
+.pdn .pdn-subtitle { display: flex; align-items: center; gap: 15px; font-size: 30px; line-height: 1.16; font-weight: 700; letter-spacing: 2.4px; color: #e4e5e8; margin-bottom: 13px; }
+.pdn .pdn-subtitle:before { content: ""; display: block; width: 10px; height: 28px; background: #dc202c; transform: skewX(-8deg); flex: none; }
+.pdn .pdn-headline { font-size: 108px; font-weight: 800; font-style: italic; line-height: 1.01; letter-spacing: -1.6px; text-shadow: 1px 3px 2px #0005,6px 12px 19px #0004; }
+.pdn .pdn-headline.pdn-short { font-size: 119px; line-height: 1.06; margin-top: 28px; }
+.pdn .pdn-mascot { position: absolute; bottom: -31px; right: 43px; width: 448px; height: 413px; z-index: 5; display: flex; justify-content: center; align-items: flex-end; pointer-events: none; }
+.pdn .pdn-mascot img { position: relative; max-width: 100%; max-height: 100%; width: auto; height: auto; z-index: 2; }
+.pdn .pdn-mascot:before { content: ""; position: absolute; left: 3%; right: 3%; bottom: 20px; height: 22px; background: linear-gradient(90deg, transparent,rgba(0,0,0,.20) 20%, rgba(0,0,0,.37) 50%, rgba(0,0,0,.20) 80%,transparent); border-radius: 50%; }
+.pdn .pdn-venue { flex: none; height: 105px; display: flex; align-items: center; gap: 20px; padding: 13px 66px 0; background: #f7f7f4; border-top: 7px solid #dc202c; position: relative; z-index: 1; }
+.pdn .pdn-venue .pdn-key { font-size: 27px; color: #56585d; font-weight: 700; letter-spacing: 2px; }
+.pdn .pdn-venue .pdn-place { font-size: 48px; font-style: italic; font-weight: 800; line-height: 1.1; }
+.pdn .pdn-venue .pdn-bar { width: 3px; height: 37px; transform: skewX(-8deg); background: #c5c6c8; }
+.pdn .pdn-content { min-height: 0; flex: 1; padding: 0 66px; background: linear-gradient(130deg,#fff,#f7f7f4); display: flex; flex-direction: column; position: relative; }
+.pdn .pdn-columns { display: grid; grid-template-columns: 37% 35% 28%; align-items: center; height: 51px; flex: none; font-size: 26px; font-weight: 700; letter-spacing: 1.4px; color: #505258; border-bottom: 3px solid #101115; }
+.pdn .pdn-columns span:last-child { text-align: right; }
+.pdn .pdn-groups { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.pdn .pdn-group { display: grid; grid-template-columns: 37% 35% 28%; align-items: center; flex: 1; min-height: 0; border-bottom: 2px solid #191a1d26; }
+.pdn .pdn-group:last-child { border-bottom: 0; }
+.pdn .pdn-age, .pdn .pdn-training, .pdn .pdn-contact { min-width: 0; position: relative; }
+.pdn .pdn-age { padding-right: 12px; }
+.pdn .pdn-age b { display: block; font-size: 36px; line-height: 1.12; font-weight: 800; }
+.pdn .pdn-age b.pdn-long { font-size: 32px; }
+.pdn .pdn-age .pdn-years { display: block; font-size: 31px; font-weight: 700; letter-spacing: 1px; line-height: 1.15; color: #5b5d62; margin-top: 6px; }
+.pdn .pdn-training { padding: 0 11px 0 0; }
+.pdn .pdn-training .pdn-day { display: block; font-size: 28px; font-weight: 700; line-height: 1.13; white-space: nowrap; }
+.pdn .pdn-training .pdn-hour { display: block; font-size: 54px; line-height: 1.04; font-style: italic; color: #bc1521; font-weight: 800; margin-top: 3px; }
+.pdn .pdn-contact { text-align: right; }
+.pdn .pdn-trainer { display: block; font-size: 29px; line-height: 1.14; font-weight: 600; color: #484a50; }
+.pdn .pdn-phone { display: block; margin-top: 5px; font-size: 40px; font-weight: 800; line-height: 1.08; white-space: nowrap; }
+.pdn .pdn-note { flex: none; height: 85px; padding: 0 66px; display: flex; align-items: center; gap: 20px; background: #eeeFEB; border-top: 2px solid #d5d6d6; }
+.pdn .pdn-note .pdn-accent { width: 11px; height: 32px; background: #dc202c; flex: none; transform: skewX(-8deg); }
+.pdn .pdn-note .pdn-copy { font-size: 34px; font-weight: 600; line-height: 1.16; }
+.pdn .pdn-foot { position: relative; background: linear-gradient(110deg,#24262c,#101115 63%); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex: none; height: 139px; color: #f7f7f4; padding: 0 66px; }
+.pdn .pdn-call { font-size: 54px; line-height: 1.1; font-style: italic; font-weight: 800; letter-spacing: -.3px; }
+.pdn .pdn-handle { font-size: 27px; font-weight: 700; letter-spacing: 1.1px; white-space: nowrap; color: #d5d6d9; }
+.pdn.pdn-single .pdn-hero { height: 514px; }
+.pdn.pdn-single .pdn-intro { top: 160px; }
+.pdn.pdn-single .pdn-headline { font-size: 115px; }
+.pdn.pdn-single .pdn-mascot { height: 474px; width: 486px; right: 36px; }
+.pdn.pdn-single .pdn-venue { height: 113px; }
+.pdn .pdn-singleData { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.pdn .pdn-singleAge { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 15px 0 23px; border-bottom: 3px solid #101115; }
+.pdn .pdn-singleAge .pdn-category { font-size: 57px; font-weight: 800; line-height: 1.1; font-style: italic; }
+.pdn .pdn-singleAge .pdn-category.pdn-long { font-size: 42px; }
+.pdn .pdn-singleAge .pdn-years { font-size: 39px; font-weight: 700; color: #52545b; text-align: right; white-space: nowrap; }
+.pdn .pdn-singleTime { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 21px 0; border-bottom: 2px solid #17181d34; }
+.pdn .pdn-singleTime .pdn-day { font-size: 60px; font-weight: 800; font-style: italic; line-height: 1.08; }
+.pdn .pdn-singleTime .pdn-day.pdn-long { font-size: 45px; }
+.pdn .pdn-singleTime .pdn-hour { font-size: 122px; font-weight: 800; font-style: italic; line-height: 1.02; color: #bc1521; white-space: nowrap; }
+.pdn .pdn-singleContact { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 23px 0 14px; }
+.pdn .pdn-singleContact small { font-size: 26px; font-weight: 700; letter-spacing: 2px; color: #595b60; display: block; }
+.pdn .pdn-singleContact .pdn-trainer { font-weight: 700; font-size: 41px; margin-top: 4px; color: #101115; }
+.pdn .pdn-singleContact .pdn-phone { font-size: 74px; font-style: italic; margin: 0; }
+.pdn.pdn-a3 { background: white; }
+.pdn.pdn-a3 .pdn-hero { height: 423px; }
+.pdn.pdn-a3 .pdn-brand { top: 32px; left: 40px; font-size: 30px; }
+.pdn.pdn-a3 .pdn-brand img { width: 58px; }
+.pdn.pdn-a3 .pdn-intro { top: 138px; left: 40px; width: 502px; }
+.pdn.pdn-a3 .pdn-subtitle { font-size: 27px; }
+.pdn.pdn-a3 .pdn-headline { font-size: 96px; }
+.pdn.pdn-a3 .pdn-headline.pdn-short { font-size: 107px; }
+.pdn.pdn-a3 .pdn-mascot { width: 396px; height: 386px; right: 23px; bottom: -26px; }
+.pdn.pdn-a3 .pdn-venue { height: 102px; padding: 12px 36px 0; }
+.pdn.pdn-a3 .pdn-venue .pdn-key { font-size: 23px; }
+.pdn.pdn-a3 .pdn-venue .pdn-place { font-size: 44px; }
+.pdn.pdn-a3 .pdn-content { padding: 0 36px; background: #fff; }
+.pdn.pdn-a3 .pdn-columns { font-size: 22px; height: 47px; }
+.pdn.pdn-a3 .pdn-age b { font-size: 33px; }
+.pdn.pdn-a3 .pdn-age b.pdn-long { font-size: 29px; }
+.pdn.pdn-a3 .pdn-age .pdn-years { font-size: 28px; }
+.pdn.pdn-a3 .pdn-training .pdn-day { font-size: 26px; }
+.pdn.pdn-a3 .pdn-training .pdn-hour { font-size: 54px; }
+.pdn.pdn-a3 .pdn-trainer { font-size: 27px; }
+.pdn.pdn-a3 .pdn-phone { font-size: 37px; }
+.pdn.pdn-a3 .pdn-note { height: 87px; padding: 0 36px; }
+.pdn.pdn-a3 .pdn-note .pdn-copy { font-size: 32px; }
+.pdn.pdn-a3 .pdn-foot { padding: 0 36px; height: 143px; background: #fff; color: #101115; border-top: 5px solid #101115; }
+.pdn.pdn-a3 .pdn-call { font-size: 44px; }
+.pdn.pdn-a3 .pdn-handle { font-size: 21px; color: #42444a; }
+.pdn.pdn-a3.pdn-single .pdn-hero { height: 482px; }
+.pdn.pdn-a3.pdn-single .pdn-mascot { width: 426px; height: 440px; }
+.pdn.pdn-a3.pdn-single .pdn-intro { top: 163px; }
+.pdn.pdn-a3.pdn-single .pdn-headline { font-size: 101px; }
+.pdn.pdn-a3 .pdn-singleAge .pdn-category { font-size: 51px; }
+.pdn.pdn-a3 .pdn-singleAge .pdn-category.pdn-long { font-size: 37px; }
+.pdn.pdn-a3 .pdn-singleAge .pdn-years { font-size: 36px; }
+.pdn.pdn-a3 .pdn-singleTime .pdn-hour { font-size: 113px; }
+.pdn.pdn-a3 .pdn-singleTime .pdn-day { font-size: 54px; }
+.pdn.pdn-a3 .pdn-singleTime .pdn-day.pdn-long { font-size: 41px; }
+.pdn.pdn-a3 .pdn-singleContact .pdn-trainer { font-size: 39px; }
+.pdn.pdn-a3 .pdn-singleContact .pdn-phone { font-size: 68px; }
+.pdn.pdn-a3 .pdn-singleContact small { font-size: 23px; }
+.pdn.pdn-pribeh .pdn-hero { height: 693px; }
+.pdn.pdn-pribeh .pdn-brand { top: 263px; }
+.pdn.pdn-pribeh .pdn-intro { top: 368px; }
+.pdn.pdn-pribeh .pdn-mascot { height: 454px; bottom: -31px; }
+.pdn.pdn-pribeh .pdn-venue { height: 101px; }
+.pdn.pdn-pribeh .pdn-foot { height: 418px; padding: 0 66px 290px; align-items: center; }
+.pdn.pdn-pribeh .pdn-foot:after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 275px; background-image: linear-gradient(180deg, #101115 0%,rgba(16,17,21,.75) 65%, rgba(16,17,21,.6) 100%),url("plakat/latka/dres_ig.webp"); background-size: cover; background-position: center; }
+.pdn.pdn-pribeh.pdn-single .pdn-hero { height: 739px; }
+.pdn.pdn-pribeh.pdn-single .pdn-intro { top: 381px; }
+.pdn.pdn-pribeh.pdn-single .pdn-mascot { height: 479px; }
+.pdn.pdn-pribeh .pdn-note { height: 85px; }
+.pdn.pdn-pribeh .pdn-call { font-size: 51px; }
+
+/* ================================================================ Jarní rozpis */
+.pdr { width: 100%; height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; background: #fff; }
+.pdr .pdr-hd { position: relative; height: 279px; flex: none; background: #101115; color: #f7f7f4; overflow: hidden; }
+.pdr .pdr-cloth { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; background: #141519; }
+.pdr .pdr-cloth { background: #141519 url("plakat/latka/dres_ig.webp") center / cover no-repeat; }
+.pdr .pdr-shade { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(103deg, rgba(16,17,21,.98), rgba(16,17,21,.84) 57%, rgba(16,17,21,.28)); }
+.pdr .pdr-brand { position: absolute; top: 31px; left: 65px; right: 65px; display: flex; align-items: center; gap: 17px; font-size: 32px; font-weight: 800; letter-spacing: 1.4px; }
+.pdr .pdr-brand img { width: 57px; height: auto; }
+.pdr .pdr-season { margin-left: auto; font-size: 30px; font-weight: 700; letter-spacing: 3px; }
+.pdr .pdr-title { position: absolute; top: 111px; left: 60px; font-weight: 800; font-style: italic; font-size: 113px; letter-spacing: -1.5px; line-height: 1.05; }
+.pdr .pdr-place { position: absolute; bottom: 19px; left: 67px; font-size: 30px; font-weight: 700; letter-spacing: 3px; display: flex; align-items: center; gap: 16px; }
+.pdr .pdr-place:before { content: ""; height: 26px; width: 10px; transform: skewX(-8deg); background: #dc202c; }
+.pdr .pdr-page { position: absolute; right: 66px; bottom: 27px; font-size: 48px; font-weight: 800; font-style: italic; line-height: 1; }
+.pdr .pdr-sheet { flex: 1; min-height: 0; padding: 0 62px; display: flex; flex-direction: column; border-top: 7px solid #dc202c; background: linear-gradient(140deg,#fff,#f7f7f4); }
+.pdr .pdr-columns, .pdr .pdr-row { display: grid; grid-template-columns: 166px 130px 160px 70px minmax(0,1fr); align-items: center; position: relative; }
+.pdr .pdr-columns { flex: none; height: 63px; font-size: 26px; font-weight: 700; letter-spacing: 1.5px; color: #52545b; border-bottom: 3px solid #101115; }
+.pdr .pdr-columns .pdr-last { grid-column: 4/6; padding-left: 9px; }
+.pdr .pdr-lines { min-height: 0; flex: 1; display: flex; flex-direction: column; }
+.pdr .pdr-row { flex: 1; min-height: 0; border-top: 2px solid #aeb0b5; padding: 3px 0; color: #101115; }
+.pdr .pdr-row:first-child { border-top: 0; }
+.pdr .pdr-row.pdr-same { border-top: 1px solid #dfe0e1; }
+.pdr .pdr-row .pdr-date { font-size: 34px; font-weight: 700; white-space: nowrap; line-height: 1.12; }
+.pdr .pdr-row .pdr-date b { display: inline-block; width: 49px; font-size: 30px; font-weight: 700; color: #55575d; }
+.pdr .pdr-row .pdr-time { font-size: 48px; line-height: 1.05; font-weight: 800; font-style: italic; color: #bc1521; white-space: nowrap; }
+.pdr .pdr-row .pdr-team { font-size: 31px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.pdr .pdr-row .pdr-logo { width: 56px; height: 58px; display: flex; align-items: center; justify-content: center; flex: none; justify-self: start; }
+.pdr .pdr-row .pdr-logo img { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+.pdr .pdr-row .pdr-logo.pdr-empty:after { content: ""; display: block; width: 7px; height: 24px; background: #b7b9be; transform: skewX(-8deg); }
+.pdr .pdr-row .pdr-opponent { font-size: 39px; font-weight: 800; line-height: 1.1; padding-right: 3px; min-width: 0; }
+.pdr .pdr-row .pdr-opponent.pdr-long { font-size: 34px; }
+.pdr .pdr-row .pdr-opponent.pdr-xlong { font-size: 31px; }
+.pdr .pdr-row .pdr-opponent .pdr-derbylabel { display: block; font-style: italic; font-size: 26px; font-weight: 800; letter-spacing: 1.4px; color: #bc1521; line-height: 1.05; margin-bottom: 3px; }
+.pdr .pdr-row.pdr-derby { background: linear-gradient(90deg,#f8e9e9,#f7f7f4); border-top-color: #dc202c; }
+.pdr .pdr-row.pdr-derby:before { content: ""; position: absolute; top: 0; bottom: 0; left: -14px; width: 7px; background: #dc202c; }
+.pdr .pdr-row.pdr-derby .pdr-team { font-weight: 800; }
+.pdr .pdr-row.pdr-derby .pdr-opponent { font-style: italic; }
+.pdr .pdr-row.pdr-monthStart:not(:first-child) { border-top: 4px solid #101115; }
+.pdr .pdr-row.pdr-monthStart.pdr-derby { border-top-color: #dc202c; }
+.pdr .pdr-footer { flex: none; height: 91px; color: #f7f7f4; background: #101115; display: flex; justify-content: space-between; align-items: center; gap: 27px; padding: 0 64px; font-weight: 700; font-size: 27px; letter-spacing: 1.4px; }
+.pdr .pdr-footer i { height: 2px; flex: 1; background: #ffffff47; }
+.pdr .pdr-footer .pdr-hint { color: #d8d9dc; font-size: 26px; }
+.pdr .pdr-qr { display: none; }
+.pdr .pdr-save { display: block; }
+.pdr .pdr-printtext { display: none; }
+.pdr.pdr-airy .pdr-row .pdr-opponent { font-size: 44px; }
+.pdr.pdr-airy .pdr-row .pdr-opponent.pdr-long { font-size: 38px; }
+.pdr.pdr-airy .pdr-row .pdr-opponent.pdr-xlong { font-size: 34px; }
+.pdr.pdr-airy .pdr-row .pdr-time { font-size: 57px; }
+.pdr.pdr-airy .pdr-row .pdr-date { font-size: 38px; }
+.pdr.pdr-airy .pdr-row .pdr-logo { width: 61px; height: 68px; }
+.pdr.pdr-airy .pdr-row .pdr-team { font-size: 34px; }
+.pdr.pdr-a3 .pdr-hd { height: 167px; color: #101115; background: white; border-bottom: 5px solid #101115; }
+.pdr.pdr-a3 .pdr-hd:after { content: ""; position: absolute; bottom: 0; left: 0; width: 275px; height: 5px; background: #dc202c; }
+.pdr.pdr-a3 .pdr-cloth, .pdr.pdr-a3 .pdr-shade { display: none; }
+.pdr.pdr-a3 .pdr-brand { left: 7px; top: 9px; right: 7px; height: 137px; gap: 22px; }
+.pdr.pdr-a3 .pdr-brand img { width: 105px; }
+.pdr.pdr-a3 .pdr-club { position: absolute; left: 131px; top: 4px; font-size: 23px; letter-spacing: 4px; font-weight: 700; }
+.pdr.pdr-a3 .pdr-season { position: absolute; right: 0; top: 7px; font-size: 26px; letter-spacing: 2px; font-weight: 700; color: #b91623; }
+.pdr.pdr-a3 .pdr-title { left: 134px; top: 39px; line-height: 1.02; font-size: 88px; letter-spacing: -1.3px; }
+.pdr.pdr-a3 .pdr-place { left: 139px; bottom: 10px; font-size: 22px; gap: 13px; letter-spacing: 2.3px; }
+.pdr.pdr-a3 .pdr-place:before { height: 19px; width: 7px; }
+.pdr.pdr-a3 .pdr-page { display: none; }
+.pdr.pdr-a3 .pdr-sheet { padding: 0 9px; border-top: 0; background: white; }
+.pdr.pdr-a3 .pdr-columns, .pdr.pdr-a3 .pdr-row { grid-template-columns: 149px 124px 152px 62px minmax(0,1fr); }
+.pdr.pdr-a3 .pdr-columns { height: 48px; font-size: 21px; letter-spacing: 2px; }
+.pdr.pdr-a3 .pdr-row { padding: 1px 0; border-top: 2px solid #aeb0b5; }
+.pdr.pdr-a3 .pdr-row:first-child { border-top: 0; }
+.pdr.pdr-a3 .pdr-row.pdr-same { border-top: 1px solid #dedfe1; }
+.pdr.pdr-a3 .pdr-row.pdr-monthStart:not(:first-child) { border-top: 3px solid #101115; }
+.pdr.pdr-a3 .pdr-row .pdr-date { font-size: 29px; }
+.pdr.pdr-a3 .pdr-row .pdr-date b { font-size: 24px; width: 40px; }
+.pdr.pdr-a3 .pdr-row .pdr-time { font-size: 38px; }
+.pdr.pdr-a3 .pdr-row .pdr-team { font-size: 27px; }
+.pdr.pdr-a3 .pdr-row .pdr-logo { height: 39px; width: 42px; }
+.pdr.pdr-a3 .pdr-row .pdr-opponent { font-size: 31px; }
+.pdr.pdr-a3 .pdr-row .pdr-opponent.pdr-long { font-size: 30px; }
+.pdr.pdr-a3 .pdr-row .pdr-opponent.pdr-xlong { font-size: 27px; }
+.pdr.pdr-a3 .pdr-row.pdr-derby { background: #fff5f5; border-top-color: #dc202c; }
+.pdr.pdr-a3 .pdr-row.pdr-derby:before { left: -8px; width: 5px; }
+.pdr.pdr-a3 .pdr-row .pdr-opponent .pdr-derbylabel { display: inline-block; font-size: 19px; letter-spacing: .7px; margin: 0 10px 0 0; vertical-align: 3px; }
+.pdr.pdr-a3 .pdr-footer { background: #fff; color: #101115; height: 126px; padding: 0 9px; border-top: 4px solid #101115; gap: 24px; }
+.pdr.pdr-a3 .pdr-footer .pdr-handle { font-size: 27px; font-weight: 800; letter-spacing: 1px; }
+.pdr.pdr-a3 .pdr-footer .pdr-hint { display: none; }
+.pdr.pdr-a3 .pdr-footer i { background: #d4d5d7; }
+.pdr.pdr-a3 .pdr-printtext { display: block; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: .3px; color: #505258; margin-top: 6px; }
+.pdr.pdr-a3 .pdr-qr { width: 107px; height: 107px; display: block; flex: none; }
+.pdr.pdr-a3.pdr-dense .pdr-row .pdr-logo { width: 35px; height: 34px; }
+.pdr.pdr-a3.pdr-dense .pdr-row .pdr-date { font-size: 26px; }
+.pdr.pdr-a3.pdr-dense .pdr-row .pdr-date b { font-size: 22px; }
+.pdr.pdr-a3.pdr-dense .pdr-row .pdr-time { font-size: 34px; }
+.pdr.pdr-a3.pdr-dense .pdr-row .pdr-team { font-size: 25px; }
+.pdr.pdr-a3.pdr-dense .pdr-row .pdr-opponent { font-size: 28px; }
+.pdr.pdr-a3.pdr-dense .pdr-row .pdr-opponent.pdr-long { font-size: 26px; }
+.pdr.pdr-a3.pdr-dense .pdr-row .pdr-opponent.pdr-xlong { font-size: 24px; }
+.pdr.pdr-a3.pdr-dense .pdr-row .pdr-opponent .pdr-derbylabel { font-size: 19px; }
+.pdr.pdr-a3.pdr-roomy .pdr-row .pdr-logo { width: 57px; height: 62px; }
+.pdr.pdr-a3.pdr-roomy .pdr-row .pdr-date { font-size: 33px; }
+.pdr.pdr-a3.pdr-roomy .pdr-row .pdr-date b { font-size: 26px; }
+.pdr.pdr-a3.pdr-roomy .pdr-row .pdr-time { font-size: 46px; }
+.pdr.pdr-a3.pdr-roomy .pdr-row .pdr-team { font-size: 31px; }
+.pdr.pdr-a3.pdr-roomy .pdr-row .pdr-opponent { font-size: 37px; }
+.pdr.pdr-a3.pdr-roomy .pdr-row .pdr-opponent.pdr-long { font-size: 33px; }
+.pdr.pdr-a3.pdr-roomy .pdr-row .pdr-opponent.pdr-xlong { font-size: 30px; }
+
+/* ================================================================ Výsledky víkendu */
+.pdv, .pdv * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pdv { position: relative; display: flex; flex-direction: column; width: 1080px; height: 1350px; overflow: hidden; background: #101115; color: #f7f7f4; font: 600 30px/1.16 "Barlow Condensed",sans-serif; font-synthesis: none; text-align: left; }
+.pdv.pdv-pribeh { height: 1920px; }
+.pdv img { display: block; }
+.pdv .pdv-hlava { position: relative; flex: 0 0 280px; height: 280px; overflow: hidden; background: #101115; }
+.pdv .pdv-latka { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: url("plakat/latka/dres_ig.webp") center / cover no-repeat; }
+.pdv .pdv-zavoj { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(103deg, rgba(16,17,21,.98) 0%, rgba(16,17,21,.90) 33%, rgba(16,17,21,.75) 58%, rgba(16,17,21,.20) 100%); }
+.pdv .pdv-hlava-obsah { position: absolute; top: 0; left: 64px; right: 64px; height: 280px; }
+.pdv .pdv-znacka { position: absolute; top: 31px; left: 0; right: 0; height: 69px; display: flex; align-items: center; gap: 18px; }
+.pdv .pdv-klub-znak { width: 57px; height: 69px; flex: 0 0 57px; display: flex; align-items: center; justify-content: center; }
+.pdv .pdv-klub-znak img, .pdv .pdv-znak img { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+.pdv .pdv-klub { font-size: 32px; font-weight: 800; letter-spacing: 1.6px; line-height: 1.15; }
+.pdv .pdv-strana { margin-left: auto; font-size: 34px; font-weight: 700; letter-spacing: 3px; line-height: 1.1; color: #f7f7f4; }
+.pdv .pdv-nadpis { position: absolute; top: 103px; left: -3px; right: 0; font-size: 97px; line-height: 1.12; font-weight: 800; font-style: italic; letter-spacing: -1.6px; white-space: nowrap; text-shadow: 1px 3px 3px #0005,5px 10px 18px #0003; }
+.pdv .pdv-nadpis.pdv-dlouhy { font-size: 80px; top: 112px; }
+.pdv .pdv-datum { position: absolute; left: 2px; top: 222px; display: flex; gap: 16px; align-items: center; font-size: 37px; font-weight: 700; line-height: 1.12; letter-spacing: 2.5px; }
+.pdv .pdv-datum:before { content: ""; display: block; width: 11px; height: 29px; flex: 0 0 11px; transform: skewX(-8deg); background: #dc202c; }
+.pdv.pdv-pribeh .pdv-hlava { height: 530px; flex-basis: 530px; }
+.pdv.pdv-pribeh .pdv-hlava-obsah { top: 250px; }
+.pdv.pdv-pribeh .pdv-hlava .pdv-latka { background-position: center 42%; }
+.pdv.pdv-pribeh .pdv-hlava:after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 245px; background: linear-gradient(180deg, rgba(16,17,21,.25),rgba(16,17,21,0)); }
+.pdv .pdv-papir { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(135deg,#fff 0%,#f7f7f4 100%); color: #101115; border-top: 7px solid #dc202c; padding: 0 64px 14px; }
+.pdv .pdv-legenda { display: flex; flex: 0 0 57px; height: 57px; align-items: center; gap: 20px; border-bottom: 3px solid #101115; font-size: 26px; font-weight: 700; letter-spacing: 1.4px; color: #51535a; line-height: 1.12; }
+.pdv .pdv-legenda .pdv-nase { margin-left: auto; white-space: nowrap; text-align: right; color: #101115; }
+.pdv .pdv-legenda .pdv-nazev { white-space: nowrap; }
+.pdv .pdv-legenda .pdv-cara { flex: 1; height: 2px; background: #d2d3d5; }
+.pdv .pdv-seznam { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+.pdv .pdv-radek { display: flex; flex: 1 0 auto; align-items: center; gap: 22px; min-width: 0; min-height: 106px; padding: 10px 0; border-bottom: 2px solid #d5d6d8; }
+.pdv .pdv-radek:last-child { border-bottom: 0; }
+.pdv .pdv-znak { width: 79px; height: 83px; flex: 0 0 79px; display: flex; align-items: center; justify-content: center; min-width: 0; }
+.pdv .pdv-nahrada { width: 61px; height: 61px; display: flex; align-items: center; justify-content: center; background: #e7e8e7; color: #46484e; font-size: 28px; font-weight: 800; line-height: 1; transform: skewX(-8deg); }
+.pdv .pdv-nahrada span { transform: skewX(8deg); }
+.pdv .pdv-info { flex: 1 1 0; min-width: 0; }
+.pdv .pdv-meta { display: flex; align-items: center; gap: 15px; font-size: 27px; font-weight: 700; line-height: 1.16; letter-spacing: 1.4px; }
+.pdv .pdv-tym { color: #101115; font-weight: 800; white-space: nowrap; }
+.pdv .pdv-oddelovac { width: 2px; height: 22px; background: #b9bbc0; flex: none; transform: skewX(-8deg); }
+.pdv .pdv-hriste { color: #5c5e65; font-weight: 600; font-size: 26px; letter-spacing: 1.2px; white-space: nowrap; }
+.pdv .pdv-souper { display: block; margin-top: 3px; font-weight: 800; font-size: 43px; line-height: 1.1; letter-spacing: -.25px; overflow-wrap: break-word; }
+.pdv .pdv-souper.pdv-dlouhy { font-size: 39px; }
+.pdv .pdv-souper.pdv-velmi-dlouhy { font-size: 35px; }
+.pdv .pdv-strelci { display: block; font-size: 27px; font-weight: 600; color: #505259; line-height: 1.21; margin-top: 5px; white-space: normal; overflow-wrap: anywhere; }
+.pdv .pdv-skore { width: 204px; flex: 0 0 204px; padding-right: 8px; text-align: right; font-size: 84px; line-height: 1.06; font-weight: 800; font-style: italic; white-space: nowrap; color: #101115; }
+.pdv .pdv-skore.pdv-dvoj { font-size: 73px; }
+.pdv .pdv-skore.pdv-obe { font-size: 63px; }
+.pdv .pdv-odehrano { width: 204px; flex: 0 0 204px; text-align: right; padding-right: 7px; font-size: 29px; font-weight: 700; letter-spacing: 1.5px; color: #55575d; line-height: 1.2; white-space: nowrap; }
+.pdv .pdv-seznam.pdv-volny .pdv-radek { min-height: 139px; gap: 26px; padding-top: 14px; padding-bottom: 14px; }
+.pdv .pdv-seznam.pdv-volny .pdv-znak { width: 103px; height: 110px; flex-basis: 103px; }
+.pdv .pdv-seznam.pdv-volny .pdv-tym { font-size: 32px; }
+.pdv .pdv-seznam.pdv-volny .pdv-hriste { font-size: 28px; }
+.pdv .pdv-seznam.pdv-volny .pdv-souper { font-size: 52px; margin-top: 6px; }
+.pdv .pdv-seznam.pdv-volny .pdv-souper.pdv-dlouhy { font-size: 45px; }
+.pdv .pdv-seznam.pdv-volny .pdv-souper.pdv-velmi-dlouhy { font-size: 39px; }
+.pdv .pdv-seznam.pdv-volny .pdv-strelci { font-size: 29px; margin-top: 8px; }
+.pdv .pdv-seznam.pdv-volny .pdv-skore { width: 230px; flex-basis: 230px; font-size: 105px; }
+.pdv .pdv-seznam.pdv-volny .pdv-skore.pdv-dvoj { font-size: 89px; }
+.pdv .pdv-seznam.pdv-volny .pdv-skore.pdv-obe { font-size: 73px; }
+.pdv .pdv-seznam.pdv-volny .pdv-odehrano { width: 230px; flex-basis: 230px; font-size: 32px; }
+.pdv .pdv-seznam.pdv-tri .pdv-radek { min-height: 180px; gap: 28px; }
+.pdv .pdv-seznam.pdv-tri .pdv-znak { width: 123px; height: 134px; flex-basis: 123px; }
+.pdv .pdv-seznam.pdv-tri .pdv-souper { font-size: 56px; line-height: 1.1; }
+.pdv .pdv-seznam.pdv-tri .pdv-souper.pdv-dlouhy { font-size: 46px; }
+.pdv .pdv-seznam.pdv-tri .pdv-souper.pdv-velmi-dlouhy { font-size: 40px; }
+.pdv .pdv-seznam.pdv-tri .pdv-skore { width: 246px; flex-basis: 246px; font-size: 121px; }
+.pdv .pdv-seznam.pdv-tri .pdv-skore.pdv-dvoj { font-size: 96px; }
+.pdv .pdv-seznam.pdv-tri .pdv-skore.pdv-obe { font-size: 80px; }
+.pdv .pdv-seznam.pdv-tri .pdv-strelci { font-size: 30px; line-height: 1.25; margin-top: 11px; }
+.pdv .pdv-seznam.pdv-dva { gap: 22px; padding-top: 23px; padding-bottom: 10px; }
+.pdv .pdv-karta { position: relative; flex: 1 0 auto; min-height: 290px; display: flex; flex-direction: column; justify-content: center; padding: 26px 35px 27px 38px; background: linear-gradient(125deg,#27292f,#121318 76%); color: #f7f7f4; border-left: 10px solid #dc202c; }
+.pdv .pdv-karta .pdv-meta { font-size: 34px; letter-spacing: 1.5px; line-height: 1.15; }
+.pdv .pdv-karta .pdv-tym { color: #fff; }
+.pdv .pdv-karta .pdv-hriste { color: #d2d3d7; font-size: 30px; }
+.pdv .pdv-karta .pdv-oddelovac { background: #777980; height: 27px; }
+.pdv .pdv-karta-hlavni { display: flex; align-items: center; gap: 25px; margin-top: 22px; min-height: 145px; }
+.pdv .pdv-karta .pdv-znak { width: 124px; flex-basis: 124px; height: 137px; }
+.pdv .pdv-karta .pdv-nahrada { width: 95px; height: 95px; background: #36383f; color: #fff; font-size: 44px; }
+.pdv .pdv-karta .pdv-souper { flex: 1 1 0; min-width: 0; margin-top: 0; font-size: 58px; font-weight: 800; font-style: italic; line-height: 1.1; letter-spacing: -.5px; }
+.pdv .pdv-karta .pdv-souper.pdv-dlouhy { font-size: 49px; }
+.pdv .pdv-karta .pdv-souper.pdv-velmi-dlouhy { font-size: 43px; }
+.pdv .pdv-karta .pdv-skore { color: #fff; font-size: 128px; width: 245px; flex-basis: 245px; text-shadow: 0 2px 0 #cfd0d3,1px 4px 0 #9c9fa5,3px 7px 5px #0007,8px 15px 20px #0004; }
+.pdv .pdv-karta .pdv-skore.pdv-dvoj { font-size: 104px; }
+.pdv .pdv-karta .pdv-skore.pdv-obe { font-size: 83px; }
+.pdv .pdv-karta .pdv-odehrano { color: #f7f7f4; width: 215px; flex-basis: 215px; font-size: 32px; }
+.pdv .pdv-karta .pdv-strelci { margin-top: 23px; border-top: 2px solid #ffffff36; padding-top: 17px; color: #e4e5e8; font-size: 32px; line-height: 1.22; font-weight: 600; }
+.pdv .pdv-seznam.pdv-jeden { justify-content: center; padding: 13px 0; }
+.pdv .pdv-detail { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; flex: 1 0 auto; min-height: 0; padding: 19px 8px 20px; }
+.pdv .pdv-detail .pdv-meta { justify-content: center; font-size: 42px; letter-spacing: 2px; margin-bottom: 22px; line-height: 1.15; }
+.pdv .pdv-detail .pdv-hriste { font-size: 34px; letter-spacing: 2px; }
+.pdv .pdv-detail .pdv-oddelovac { height: 33px; margin: 0 7px; }
+.pdv .pdv-duel { width: 100%; display: flex; justify-content: center; gap: 35px; align-items: center; }
+.pdv .pdv-detail .pdv-znak { width: 188px; height: 200px; flex-basis: 188px; }
+.pdv .pdv-detail .pdv-nahrada { width: 132px; height: 132px; font-size: 58px; background: #e6e7e8; }
+.pdv .pdv-detail .pdv-skore { width: 414px; flex-basis: 414px; font-size: 225px; line-height: 1.06; text-align: center; padding: 0 10px 6px 0; color: #101115; text-shadow: 0 2px 0 #777981,2px 5px 2px #15161a30,6px 12px 19px #1011151a; }
+.pdv .pdv-detail .pdv-skore.pdv-dvoj { font-size: 180px; }
+.pdv .pdv-detail .pdv-skore.pdv-obe { font-size: 148px; }
+.pdv .pdv-detail .pdv-odehrano { width: 359px; flex-basis: 359px; font-size: 54px; text-align: center; padding: 0; }
+.pdv .pdv-detail .pdv-tymy { margin-top: 28px; width: 100%; padding: 0 12px; text-align: center; }
+.pdv .pdv-detail .pdv-agro { display: block; font-weight: 700; color: #55575d; font-size: 39px; letter-spacing: 2px; line-height: 1.14; }
+.pdv .pdv-detail .pdv-souper { font-size: 82px; line-height: 1.12; font-weight: 800; font-style: italic; margin-top: 6px; letter-spacing: -1px; }
+.pdv .pdv-detail .pdv-souper.pdv-dlouhy { font-size: 70px; }
+.pdv .pdv-detail .pdv-souper.pdv-velmi-dlouhy { font-size: 60px; }
+.pdv .pdv-detail .pdv-goly { margin-top: 34px; padding: 22px 15px 0; width: 100%; border-top: 3px solid #101115; }
+.pdv .pdv-detail .pdv-goly .pdv-popis { font-size: 26px; font-weight: 700; color: #5a5c62; letter-spacing: 3px; line-height: 1.2; margin-bottom: 8px; }
+.pdv .pdv-detail .pdv-strelci { margin: 0; font-size: 37px; line-height: 1.23; font-weight: 700; color: #101115; }
+.pdv .pdv-tabulky { flex: 0 0 108px; height: 108px; display: flex; align-items: center; color: #f7f7f4; background: linear-gradient(110deg,#26282d,#101115 75%); padding: 0 64px; gap: 24px; border-top: 5px solid #dc202c; }
+.pdv .pdv-tab-nadpis { font-size: 26px; line-height: 1.12; font-weight: 700; letter-spacing: 1.2px; color: #c9cbd0; flex: none; }
+.pdv .pdv-tab-nadpis:before { content: ""; display: inline-block; width: 8px; height: 22px; background: #dc202c; transform: skewX(-8deg); margin-right: 12px; vertical-align: -2px; }
+.pdv .pdv-tab-list { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-around; }
+.pdv .pdv-tab { display: flex; align-items: center; justify-content: center; gap: 13px; flex: 1 1 0; min-width: 0; padding: 0 13px; }
+.pdv .pdv-tab+.pdv-tab { border-left: 2px solid #ffffff35; }
+.pdv .pdv-tab .pdv-misto { font-size: 49px; font-weight: 800; font-style: italic; line-height: 1.07; white-space: nowrap; }
+.pdv .pdv-tab .pdv-text { min-width: 0; text-align: left; line-height: 1.1; }
+.pdv .pdv-tab .pdv-nazev { display: block; font-weight: 800; font-size: 28px; white-space: nowrap; line-height: 1.13; }
+.pdv .pdv-tab .pdv-body { display: block; color: #d5d6da; font-size: 26px; font-weight: 600; white-space: nowrap; margin-top: 2px; line-height: 1.1; }
+.pdv .pdv-tabulky.pdv-solo .pdv-tab-list { justify-content: flex-start; }
+.pdv .pdv-tabulky.pdv-solo .pdv-tab { flex: 0 0 auto; border-left: 2px solid #ffffff35; padding-left: 33px; gap: 21px; }
+.pdv .pdv-tabulky.pdv-solo .pdv-text { display: flex; align-items: center; gap: 25px; }
+.pdv .pdv-tabulky.pdv-solo .pdv-body { margin: 0; }
+.pdv .pdv-tabulky.pdv-solo .pdv-misto { font-size: 55px; }
+.pdv .pdv-tabulky.pdv-solo .pdv-nazev { font-size: 34px; }
+.pdv .pdv-tabulky.pdv-solo .pdv-body { font-size: 30px; }
+.pdv .pdv-tabulky.pdv-solo .pdv-ucet { margin-left: auto; font-size: 26px; font-weight: 700; letter-spacing: 1px; color: #d5d6da; }
+.pdv .pdv-paticka { height: 48px; flex: 0 0 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 64px; gap: 28px; color: #d6d7da; background: #101115; font-size: 26px; font-weight: 700; line-height: 1.1; letter-spacing: 1px; }
+.pdv .pdv-paticka i { height: 2px; background: #ffffff40; flex: 1; }
+.pdv .pdv-paticka .pdv-carka { width: 9px; height: 23px; background: #dc202c; flex: none; transform: skewX(-8deg); }
+.pdv .pdv-bezpeci { display: none; }
+.pdv.pdv-pribeh .pdv-bezpeci { display: block; flex: 0 0 290px; height: 290px; position: relative; overflow: hidden; background: #101115; }
+.pdv.pdv-pribeh .pdv-bezpeci .pdv-latka { opacity: .45; background-position: center 70%; }
+.pdv.pdv-pribeh .pdv-bezpeci:after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; left: 0; background: linear-gradient(180deg, #101115 0%,rgba(16,17,21,.87) 40%, rgba(16,17,21,.39) 100%); }
+.pdv .pdv-seznam.pdv-kompakt .pdv-radek { padding-top: 7px; padding-bottom: 7px; min-height: 99px; }
+.pdv .pdv-seznam.pdv-kompakt .pdv-znak { width: 70px; flex-basis: 70px; height: 73px; }
+.pdv .pdv-seznam.pdv-kompakt .pdv-souper { font-size: 39px; }
+.pdv .pdv-seznam.pdv-kompakt .pdv-souper.pdv-dlouhy { font-size: 36px; }
+.pdv .pdv-seznam.pdv-kompakt .pdv-souper.pdv-velmi-dlouhy { font-size: 33px; }
+.pdv .pdv-seznam.pdv-kompakt .pdv-skore { font-size: 78px; }
+.pdv .pdv-seznam.pdv-kompakt .pdv-skore.pdv-dvoj { font-size: 69px; }
+.pdv .pdv-seznam.pdv-kompakt .pdv-skore.pdv-obe { font-size: 59px; }
+.pdv .pdv-seznam.pdv-kompakt .pdv-strelci { font-size: 26px; }
+.pdv .pdv-seznam.pdv-kompakt .pdv-meta { font-size: 26px; }
+
+/* ================================================================ doplnění k šablonám (nad rámec návrhu) */
+.pdz-znak img, .pdz-klub img { flex: 0 0 auto; }
+/* předběžný rozpis: dokud svaz termíny nepotvrdí (Michal 30. 12.: „ještě není finálně rozlosováno“) */
+.pdr .pdr-predbezne { color: #dc202c; font-weight: 800; }
+.pdr.pdr-prispevek .pdr-predbezne { color: #ff8b91; }
+
+/* ================================================================ tisk – A3 na výšku
+   Pojmenovaná strana, ať zůstane program víkendu na šířku (plakaty.css). Platí jen s třídou tisk-doplnku na <html>. */
+#pd-tisk { position: fixed; left: -5000px; top: 0; width: 990px; height: 1400px; overflow: hidden; pointer-events: none; } /* připravená mimo obrazovku, ať tisk nečeká na znaky */
+@page plakat-vyska { size: 297mm 420mm; margin: 0; }
+@media print {
+  html.tisk-doplnku, html.tisk-doplnku body { background: #fff !important; overflow: visible !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
+  html.tisk-doplnku body > :not(#pd-tisk) { display: none !important; }
+  html.tisk-doplnku #pd-tisk { position: static; page: plakat-vyska; width: 297mm; height: 420mm; overflow: hidden; }
+  html.tisk-doplnku #pd-tisk .pd-plocha { transform: scale(1.13385); transform-origin: top left; }
+}

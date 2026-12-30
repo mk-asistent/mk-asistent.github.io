@@ -592,6 +592,19 @@ starším motorem se všechno vejde hustěji na jednu stranu). Obrázky nahraje 
 čas / popisek** a Zrušit plán). Stav: vyjde … /
 zveřejňuje se / na Instagramu (odkaz; „příběh nevyšel: důvod“) / nepovedlo se; pod ním kroky s časy jako u reelů (průběh výš).
 
+**Další druhy** (od 30. 12. 2026, přepínač nahoře na stránce: Program víkendu · **Změna termínu · Výsledky · Nábor · Rozpis doma**):
+- **Změna termínu** (příspěvek, příběh) – přeložený zápas se vyplní z fotbal.cz, jinak nový termín ručně; umí i odloženo a zrušeno.
+- **Výsledky** (příspěvek, příběh – jen na Instagram a Facebook) – muži a dorost z fotbal.cz, mládež z rozlosování čeká na skóre;
+  naše góly vždy první; co se nevejde, rozdělí se na dvě strany.
+- **Nábor** (příspěvek, příběh, A3 na výšku) – kategorie, časy, trenéři a telefony. **Jména a telefony zůstávají jen v zařízení**
+  (`asistent.koncept.plakatDoplnky`), v kódu, na serveru ani v motoru nejsou.
+- **Rozpis doma** (příspěvek po 8 zápasech na stranu, A3) – skládá se vždy znovu z fotbal.cz, štítek „předběžný rozpis“ jde vypnout.
+
+Na Instagram jdou stejnou cestou jako obrázky ze Studia (`studioUlozit`, `studioKrok`; víc stran = karusel, u příběhu příběhy za
+sebou), takže jsou vidět a jdou zrušit ve Studiu → Odeslané. Popisek má dva návrhy z vyplněných údajů. Kód: `js/plakat_doplnky.js`
+(čisté funkce a HTML, test `node testy/test_plakat_doplnky.mjs`), `js/plakat_doplnky_stranka.js` (načte se až po klepnutí),
+vzhled `plakat_doplnky.css`. Do obrázku je kreslí html2canvas: bez clip-path, masek a filtrů, skóre a časy bez `letter-spacing`.
+
 **Nastavení plakátu** (sbalitelný oddíl na stránce): názvy týmů na plakátu, soutěže, nadpis, místo, výzva, druhý řádek
 patičky, náš znak, Instagram, od kdy píše popisky Claude sám a aliasy znaků soupeřů. V motoru je jen rozdíl od výchozích
 hodnot (`NASTAVENI` v `js/plakat_data.js`); platí pro plakáty podle rozlosování, ručně upravená kola si drží své.

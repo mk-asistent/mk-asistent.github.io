@@ -270,6 +270,7 @@
 
 .plakaty { --pl-nahled-max: 720px; display: flex; flex-direction: column; gap: 14px; min-width: 0; } /* = NAHLED_PC v plakaty.js */
 .plakaty-levy { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.plakaty-druhy { min-width: 0; } /* program víkendu · změna termínu · výsledky · nábor · rozpis */
 .plakaty-lista { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .plakaty-vyber { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
 .plakaty-vyber .field { width: auto; min-width: 210px; font-weight: 600; }
@@ -416,6 +417,9 @@ details.plakaty-nastaveni[open] > summary .vpravo svg { transform: rotate(90deg)
   .plakaty-vyber .field { flex: 1; min-width: 0; }
   .plakaty-akce { width: 100%; }
   .plakaty-akce .btn { flex: 1 1 auto; }
+  .plakaty-akce [data-pl-tisk] { flex: none; }     /* tisk jen ikonou vedle Stáhnout – Instagram zůstane na první obrazovce */
+  .plakaty-akce [data-pl-tisk] span { display: none; }
+  .plakaty-akce [data-pl-stahnout] { flex: 1 1 150px; padding-inline: 8px; white-space: nowrap; }
   .pl-mrizka--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pl-mrizka--3 > :first-child { grid-column: 1 / -1; }
   .pl-telo { padding: 6px 12px 14px; }
@@ -438,7 +442,7 @@ details.plakaty-nastaveni[open] > summary .vpravo svg { transform: rotate(90deg)
   /* z celé aplikace zůstane jen samotný plakát */
   html.tisk-plakatu .rail, html.tisk-plakatu .horni, html.tisk-plakatu .hlava, html.tisk-plakatu .pruhy, html.tisk-plakatu .lista,
   html.tisk-plakatu #panely, html.tisk-plakatu .toast, html.tisk-plakatu .okno-pozadi, html.tisk-plakatu #uvod,
-  html.tisk-plakatu .plakat-export, html.tisk-plakatu #p-plakaty .plakaty > :not(.plakaty-levy),
+  html.tisk-plakatu .plakat-export, html.tisk-plakatu .plakaty-druhy, html.tisk-plakatu #p-plakaty .plakaty > :not(.plakaty-levy),
   html.tisk-plakatu #p-plakaty .plakaty-levy > :not(.plakat-nahled) { display: none !important; }
   html.tisk-plakatu #p-plakaty .plakaty-levy { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; }
 

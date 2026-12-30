@@ -5,6 +5,8 @@
 // příběh, náhled obrázků. Na iPhonu se obrázek ke stažení chystá dopředu a sdílí hned v klepnutí (oddíl „obrázek“).
 // Plakát podle rozlosování skládá js/plakat.js ze zápasů fotbal.cz (stav.fotbal) a mládeže (plakat_data.js); ruční úpravy
 // kol, nastavení, popisky, obrázky a plán drží motor (akce plakaty, plakatUlozit… → CLAUDE_SCHRANKA/PLAKATY).
+// Nahoře přepínač dalších druhů (změna termínu, výsledky, nábor, rozpis doma – Michal 30. 12.): js/plakat_doplnky_stranka.js,
+// načte se až po klepnutí a bere si odsud kreslení, sdílení a písma (exporty níž).
 
 import { stav, zmeneno, umiMotor, hooky, prejdi } from './stav.js';
 import { volej } from './api.js';
@@ -36,7 +38,10 @@ const NAHLED_PC = 720; // nejširší náhled plakátu na stránce (px); tisk a 
 const NAZVY_TYMU = { A: 'A-tým', B: 'B-tým', dorost: 'Dorost' };
 const pauza = (ms) => new Promise((hotovo) => setTimeout(hotovo, ms));
 
+const DRUHY = [['program', 'Program víkendu'], ['zmena', 'Změna termínu'], ['vysledky', 'Výsledky'], ['nabor', 'Nábor'], ['rozpis', 'Rozpis doma']];
+
 const p = {
+  druh: 'program',       // co stránka ukazuje (DRUHY)
   sobota: '',            // vybraný víkend (sobota v ISO)
   plakat: null,          // plakát na obrazovce – 10 polí jako na webu dorostu
   plakatVikend: '',      // ke kterému víkendu p.plakat patří
@@ -57,11 +62,11 @@ const p = {
 const data = () => stav.plakaty;
 const fotbalData = () => (stav.fotbal && stav.fotbal.data) || null;
 /** Nastavení plakátu: rozepsané v oddílu Nastavení má přednost (náhled se mění hned při psaní). */
-const nastaveni = () => (p.nast && p.nast.mistni ? slozNastaveni() : (data() && data().nastaveni) || {});
+export const nastaveni = () => (p.nast && p.nast.mistni ? slozNastaveni() : (data() && data().nastaveni) || {});
 
 /** Vzhled plakátu na A3 (přepínač v liště, drží se v nastavení): 'B' = Dres, 'A' = Úsporný. */
 const podoba = () => (P.nastaveniPlakatu(nastaveni()).podoba === 'A' ? 'A' : 'B');
-const cesty = () => ({ znaky: 'plakat/znaky/', qr: 'plakat/qr/instagram.png', ucet: P.nastaveniPlakatu(nastaveni()).instagram });
+export const cesty = () => ({ znaky: 'plakat/znaky/', qr: 'plakat/qr/instagram.png', ucet: P.nastaveniPlakatu(nastaveni()).instagram });
 /** Plakát ke kreslení: zápasy v týdnu nemají v editoru výběr znaku → znak podle soupeře. */
 const seZnaky = (d) => Object.assign({}, d, { vTydnu: d.vTydnu.map((t) => Object.assign({ logo: P.znakSoupere(t.souper, nastaveni()) }, t)) });
 const verzeNahledu = () => [p.plakatVerze, podoba(), cesty().ucet].join('|');
@@ -117,6 +122,7 @@ export function dotahni() {
 
 export function podnadpis() {
   if (!data()) return stav.chyby.plakaty ? 'Plakáty se nenačetly' : 'Načítám…';
+  if (p.druh !== 'program') return esc(DRUHY.find((x) => x[0] === p.druh)[1]) + (p.druh === 'nabor' || p.druh === 'rozpis' ? ' · na Instagram, do Fotek i na tisk' : ' · na Instagram a do Fotek');
   const s = p.sobota || P.vychoziVikend(Date.now());
   const kolo = data().kola[s];
   return 'Program víkendu na A3 · ' + esc(P.popisVikendu(s)) + ' · ' + (kolo && kolo.stav ? 'upraveno ručně' : 'podle rozlosování');
@@ -264,10 +270,10 @@ export function vykresliPlakaty(el) {
   }
   if (!p.sobota) p.sobota = P.vychoziVikend(Date.now());
   pripravPlakat();
-  if (!el.querySelector('.plakaty')) {
+  if (!el.querySelector('[data-pl-program]')) {
     // .plakaty-levy = náhled s nápovědou k tisku; na PC (plakaty.css ≥ 1 100 px) levý sloupec, který při posunu zůstává
     // vidět – vpravo Instagram a editor (Michal 15. 10.: menší náhled, editor a Instagram kolem něj)
-    el.innerHTML = '<div class="plakaty">' +
+    el.innerHTML = '<div class="plakaty-druhy" data-pl-cast="druhy"></div><div class="plakaty" data-pl-program>' +
       '<div class="plakaty-lista" data-pl-cast="lista"></div>' +
       '<div class="plakaty-levy"><div class="plakat-nahled"><div class="plakat-stage"><div class="plakat poster" aria-label="Náhled plakátu – klepnutím na text upravíš jeho pole"></div></div></div>' +
       '<p class="napoveda plakaty-tisk-napoveda">Klepnutím na text v náhledu skočíš na jeho pole. Tisk: v dialogu vyber <b>A3</b>, <b>na šířku</b>, okraje <b>žádné</b> ' +
@@ -280,6 +286,9 @@ export function vykresliPlakaty(el) {
     p.nahledVerze = '';
     sledujVelikost(el.querySelector('.plakat-nahled'));
   }
+  cast(el, 'druhy', p.druh, () => segment(DRUHY, p.druh, 'data-pl-druh', 'Co chceš vyrobit'));
+  el.querySelector('[data-pl-program]').hidden = p.druh !== 'program';
+  if (vykresliDoplnek(el)) return;
   const vik = vikendy();
   cast(el, 'lista', JSON.stringify([vik, p.sobota, p.upraveno, p.pracuje, podoba(), sdiletObrazek() && !!hotovyObrazek()]), () => listaHtml(vik));
   if (p.nahledVerze !== verzeNahledu()) vykresliNahled();
@@ -290,6 +299,29 @@ export function vykresliPlakaty(el) {
   prizpusob();
   hlidejPopisek();
   pripravObrazekDopredu();
+}
+
+// ---------------------------------------------------------------- další druhy (js/plakat_doplnky_stranka.js)
+
+let doplnky = null, doplnkySlib = null;
+/** Změna termínu, výsledky, nábor, rozpis: vlastní část vedle programu víkendu. false = ukazuje se program. */
+function vykresliDoplnek(el) {
+  let box = el.querySelector('[data-pd]');
+  if (box) box.hidden = p.druh === 'program';
+  if (p.druh === 'program') return false;
+  if (!box) {
+    box = document.createElement('div');
+    box.className = 'plakaty pd';
+    box.dataset.pd = '';
+    box.innerHTML = '<div class="card">' + kostra(4) + '</div>';
+    el.appendChild(box);
+  }
+  if (doplnky) { doplnky.vykresli(box, p.druh); return true; }
+  if (!doplnkySlib) {
+    doplnkySlib = import('./plakat_doplnky_stranka.js').then((m) => m.nactiStyl().then(() => { doplnky = m; zmeneno(); }))
+      .catch(() => { doplnkySlib = null; box.innerHTML = '<div class="card">' + chybaHtml({ message: 'Nenačetlo se to – zkontroluj připojení.' }, 'data-pl-druh="' + p.druh + '"') + '</div>'; });
+  }
+  return true;
 }
 
 /** Část stránky se přepíše, jen když se změnil její klíč – a ne pod rukama (rozepsané pole by zmizelo i s klávesnicí). */
@@ -318,7 +350,7 @@ function listaHtml(vik) {
       '<button type="button" class="btn btn--ghost" data-pl-stahnout' + (p.pracuje ? ' disabled' : '') +
         (sdiletObrazek() ? ' data-pripraveno="' + (hotovyObrazek() ? 1 : 0) + '"' : '') + '>' + IKONY.stahnout + '<span>' +
         (p.pracuje === 'stahuji' ? 'Připravuji obrázek…' : 'Stáhnout obrázek') + '</span></button>' +
-      '<button type="button" class="btn btn--primary" data-pl-tisk>' + IKONY.tisk + '<span>Vytisknout / PDF</span></button>' +
+      '<button type="button" class="btn btn--primary" data-pl-tisk aria-label="Vytisknout / PDF">' + IKONY.tisk + '<span>Vytisknout / PDF</span></button>' +
     '</div>';
 }
 
@@ -333,8 +365,8 @@ function vykresliNahled() {
 }
 
 /** Dlouhý text radši zmenšit, než aby přetekl do vedlejšího sloupce nebo ze svého řádku (plakát i obrázky na Instagram). */
-function dorovnej(uzel) {
-  uzel.querySelectorAll('.pt-op, .pt-opp, .pt-title, .pi-t b, .pi-nad, .pi-dat').forEach((el) => {
+export function dorovnej(uzel) {
+  uzel.querySelectorAll('.pd-dorovnat, .pt-op, .pt-opp, .pt-title, .pi-t b, .pi-nad, .pi-dat').forEach((el) => {
     el.style.fontSize = '';
     const radek = el.closest('.pt-row, .pt-main, .pt-feature');
     const moc = () => el.scrollWidth > el.clientWidth + 1 || (radek && radek.scrollHeight > radek.clientHeight + 1);
@@ -362,7 +394,9 @@ function prizpusob() {
 let blikani = 0;
 /** Posune editor k poli s cestou, krátce ho zvýrazní a dá do něj kurzor (na konec textu). */
 function skocNaPole(cesta) {
-  const pole = document.querySelector('#p-plakaty .pl-editor [data-pl-cesta="' + String(cesta).replace(/["\\]/g, '') + '"]');
+  return ukazPole(document.querySelector('#p-plakaty .pl-editor [data-pl-cesta="' + String(cesta).replace(/["\\]/g, '') + '"]'));
+}
+export function ukazPole(pole) {
   if (!pole) return false;
   const sbalene = pole.closest('details:not([open])');
   if (sbalene) sbalene.open = true;
@@ -404,7 +438,7 @@ function cekejNaStyl() {
   return new Promise((ok) => { l.addEventListener('load', ok, { once: true }); l.addEventListener('error', ok, { once: true }); setTimeout(ok, 4000); });
 }
 /** Před tiskem a obrázkem: písma načtená (nejvýš 6 s – bez sítě se tiskne náhradním písmem). */
-async function pripravPisma() {
+export async function pripravPisma() {
   zapniPisma();
   const f = document.fonts;
   if (!f || !f.load) return;
@@ -424,7 +458,7 @@ function pole(cesta, hodnota, popisek, cely) {
     '<input class="field" type="text" data-pl-cesta="' + cesta + '" value="' + esc(hodnota) + '" autocomplete="off" spellcheck="false"></label>';
 }
 
-function znakVyber(atribut, hodnota, popisek, cely) {
+export function znakVyber(atribut, hodnota, popisek, cely) {
   const volby = [['', '— bez znaku —']].concat(LOGA.map((f) => [f, f.replace(/\.(png|jpg)$/, '')]));
   return '<label' + (cely ? ' class="pl-cely"' : '') + '><span class="label">' + popisek + '</span><select class="field" ' + atribut + '>' +
     volby.map((o) => '<option value="' + esc(o[0]) + '"' + (o[0] === (hodnota || '') ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></label>';
@@ -620,7 +654,7 @@ async function tiskni() {
   document.documentElement.classList.add('tisk-plakatu');
   window.print();
 }
-window.addEventListener('beforeprint', () => { if (stav.pohled === 'plakaty') document.documentElement.classList.add('tisk-plakatu'); });
+window.addEventListener('beforeprint', () => { if (stav.pohled === 'plakaty' && p.druh === 'program') document.documentElement.classList.add('tisk-plakatu'); });
 window.addEventListener('afterprint', () => document.documentElement.classList.remove('tisk-plakatu'));
 
 // ---------------------------------------------------------------- obrázek (html2canvas, načte se až při použití)
@@ -657,7 +691,7 @@ function obrazkyNacteny(uzel) {
  * Plakát nebo obrázek na Instagram jako plátno: neškálovaný uzel (náhled má transform: scale) v nulovém rámečku mimo zrak,
  * html2canvas ho vykreslí v kopii stránky. Plakát 1400 × 990 s měřítkem 2 → 2 800 × 1 980 px (limit plátna v Safari je ~16 Mpx).
  */
-async function vykresliPlatno(html, trida, sirka, vyska, meritko) {
+export async function vykresliPlatno(html, trida, sirka, vyska, meritko) {
   const h2c = await nactiHtml2canvas();
   await pripravPisma();
   const hostitel = document.createElement('div');
@@ -685,12 +719,12 @@ async function vykresliPlatno(html, trida, sirka, vyska, meritko) {
   }
 }
 
-const jeIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export const jeIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /** iPhone a iPad: obrázek se sdílí (Uložit obrázek → Fotky) – stažení tam končí v Souborech a v aplikaci na ploše nejde. */
 const sdiletObrazek = () => jeIos();
-const jpegZPlatna = (platno, kvalita) => new Promise((ok, chyba) =>
+export const jpegZPlatna = (platno, kvalita) => new Promise((ok, chyba) =>
   platno.toBlob((b) => (b ? ok(b) : chyba(new Error('Obrázek se nepodařilo vytvořit.'))), 'image/jpeg', kvalita));
-const dataZBlobu = (blob) => new Promise((ok, chyba) => {
+export const dataZBlobu = (blob) => new Promise((ok, chyba) => {
   const r = new FileReader();
   r.onload = () => ok(String(r.result));
   r.onerror = () => chyba(new Error('Obrázek se nepodařilo načíst.'));
@@ -707,7 +741,7 @@ function souborZDat(data, nazev) {
   return new File([b], nazev, { type: m[1] });
 }
 
-function stahni(blob, nazev) {
+export function stahni(blob, nazev) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -722,6 +756,8 @@ function stahni(blob, nazev) {
 // Obrázek plakátu (JPEG 2 800 px) – jednou na podobu plakátu: stažení i okno s obrázkem berou stejný. Kreslí se po jednom
 // (dva html2canvas naráz by se o pomocný plakát v dokumentu přetahovaly).
 const obr = { klic: '', slib: null, hotovo: null, rada: Promise.resolve(), casovac: 0, ceka: '', chyba: '' };
+/** Kreslení ve společné řadě (dva html2canvas naráz by se o pomocný uzel přetahovaly). */
+export function vRade(fn) { const slib = obr.rada.then(fn); obr.rada = slib.catch(() => null); return slib; }
 function klicObrazku() { return p.plakat ? p.sobota + '|' + podoba() + '|' + P.otisk(JSON.stringify(p.plakat)) : ''; }
 /** Hotový obrázek aktuální podoby plakátu, jinak null (ještě se kreslí, nebo se plakát od té doby změnil). */
 function hotovyObrazek() { return obr.hotovo && obr.hotovo.klic === klicObrazku() ? obr.hotovo : null; }
@@ -755,7 +791,7 @@ const naKlid = (fn) => (typeof window.requestIdleCallback === 'function' ? windo
 /** iPhone: obrázek nakreslit dopředu, až je chvíli klid (po otevření stránky, po změně plakátu) – při psaní v editoru se
  *  čekání pokaždé posune. Volá se při každém překreslení stránky; nedělá nic, když je hotový nebo se kreslí. */
 function pripravObrazekDopredu() {
-  if (!sdiletObrazek() || !p.plakat || stav.pohled !== 'plakaty' || document.visibilityState !== 'visible') return;
+  if (p.druh !== 'program' || !sdiletObrazek() || !p.plakat || stav.pohled !== 'plakaty' || document.visibilityState !== 'visible') return;
   const klic = klicObrazku();
   if (hotovyObrazek() || (obr.slib && obr.klic === klic) || obr.ceka === klic || obr.chyba === klic) return;
   clearTimeout(obr.casovac);
@@ -880,7 +916,7 @@ function obrazkyProInstagram() {
 }
 
 const kdyPlan = (t) => DNY_KR[new Date(t).getDay()] + ' ' + dm(t) + ' ' + hhmm(t);
-const doPole = (t) => isoDatum(t) + 'T' + String(new Date(t).getHours()).padStart(2, '0') + ':' + String(new Date(t).getMinutes()).padStart(2, '0');
+export const doPole = (t) => isoDatum(t) + 'T' + String(new Date(t).getHours()).padStart(2, '0') + ':' + String(new Date(t).getMinutes()).padStart(2, '0');
 
 /** Výchozí čas: čtvrtek před víkendem 18:00; když už prošel, za hodinu (zaokrouhleno na 5 min); u plánu jeho čas. */
 function vychoziCas(tyden) {
@@ -1237,6 +1273,7 @@ function zrusPlan() {
 
 export function klikPlakaty(el) {
   if (el.hasAttribute('data-pl-znovu')) { nactiPlakaty(true); return true; }
+  if (el.dataset.plDruh) { p.druh = el.dataset.plDruh; zmeneno(); return true; }
   if (el.dataset.plPosun) { posun(Number(el.dataset.plPosun)); return true; }
   if (el.dataset.plPodoba) { pracovniNastaveni().data.podoba = el.dataset.plPodoba; nastaveniZmeneno(); return true; }
   if (el.hasAttribute('data-pl-tisk')) { tiskni(); return true; }

@@ -7189,6 +7189,225 @@ function vychoziVikendTestu() {
     }
   });
 
+  // ---------- Plakáty: změna termínu, výsledky, nábor a rozpis doma (js/plakat_doplnky*.js) – ukázkový režim, nic nejde na skutečný účet
+  const PD = '#p-plakaty [data-pd] ', PDN = PD + '.pd-obrazky ';
+  const naDoplnky = async (page) => {
+    await page.context().addInitScript(() => localStorage.setItem('asistent.pripojeni', JSON.stringify({ demo: true })));
+    await page.goto(WEB);
+    if (page.viewportSize().width >= 760) await page.click('#rail [data-cil="plakaty"]');
+    else { await page.click('.hlava-ja [data-menu]'); await page.click('[data-panel="menu"] [data-menu-cil="plakaty"]'); }
+    await page.waitForSelector('#p-plakaty .plakat-stage .poster .pt-hd');
+  };
+  const naDruh = async (page, druh, format) => {
+    await page.click('#p-plakaty [data-pl-druh="' + druh + '"]');
+    await page.waitForSelector(PD + '[data-pd-cast="editor"] .pl-telo');
+    if (format) await page.click(PD + '[data-pd-format="' + format + '"]');
+  };
+  const stahniObrazek = async (page) => {
+    const [s] = await Promise.all([page.waitForEvent('download'), page.click(PD + '[data-pd-stahnout]')]);
+    const b = fs.readFileSync(await s.path());
+    fs.writeFileSync(path.join(VYSTUP, s.suggestedFilename()), b);
+    return s.suggestedFilename() + ' ' + rozmerJpeg(b).join('x');
+  };
+
+  await test('Plakáty – změna termínu, výsledky, nábor a rozpis na PC: vyplnění, náhled, stažení, odeslání naoko, tisk A3, zpět na program', async () => {
+    const { ctx, page, chybyStranky } = await novaStranka(prohlizec, VELIKOSTI[3], 'light', PRAHA);
+    try {
+      await naDoplnky(page);
+      const pred = volano.length;
+      // změna termínu: dokud chybí nový termín, nic nejde ven; pole se při psaní nepřestaví (klávesnice zůstane)
+      await naDruh(page, 'zmena');
+      jistota(!(await page.isVisible('#p-plakaty [data-pl-program]')), 'program víkendu schovaný');
+      jistota(/Doplň nový termín/.test(await page.textContent(PD + '.pd-chybi')), 'chybí termín');
+      await page.click(PD + '[data-pd-odeslat="ted"]');
+      await page.waitForFunction(() => /Doplň nový termín/.test(document.getElementById('toast').textContent));
+      jistota(!(await page.locator('.okno-pozadi').count()), 'bez termínu se ani neptá na odeslání');
+      await page.fill(PD + '[data-pd-cesta="nove"]', '2027-04-07T17:45');
+      await page.waitForFunction((s) => /STŘEDA 7\. 4\./.test(document.querySelector(s).textContent) && /17:45/.test(document.querySelector(s).textContent), PDN);
+      jistota(await page.evaluate(() => document.activeElement.dataset.pdCesta) === 'nove' && !(await page.locator(PD + '.pd-chybi').count()), 'pole drží, nic nechybí');
+      // klub, který neznáme, nedostane znak toho předchozího
+      await page.fill(PD + '[data-pd-cesta="souper"]', 'Horní Vymyšlená');
+      await page.waitForFunction((s) => /HORNÍ VYMYŠLENÁ/.test(document.querySelector(s).textContent), PDN);
+      jistota(await page.inputValue(PD + '[data-pd-cesta="logo"]') === '', 'neznámý klub bez znaku');
+      await page.fill(PD + '[data-pd-cesta="souper"]', 'Milotice');
+      await page.waitForFunction((s) => /MILOTICE/.test(document.querySelector(s).textContent) && /milotice\.png$/.test(document.querySelector(s + '.pdz-znak img').getAttribute('src')), PDN);
+      jistota(/Milotice\nNově se hraje: středa 7\. 4\. v 17:45/.test(await page.inputValue(PD + '[data-pd-popisek]')), 'popisek podle změny: ' + await page.inputValue(PD + '[data-pd-popisek]'));
+      jistota(await stahniObrazek(page) === 'vnorovy_zmena.jpg 1080x1350', 'stažený příspěvek');
+      // vlastní popisek se sám nezmění – po změně údajů na to upozorní, nový návrh upozornění zruší
+      const stary = PD + '[data-pd-popisek-stary]';
+      await page.fill(PD + '[data-pd-popisek]', 'Hrajeme ve středu v 17:45!');
+      jistota(!(await page.isVisible(stary)), 'popisek zatím sedí');
+      await page.click(PD + '[data-pd-typ="odlozeno"]');
+      await page.waitForFunction((s) => /ODLOŽENO/.test(document.querySelector(s).textContent), PDN);
+      jistota(await page.isVisible(stary) && await page.inputValue(PD + '[data-pd-popisek]') === 'Hrajeme ve středu v 17:45!', 'upozornění na starý popisek');
+      await page.click(PD + '[data-pd-navrh="0"]');
+      await page.waitForFunction((s) => /se odkládá/.test(document.querySelector(s).value), PD + '[data-pd-popisek]');
+      jistota(!(await page.isVisible(stary)), 'nový návrh sedí');
+      // zveřejnění s potvrzením (ukázka: motor se nevolá)
+      await page.click(PD + '[data-pd-format="pribeh"]');
+      await page.waitForSelector(PDN + '.pdz-pribeh');
+      jistota(!(await page.locator(PD + '[data-pd-popisek]').count()), 'příběh nemá popisek');
+      await page.$eval(PD + '[data-pd-odeslat="ted"]', (b) => { b.click(); b.click(); }); // dvojí klepnutí = jedno odeslání
+      await page.waitForFunction(() => /Příběh vyjde hned na @/.test((document.querySelector('.okno-pozadi') || {}).textContent || ''));
+      jistota(await page.locator('.okno-pozadi').count() === 1, 'jen jedno potvrzení');
+      await page.click('.okno-pozadi button:has-text("Zveřejnit")');
+      await page.waitForSelector(PD + '[data-pd-odeslano="hotovo"]', { timeout: 40000 });
+      const poslane = await page.evaluate(async () => (await (await import('/js/api.js')).volej('studioData')).polozky.filter((x) => x.nazev === 'Změna termínu'));
+      jistota(poslane.length === 1, 'odesláno jednou: ' + poslane.length);
+      const polozka = poslane[0];
+      jistota(polozka && polozka.druh === 'pribeh' && polozka.plan.stav === 'hotovo' && /^data:image\/jpeg/.test(polozka.nahled) && polozka.nahled.length < 40000, 'odeslaný příběh: ' + JSON.stringify(polozka || '').slice(0, 200));
+      // výsledky: skóre a střelci z fotbal.cz, ruční úprava přežije obnovení stránky, Vrátit ji zahodí a zpět vrátí
+      await naDruh(page, 'vysledky');
+      await page.waitForSelector(PDN + '.pdv-skore');
+      jistota(/\d/.test(await page.inputValue(PD + '[data-pd-cesta="zapasy.0.strelci"]')), 'střelci áčka');
+      await page.fill(PD + '[data-pd-cesta="zapasy.0.skore"]', '7:6');
+      await page.waitForFunction((s) => /7:6/.test(document.querySelector(s).textContent), PDN);
+      const karet = await page.locator(PD + '.pl-karta').count();
+      await page.click(PD + '[data-pd-pridat="zapasy"]');
+      await page.waitForFunction(([s, n]) => document.querySelectorAll(s + '.pl-karta').length === n + 1, [PD, karet]);
+      await page.fill(PD + '[data-pd-cesta="zapasy.' + karet + '.tym"]', 'st. žáci');
+      await page.fill(PD + '[data-pd-cesta="zapasy.' + karet + '.souper"]', 'Kyjov');
+      await page.fill(PD + '[data-pd-cesta="zapasy.' + karet + '.skore"]', '4:0');
+      await page.waitForFunction((s) => /ST\. ŽÁCI.*KYJOV.*4:0/.test(document.querySelector(s).textContent), PDN);
+      // přípravka góly nepočítá: pole vypnutá, na obrázku odehráno; zpátky na žáky a skóre je zase tam
+      await page.fill(PD + '[data-pd-cesta="zapasy.' + karet + '.tym"]', 'st. přípravka');
+      await page.waitForFunction((s) => /ST\. PŘÍPRAVKA.*KYJOV.*ODEHRÁNO/.test(document.querySelector(s).textContent), PDN);
+      jistota(await page.isDisabled(PD + '[data-pd-cesta="zapasy.' + karet + '.skore"]'), 'přípravka bez skóre');
+      await page.fill(PD + '[data-pd-cesta="zapasy.' + karet + '.tym"]', 'st. žáci');
+      await page.waitForFunction((s) => /ST\. ŽÁCI.*KYJOV.*4:0/.test(document.querySelector(s).textContent), PDN);
+      await page.click(PDN + '[data-pd-pole="zapasy.0.skore"]');
+      jistota(await page.evaluate(() => document.activeElement.dataset.pdCesta) === 'zapasy.0.skore', 'klepnutí do náhledu skočí do pole');
+      jistota(/^vnorovy_vysledky_\d{4}-\d\d-\d\d\.jpg 1080x1350$/.test(await stahniObrazek(page)), 'výsledky ke stažení');
+      await page.screenshot({ path: path.join(VYSTUP, 'pc_plakat_vysledky.png'), fullPage: true });
+      await naDoplnky(page);
+      await naDruh(page, 'vysledky');
+      await page.waitForFunction((s) => /7:6/.test(document.querySelector(s).textContent) && /ST\. ŽÁCI/.test(document.querySelector(s).textContent), PDN);
+      await page.click(PD + '[data-pd-vratit]');
+      await page.waitForFunction((s) => !/7:6/.test(document.querySelector(s).textContent), PDN);
+      await page.click('.toast__akce');
+      await page.waitForFunction((s) => /7:6/.test(document.querySelector(s).textContent), PDN);
+      // nábor: údaje trenérů zůstanou v zařízení; tisk A3 na výšku = jedna strana, jen plakát
+      await naDruh(page, 'nabor', 'a3');
+      await page.waitForSelector(PDN + '.pdn-a3');
+      const skupin = await page.locator(PD + '.pl-karta').count();
+      for (let i = 0; i < skupin; i++) {
+        await page.fill(PD + '[data-pd-cesta="skupiny.' + i + '.kdy"]', 'úterý a čtvrtek 16:30');
+        await page.fill(PD + '[data-pd-cesta="skupiny.' + i + '.trener"]', 'Jan Vymyšlený');
+        await page.fill(PD + '[data-pd-cesta="skupiny.' + i + '.tel"]', '777 000 00' + i);
+      }
+      jistota(!(await page.locator(PD + '.pd-chybi').count()) && !(await page.locator(PD + '[data-pd-odeslat]').count()), 'nábor vyplněný, A3 na Instagram nejde');
+      jistota(!JSON.stringify(volano.slice(pred)).includes('Vymyšlený'), 'jméno trenéra neodešlo z zařízení');
+      await page.evaluate(() => { window.__tisk = 0; window.print = () => { window.__tisk++; }; });
+      await page.click(PD + '[data-pd-tisk]');
+      await page.waitForFunction(() => window.__tisk === 1);
+      const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+      fs.writeFileSync(path.join(VYSTUP, 'plakat_nabor_a3.pdf'), pdf);
+      const stran = pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length, okraj = /\/MediaBox\s*\[([^\]]+)\]/.exec(pdf.toString('latin1'))[1].trim().split(/\s+/).map((x) => Math.round(x));
+      jistota(stran === 1 && Math.abs(okraj[2] - 842) <= 2 && Math.abs(okraj[3] - 1191) <= 2, 'tisk A3 na výšku: ' + stran + ' stran, ' + okraj.join());
+      await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+      jistota(!(await page.evaluate(() => document.documentElement.classList.contains('tisk-doplnku'))), 'po tisku uklizeno');
+      // rozpis: skládá se z fotbal.cz, týmy a „předběžný“ jdou vypnout
+      await naDruh(page, 'rozpis');
+      await page.waitForFunction((s) => /PŘEDBĚŽNÝ ROZPIS/.test(document.querySelector(s).textContent), PDN);
+      const radku = await page.locator(PDN + '.pdr-row').count();
+      await page.click(PD + '.pd-zaskrt:has([data-pd-predbezne])');
+      await page.click(PD + '.pd-zaskrt:has([data-pd-tym="dorost"])');
+      await page.waitForFunction(([s, n]) => !/PŘEDBĚŽNÝ/.test(document.querySelector(s).textContent) && document.querySelectorAll(s + '.pdr-row').length < n, [PDN, radku]);
+      jistota(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0, 'stránka přetéká');
+      // zpět na program: plakát víkendu i jeho tisk jako dřív
+      await page.click('#p-plakaty [data-pl-druh="program"]');
+      await page.waitForSelector('#p-plakaty .plakat-stage .poster .pt-hd');
+      jistota(await page.locator('#p-plakaty [data-pd]').isHidden() && await page.isVisible('#p-plakaty [data-pl-tisk]'), 'zpět na programu');
+      jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  await test('Plakáty – odeslání výsledků: změna během přípravy nic nepošle; když spadne druhá strana příběhu, první se podruhé nepošle', async () => {
+    const { ctx, page, chybyStranky } = await novaStranka(prohlizec, { nazev: 'pc', sirka: 1440, vyska: 1000, dotyk: false }, 'light', PRAHA);
+    const polozky = () => page.evaluate(async () => (await (await import('/js/api.js')).volej('studioData')).polozky.filter((x) => x.nazev === 'Výsledky víkendu'));
+    const posli = async () => { await page.click(PD + '[data-pd-odeslat="ted"]'); await page.click('.okno-pozadi button:has-text("Zveřejnit")'); };
+    try {
+      await naDoplnky(page);
+      await naDruh(page, 'vysledky', 'prispevek');
+      await page.waitForSelector(PDN + '.pdv-skore');
+      await page.evaluate((s) => { // jakmile se začne kreslit, změní se skóre
+        const h = setInterval(() => {
+          if (!document.querySelector(s + '[data-pd-odeslano="bezi"]')) return;
+          clearInterval(h);
+          const p = document.querySelector(s + '[data-pd-cesta="zapasy.0.skore"]');
+          p.value = '9:8';
+          p.dispatchEvent(new Event('input', { bubbles: true }));
+        }, 2);
+      }, PD);
+      await posli();
+      await page.waitForSelector(PD + '[data-pd-odeslano="chyba"]', { timeout: 40000 });
+      jistota(/nic neodešlo/.test(await page.textContent(PD + '[data-pd-odeslano]')) && !(await polozky()).length, 'po změně během přípravy nic neodešlo');
+      await page.click(PD + '[data-pd-format="pribeh"]');
+      for (let i = await page.locator(PD + '.pl-karta').count(); i < 13; i++) {
+        await page.click(PD + '[data-pd-pridat="zapasy"]');
+        await page.fill(PD + '[data-pd-cesta="zapasy.' + i + '.tym"]', 'Tým ' + i);
+        await page.fill(PD + '[data-pd-cesta="zapasy.' + i + '.souper"]', 'Soupeř ' + i);
+        await page.fill(PD + '[data-pd-cesta="zapasy.' + i + '.skore"]', '1:0');
+      }
+      await page.waitForFunction((s) => document.querySelectorAll(s + '.pd-strana').length === 2, PDN);
+      await page.evaluate(() => { // druhá strana napoprvé spadne
+        const puvodni = crypto.subtle.digest.bind(crypto.subtle);
+        let n = 0;
+        crypto.subtle.digest = (...a) => (++n === 2 ? Promise.reject(new Error('výpadek')) : puvodni(...a));
+      });
+      await posli();
+      await page.waitForFunction((s) => /výpadek/.test((document.querySelector(s) || {}).textContent || ''), PD + '[data-pd-odeslano="chyba"]', { timeout: 60000 });
+      let p = await polozky();
+      jistota(p.length === 1, 'uložená první strana: ' + p.length);
+      const vyslo = await page.evaluate(async (id) => { // mezitím vyjde (jako od spouštěče motoru)
+        const { volej } = await import('/js/api.js');
+        await volej('studioKrok', { id, ted: true });
+        return (await volej('studioKrok', { id, ted: true })).polozky.find((x) => x.id === id).plan.zverejneno;
+      }, p[0].id);
+      await posli();
+      await page.waitForSelector(PD + '[data-pd-odeslano="hotovo"]', { timeout: 60000 });
+      p = await polozky();
+      jistota(p.length === 2 && p.every((x) => x.plan.stav === 'hotovo') && vyslo && p.some((x) => x.plan.zverejneno === vyslo), 'první strana vyšla jednou, druhá se dotáhla: ' + JSON.stringify(p.map((x) => x.plan)));
+      jistota(p[0].nahled !== p[1].nahled, 'každá strana má svůj náhled');
+      jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  await test('Plakáty – další druhy v telefonu (tmavý režim): nic nepřetéká, náhled i pole v šířce, výsledky na dvě strany', async () => {
+    const { ctx, page, chybyStranky } = await novaStranka(prohlizec, VELIKOSTI[0], 'dark', PRAHA);
+    try {
+      await naDoplnky(page);
+      for (const druh of ['zmena', 'vysledky', 'nabor', 'rozpis']) {
+        await naDruh(page, druh);
+        await page.waitForSelector(PDN + '.pd-strana');
+        const formaty = await page.$$eval(PD + '[data-pd-format]', (x) => x.map((y) => y.dataset.pdFormat));
+        for (const f of formaty) {
+          await page.click(PD + '[data-pd-format="' + f + '"]');
+          await page.waitForTimeout(150);
+          const m = await page.evaluate((s) => ({ preteka: document.documentElement.scrollWidth - innerWidth, w: Math.round(document.querySelector(s + '.pd-strana').getBoundingClientRect().width) }), PDN);
+          jistota(m.preteka <= 0 && m.w >= 290 && m.w <= 390, druh + ' ' + f + ': ' + JSON.stringify(m));
+        }
+        await page.screenshot({ path: path.join(VYSTUP, 'telefon_plakat_' + druh + '.png'), fullPage: true });
+      }
+      await naDruh(page, 'vysledky', 'prispevek');
+      for (let i = await page.locator(PD + '.pl-karta').count(); i < 11; i++) {
+        await page.click(PD + '[data-pd-pridat="zapasy"]');
+        await page.fill(PD + '[data-pd-cesta="zapasy.' + i + '.tym"]', 'Tým ' + i);
+        await page.fill(PD + '[data-pd-cesta="zapasy.' + i + '.souper"]', 'Soupeř ' + i);
+        await page.fill(PD + '[data-pd-cesta="zapasy.' + i + '.skore"]', '1:0');
+      }
+      await page.waitForFunction((s) => document.querySelectorAll(s + '.pd-strana').length === 2, PDN);
+      jistota(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, 'dvě strany se posouvají uvnitř');
+      jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
+    } finally {
+      await ctx.close();
+    }
+  });
+
   // ---------- Plakáty na iPhonu (Michal 15. 10.: „na mobilu mi nejde stáhnout obrázek plakátu“): Safari pustí navigator.share
   // jen hned v obsluze klepnutí → obrázek se chystá dopředu a klepnutí sdílí synchronně; bez sdílení (nebo když ho Safari
   // odmítne) okno s obrázkem přes celou obrazovku – podržet prst → Přidat do Fotek. Sdílení je v testu napodobené (záznam
@@ -7280,6 +7499,29 @@ function vychoziVikendTestu() {
     } finally {
       fotbalPlakat = false;
       delete plakatyData.kola['2026-10-17'];
+      await ctx.close();
+    }
+  });
+
+  await test('Plakáty – výsledky na iPhonu (' + iphoneJadro + '): obrázek připravený dopředu, Sdílet hned v klepnutí; odmítnuté sdílení → obrázek k podržení', async () => {
+    const { ctx, page, chybyStranky } = await iphoneStranka('light', true);
+    try {
+      await napodobHtml2canvas(page);
+      await naDoplnky(page);
+      await naDruh(page, 'vysledky', 'pribeh');
+      await page.waitForSelector(PDN + '.pdv-pribeh');
+      const nakresleno = () => page.evaluate(() => (window.__h2c || []).filter((x) => x.vyska === 1920 && /VÝSLEDKY/.test(x.text)).length);
+      await page.waitForSelector(PD + '[data-pd-stahnout][data-pripraveno="1"]', { timeout: 20000 });
+      await page.tap(PD + '[data-pd-stahnout]');
+      await page.waitForFunction(() => window.__sdileni.length === 1);
+      const s = await page.evaluate(() => window.__sdileni[0]);
+      jistota(s.pocet === 1 && /^vnorovy_vysledky_.*_pribeh\.jpg$/.test(s.nazev) && s.typ === 'image/jpeg' && s.udalost === 'click', 'sdílení: ' + JSON.stringify(s));
+      jistota(await nakresleno() === 1, 'bez nového kreslení');
+      await page.evaluate(() => { window.__sdileniChyba = 'NotAllowedError'; });
+      await page.tap(PD + '[data-pd-stahnout]');
+      await page.waitForFunction(() => { const i = document.querySelector('[data-panel="pd-obrazky"] img'); return i && i.naturalHeight === 1920 && /^data:image\/jpeg/.test(i.src); });
+      jistota(!chybyStranky.length, 'chyby stránky: ' + chybyStranky.join(' | '));
+    } finally {
       await ctx.close();
     }
   });
@@ -9408,7 +9650,7 @@ function vychoziVikendTestu() {
         // výchozí pohled Po vlnách: sloupec = vlna, stav jako štítek na kartě, nad tím Na řadě
         await page.waitForSelector('#p-reely .rp-vlny .rp-dil');
         jistota(await page.getAttribute('#p-reely [data-rp-pohled="vlny"]', 'aria-pressed') === 'true', 'výchozí pohled Po vlnách');
-        jistota(await sloupcu(page, '#p-reely .rp-vlny') === RP.vlnySloupce(planTestu().dily, PLAN_TEST.vlny).length, v.sirka + ': sloupec na vlnu');
+        jistota(await sloupcu(page, '#p-reely .rp-vlny') === RP.vlnySloupce(planTestu().dily, PLAN_TEST.vlny).length + await page.locator('#p-reely .rp-vlna--plakaty').count(), v.sirka + ': sloupec na vlnu'); // + Plakáty, když je víkend v plánu
         jistota(await page.locator('#p-reely .rp-vlny .rp-dil .rp-stav').count() === await page.locator('#p-reely .rp-vlny .rp-dil').count(), 'štítek stavu na každé kartě');
         jistota(/Na řadě/.test(await page.textContent('#p-reely .rp-narade')) && await page.locator('#p-reely .rp-narade [data-rp-dil], #p-reely .rp-narade .btn, #p-reely .rp-narade .tag').count() > 0, 'řádek Na řadě');
         let m = await page.evaluate(MER_STRANKY);
@@ -9419,7 +9661,7 @@ function vychoziVikendTestu() {
         await page.click('#p-reely [data-rp-pohled="stav"]');
         await page.waitForSelector('#p-reely .rp-sloupce .rp-dil');
         jistota(await sloupcu(page, '#p-reely .rp-sloupce') === 6, v.sirka + ': Plán má 6 sloupců');
-        const stav = await page.$$eval('#p-reely .rp-sloupec', (s) => s.map((x) => x.querySelectorAll('.rp-dil').length).join(','));
+        const stav = await page.$$eval('#p-reely .rp-sloupec', (s) => s.map((x) => x.querySelectorAll('.rp-dil:not([data-rp-plakat-karta])').length).join(',')); // plakát víkendu tu je, jen když vyjde zápas „za N dní“ na víkend
         const ocek = RP.sloupce(planTestu().dily).map((s) => s.dily.length).join(',');
         jistota(stav === ocek && /^\d+,1,1,\d+,0,\d+$/.test(stav), v.sirka + ' díly ve sloupcích (plán, nachystáno, dráhy, reel, naplánováno, vyvěšeno): ' + stav + ' / ' + ocek);
         m = await page.evaluate(MER_STRANKY);
@@ -9691,7 +9933,8 @@ function vychoziVikendTestu() {
       lista: document.querySelector('#p-reely .rp-lista').getBoundingClientRect(), nr: document.querySelector('#p-reely .rp-narade').getBoundingClientRect(),
       dalsi: document.querySelector('#p-reely .rp-narade').nextElementSibling.getBoundingClientRect(),
       text: document.querySelector('#p-reely .rp-narade > b').getBoundingClientRect(), stitek: document.querySelector('#p-reely .rp-narade__label').getBoundingClientRect(), tl: (document.querySelector('#p-reely .rp-narade__akce .btn') || document.querySelector('#p-reely .rp-narade .tag')).getBoundingClientRect(),
-      hlava: document.querySelector('#p-reely .rp-vlna__hlava b').getBoundingClientRect(), karta: document.querySelector('#p-reely .rp-vlna:last-child .rp-dil').getBoundingClientRect() });
+      hlava: document.querySelector('#p-reely .rp-vlna__hlava b').getBoundingClientRect(), // nejpravější karta – na 1280 px se čtvrtý sloupec zalomí na další řadu
+      karta: { right: Math.max(...Array.from(document.querySelectorAll('#p-reely .rp-vlna .rp-dil')).map((d) => d.getBoundingClientRect().right)) } });
     const chyby = [];
     for (const sirka of [1920, 1280]) {
       const { ctx, page, chybyStranky } = await novaStranka(prohlizec, { nazev: 'pc', sirka, vyska: 1080, dotyk: false }, 'dark');

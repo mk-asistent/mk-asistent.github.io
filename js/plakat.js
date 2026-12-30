@@ -141,7 +141,7 @@ function puvodniCas(s) {
   return x ? new Date(+x[1], +x[2] - 1, +x[3], +(x[4] || 0), +(x[5] || 0)).getTime() : null;
 }
 /** Zápas mládeže v týdnu („PÁ 16. 10.“, „16:45“) → ms pro řazení s ostatními */
-function casZTextu(den, cs, rok) {
+export function casZTextu(den, cs, rok) {
   const d = /(\d{1,2})\.\s*(\d{1,2})\./.exec(den || ''), c = /(\d{1,2}):(\d{2})/.exec(cs || '');
   return d ? new Date(rok, +d[2] - 1, +d[1], c ? +c[1] : 0, c ? +c[2] : 0).getTime() : Infinity;
 }
