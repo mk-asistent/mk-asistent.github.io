@@ -21,6 +21,7 @@ import { toast, toastAkce, segment } from './ui.js';
 import { otevriPanel, jeOtevreny, elementPanelu } from './panely.js';
 import { nahledReeluHtml, reelPodleId, prijmiPopisekReelu, instagramReelu, pisPopisekReelu, stavPopiskuReelu, popisekReeluProOkno } from './reely.js';
 import * as RP from './reely_plan.js';
+import * as karusel from './dil_karusel.js';
 
 const OKNO = 'dil-okno';
 const ULOZIT_PO = 700; // ms po posledním písmenu (jako popisek reelu)
@@ -381,7 +382,7 @@ function teloHtml() {
   const pred = predvyplneno[d.id];
   const popisek = pred != null ? navrhy[pred] : ulozeny;
   const vybrany = pred != null ? pred : navrhy.findIndex((x) => x.trim() === popisek.trim());
-  const ig = reel ? instagramReelu(d.reel, kdyDilu(d), pred != null) : null;
+  const ig = reel ? instagramReelu(d.reel, kdyDilu(d), pred != null) : karusel.instagramKaruselu(d, kdyDilu(d), popisek);
   const v = api.vlnaNazev(d.vlna);
   return '<div class="reel-detail do">' +
     '<div class="reel-detail__media">' + mediaHtml(d) + '</div>' +
@@ -417,7 +418,7 @@ function teloHtml() {
 function pataHtml() {
   const d = dil();
   if (!d) return '';
-  const ig = d.reel && reelPodleId(d.reel) ? instagramReelu(d.reel, kdyDilu(d)) : null;
+  const ig = d.reel && reelPodleId(d.reel) ? instagramReelu(d.reel, kdyDilu(d)) : karusel.instagramKaruselu(d, kdyDilu(d));
   return api.tlacitka(d) + (ig ? ig.akce : '');
 }
 
@@ -510,6 +511,12 @@ function ulozPredvyplneny() {
   if (d && predvyplneno[d.id] != null && (d.navrhy || [])[predvyplneno[d.id]]) zapisPopisek(d, d.navrhy[predvyplneno[d.id]]);
 }
 
+function odesliKarusel(d, p, hned) {
+  const g = snimky[d.id];
+  karusel.odesli(d, hned, { popisek: p.querySelector('[data-do-pole="popisek"]').value, kdy: p.querySelector('[data-dk-kdy]').value,
+    snimky: g && !g.nacita && !g.chyba ? g.obrazky : null });
+}
+
 function pozadejNavrhy() {
   const d = dil();
   if (!d) return;
@@ -527,11 +534,12 @@ function pozadejNavrhy() {
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (t && t.matches && t.matches('[data-panel="' + OKNO + '"] [data-do-pole]')) pise(t);
+  else if (t && t.matches && t.matches('[data-panel="' + OKNO + '"] [data-dk-kdy]') && dil()) karusel.zmenKdy(dil(), t.value);
 });
 
 document.addEventListener('click', (e) => {
   const p = elementPanelu(OKNO);
-  if (p && p.contains(e.target) && e.target.closest('[data-rd-ted], [data-rd-ulozit]')) ulozPredvyplneny();
+  if (p && p.contains(e.target) && e.target.closest('[data-rd-ted], [data-rd-ulozit], [data-dk-ted], [data-dk-plan]')) ulozPredvyplneny();
 }, true);
 
 document.addEventListener('click', (e) => {
@@ -544,6 +552,8 @@ document.addEventListener('click', (e) => {
   const ds = b.dataset;
   if (ds.doNavrhVolba != null && b.hasAttribute('data-do-navrh-volba')) { prepniNavrh(Number(ds.doNavrhVolba) || 0); return; }
   if (b.hasAttribute('data-do-navrhy')) { pozadejNavrhy(); return; }
+  if (b.hasAttribute('data-dk-zrusit')) { karusel.zrus(d); return; }
+  if (b.hasAttribute('data-dk-ted') || b.hasAttribute('data-dk-plan')) { odesliKarusel(d, p, b.hasAttribute('data-dk-ted')); return; }
   const g = snimky[d.id];
   if (g && ds.doSnimek) { g.i = Math.max(0, Math.min(g.obrazky.length - 1, g.i + Number(ds.doSnimek))); obnovOkno(); return; }
   if (g && ds.doSnimekNa != null && b.hasAttribute('data-do-snimek-na')) { g.i = Number(ds.doSnimekNa) || 0; obnovOkno(); return; }

@@ -1238,7 +1238,7 @@ const akce = {
     const id = 'studio_' + String(d.otisk || '').padStart(32, '0').slice(-32);
     if (!(d.obrazky || []).length) throw new Error('Obrázek chybí.');
     if (!studioUkazka.some((x) => x.id === id)) studioUkazka.push({ id, kdo: STUDIO_JA, vytvoreno: Date.now() });
-    Object.assign(studioNajdi(id), { druh: d.druh, nazev: String(d.nazev || ''), nahled: String(d.nahled || ''), popisek: d.druh === 'pribeh' ? '' : String(d.popisek || ''), obrazky: d.obrazky, plan: { stav: 'ceka', kdy: Number(d.kdy) } });
+    Object.assign(studioNajdi(id), { druh: d.druh, nazev: String(d.nazev || ''), nahled: String(d.nahled || ''), popisek: d.druh === 'pribeh' ? '' : String(d.popisek || ''), obrazky: d.obrazky, otisk: String(d.otisk || ''), plan: { stav: 'ceka', kdy: Number(d.kdy) } });
     return { id, polozky: studioPolozky() };
   },
   studioObrazky: (d) => { const x = studioNajdi(d.id); return { id: x.id, druh: x.druh, popisek: x.popisek, obrazky: x.obrazky.slice() }; },

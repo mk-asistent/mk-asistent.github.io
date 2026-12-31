@@ -12,6 +12,7 @@ import { IKONY } from './ikony.js';
 import { toast, toastAkce, kostra, chybaHtml, segment, okno } from './ui.js';
 import { pripoj as pripojNabidku } from './nabidka.js';
 import * as RP from './reely_plan.js';
+import * as karusel from './dil_karusel.js';
 import * as pribehy from './pribehy.js';
 import * as skupiny from './ig_skupiny.js';
 import * as plakaty from './plakaty.js';
@@ -100,7 +101,7 @@ function zmenDil(d, zmeny, hotovo) {
 
 const naPc = () => window.matchMedia('(min-width: 1000px) and (pointer: fine)').matches;
 const vlna = (id) => ((c.data && c.data.vlny) || []).find((v) => v.id === id);
-const dil = (id) => ((c.data && c.data.dily) || []).find((d) => d.id === id);
+const dil = (id) => karusel.sKaruselem(((c.data && c.data.dily) || []).find((d) => d.id === id));
 const TON = { plan: 'seda', nachystano: 'warn', drahy: 'fialova', reel: 'limetka', naplanovano: 'plan', vyveseno: 'ok' };
 const TON_IG = { na_ig: 'ok', chybi: 'danger', bez_zaznamu: 'seda', nedavat: 'seda', neznamy: 'seda' };
 const stitekStavu = (s) => '<span class="tag tag--' + TON[s] + ' rp-stav">' + RP.NAZVY_STAVU[s] + '</span>';
@@ -200,7 +201,7 @@ function kartaDilu(d, seStavem) {
       (d.snimkyNevyrizeno ? '<span class="rp-dil__snimky' + (d.snimkyNeodeslano ? ' rp-dil__snimky--ceka' : '') + '" data-rp-snimky-pozn title="' +
         (d.snimkyNeodeslano ? d.snimkyNeodeslano + ' ještě neodeslaných Claudovi' : 'Odesláno Claudovi – čeká na úpravu') + '">' +
         esc(d.snimkyNevyrizeno + ' ' + tvar(d.snimkyNevyrizeno, 'poznámka', 'poznámky', 'poznámek') + ' ke snímkům') + '</span>' : '') + '</div>' +
-    (d.stav === 'naplanovano' && d.planKdy ? '<div class="rp-dil__info">' + (d.chybaIg ? 'Zveřejnění se nepovedlo – otevři reel' : 'Vyjde ' + esc(new Date(d.planKdy).toLocaleString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }))) + '</div>' : '') +
+    (d.stav === 'naplanovano' && d.planKdy ? '<div class="rp-dil__info">' + (d.chybaIg ? 'Zveřejnění se nepovedlo – otevři ' + (d.karuselIg ? 'karusel' : 'reel') : 'Vyjde ' + esc(new Date(d.planKdy).toLocaleString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }))) + '</div>' : '') +
     (d.stav === 'vyveseno' && d.naIg ? '<div class="rp-dil__info">Na IG ' + esc(RP.denADatum(d.naIg)) + '</div>' : '') +
     popisekKartyHtml(d) +
     (d.poznamkaMoje ? '<div class="rp-dil__pozn">' + esc(d.poznamkaMoje) + '</div>' : '') +
@@ -314,7 +315,8 @@ function napadyHtml(d) {
 /** zalozka = 'plan' | 'zapasy' | 'napady', zalozkyHtml = přepínač záložek z reely.js. */
 export function vykresli(el, zalozka, zalozkyHtml) {
   nactiPlan(false);
-  const d = c.data;
+  if (c.data) karusel.hlidej(c.data.dily, apiOkna.naPlan);
+  const d = c.data && Object.assign({}, c.data, { dily: c.data.dily.map(karusel.sKaruselem) }); // karusely: stav na Instagramu ze Studia
   if (!el.querySelector('#rp-obsah')) {
     posledni.delete(el);
     el.innerHTML = '<div class="rp-stranka"><div class="rp-hlava"><div id="rp-zalozky"></div><div id="rp-bilance"></div></div><div id="rp-obsah"></div><div class="rp-pata" id="rp-pata"></div></div>';
@@ -484,7 +486,7 @@ function nabidkaDilu(cil) {
   if (akce.indexOf('upravitDrahy') >= 0) p.push({ ikona: IKONY.psat, text: 'Upravit dráhy', fn: () => otevriEditorDrah(d) });
   if (akce.indexOf('drahyHotove') >= 0) p.push({ ikona: IKONY.fajfka, text: 'Dráhy hotové', fn: () => zmenDil(d, { drahyHotove: true }, 'Dráhy hotové') });
   if (akce.indexOf('udelatReel') >= 0) p.push({ ikona: IKONY.reely, text: 'Udělej reel', fn: () => posli('reelUdelat', { dil: d.id }, (x) => (x.zalozeno ? 'Claude reel složí na domácím PC' : 'O reel už je požádáno'), [d.id]) });
-  if (d.reel && akce.indexOf('naplanovat') >= 0) p.push({ ikona: IKONY.instagram, text: 'Naplánovat…', fn: () => otevriDil(d) });
+  if ((d.reel || d.karuselIg) && akce.indexOf('naplanovat') >= 0) p.push({ ikona: IKONY.instagram, text: 'Naplánovat…', fn: () => otevriDil(d) });
   const lzeTermin = d.stav !== 'vyveseno' && d.stav !== 'naplanovano';
   if (lzeTermin) {
     p.push({ ikona: IKONY.cas, text: 'Změnit termín…', oddel: true, fn: () => termin(d) });

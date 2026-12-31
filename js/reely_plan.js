@@ -721,6 +721,7 @@ export function akce(d, maEditor, maWeb, maNachystat, ted) {
   }
   if (d.stav === 'drahy') { if (reel) a.push(d.pozadano ? 'cekaNaReel' : 'udelatReel'); if (web) a.push('upravitDrahy'); if (maEditor) a.push(editor); }
   if (d.stav === 'reel') a.push('naplanovat', 'otevritReel');
+  if (d.karuselIg && d.stav !== 'naplanovano' && d.stav !== 'vyveseno') a.push('naplanovat'); // karusel se snímky (js/dil_karusel.js)
   if (d.stav === 'naplanovano') a.push('otevritReel');
   if (d.stav !== 'vyveseno' && !reel) a.push('hotovo');
   if (d.stav !== 'vyveseno' && d.stav !== 'naplanovano') a.push('posun');

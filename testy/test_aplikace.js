@@ -9920,6 +9920,89 @@ function vychoziVikendTestu() {
     } finally { await t.ctx.close(); }
   });
 
+  await test('Reely → karusel na Instagram z okna dílu: Naplánovat s návrhem v popisku, změna popisku upozorní a Uložit změny ji pošle, Zrušit plán, Zveřejnit teď jen jednou a díl je „Vyšlo“; telefon', async () => {
+    const O = '[data-panel="dil-okno"] ';
+    const KARTA = '.rp-dil[data-rp-dil="u7"]';
+    const ulozene = (page) => page.evaluate(async () => (await (await import('/js/api.js')).volej('studioData')).polozky.filter((x) => x.nazev === 'Podzim v číslech'));
+    const otevri = async (page, kde) => { await page.click('#p-reely ' + kde + ' ' + KARTA + ' [data-rp-otevrit]'); await page.waitForSelector(O + '[data-do-galerie] img'); };
+    const { ctx, page, chybyStranky } = await novaStranka(prohlizec, { nazev: 'pc', sirka: 1920, vyska: 1080, dotyk: false }, 'light');
+    try {
+      await ctx.addInitScript(() => localStorage.setItem('asistent.pripojeni', JSON.stringify({ demo: true })));
+      await page.goto(WEB);
+      await page.click('#rail [data-cil="reely"]');
+      await page.click('#p-reely [data-reely-zalozka="plan"]');
+      await page.waitForSelector('#p-reely .rp-vlny ' + KARTA);
+      jistota(/Naplánovat/.test(await page.textContent('#p-reely .rp-vlny ' + KARTA + ' .rp-dil__akce')), 'na kartě karuselu Naplánovat');
+      await otevri(page, '.rp-vlny');
+      jistota(/T17:00$/.test(await page.inputValue(O + '[data-dk-kdy]')), 'čas z termínu dílu');
+      jistota(await page.locator(O + '[data-dk-ted]').count() === 1 && await page.locator(O + '[data-dk-zrusit]').count() === 0, 'nenaplánovaný: Zveřejnit teď, bez Zrušit');
+      // čas v minulosti neprojde, budoucí ano; popisek = předvyplněný Návrh 1
+      await page.fill(O + '[data-dk-kdy]', '2020-01-01T10:00');
+      await page.click(O + '[data-dk-plan]');
+      await page.waitForFunction(() => /budoucnu/.test(document.getElementById('toast').textContent));
+      jistota(!(await ulozene(page)).length, 'minulý čas nic neuložil');
+      const kdy = await page.evaluate(() => { const d = new Date(Date.now() + 3 * 864e5); d.setHours(10, 0, 0, 0); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); });
+      await page.fill(O + '[data-dk-kdy]', kdy);
+      await page.click(O + '[data-dk-plan]');
+      await page.waitForSelector(O + '[data-dk-zrusit]');
+      let u = await ulozene(page);
+      jistota(u.length === 1 && u[0].druh === 'karusel' && u[0].plan.stav === 'ceka' && u[0].plan.kdy === new Date(kdy).getTime() && /^Podzim v číslech: 102/.test(u[0].popisek) && /^[0-9a-f]{16}$/.test(u[0].otisk), 'naplánováno: ' + JSON.stringify(u).slice(0, 300));
+      jistota(await page.locator(O + '[data-dk-prubeh="ceka"]').count() === 1 && await page.locator(O + '[data-dk-zmena]').count() === 0, 'průběh a bez upozornění na změnu');
+      jistota(/Naplánováno/.test(await page.textContent('#p-reely .rp-vlny ' + KARTA)) && /Vyjde/.test(await page.textContent('#p-reely .rp-vlny ' + KARTA)), 'karta ukazuje Naplánováno a kdy vyjde');
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(VYSTUP, 'pc_reely_karusel_naplanovano.png') });
+      // změna popisku: do plánu na Instagramu až po Uložit změny
+      await page.fill(O + '[data-do-pole="popisek"]', 'Nový popisek karuselu');
+      await page.waitForSelector(O + '[data-dk-zmena]');
+      jistota(/^Podzim/.test((await ulozene(page))[0].popisek), 'samo psaní plán nemění');
+      await page.click(O + '[data-dk-plan]');
+      await page.waitForSelector(O + '[data-dk-zmena]', { state: 'detached' });
+      u = await ulozene(page);
+      jistota(u.length === 1 && u[0].popisek === 'Nový popisek karuselu' && u[0].plan.kdy === new Date(kdy).getTime(), 'uložená změna, čas zůstal');
+      // ručně „Vyšlo“ při platném plánu: upozornit, že by vyšel podruhé, a nechat plán zrušit
+      await page.click(O + '[data-rp-hotovo]');
+      await page.waitForSelector(O + '[data-dk-podruhe]');
+      jistota(await page.locator(O + '[data-dk-ted]').count() === 0 && await page.locator(O + '[data-dk-zrusit]').count() === 1, 'vyšlo ručně: jen Zrušit plán');
+      await page.click('#toast .toast__akce');
+      await page.waitForSelector(O + '[data-dk-podruhe]', { state: 'detached' });
+      await page.click(O + '[data-dk-zrusit]');
+      await page.waitForSelector(O + '[data-dk-zrusit]', { state: 'detached' });
+      jistota(!(await ulozene(page)).length && /Naplánovat/.test(await page.textContent(O + '[data-dk-plan]')), 'plán zrušený');
+      // Zveřejnit teď: Počkat nic nepošle, dvojí klepnutí = jedno potvrzení a jedno odeslání
+      await page.click(O + '[data-dk-ted]');
+      await page.click('.okno-pozadi button:has-text("Počkat")');
+      await page.waitForSelector(O + '[data-dk-ted]:not([disabled])');
+      jistota(!(await ulozene(page)).length, 'Počkat nic neposlalo');
+      await page.$eval(O + '[data-dk-ted]', (b) => { b.click(); b.click(); });
+      await page.waitForSelector('.okno-pozadi');
+      jistota(await page.locator('.okno-pozadi').count() === 1 && /karusel, 2 snímky na/.test(await page.textContent('.okno-pozadi')), 'jedno potvrzení');
+      await page.click('.okno-pozadi button:has-text("Zveřejnit teď")');
+      await page.waitForSelector(O + '[data-dk-ted]', { state: 'detached', timeout: 20000 });
+      u = await ulozene(page);
+      jistota(u.length === 1 && u[0].plan.stav === 'hotovo', 'vyšlo jednou: ' + JSON.stringify(u).slice(0, 200));
+      await cekejVeStrance(page, async () => (await (await import('/js/api.js')).volej('reelyPlan')).dily.find((d) => d.id === 'u7').stav === 'vyveseno', 'díl zapsaný jako vyšlý');
+      if (chybyStranky.length) throw new Error('chyby stránky: ' + chybyStranky.join(' | '));
+    } finally { await ctx.close(); }
+    const t = await novaStranka(prohlizec, VELIKOSTI[0]);
+    try {
+      await t.ctx.addInitScript(() => localStorage.setItem('asistent.pripojeni', JSON.stringify({ demo: true })));
+      await t.page.goto(WEB);
+      await t.page.click('.hlava-ja [data-menu]');
+      await t.page.click('[data-panel="menu"] [data-menu-cil="reely"]');
+      await t.page.click('#p-reely [data-reely-zalozka="plan"]');
+      await otevri(t.page, '.rp-mobil');
+      await t.page.waitForTimeout(500);
+      const m = await t.page.evaluate((o) => ({ pretok: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        tl: Array.from(document.querySelectorAll(o + '.do-pata .btn')).map((b) => { const r = b.getBoundingClientRect(); return [b.textContent.trim(), Math.round(r.left), Math.round(r.right), Math.round(r.height), Math.round(r.bottom)]; }),
+        pismo: getComputedStyle(document.querySelector(o + '[data-dk-kdy]')).fontSize, vyska: innerHeight }), O);
+      jistota(m.pretok <= 0 && m.pismo === '16px' && m.tl.every((x) => x[1] >= 0 && x[2] <= 390 && x[4] <= m.vyska) && m.tl.some((x) => x[0] === 'Zveřejnit teď') && m.tl.some((x) => x[0] === 'Naplánovat'), 'telefon: ' + JSON.stringify(m));
+      await t.page.screenshot({ path: path.join(VYSTUP, 'telefon_reely_karusel.png') });
+      await t.page.evaluate((o) => document.querySelector(o + '.reel-ig').scrollIntoView({ block: 'center' }), O);
+      await t.page.screenshot({ path: path.join(VYSTUP, 'telefon_reely_karusel_ig.png') });
+      if (t.chybyStranky.length) throw new Error('telefon chyby stránky: ' + t.chybyStranky.join(' | '));
+    } finally { await t.ctx.close(); }
+  });
+
   await test('Reely → okno dílu: klepnutí na kartu, Návrh 2 → Použít → popisek do plánu a na kartu, popisek reelu přes reelPopisekUlozit (fokus zůstane), poznámka pro Clauda → dilPopisekNavrhy, galerie karuselu; řádek Na řadě vystředěný na 1920 i 1280; telefon', async () => {
     planMojeTest = RP.moje(null, PLAN_TEST);
     drahyWebTest = {};

@@ -109,7 +109,7 @@ function zverejneno(r) { return !!(stav.reely && stav.reely.zverejneno && stav.r
 function plan(r) { return (stav.reely && stav.reely.plan && stav.reely.plan[r.id]) || null; }
 const naplanovano = (r) => { const p = plan(r); return !!(p && ['ceka', 'nahrava', 'zverejnuji'].indexOf(p.stav) >= 0); };
 const instagram = () => (stav.reely && stav.reely.instagram) || { nastaveno: false };
-const ucetIg = () => (instagram().ucet ? '@' + instagram().ucet : 'klubový Instagram');
+export const ucetIg = () => (instagram().ucet ? '@' + instagram().ucet : 'klubový Instagram');
 /** Popisek, který půjde na Instagram: popisek plánu (z okna plánu), jinak s Michalovou úpravou (motor ho posílá v r.popisek). */
 const popisekReelu = (r) => (stav.reely && stav.reely.popiskyPlanu && stav.reely.popiskyPlanu[r.id]) || r.popisek || '';
 /** Popisek v detailu: rozepsaný (ještě neuložený) má přednost. */
