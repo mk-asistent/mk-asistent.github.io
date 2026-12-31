@@ -51,8 +51,8 @@ for (const [o, k] of pouzite) {
 }
 for (const k of Object.keys(PLNE)) ok(pouzite.some(([, x]) => x === k), 'celá odpověď ' + k + ' patří k nějaké kartě');
 
-// 4) nabídky, které skončily před stavem účtu, na stránku nepatří
-for (const s of DATA.nabidky) for (const n of s.polozky) if (n.konec && n.konec < den) ok(false, 'skončená nabídka ' + n.id + ' (' + n.konec + ')');
+// 4) akce, která skončila před stavem účtu, na stránku nepatří
+for (const a of DATA.akce) if (a.do && a.do < den) ok(false, 'skončená akce ' + a.n + ' (' + a.do + ')');
 
 // 5) draci: co je splněné, nesmí být nikde jako cíl (level nebo kvalita, kterou už mají)
 const KVALITA = ['Epic', 'Perfect Epic', 'Legendary', 'Ancient Legendary', 'Mythic'];
@@ -64,9 +64,36 @@ for (const [jmeno, s] of Object.entries(DATA.draci)) {
     }
   }
 }
-const nasazeni = Object.keys(DATA.draci);
-const radek = DATA.systemy.find((x) => x.otazka === 'draci');
-ok(nasazeni.every((j) => radek.stav.includes(j + ' ' + DATA.draci[j].level)), 'přehled účtu má stejné draky jako DATA.draci: ' + radek.stav);
+const radek = CIL.CIL.systemy.find((x) => x.id === 'draci');
+ok(Object.keys(DATA.draci).every((j) => radek.ted.includes(j) && radek.ted.includes(String(DATA.draci[j].level))), 'přehled postavy má stejné draky jako DATA.draci: ' + radek.ted);
+
+// 6) nic není ztracené: každá karta má kudy na ni přijít, každý odkaz vede na existující kartu nebo záložku
+const karty = new Set(DATA.poradna.map((o) => o.id));
+const ZALOZKY = ['dnes', 'postava', 'farma', 'zasoby'], SEKCE = ['kniha', 'zdroje'], SKUPINY = ['Postava', 'Jak hrát', 'Farmení', 'Nákupy', 'Slovníky'];
+const vede = new Set();
+const cil = (id, kde) => {
+  if (id.startsWith('tab:')) return ok(ZALOZKY.includes(id.slice(4)), 'odkaz na záložku ' + id + ' (' + kde + ')');
+  if (id.startsWith('sekce:')) return ok(SEKCE.includes(id.slice(6)), 'odkaz na sekci ' + id + ' (' + kde + ')');
+  if (!karty.has(id)) return ok(false, 'odkaz na zrušenou kartu ' + id + ' (' + kde + ')');
+  if (!kde.includes(id)) vede.add(id);
+};
+(function odkazy(x, kde) {
+  if (!x || typeof x !== 'object') return;
+  for (const k in x) {
+    const tady = kde + '.' + (x[k] && x[k].id ? x[k].id : k);
+    if (k === 'odkaz' && Array.isArray(x[k])) x[k].forEach(([id]) => cil(id, kde));
+    else if ((k === 'otazka' || k === 'karta') && typeof x[k] === 'string' && !kde.startsWith('.DATA.poradna')) cil(x[k], kde);
+    else odkazy(x[k], tady);
+  }
+})({ DATA, UKOLY, CIL }, '');
+for (const o of DATA.poradna) {
+  ok(SKUPINY.includes(o.skupina), 'karta ' + o.id + ' má platnou skupinu: ' + o.skupina);
+  ok(o.skupina !== 'Postava' || CIL.CIL.systemy.some((s) => s.karta === o.id) || vede.has(o.id), 'na kartu ' + o.id + ' vede dlaždice nebo odkaz');
+  ok(o.kratce && o.kratce.length <= 220, 'karta ' + o.id + ' má krátkou odpověď (' + (o.kratce || '').length + ' znaků)');
+}
+const vsechnyUkoly = UKOLY.FRONTY.flatMap((f) => f.ukoly);
+ok(new Set(vsechnyUkoly.map((u) => u.id)).size === vsechnyUkoly.length, 'id úkolů se neopakují: ' + vsechnyUkoly.length);
+for (const u of vsechnyUkoly) for (const p of u.po || []) ok(vsechnyUkoly.some((x) => x.id === p), 'úkol ' + u.id + ' čeká na existující úkol ' + p);
 
 console.log(vysl.filter((x) => !x.startsWith('ok')).join('\n') || 'vše z ' + den);
 console.log(vysl.filter((x) => x.startsWith('ok')).length + ' ok, ' + vysl.filter((x) => !x.startsWith('ok')).length + ' chyb');

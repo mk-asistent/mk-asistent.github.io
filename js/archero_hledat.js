@@ -1,6 +1,6 @@
 // Hledání na stránce Archero (13. 12. 2026): jedno místo pro hledání nad celou stránkou (Účet, Co teď, Poradna i celé
 // odpovědi, Peníze, Kniha, Zdroje) a pro společné hledání Ctrl K (js/hledat.js). Bez diakritiky, všechna slova musí sedět.
-// Cíl výsledku = { zalozka, otazka?, verze?, detail?, mod?, kus?, slova } – otevírá ho otevriVysledek() v js/archero.js.
+// Cíl výsledku = { zalozka?, otazka?, sekce?, verze?, detail?, fronta?, ukol?, mod?, slova } – otevírá ho otevriVysledek() v js/archero.js.
 
 import { esc } from './pomocne.js';
 import { DATA } from './archero_data.js';
@@ -30,23 +30,22 @@ function zaznamy() {
   if (rejstrik) return rejstrik;
   const r = [];
   const pridej = (skupina, nazev, kusy, cil, obr) => { const text = kusy.join(' · '); r.push({ skupina, nazev, text, cil, obr, nn: norm(nazev), nt: norm(text) }); };
-  CIL.systemy.forEach((s) => pridej('Cíl', s.n, [s.cil, s.ted, s.krok, s.chybi, s.nech, s.krmivo].filter(Boolean), { zalozka: 'cil' }, s.o));
-  CIL.setri.forEach((k) => pridej('Cíl', k.n, [k.mam, k.az, k.proc, k.pojistka].filter(Boolean), { zalozka: 'cil' }, k.o));
-  for (const o of DATA.poradna) pridej('Poradna', o.nazev, [o.otazka, o.kratce || ''].concat(texty(o.bloky), (o.obrazky || []).map((f) => f.popis)), { zalozka: 'poradna', otazka: o.id, verze: 'kratce' }, o.ikona);
-  Object.entries(DATA.skilly).forEach(([id, s]) => pridej('Skilly', s[0], [s[2], s[3]], { zalozka: 'poradna', otazka: 'skilly', verze: 'kratce', detail: 'k:' + id }, 'sk_' + id));
+  const text = (x) => [x.ted, x.cil && x.cil.n, x.krok, x.chybi, x.nech, x.krmivo].filter(Boolean).concat(texty(x.detail));
+  Object.entries(CIL.postava.sloty).forEach(([k, s]) => pridej('Postava', s.n, text(s), { zalozka: 'postava', detail: 'p:' + k }, s.o));
+  CIL.systemy.forEach((s) => pridej('Postava', s.n, text(s), s.karta ? { otazka: s.karta } : { zalozka: 'postava', detail: 'y:' + s.id }, s.o));
+  CIL.setri.forEach((k) => pridej('Klíče a krabice', k.n, [k.mam, k.az, k.proc, k.pojistka].filter(Boolean), { zalozka: 'zasoby' }, k.o));
+  for (const o of DATA.poradna) pridej(o.skupina, o.nazev, [o.otazka, o.co || '', o.kratce || ''].concat(texty(o.bloky), (o.obrazky || []).map((f) => f.popis)), { otazka: o.id, verze: 'kratce' }, o.ikona);
+  Object.entries(DATA.skilly).forEach(([id, s]) => pridej('Skilly', s[0], [s[2], s[3]], { otazka: 'skilly', verze: 'kratce', detail: 'k:' + id }, 'sk_' + id));
   FRONTY.forEach((f) => {
-    f.ukoly.forEach((u) => pridej('Co teď', u.co, [u.jak, u.kde, u.cena, u.zisk, u.az].filter(Boolean), { zalozka: 'ted', fronta: f.id }, u.o));
-    f.nedelat.forEach((t) => pridej('Co teď', f.nazev + ': nedělat a hlídat', [t], { zalozka: 'ted', fronta: f.id }, f.o));
+    f.ukoly.forEach((u) => pridej('Úkoly', u.co, [u.kratce, u.jak, u.kde, u.cena, u.zisk, u.az].filter(Boolean), { zalozka: 'dnes', fronta: f.id, ukol: u.id }, u.o));
+    f.nedelat.forEach((t) => pridej('Úkoly', f.nazev + ': nedělat', [t], { zalozka: 'dnes', fronta: f.id }, f.o));
   });
-  DATA.vybaveni.forEach((v, i) => pridej('Účet', v.nazev, [v.kratce].concat(texty(v.detail)), { zalozka: 'ucet', detail: 'v' + i }, v.obr));
-  DATA.systemy.forEach((s, i) => pridej('Účet', s.nazev, [s.stav, s.tip].concat(texty(s.detail)), { zalozka: 'ucet', detail: 's' + i }, s.ikona));
-  DATA.stav.cisla.forEach((x) => pridej('Účet', x[0], [x[1], x[2] || ''], { zalozka: 'ucet' }));
-  DATA.kolekce.concat(DATA.zasoby).forEach((k) => pridej('Účet', k.nazev, [k.co], { zalozka: 'ucet' }, k.obr));
-  DATA.nabidky.forEach((s) => s.polozky.forEach((n) => pridej('Peníze', n.nazev, [n.cena, n.kratce].concat(texty(n.detail)), { zalozka: 'penize', detail: n.id }, n.obr)));
-  DATA.utraceni.otazky.forEach((o) => pridej('Peníze', o.otazka, texty(o.odpoved), { zalozka: 'penize' }));
-  DATA.utraceni.varianty.forEach((v) => pridej('Peníze', v.nazev, texty(v.body), { zalozka: 'penize' }));
-  DATA.kniha.forEach((k) => pridej('Kniha', k.nazev, [k.kratce].concat(texty(k.body)), { zalozka: 'kniha' }));
-  DATA.zdroje.forEach((s) => s.polozky.forEach((z) => pridej('Zdroje', z.nazev, [z.co || ''], { zalozka: 'zdroje' })));
+  DATA.stav.cisla.forEach((x) => pridej('Postava', x[0], [x[1], x[2] || ''], { zalozka: 'postava' }));
+  DATA.kolekce.forEach((k) => pridej('Postava', k.nazev, [k.co], { zalozka: 'postava' }, k.obr));
+  DATA.zasoby.forEach((k) => pridej('Materiály', k.nazev, [k.co], { zalozka: 'zasoby' }, k.obr));
+  DATA.akce.forEach((a) => pridej('Akce', a.n, [a.t], a.otazka ? { otazka: a.otazka } : { zalozka: 'farma' }, a.o));
+  DATA.kniha.forEach((k) => pridej('Kniha', k.nazev, [k.kratce].concat(texty(k.body)), { sekce: 'kniha' }));
+  DATA.zdroje.forEach((s) => s.polozky.forEach((z) => pridej('Zdroje', z.nazev, [z.co || ''], { sekce: 'zdroje' })));
   rejstrik = r;
   return r;
 }
@@ -56,7 +55,7 @@ function plneZaznamy(PLNE) {
   if (plneRejstrik || !PLNE) return plneRejstrik || [];
   plneRejstrik = DATA.poradna.filter((o) => o.plna).flatMap((o) => (Array.isArray(o.plna) ? o.plna : [o.id]).filter((k) => PLNE[k]).map((k) => {
     const text = bezMd(PLNE[k]);
-    return { skupina: 'Celé odpovědi', nazev: o.nazev, text, nn: norm(o.nazev), nt: norm(text), cil: { zalozka: 'poradna', otazka: o.id, verze: 'plne' }, obr: o.ikona };
+    return { skupina: 'Celé odpovědi', nazev: o.nazev, text, nn: norm(o.nazev), nt: norm(text), cil: { otazka: o.id, verze: 'plne' }, obr: o.ikona };
   }));
   return plneRejstrik;
 }
@@ -69,8 +68,8 @@ function kapitola(q) {
   if (!m) return [];
   const mod = REZIM[m[1]]; const k = STAGE[mod].find((r) => r[0] === Number(m[2]));
   if (!k) return [];
-  return [{ skupina: 'Kapitola', nazev: JMENO[mod] + ' ' + k[0], ukazka: esc(k[1] + ' místností' + (k[6] ? ' · XP ' + k[6] + ' tis. · peří ' + k[7] + ' · Crystal Sand ' + k[8] : '')),
-    cil: { zalozka: 'poradna', otazka: 'stage', verze: 'kratce', mod, radek: mod + k[0] }, obr: 'st_' + k[3][0] }];
+  return [{ skupina: 'Kapitola', nazev: JMENO[mod] + ' ' + k[0], ukazka: esc(k[1] + ' místností' + (k[6] ? ' · XP ' + k[6] + ' tis. · peří ' + k[7] + ' · Glittersand ' + k[8] : '')),
+    cil: { otazka: 'stage', verze: 'kratce', mod, radek: mod + k[0] }, obr: 'st_' + k[3][0] }];
 }
 
 /** Úryvek kolem nálezu se zvýrazněnými slovy (už jako bezpečné HTML). */

@@ -1,6 +1,6 @@
-// Archero → Cíl (24. 12. 2026): Michal chtěl místo samých „udělej teď“ vidět, kam účet míří, co kvůli tomu nechávat,
-// co je krmivo a na co čekají klíče. Čisté funkce data → HTML; data js/archero_cil_data.js. Pohled na postavu
-// (postavaHtml) má sloty rozmístěné jako obrazovka Equipment ve hře a používá ho i karta Hero Duel v Poradně.
+// Archero → Postava (24. 12. 2026, přepracováno 31. 12.): co mám na sobě a kam to míří, systémy účtu, klíče a dlouhodobý plán.
+// Čisté funkce data → HTML; data js/archero_cil_data.js. Pohled na postavu má sloty rozmístěné jako obrazovka Equipment ve hře,
+// postavaHtml používá i karta PvP (sloty bez tlačítek).
 
 import { esc } from './pomocne.js';
 import { CIL } from './archero_cil_data.js';
@@ -10,46 +10,54 @@ const img = (o, w, popis) => '<img src="' + obr(o) + '" alt="' + esc(popis || ''
 
 const LEVE = [['zbran', 'Weapon'], ['ring1', 'Ring 1'], ['spirit1', 'Spirit 1'], ['naramek', 'Bracelet']];
 const PRAVE = [['zbroj', 'Armor'], ['ring2', 'Ring 2'], ['spirit2', 'Spirit 2'], ['medailon', 'Locket']];
-const ZNACKY = { zmen: 'Změň', nech: 'Nech', nic: 'Neplatí', cil: 'Cíl', mam: 'Mám' };
+const ZNACKY = { zmen: 'Změň', nech: 'Nech', nic: 'Neplatí' };
 
 function slot(s, jmeno, strana) {
   if (!s) return '';
   return '<li class="ar-po__s ar-po__s--' + strana + ' ar-po__s--' + s.z + '">' + img(s.o, 72, s.n) +
     '<div><small>' + esc(jmeno) + ' <i>' + (ZNACKY[s.z] || '') + '</i></small><b>' + esc(s.n) + '</b><span>' + esc(s.t) + '</span></div></li>';
 }
+/** Kam vede klepnutí: systém s vlastní kartou ji otevře rovnou (další krok má nahoře), ostatní malé okno. */
+const klepni = (x, klic) => (x.karta ? 'data-ar-otazka="' + esc(x.karta) : 'data-ar-detail="' + klic) + '"';
+/** Slot účtu: co je nasazené, malý obrázek = čím se to nahradí. */
+function slotUctu(s, jmeno, strana, klic) {
+  if (!s) return '';
+  const y = s.y && CIL.systemy.find((x) => x.id === s.y);
+  return '<li><button type="button" class="ar-po__s ar-po__s--' + strana + (s.cil ? ' ar-po__s--cil' : '') + '" ' + (y ? klepni(y, 'y:' + y.id) : klepni(s, 'p:' + klic)) + '><span class="ar-po__o">' + img(s.o, 72, '') + (s.cil ? img(s.cil.o, 30, '') : '') + '</span>' +
+    '<div><small>' + esc(jmeno) + '</small><b>' + esc(s.n) + '</b><span>' + esc(s.ted) + (s.cil ? ' → ' + esc(s.cil.n) : '') + '</span></div></button></li>';
+}
 
-/** Postava se sloty kolem: { stred, popis, sloty: { zbran: { o, n, t, z } … kniha }, pod: [{ o, n, t, z, j }] }. */
-export function postavaHtml(p) {
-  const sloupec = (pole, strana) => '<ul class="ar-po__sl">' + pole.map(([k, n]) => slot(p.sloty[k], n, strana)).join('') + '</ul>';
+/** Postava se sloty kolem: { stred, popis, sloty: { zbran … kniha }, pod: [{ …, j }] }. */
+export function postavaHtml(p, slotHtml = slot) {
+  const sloupec = (pole, strana) => '<ul class="ar-po__sl">' + pole.map(([k, n]) => slotHtml(p.sloty[k], n, strana, k)).join('') + '</ul>';
   return '<div class="ar-po"><div class="ar-po__m">' + sloupec(LEVE, 'l') +
     '<figure class="ar-po__h"><img src="' + obr(p.stred) + '" alt="' + esc(p.popis) + '" loading="lazy" width="440" height="610"><figcaption>' + esc(p.popis) + '</figcaption></figure>' +
-    sloupec(PRAVE, 'p') + '</div><ul class="ar-po__pod">' + slot(p.sloty.kniha, 'Spellbook', 'd') + (p.pod || []).map((x) => slot(x, x.j, 'd')).join('') + '</ul></div>';
+    sloupec(PRAVE, 'p') + '</div><ul class="ar-po__pod">' + slotHtml(p.sloty.kniha, 'Spellbook', 'd', 'kniha') + (p.pod || []).map((x) => slotHtml(x, x.j, 'd', x.id)).join('') + '</ul></div>';
+}
+export const postavaUctuHtml = () => postavaHtml(CIL.postava, slotUctu);
+
+const ZN = { ted: ['Teď', 'ano'], cekat: ['Počká', 'mozna'], ok: ['Hotovo', 'ok'] };
+/** Dlaždice systémů: obrázek, stav a jeden další krok. */
+export const systemyHtml = () => '<div class="ar-dlm">' + CIL.systemy.map((s) => '<button type="button" class="ar-dl" ' + klepni(s, 'y:' + s.id) + '>' + img(s.o, 56) +
+  '<span class="ar-dl__t"><b>' + esc(s.n) + '</b><small>' + esc(s.ted) + '</small>' + (s.krok ? '<span class="ar-dl__k">' + esc(s.krok) + '</span>' : '') + '</span>' +
+  (ZN[s.z] ? '<span class="ar-zn ar-zn--' + ZN[s.z][1] + '">' + ZN[s.z][0] + '</span>' : '') + '</button>').join('') + '</div>';
+
+const pary = (x) => [['Teď', x.ted], ['Cíl', x.cil && (x.cil.n || x.cil)], ['Další krok', x.krok], ['Chybí', x.chybi], ['Nech si', x.nech], ['Můžeš spotřebovat', x.krmivo]].filter((p) => p[1]);
+const detail = (x) => ({ nazev: x.n, obr: x.o, maly: true, snimek: x.foto, podnadpis: '', text: [{ pary: pary(x) }].concat(x.detail && x.detail.length ? [x.detail] : [], x.odkaz ? [{ odkaz: x.odkaz }] : []) });
+/** Další krok systému, kterému karta patří – první věc v kartě. */
+export const krokKarty = (id) => { const s = CIL.systemy.find((x) => x.karta === id); return s ? pary(s) : null; };
+export function detailSlotu(k) {
+  const s = CIL.postava.sloty[k] || CIL.postava.pod.find((x) => x.id === k);
+  return s && detail(s);
+}
+export function detailSystemu(id) {
+  const s = CIL.systemy.find((x) => x.id === id);
+  return s && detail(s);
 }
 
-const STAVY = { zustava: ['Zůstane navždy', 'ano'], mezikrok: ['Mezikrok', 'mozna'], chybi: ['Ještě nemám', 'ok'], vymenit: ['Časem vyměnit', 'ne'] };
-const radek = (n, t) => t ? '<dt>' + n + '</dt><dd>' + esc(t) + '</dd>' : '';
+/** Klíče a krabice: kolik mám a na co čekají, důvod po rozkliknutí. */
+export const setriHtml = () => '<ul class="ar-se-m">' + CIL.setri.map((k) => '<li><details class="ar-se"><summary>' + img(k.o, 52) + '<span class="ar-se__t"><b>' + esc(k.n) + ' <span class="cisla">' + esc(k.mam) + '</span></b><small>' + esc(k.az) + '</small></span></summary><p>' +
+  esc(k.proc) + (k.pojistka ? ' <b>Pojistka:</b> ' + esc(k.pojistka) : '') + '</p></details></li>').join('') + '</ul>';
 
-function systemHtml(s) {
-  const st = STAVY[s.z];
-  return '<section class="card ar-ci" id="ar-ci-' + esc(s.id) + '"><header>' + img(s.o, 48) + '<div><b>' + esc(s.n) + '</b><small>' + esc(s.cil) + '</small></div>' +
-    (st ? '<span class="ar-zn ar-zn--' + st[1] + '">' + st[0] + '</span>' : '') + '</header>' +
-    '<dl>' + radek('Teď', s.ted) + radek('Další krok', s.krok) + radek('Chybí', s.chybi) + '</dl>' +
-    (s.nech ? '<p class="ar-ci__nech"><b>Nech si:</b> ' + esc(s.nech) + '</p>' : '') +
-    (s.krmivo ? '<p class="ar-ci__krm"><b>Můžeš spotřebovat:</b> ' + esc(s.krmivo) + '</p>' : '') +
-    (s.odkaz ? '<button type="button" class="btn btn--ghost btn--sm" data-ar-otazka="' + esc(s.odkaz) + '">Podrobně</button>' : '') + '</section>';
-}
-
-function setriHtml(k) {
-  return '<li class="ar-se ar-se--' + k.z + '">' + img(k.o, 52) + '<div class="ar-se__t"><b>' + esc(k.n) + '</b><span class="ar-se__m cisla">' + esc(k.mam) + '</span></div>' +
-    '<dl>' + radek('Kdy', k.az) + radek('Proč', k.proc) + radek('Pojistka', k.pojistka) + '</dl></li>';
-}
-
-export function cilHtml() {
-  const etapy = CIL.etapy.map((e, i) => '<li class="' + (i === 0 ? 'je-ted' : '') + '"><span class="ar-et__c cisla">' + (i + 1) + '</span><div><small>' + esc(e.kdy) + '</small><b>' + esc(e.n) + '</b><p>' + esc(e.t) + '</p></div></li>').join('');
-  return '<section class="card ar-tmava ar-ci-uvod"><h2>' + esc(CIL.titul) + '</h2><p>' + esc(CIL.uvod) + '</p><ol class="ar-et">' + etapy + '</ol></section>' +
-    '<section class="card"><h3 class="ar-h">Cílová postava <small>' + esc(CIL.postavaPozn) + '</small></h3>' + postavaHtml(CIL.postava) + '</section>' +
-    '<section class="card"><h3 class="ar-h">Než něco spotřebuješ <small>čtyři otázky, na všechno</small></h3><ol class="ar-seznam ar-seznam--velky">' + CIL.pravidla.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ol></section>' +
-    '<section class="card"><h3 class="ar-h">Klíče a krabice: na co čekají</h3><ul class="ar-se-m">' + CIL.setri.map(setriHtml).join('') + '</ul></section>' +
-    '<h3 class="ar-h">Systém po systému <small>co si nech a co je krmivo</small></h3><div class="ar-ci-m">' + CIL.systemy.map(systemHtml).join('') + '</div>' +
-    '<p class="ar-por__zdroj">' + esc(CIL.zdroj) + '</p>';
-}
+export const planHtml = () => '<p>' + esc(CIL.uvod) + '</p><ol class="ar-et">' + CIL.etapy.map((e, i) => '<li class="' + (i ? '' : 'je-ted') + '">' + (e.o ? img(e.o, 52) : '') + '<div><small>' + esc(e.kdy) + '</small><b>' + esc(e.n) + '</b><p>' + esc(e.t) + '</p></div></li>').join('') + '</ol>' +
+  '<h4 class="ar-por__nadpis">Než něco spotřebuješ</h4><ol class="ar-seznam">' + CIL.pravidla.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ol>';

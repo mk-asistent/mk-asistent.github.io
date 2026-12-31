@@ -1,7 +1,7 @@
-// Archero (Michal 7. 12. 2026): celkový obraz herního účtu Archero z videí, co zlepšit, jak utratit peníze a gemy,
-// hodnocení nabídek z obchodu, outfity a zdroje. Data jsou statická (js/archero_data.js, píše Claude), obrázky výřezů
-// ze záznamu obrazovky v archero/. Z motoru se čte a zapisuje jen stav úkolů (záložka Co teď, js/archero_ukoly.js).
-// Modul načte app.js až na stránce Archero; klepnutí si obsluhuje sám (atributy data-ar-…).
+// Archero (Michal 7. 12. 2026): herní účet z videí – co udělat dnes, postava a její cíl, farmení a všechno ostatní.
+// Data jsou statická (js/archero_data.js, archero_cil_data.js, archero_ukoly_data.js; píše Claude), obrázky ze hry v archero/.
+// Z motoru se čte a zapisuje jen stav úkolů (js/archero_ukoly.js). Modul načte app.js až na stránce Archero; klepnutí si
+// obsluhuje sám (atributy data-ar-…). Od 31. 12. 2026 čtyři záložky a karty v okně přes stránku (Zpět je zavře).
 
 import { zmeneno } from './stav.js';
 import { esc, uloziste } from './pomocne.js';
@@ -9,79 +9,84 @@ import { segment } from './ui.js';
 import { otevriPanel, obnovPanel, jeOtevreny, zavriAPak } from './panely.js';
 import { IKONY } from './ikony.js';
 import { DATA } from './archero_data.js';
+import { CIL } from './archero_cil_data.js';
 import { STAGE, VEJCE, SILA, TRUHLY } from './archero_stage.js';
 import { hledejArchero, norm } from './archero_hledat.js';
-import { cilHtml, postavaHtml } from './archero_cil.js';
-import { ukolyHtml, prekresli, klikUkoly, najdiUkol, dalsiZmena, konec as konecDne } from './archero_ukoly.js';
+import { postavaHtml, postavaUctuHtml, systemyHtml, planHtml, setriHtml, detailSlotu, detailSystemu, krokKarty } from './archero_cil.js';
+import { dnesHtml, prekresli, klikUkoly, najdiUkol, uklidUkoly, dalsiZmena, konec as konecDne } from './archero_ukoly.js';
 
 const VOLBY = 'asistent.volby.archero';
 const OKNO = 'ar-detail';
-const ZALOZKY = [['cil', 'Cíl'], ['ucet', 'Účet'], ['poradna', 'Poradna'], ['ted', 'Co teď'], ['penize', 'Peníze'], ['kniha', 'Kniha znalostí'], ['zdroje', 'Zdroje']];
+const ZALOZKY = [['dnes', 'Dnes'], ['postava', 'Postava'], ['farma', 'Farmení'], ['zasoby', 'Zásoby']];
 const ulozene = uloziste.cti(VOLBY) || {};
-const c = { zalozka: ulozene.zalozka || 'ucet', otazka: ulozene.otazka || null, verze: ulozene.verze === 'plne' ? 'plne' : 'kratce', obl: Array.isArray(ulozene.obl) ? ulozene.obl : [],
+const c = { zalozka: ZALOZKY.some((z) => z[0] === ulozene.cast) ? ulozene.cast : 'dnes', verze: 'kratce', obl: Array.isArray(ulozene.obl) ? ulozene.obl : [],
   mod: STAGE[ulozene.mod] ? ulozene.mod : 'N', kus: '', vejce: '', hledat: '', detail: null };
-if (!ZALOZKY.some((z) => z[0] === c.zalozka)) c.zalozka = 'ucet';
-const ulozVolby = () => uloziste.pis(VOLBY, { zalozka: c.zalozka, otazka: c.otazka, verze: c.verze, obl: c.obl, mod: c.mod });
+const ulozVolby = () => uloziste.pis(VOLBY, { cast: c.zalozka, obl: c.obl, mod: c.mod });
 
 const obr = (n) => 'archero/' + n + '.jpg';
 const ZNAMKY = { ano: ['Ano', 'ar-zn--ano'], mozna: ['Možná', 'ar-zn--mozna'], ne: ['Ne', 'ar-zn--ne'], ted: ['Teď', 'ar-zn--ano'],
   pozor: ['Pozor', 'ar-zn--mozna'], ok: ['V pořádku', 'ar-zn--ok'], nechat: ['Nechat', 'ar-zn--ok'], vymenit: ['Vyměnit', 'ar-zn--mozna'], cil: ['Cíl', 'ar-zn--ano'] };
 const znamka = (z) => z && ZNAMKY[z] ? '<span class="ar-zn ' + ZNAMKY[z][1] + '">' + ZNAMKY[z][0] + '</span>' : '';
 const odstavce = (a) => (a || []).map((t) => '<p>' + esc(t) + '</p>').join('');
-const seznam = (a, tr) => a && a.length ? '<ul class="ar-seznam' + (tr ? ' ' + tr : '') + '">' + a.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
+const seznam = (a, tr) => a && a.length ? '<ul class="ar-seznam' + (tr ? ' ' + tr : '') + '">' + a.map((t) => { const o = obrVTextu(t); return '<li' + (o ? ' class="ar-seznam__o"><img src="' + obr(o) + '" alt="" loading="lazy" width="32" height="32"><span>' + esc(t) + '</span>' : '>' + esc(t)) + '</li>'; }).join('') + '</ul>' : '';
+const dlazdice = (atr, o, n, t, zn) => '<button type="button" class="ar-dl" ' + atr + '><img src="' + obr(o) + '" alt="" loading="lazy" width="56" height="56"><span class="ar-dl__t"><b>' + esc(n) + '</b>' + (t ? '<small>' + esc(t) + '</small>' : '') + '</span>' + znamka(zn) + '</button>';
+const dlazdiceKaret = (karty) => '<div class="ar-dlm">' + karty.map((x) => dlazdice('data-ar-otazka="' + esc(x.id) + '"', x.ikona, x.nazev, x.co || x.otazka)).join('') + '</div>';
+const kartySkupiny = (s) => { const P = DATA.poradna.filter((x) => x.skupina === s); return P.filter((x) => c.obl.includes(x.id)).concat(P.filter((x) => !c.obl.includes(x.id))); }; // oblíbené první
 const odkaz = (u, t) => '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(t || u.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>';
 
 // ---------------------------------------------------------------- záložky
 
-function ucetHtml() {
+/** Postava: kdo jsem, co mám na sobě a kam to míří, systémy, jak hrát; dlouhodobý plán sbalený. */
+function postavaZalozkaHtml() {
   const s = DATA.stav;
-  const cisla = s.cisla.map((x) => '<div class="ar-cislo"><small>' + esc(x[0]) + '</small><b class="cisla">' + esc(x[1]) + '</b>' + (x[2] ? '<span>' + esc(x[2]) + '</span>' : '') + '</div>').join('');
-  const vyb = DATA.vybaveni.map((v, i) => '<button type="button" class="ar-item" data-ar-detail="v' + i + '"><img src="' + obr(v.obr) + '" alt="" loading="lazy">' +
-    '<span class="ar-item__t"><b>' + esc(v.nazev) + '</b><small>' + esc(v.kratce) + '</small></span>' + znamka(v.verdikt) + '</button>').join('');
-  const kol = (pole) => pole.map((k) => '<div class="ar-kol"><img src="' + obr(k.obr) + '" alt="" loading="lazy"><b>' + esc(k.nazev) + '</b><small>' + esc(k.co) + '</small></div>').join('');
-  const sys = DATA.systemy.map((x, i) => '<button type="button" class="ar-sys" data-ar-detail="s' + i + '">' +
-    '<span class="ar-sys__hlava"><img src="' + obr(x.ikona) + '" alt="" loading="lazy" width="36" height="36"><b>' + esc(x.nazev) + '</b>' + znamka(x.znamka) + '</span><span class="ar-sys__stav">' + esc(x.stav) + '</span>' +
-    '<span class="ar-sys__tip">' + esc(x.tip) + '</span></button>').join('');
-  return '<div class="ar-horni"><section class="ar-hrdina"><img src="' + obr('hrdina') + '" alt="Hrdina Wukong v outfitu Golden Eyes">' +
-      '<div class="ar-hrdina__t"><span class="ar-stitek">' + esc(s.kdy) + '</span><h2>' + esc(s.titul) + '</h2><p>' + esc(s.shrnuti) + '</p></div></section>' +
-    '<section class="card ar-cisla">' + cisla + '</section></div>' +
-    '<section class="card"><h3 class="ar-h">Vybavení na sobě <small>klepni pro detail</small></h3><div class="ar-mrizka ar-mrizka--itemy">' + vyb + '</div></section>' +
-    '<section class="card"><h3 class="ar-h">Systémy účtu</h3><div class="ar-mrizka ar-mrizka--sys">' + sys + '</div></section>' +
-    '<section class="card"><h3 class="ar-h">S kusy v kolekci <small>materiál, nerozebírat</small></h3><div class="ar-mrizka ar-mrizka--kol">' + kol(DATA.kolekce) + '</div></section>' +
-    '<section class="card"><h3 class="ar-h">Zásoby materiálu <small>kolik máš a kam patří</small></h3><div class="ar-mrizka ar-mrizka--kol">' + kol(DATA.zasoby) + '</div></section>';
+  const kol = (pole) => '<div class="ar-mrizka ar-mrizka--kol">' + pole.map((k) => '<div class="ar-kol"><img src="' + obr(k.obr) + '" alt="" loading="lazy"><b>' + esc(k.nazev) + '</b><small>' + esc(k.co) + '</small></div>').join('') + '</div>';
+  const cislo = (x) => '<li><small>' + esc(x[0]) + '</small><b class="cisla">' + esc(x[1]) + '</b>' + (x[2] ? '<span>' + esc(x[2]) + '</span>' : '') + '</li>';
+  return '<section class="ar-hrdina"><img src="' + obr('hrdina') + '" alt="' + esc(s.titul) + '" width="150" height="210">' +
+      '<div class="ar-hrdina__t"><span class="ar-stitek">' + esc(s.kdy) + '</span><h2>' + esc(s.titul) + '</h2><ul class="ar-hrdina__c">' + s.cisla.slice(0, 4).map(cislo).join('') + '</ul></div></section>' +
+    '<section class="card"><h3 class="ar-h">Na sobě a cíl <small>malý obrázek = čím se to nahradí</small></h3>' + postavaUctuHtml() + '</section>' +
+    '<section class="card"><h3 class="ar-h">Co vylepšit dál <small>klepni pro postup</small></h3>' + systemyHtml() + '</section>' +
+    '<section class="card"><h3 class="ar-h">Jak hrát</h3>' + dlazdiceKaret(kartySkupiny('Jak hrát')) + '</section>' +
+    '<details class="card ar-kap"><summary><b>S kusy v batohu</b><small>Materiál na SS výbavu, nic nerozebírat</small></summary>' + kol(DATA.kolekce) + '</details>' +
+    '<details class="card ar-kap"><summary><b>Dlouhodobý plán</b><small>Pořadí SS kusů a co kvůli tomu nechávat</small></summary>' + planHtml() + '</details>' +
+    '<details class="card ar-kap"><summary><b>Všechna čísla účtu</b><small>' + esc(s.kdy) + '</small></summary><p>' + esc(s.shrnuti) + '</p><ul class="ar-cisla">' + s.cisla.slice(4).map(cislo).join('') + '</ul></details>';
 }
 
-const tedHtml = () => ukolyHtml('<section class="card ar-tmava"><h3 class="ar-h">Směr – jednoduše</h3>' + seznam(DATA.smer, 'ar-seznam--velky') + '</section>');
+/** Farmení: jedna odpověď, kam dát energii, dnešní eventy, kapitoly a běžící akce. */
+function farmaZalozkaHtml() {
+  const F = DATA.farma; const ted = Date.now(); const den = herniDen(ted);
+  const ev = DATA.poradna.flatMap((o) => o.bloky || []).find((b) => b.eventy).eventy;
+  const mini = (pole) => '<div class="ar-dne">' + pole.map((e) => '<button type="button" data-ar-otazka="denni"><img src="' + obr(e.o) + '" alt="" loading="lazy" width="150" height="87"><b>' + esc(e.n) + '</b><small>' + esc(e.v) + '</small></button>').join('') + '</div>';
+  const datum = (d) => { const [, m, x] = d.split('-').map(Number); return x + '. ' + m + '.'; };
+  const od = (a) => (a.od ? konecDne({ do: a.od, utc: a.utc }) : 0);
+  const ceka = (a) => od(a) > ted || (a.od && !a.jiste); // odhadnutý začátek sám nespustí „Běží teď“, dokud ho nepotvrdí hra
+  const akce = DATA.akce.filter((a) => !a.do || konecDne({ do: a.do }) > ted).sort((a, b) => Boolean(ceka(a)) - Boolean(ceka(b)) || od(a) - od(b) || String(a.do).localeCompare(String(b.do)));
+  const akceHtml = (a) => { const pak = ceka(a); const t = (pak ? 'od ' + datum(a.od) + (a.jiste ? '' : od(a) > ted ? ' (odhad)' : ' (odhad), ověř ve hře') : a.do ? 'do ' + datum(a.do) + ' 17:00' : 'běží') + ' · ' + a.t;
+    return dlazdice(a.otazka ? 'data-ar-otazka="' + esc(a.otazka) + '"' : 'disabled', a.o, a.n, t, pak ? '' : a.z); };
+  const bezici = akce.filter((a) => !ceka(a)), budouci = akce.filter(ceka);
+  return '<section class="card"><h2 class="ar-h">Kam dát energii</h2><p class="ar-por__kratce">' + esc(F.verdikt) + '</p>' + blokHtml({ karty: F.karty, cislovat: true }) + '</section>' +
+    '<section class="card"><h3 class="ar-h">Dnešní eventy <small>v 17:00 se mění</small></h3>' + mini(ev.filter((e) => bezi(e.d, den))) + '</section>' +
+    '<div class="ar-dva"><section class="card"><h3 class="ar-h">Běží teď</h3><div class="ar-dlm ar-dlm--jedna">' + bezici.map(akceHtml).join('') + '</div></section>' +
+      '<section class="card"><h3 class="ar-h">Přijde</h3><div class="ar-dlm ar-dlm--jedna">' + budouci.map(akceHtml).join('') + '</div></section></div>' +
+    '<section class="card"><h3 class="ar-h">Kde co padá v Quick Raidu <small>nejvyšší kapitola, která ti jde</small></h3>' + farmaHtml() + '<p class="ar-odkazy"><button type="button" class="btn btn--ghost btn--sm" data-ar-otazka="stage">Všechny kapitoly</button></p></section>' +
+    '<section class="card"><h3 class="ar-h">Podrobně</h3>' + dlazdiceKaret(kartySkupiny('Farmení')) + '</section>';
+}
+
+/** Zásoby: klíče a na co čekají, materiály, nákupy a obchody; dole kniha, zdroje a názvy. */
+const SEKCE = {
+  kniha: { n: 'Kniha znalostí', o: 'i_book', t: 'Jak fungují systémy hry', html: () => knihaHtml() },
+  zdroje: { n: 'Zdroje', o: 'x_oracle', t: 'Weby, videa a lidé, ze kterých to je', html: () => zdrojeHtml() }
+};
+function zasobyZalozkaHtml() {
+  const material = '<div class="ar-karty">' + DATA.zasoby.map((k) => '<div class="ar-karta"><img src="' + obr(k.obr) + '" alt="" loading="lazy" width="56" height="56"><div class="ar-karta__t"><b>' + esc(k.nazev) + '</b><small>' + esc(k.co) + '</small></div></div>').join('') + '</div>';
+  return '<section class="card"><h2 class="ar-h">Klíče a krabice <small>kdy je otevřít</small></h2>' + setriHtml() + '</section>' +
+    '<section class="card"><h3 class="ar-h">Nákupy a obchody</h3>' + dlazdiceKaret(kartySkupiny('Nákupy')) + '</section>' +
+    '<section class="card"><h3 class="ar-h">Materiály <small>kolik máš a kam patří</small></h3>' + material + '</section>' +
+    '<section class="card"><h3 class="ar-h">Slovníky a zdroje</h3><div class="ar-dlm">' + kartySkupiny('Slovníky').map((x) => dlazdice('data-ar-otazka="' + esc(x.id) + '"', x.ikona, x.nazev, x.co || x.otazka)).join('') +
+      Object.entries(SEKCE).map(([k, x]) => dlazdice('data-ar-sekce="' + k + '"', x.o, x.n, x.t)).join('') + '</div></section>';
+}
 
 function nazoryHtml(n) {
   return (n || []).map((x) => '<blockquote class="ar-nazor"><p>' + esc(x.text) + '</p><cite>' + esc(x.kdo) + (x.url ? ' · ' + odkaz(x.url) : '') + '</cite></blockquote>').join('');
-}
-
-const planHtml = () => '<div class="tabulka-obal"><table class="ar-tab ar-tab--plan"><thead><tr><th>Co</th><th>Cena</th><th>Proč</th></tr></thead><tbody>' +
-  DATA.utraceni.plan.map((p) => '<tr><th scope="row">' + esc(p.co) + '</th><td class="cisla">' + esc(p.cena) + '</td><td>' + esc(p.proc) + '</td></tr>').join('') + '</tbody></table></div>';
-
-function penizeHtml() {
-  const u = DATA.utraceni;
-  const otazky = u.otazky.map((o) => '<section class="card"><h3 class="ar-h">' + esc(o.otazka) + ' ' + znamka(o.znamka) + '</h3>' + odstavce(o.odpoved) + nazoryHtml(o.nazory) + '</section>').join('');
-  const varianty = (u.varianty || []).map((v) => '<section class="card"><h3 class="ar-h">' + esc(v.nazev) + ' ' + znamka(v.znamka) + '</h3>' +
-    '<p class="ar-nab__cena cisla">' + esc(v.cena) + '</p>' + seznam(v.body) + '</section>').join('');
-  return '<section class="card"><h3 class="ar-h">Plán a aktivní předplatná</h3>' + planHtml() + '</section>' +
-    '<section class="card ar-tmava"><h3 class="ar-h">' + esc(u.titul) + '</h3>' + odstavce(u.shrnuti) + '</section>' +
-    (varianty ? '<h3 class="ar-h">Varianty podle rozpočtu</h3><div class="ar-mrizka ar-mrizka--var">' + varianty + '</div>' : '') +
-    '<div class="ar-dva">' + otazky + '</div>' + nabidkyHtml();
-}
-
-const konecNabidky = (n) => (n.konec ? konecDne({ do: n.konec, utc: n.utc }) : 0); // v 17:00 jako úkoly
-function nabidkyHtml() {
-  const konec = (n) => n.konec && Date.now() >= konecNabidky(n); // skončené nabídky samy dolů
-  const mrizka = (pole) => '<div class="ar-mrizka ar-mrizka--nab">' + pole.map((n) => '<button type="button" class="ar-nab" data-ar-detail="' + esc(n.id) + '">' + (n.obr ? '<img src="' + obr(n.obr) + '" alt="" loading="lazy">' : '') +
-      '<span class="ar-nab__t"><span class="ar-nab__hlava"><b>' + esc(n.nazev) + '</b>' + znamka(n.znamka) + '</span><span class="ar-nab__cena cisla">' + esc(n.cena) + '</span>' +
-      '<small>' + esc(n.kratce) + '</small></span></button>').join('') + '</div>';
-  const skup = DATA.nabidky.map((s) => [s.skupina, s.polozky.filter((n) => !konec(n))]).filter((s) => s[1].length)
-    .map((s) => '<section class="card"><h3 class="ar-h">' + esc(s[0]) + '</h3>' + mrizka(s[1]) + '</section>').join('');
-  const pryc = DATA.nabidky.flatMap((s) => s.polozky.filter(konec));
-  return '<h3 class="ar-h">Nabídky ve hře</h3><p class="napoveda">' + esc(DATA.nabidkyUvod) + '</p>' + skup +
-    (pryc.length ? '<details class="card ar-kap"><summary><b>Skončené nabídky a obchody (' + pryc.length + ')</b><small>Pro srovnání, až se event vrátí</small></summary>' + mrizka(pryc) + '</details>' : '');
 }
 
 // Kapitoly kolem rozdělané (Michal 13. 12. 2026): co padá v Quick Raidu a co čeká dál. Data js/archero_stage.js, postup DATA.stav.postup.
@@ -213,8 +218,7 @@ function blokHtml(b) {
   if (b && b.farma) return farmaHtml();
   if (b && b.silaKapitol) return silaHtml();
   if (b && b.vejceKapitol) return vejceHtml();
-  if (b && b.plan) return planHtml();
-  if (b && b.odkaz) return '<p class="ar-odkazy">' + b.odkaz.map(([id, t]) => '<button type="button" class="btn btn--ghost btn--sm" ' + (id.startsWith('tab:') ? 'data-ar-zalozka="' + esc(id.slice(4)) : 'data-ar-otazka="' + esc(id)) + '">' + esc(t) + '</button>').join('') + '</p>';
+  if (b && b.odkaz) return '<p class="ar-odkazy">' + b.odkaz.map(([id, t]) => '<button type="button" class="btn btn--ghost btn--sm" ' + (id.startsWith('tab:') ? 'data-ar-zalozka="' + esc(id.slice(4)) : id.startsWith('sekce:') ? 'data-ar-sekce="' + esc(id.slice(6)) : 'data-ar-otazka="' + esc(id)) + '">' + esc(t) + '</button>').join('') + '</p>';
   if (b && b.nazory) return '<div class="ar-nazory">' + nazoryHtml(b.nazory) + '</div>';
   if (b && b.eventy) return eventyHtml(b.eventy);
   if (b && b.eventyMimo) return '<div class="ar-evy">' + b.eventyMimo.map((e) => eventKarta(e)).join('') + '</div>';
@@ -235,7 +239,9 @@ function blokHtml(b) {
   if (Array.isArray(b)) return seznam(b);
   if (b && b.nadpis) return '<h4 class="ar-por__nadpis">' + esc(b.nadpis) + '</h4>';
   if (b && b.tab) return '<div class="tabulka-obal"><table class="ar-tab"><thead><tr>' + b.tab[0].map((s) => '<th>' + esc(s) + '</th>').join('') + '</tr></thead><tbody>' +
-    b.tab.slice(1).map((r) => '<tr>' + r.map((x, i) => i ? '<td>' + esc(x) + '</td>' : '<th scope="row">' + esc(x) + '</th>').join('') + '</tr>').join('') + '</tbody></table></div>';
+    b.tab.slice(1).map((r) => '<tr>' + r.map((x, i) => i ? '<td>' + esc(x) + '</td>' : '<th scope="row">' + sObrazkem(x) + '</th>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  if (b && b.vic) return '<details class="ar-vic"><summary>' + esc(b.vic) + '</summary>' + b.bloky.map(blokHtml).join('') + '</details>';
+  if (b && b.pary) return '<dl class="ar-pary">' + b.pary.map(([n, x]) => '<dt>' + esc(n) + '</dt><dd>' + esc(x) + '</dd>').join('') + '</dl>';
   if (b && b.pozor) return '<p class="ar-por__pozor">' + esc(b.pozor) + '</p>';
   return '<p>' + esc(b) + '</p>';
 }
@@ -244,14 +250,22 @@ function blokHtml(b) {
 // až po přepnutí. Převod jen toho, co notebook píše: nadpisy, odstavce, seznamy i vnořené, tabulky, citace, čára,
 // **tučně**, *kurzíva*, `kód`, <br> v buňce. Nejdřív esc, pak značky – text notebooku nikdy nejde do HTML syrový.
 // Ke jménu skillu, draka, klíče nebo předmětu přidá jeho obrázek (Michal 12. 12.: „nechci jen názvy, chci je s obrázkem“).
-let nazvyObr = null;
-function obrKNazvu(html) {
+let nazvyObr = null, nazvyVzor = null;
+function nazvy() {
   if (!nazvyObr) {
-    nazvyObr = new Map(Object.entries(DATA.ikony || {}).map(([n, o]) => [esc(n), o]));
-    for (const [id, s] of Object.entries(DATA.skilly || {})) nazvyObr.set(esc(s[0]), 'sk_' + id);
+    nazvyObr = new Map(Object.entries(DATA.ikony || {}));
+    for (const [id, s] of Object.entries(DATA.skilly || {})) nazvyObr.set(s[0], 'sk_' + id);
+    const vse = [...nazvyObr.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    nazvyVzor = new RegExp('(?<![\\p{L}\\p{N}])(?:' + vse.join('|') + ')(?![\\p{L}\\p{N}])', 'u');
   }
-  const o = nazvyObr.get(html);
-  return o ? '<span class="ar-ik"><img src="' + obr(o) + '" alt="" loading="lazy" width="28" height="28"><b>' + html + '</b></span>' : '<code>' + html + '</code>';
+  return nazvyObr;
+}
+/** Obrázek první známé věci v textu (celé slovo, nejdelší název) – tabulky a seznamy tak mají obrázky samy. */
+function obrVTextu(t) { const n = nazvy(); const m = nazvyVzor.exec(String(t)); return m && n.get(m[0]); }
+function sObrazkem(t) { const o = obrVTextu(t); return o ? '<span class="ar-ik"><img src="' + obr(o) + '" alt="" loading="lazy" width="32" height="32"><span>' + esc(t) + '</span></span>' : esc(t); }
+function obrKNazvu(html) {
+  const n = nazvy(); const k = [...n.keys()].find((x) => esc(x) === html);
+  return k ? '<span class="ar-ik"><img src="' + obr(n.get(k)) + '" alt="" loading="lazy" width="28" height="28"><b>' + html + '</b></span>' : '<code>' + html + '</code>';
 }
 function mdRadek(s) {
   const kody = [];
@@ -337,29 +351,16 @@ function plnaHtml(o) {
     (o.plnaPozn ? '<p class="ar-por__pozor"><b>Moje poznámka:</b> ' + esc(o.plnaPozn) + '</p>' : '') + '<div class="ar-md">' + (Array.isArray(o.plna) ? o.plna : [o.id]).map((k) => mdHtml(PLNE[k])).join('<hr>') + '</div>';
 }
 
-function poradnaHtml() {
-  const P = DATA.poradna || [];
-  const o = P.find((x) => x.id === c.otazka) || P[0];
-  if (!o) return '';
-  const plna = o.plna && c.verze === 'plne';
-  const jeObl = (x) => c.obl.includes(x.id);
-  const hvezda = (x) => '<button type="button" class="ar-por__hv' + (jeObl(x) ? ' je-obl' : '') + '" data-ar-obl="' + esc(x.id) + '" aria-pressed="' + jeObl(x) + '" aria-label="Oblíbená: ' + esc(x.nazev) + '" title="' +
-    (jeObl(x) ? 'Odebrat z oblíbených' : 'Přidat k oblíbeným') + '">' + IKONY.hvezda + '</button>';
-  const polozka = (x) => '<div class="ar-por__pol"><button type="button" class="ar-por__q' + (x === o ? ' je-vybrana' : '') + '" data-ar-otazka="' + esc(x.id) + '"' + (x === o ? ' aria-current="true"' : '') + '>' +
-    (x.ikona ? '<img src="' + obr(x.ikona) + '" alt="" loading="lazy" width="38" height="38">' : '') + '<span class="ar-por__qt"><b>' + esc(x.nazev) + '</b><small>' + esc(x.otazka) + '</small></span></button>' + hvezda(x) + '</div>';
-  const obl = P.filter(jeObl);
-  const skupina = (n, pole) => pole.length ? '<p class="ar-por__sk">' + esc(n) + '</p>' + pole.map(polozka).join('') : '';
-  const seznamOtazek = skupina('Oblíbené', obl) + [...new Set(P.map((x) => x.skupina))].map((s) => skupina(s, P.filter((x) => x.skupina === s && !jeObl(x)))).join('');
+/** Karta v okně: verdikt, obsah, snímky ze hry. */
+function kartaHtml(o) {
+  const plna = o.plna && c.verze === 'plne', krok = krokKarty(o.id);
   const obrazky = (o.obrazky || []).map((f, i) => '<button type="button" class="ar-obr" data-ar-detail="o:' + esc(o.id) + ':' + i + '">' +
     '<img src="' + obr(f.obr) + '" alt="" loading="lazy"><span>' + esc(f.popis) + '</span>' + (f.kde ? '<small>' + esc(f.kde) + '</small>' : '') + '</button>').join('');
-  return '<p class="napoveda">' + esc(DATA.poradnaUvod) + '</p><div class="ar-por">' +
-    '<nav class="card ar-por__seznam" aria-label="Otázky">' + seznamOtazek + '</nav>' +
-    '<article class="card ar-por__odp"><header class="ar-por__hlava"><h2>' + esc(o.otazka) + '</h2>' + znamka(o.znamka) + hvezda(o) + '</header>' +
+  return '<article class="ar-por__odp">' + (o.kratce ? '<p class="ar-por__kratce">' + esc(o.kratce) + '</p>' : '') +
     (o.plna ? '<div class="ar-por__verze">' + segment([['kratce', 'Stručně'], ['plne', 'Celá odpověď']], c.verze, 'data-ar-verze', 'Verze odpovědi') + '</div>' : '') +
-    (o.kratce ? '<p class="ar-por__kratce">' + esc(o.kratce) + '</p>' : '') +
-    '<div class="ar-por__telo' + (obrazky ? '' : ' ar-por__telo--bez') + '"><div class="ar-por__text">' + (plna ? plnaHtml(o) : (o.bloky || []).map(blokHtml).join('')) +
+    '<div class="ar-por__telo' + (obrazky ? '' : ' ar-por__telo--bez') + '"><div class="ar-por__text">' + (plna ? plnaHtml(o) : (krok ? blokHtml({ pary: krok }) : '') + (o.bloky || []).map(blokHtml).join('')) +
     (o.zdroj ? '<p class="ar-por__zdroj">' + esc(o.zdroj) + '</p>' : '') + '</div>' +
-    (obrazky ? '<aside class="ar-por__obrazky" aria-label="Snímky ze hry">' + obrazky + '</aside>' : '') + '</div></article></div>';
+    (obrazky ? '<aside class="ar-por__obrazky" aria-label="Snímky ze hry">' + obrazky + '</aside>' : '') + '</div></article>';
 }
 
 function zdrojeHtml() {
@@ -368,7 +369,7 @@ function zdrojeHtml() {
     '</ul></section>').join('');
 }
 
-const OBSAH = { cil: cilHtml, ucet: ucetHtml, poradna: poradnaHtml, ted: tedHtml, penize: penizeHtml, kniha: knihaHtml, zdroje: zdrojeHtml };
+const OBSAH = { dnes: () => dnesHtml(CIL.setri.filter((k) => k.dnes).map((k) => ({ o: k.o, n: k.n, t: k.dnes }))), postava: postavaZalozkaHtml, farma: farmaZalozkaHtml, zasoby: zasobyZalozkaHtml };
 
 // Hledání na stránce: výsledky nahradí obsah záložky, dokud je v poli text. Pole leží v hlavičce, která se při psaní nepřekresluje.
 let vysledky = [];
@@ -387,97 +388,73 @@ function hledaniHtml() {
   }).join('');
 }
 
-/** Otevře výsledek hledání (i ze společného Ctrl K): záložka, otázka, okno detailu, a v textu najde hledané místo. */
+/** Otevře výsledek hledání (i ze společného Ctrl K): záložka, karta, sekce nebo detail, a v textu najde hledané místo.
+ *  cil = { zalozka?, otazka?, sekce?, detail?, verze?, mod?, radek?, fronta?, ukol?, slova }. */
 export function otevriVysledek(cil) {
-  c.zalozka = cil.zalozka; c.hledat = ''; c.kus = ''; c.vejce = '';
-  if (cil.otazka) c.otazka = cil.otazka;
-  if (cil.verze) c.verze = cil.verze;
+  if (cil.zalozka) c.zalozka = cil.zalozka;
+  c.hledat = ''; c.kus = ''; c.vejce = '';
+  c.verze = cil.verze === 'plne' ? 'plne' : 'kratce';
   if (cil.mod) c.mod = cil.mod;
-  if (cil.fronta) najdiUkol(cil.fronta);
+  const klic = cil.fronta ? najdiUkol(cil.fronta, cil.ukol) : '';
   ulozVolby(); zmeneno(); window.scrollTo(0, 0);
+  if (cil.otazka) otevriKartu(cil.otazka); else if (cil.sekce) otevriSekci(cil.sekce);
   if (cil.detail) { requestAnimationFrame(() => otevriDetail(cil.detail)); return; }
   let pokus = 0;
   const ukaz = () => { // celá odpověď se může teprve načítat
-    ukazVybranou();
-    const koren = document.querySelector('#p-archero .ar-por__odp') || document.querySelector('#p-archero .ar-obsah');
-    const cile = koren ? [...koren.querySelectorAll(cil.radek ? '[data-st="' + cil.radek + '"]' : 'h2, h3, h4, p, li, tr, .ar-karta, .ar-ev, .ar-sys, .ar-item, .ar-kol, .ar-cislo, summary')] : [];
-    const sedi = cil.radek ? cile : cile.filter((x) => { const t = norm(x.textContent); return cil.slova.every((s) => t.includes(s)); });
+    const okna = document.querySelectorAll('[data-panel^="ar-"] .panel-telo');
+    const koren = (cil.otazka || cil.sekce) && okna.length ? okna[okna.length - 1] : document.querySelector('#p-archero .ar-obsah');
+    const vyber = cil.radek ? '[data-st="' + cil.radek + '"]' : klic ? '[data-ar-klic="' + klic + '"]' : '';
+    const cile = koren ? [...koren.querySelectorAll(vyber || 'h2, h3, h4, p, li, tr, .ar-karta, .ar-ev, .ar-dl, .ar-kol, summary')] : [];
+    const sedi = vyber ? cile : cile.filter((x) => { const t = norm(x.textContent); return cil.slova.every((s) => t.includes(s)); });
     const uzke = sedi.find((x) => !sedi.some((y) => y !== x && x.contains(y)));
     if (!uzke) { if (cil.verze === 'plne' && !PLNE && pokus++ < 40) setTimeout(ukaz, 100); return; }
-    const kap = uzke.closest('details'); if (kap) kap.open = true;
+    for (let kap = uzke.closest('details'); kap; kap = kap.parentElement.closest('details')) kap.open = true;
     uzke.scrollIntoView({ block: 'center' });
     uzke.classList.add('ar-nalez'); setTimeout(() => uzke.classList.remove('ar-nalez'), 2600);
   };
-  setTimeout(ukaz, 60);
+  if (cil.slova && cil.slova.length || klic || cil.radek) setTimeout(ukaz, 60);
 }
 
 const posledni = new WeakMap();
-let hlidac = null, budik = 0;
+let budik = 0;
 export function vykresliArchero(el) {
   if (!el) return;
   clearTimeout(budik); // otevřená stránka se překreslí sama, když něco začne nebo skončí
-  budik = setTimeout(zmeneno, dalsiZmena(Date.now(), DATA.nabidky.flatMap((s) => s.polozky.map(konecNabidky))) - Date.now() + 500);
+  budik = setTimeout(zmeneno, dalsiZmena(Date.now(), DATA.akce.flatMap((a) => [a.do && konecDne({ do: a.do }), a.od && konecDne({ do: a.od, utc: a.utc })].filter(Boolean))) - Date.now() + 500);
   const hlava = segment(ZALOZKY, c.zalozka, 'data-ar-zalozka', 'Část');
   const html = c.hledat.trim().length > 1 ? hledaniHtml() : OBSAH[c.zalozka]();
+  prekresliOkna();
   const byl = posledni.get(el) || {};
   if (byl.hlava === hlava && byl.html === html) { srovnejPole(el); return; }
   posledni.set(el, { hlava, html });
-  const pred = el.querySelector('.ar-por__seznam');
-  const posun = pred && [pred.scrollTop, pred.scrollLeft];
   if (!el.querySelector('.ar-stranka')) {
     el.innerHTML = '<div class="ar-stranka"><div class="ar-hlava"><div class="ar-zalozky"></div><label class="ar-hledat">' + IKONY.hledat +
       '<input type="search" data-ar-hledat placeholder="Hledat v Archeru" aria-label="Hledat v Archeru" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label></div><div class="ar-obsah"></div></div>';
   }
   if (byl.hlava !== hlava) el.querySelector('.ar-zalozky').innerHTML = hlava;
-  prekresli(el.querySelector('.ar-obsah'), html);
+  const obsah = el.querySelector('.ar-obsah'); obsah.dataset.cast = c.hledat.trim().length > 1 ? 'hledani' : c.zalozka;
+  prekresli(obsah, html);
   srovnejPole(el);
-  srovnejSeznam(posun);
-  if (!hlidac) { // první zobrazení stránky (skrytá stránka nemá rozměry)
-    let ukazano = false;
-    hlidac = new ResizeObserver(() => { srovnejSeznam(); if (!ukazano && el.offsetHeight) { ukazano = true; ukazVybranou(); } });
-    hlidac.observe(el);
-  }
 }
 
 function srovnejPole(el) { const p = el.querySelector('[data-ar-hledat]'); if (p && p.value !== c.hledat) p.value = c.hledat; }
-
-/** Levý pás Poradny: vlastní rolování do výšky okna; po překreslení zůstane, kde byl. Poprvé ukáže vybranou otázku. */
-function srovnejSeznam(posun) {
-  const s = document.querySelector('#p-archero .ar-por__seznam');
-  if (!s) return;
-  s.style.setProperty('--vyska', Math.max(260, window.innerHeight - Math.max(12, s.getBoundingClientRect().top) - 12) + 'px');
-  if (!posun) return;
-  if (posun[0] || posun[1]) { s.scrollTop = posun[0]; s.scrollLeft = posun[1]; }
-}
-function ukazVybranou() {
-  const s = document.querySelector('#p-archero .ar-por__seznam'); const v = s && s.querySelector('.je-vybrana');
-  if (!v) return;
-  const a = s.getBoundingClientRect(); const b = v.parentNode.getBoundingClientRect();
-  if (b.top < a.top || b.bottom > a.bottom) s.scrollTop += b.top - a.top - a.height / 3;
-  if (b.left < a.left || b.right > a.right) s.scrollLeft += b.left - a.left - 12;
-}
-['scroll', 'resize'].forEach((u) => window.addEventListener(u, () => srovnejSeznam(), { passive: true }));
 
 export function podnadpis() { return DATA.stav.podnadpis; }
 
 // ---------------------------------------------------------------- okno detailu
 
 function najdiDetail(id) {
-  if (/^v\d+$/.test(id)) { const v = DATA.vybaveni[Number(id.slice(1))]; return v && { nazev: v.nazev, obr: v.obr, maly: true, znamka: v.verdikt, podnadpis: v.kratce, text: v.detail, snimek: v.snimek }; }
-  if (/^s\d+$/.test(id)) { const x = DATA.systemy[Number(id.slice(1))]; return x && { nazev: x.nazev, obr: x.obr, znamka: x.znamka, podnadpis: x.stav, text: [x.tip].concat(x.detail || [], x.otazka ? [{ odkaz: [[x.otazka, 'Co s tím dál (Poradna)']] }] : []) }; }
+  if (/^p:/.test(id)) return detailSlotu(id.slice(2));
+  if (/^y:/.test(id)) return detailSystemu(id.slice(2));
   if (/^k:/.test(id)) {
     const k = id.slice(2); const s = skill(k); if (!s) return null;
     const tier = (DATA.poradna || []).flatMap((o) => o.bloky || []).flatMap((b) => b.tiery || []).find((x) => x.s.includes(k));
-    return { nazev: s[0], obr: 'sk_' + k, maly: true, podnadpis: (tier ? 'Tier ' + tier.t + ' pro Wukonga · ' : '') + s[2],
+    return { nazev: s[0], obr: 'sk_' + k, maly: true, podnadpis: (tier ? 'Tier ' + tier.t + ' · ' : '') + s[2],
       text: [s[3]].concat(s[1] === 'o' ? ['Anglický název je z roku 2023, ve hře ještě neověřený.'] : s[1] === 'w' ? ['Anglický název je podle názvu obrázku na wiki, ve hře ještě neověřený.'] : s[1] === 'p' ? ['Anglický název jsem nenašel. Poznáš ho podle ikony; pošli snímek a název doplním.'] : []) };
   }
   if (/^o:/.test(id)) {
     const [, q, i] = id.split(':'); const o = (DATA.poradna || []).find((x) => x.id === q); const f = o && o.obrazky && o.obrazky[Number(i)];
     return f && { nazev: o.nazev, obr: f.obr, podnadpis: o.otazka, text: [f.popis].concat(f.kde ? ['Kde ve hře: ' + f.kde] : [], f.detail || []) };
-  }
-  for (const s of DATA.nabidky) {
-    const n = s.polozky.find((p) => p.id === id);
-    if (n) return { nazev: n.nazev, obr: n.obr, znamka: n.znamka, podnadpis: n.cena + ' · ' + n.kratce, text: n.detail };
   }
   return null;
 }
@@ -502,8 +479,28 @@ function otevriDetail(id) {
   });
 }
 
+// Karty a sekce v oknech nad sebou: odkaz v kartě otevře další, Zpět se vrátí na předchozí. Hvězda v hlavičce = oblíbená.
+let oken = 0;
+const okna = new Map(); // id okna → poslední html, ať se při zmeneno() překreslí jen změněné
+function otevriOkno(titul, html, vpravo) {
+  const id = 'ar-okno-' + (++oken);
+  const vykresli = () => { const h = html(); okna.set(id, { h, html }); return h; };
+  otevriPanel({ id, trida: 'panel-okno panel-reel ar-panel', titul, vykresli, vpravo, zavritMimo: true, priZavreni: () => okna.delete(id) });
+}
+function prekresliOkna() { okna.forEach((x, id) => { if (x.html() !== x.h) obnovPanel(id); }); }
+function otevriSekci(k) { const s = SEKCE[k]; if (s) otevriOkno(s.n, () => '<div class="ar-sekce">' + s.html() + '</div>'); }
+function otevriKartu(id) {
+  const o = DATA.poradna.find((x) => x.id === id);
+  if (!o) return;
+  const jeObl = () => c.obl.includes(id);
+  otevriOkno(o.nazev, () => kartaHtml(o), () => '<button type="button" class="btn btn--ikona ar-por__hv' + (jeObl() ? ' je-obl' : '') + '" data-ar-obl="' + esc(id) + '" aria-pressed="' + jeObl() + '" aria-label="Oblíbená: ' + esc(o.nazev) + '">' + IKONY.hvezda + '</button>');
+}
+
+/** Zavře všechna okna a pak provede fn (odkaz z karty na záložku). */
+function zavriVse(fn) { if (document.querySelector('[data-panel^="ar-"]')) zavriAPak(() => zavriVse(fn)); else fn(); }
+
 document.addEventListener('click', (e) => {
-  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-detail], [data-ar-otazka], [data-ar-verze], [data-ar-obl], [data-ar-mod], [data-ar-kus], [data-ar-vejce], [data-ar-vysledek], [data-ar-vic], [data-ar-ukol], [data-ar-filtr], [data-ar-fronta], [data-ar-kopie]');
+  const el = e.target.closest && e.target.closest('[data-ar-zalozka], [data-ar-sekce], [data-ar-detail], [data-ar-otazka], [data-ar-verze], [data-ar-obl], [data-ar-mod], [data-ar-kus], [data-ar-vejce], [data-ar-vysledek], [data-ar-vic], [data-ar-ukol], [data-ar-filtr], [data-ar-kopie]');
   if (!el || !el.closest('#p-archero, [data-panel^="ar-"]')) return;
   const d = el.dataset;
   if (klikUkoly(d)) return;
@@ -512,18 +509,15 @@ document.addEventListener('click', (e) => {
   if (d.arMod) { c.mod = d.arMod; ulozVolby(); zmeneno(); return; }
   if (d.arKus) { c.kus = c.kus === d.arKus ? '' : d.arKus; zmeneno(); return; }
   if (d.arVejce) { c.vejce = c.vejce === d.arVejce ? '' : d.arVejce; zmeneno(); return; }
-  if (d.arZalozka) { c.zalozka = d.arZalozka; c.hledat = ''; ulozVolby(); zmeneno(); window.scrollTo(0, 0); requestAnimationFrame(ukazVybranou); return; }
-  if (d.arObl) { c.obl = c.obl.includes(d.arObl) ? c.obl.filter((x) => x !== d.arObl) : c.obl.concat(d.arObl); ulozVolby(); zmeneno(); return; }
-  if (d.arVerze) { c.verze = d.arVerze === 'plne' ? 'plne' : 'kratce'; if (plneStav === 'chyba') plneStav = ''; ulozVolby(); zmeneno(); return; }
-  if (d.arOtazka) {
-    if (jeOtevreny(OKNO)) { zavriAPak(() => otevriVysledek({ zalozka: 'poradna', otazka: d.arOtazka, slova: [] })); return; }
-    c.zalozka = 'poradna'; c.otazka = d.arOtazka; ulozVolby(); zmeneno();
-    requestAnimationFrame(() => { // po překreslení (zmeneno = mikroúloha): na telefonu je odpověď pod seznamem otázek
-      const odp = document.querySelector('#p-archero .ar-por__odp');
-      if (odp && (odp.getBoundingClientRect().top < 0 || odp.getBoundingClientRect().top > window.innerHeight * 0.6)) odp.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    });
+  if (d.arZalozka) {
+    const jdi = () => { if (c.zalozka !== d.arZalozka) uklidUkoly(); c.zalozka = d.arZalozka; c.hledat = ''; ulozVolby(); zmeneno(); window.scrollTo(0, 0); };
+    if (el.closest('.panel')) zavriVse(jdi); else jdi();
     return;
   }
+  if (d.arSekce) { otevriSekci(d.arSekce); return; }
+  if (d.arObl) { c.obl = c.obl.includes(d.arObl) ? c.obl.filter((x) => x !== d.arObl) : c.obl.concat(d.arObl); ulozVolby(); zmeneno(); okna.forEach((x, id) => obnovPanel(id)); return; }
+  if (d.arVerze) { c.verze = d.arVerze === 'plne' ? 'plne' : 'kratce'; if (plneStav === 'chyba') plneStav = ''; ulozVolby(); zmeneno(); return; }
+  if (d.arOtazka) { c.verze = 'kratce'; otevriKartu(d.arOtazka); return; }
   if (d.arDetail) otevriDetail(d.arDetail);
 });
 document.addEventListener('input', (e) => {

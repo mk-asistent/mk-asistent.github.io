@@ -1,4 +1,4 @@
-// Archero → Co teď (21. 12. 2026): úkoly na všech frontách k zaškrtávání – Hotovo / Nebudu / Později. Data js/archero_ukoly_data.js.
+// Archero → Dnes (21. 12. 2026, přehledněji 31. 12.): úkoly k zaškrtávání – Hotovo / Nebudu / Později. Data js/archero_ukoly_data.js.
 // Stav se uloží hned do zařízení a přes motor (archeroUkoly, archeroUkolyUlozit) do ARCHERO/ukoly.json, ať je stejný na mobilu i na PC;
 // starší motor akce nezná → stav zůstane jen v zařízení a stránka to řekne. Novější klepnutí vyhrává (kdy).
 
@@ -6,6 +6,7 @@ import { zmeneno, umiMotor } from './stav.js';
 import { esc, uloziste } from './pomocne.js';
 import { segment, toast, kopiruj } from './ui.js';
 import { volej } from './api.js';
+import { IKONY } from './ikony.js';
 import { FRONTY, KDY } from './archero_ukoly_data.js';
 
 const KLIC = 'asistent.volby.archeroUkoly';
@@ -47,7 +48,7 @@ export function dalsiZmena(ted, navic) {
 
 const nacteno = uloziste.cti(KLIC) || {};
 const s = { stavy: nacteno.stavy || {}, cekaji: nacteno.cekaji || {} };
-const v = { filtr: 'zbyva', fronta: '', drzene: new Set() };
+const v = { filtr: 'zbyva', drzene: new Set(), otevrene: new Set(), kroky: [] };
 let casovac = 0, bezi = false, chyba = false, cteno = 0;
 const uloz = () => uloziste.pis(KLIC, s);
 
@@ -100,61 +101,93 @@ function zmen(id, stav) {
   naplanuj();
 }
 
-// ---------------------------------------------------------------- vykreslení
+// ---------------------------------------------------------------- vykreslení (31. 12. 2026: Michal „zmatečné a nepřehledné“ → nejdřív pár kroků, rutina, zbytek sbalený)
 
 const obr = (n) => 'archero/' + n + '.jpg';
+const KROKU = 5;
+/** Co udělat teď: nejvýš pět kroků. Priorita 4 (dává energii na ostatní), končící do 24 hodin, pak priorita (3 zásadní, 2 důležité, 1 běžné), bližší konec, pořadí
+ *  v datech. Bez denní rutiny, bez úkolů čekajících na jiný (`po`) a nejvýš dva z jedné fronty, pokud nekončí. */
+export function vyberTed(stavy, ted, fronty = FRONTY) {
+  const splneno = (id) => stavy[id] && stavy[id].stav === 'hotovo';
+  const brzy = (u) => (u.priorita === 4 ? 2 : u.do && konec(u) - ted < DEN ? 1 : 0);
+  const kand = fronty.flatMap((f, i) => f.ukoly.map((u, j) => ({ f, u, p: i * 100 + j })))
+    .filter(({ u }) => u.opak !== 'den' && u.priorita !== 0 && skupina(u, stavy, ted) === 'ted' && (u.po || []).every(splneno))
+    .sort((a, b) => brzy(b.u) - brzy(a.u) || (b.u.priorita || 1) - (a.u.priorita || 1) || (a.u.do ? konec(a.u) : Infinity) - (b.u.do ? konec(b.u) : Infinity) || a.p - b.p);
+  const zFronty = {};
+  return kand.filter(({ f, u }) => brzy(u) || (zFronty[f.id] = (zFronty[f.id] || 0) + 1) <= 2).slice(0, KROKU);
+}
+/** Kroky na obrazovce: odškrtnutý zůstane na místě s možností vrátit a pod posledním přibude další. */
+function krokyTed(ted) {
+  const nove = vyberTed(s.stavy, ted), vse = FRONTY.flatMap((f) => f.ukoly.map((u) => ({ f, u })));
+  const drzi = v.kroky.map((id) => vse.find((x) => x.u.id === id)).filter((x) => x && (v.drzene.has(x.u.id) || nove.some((n) => n.u === x.u)));
+  const vysl = drzi.concat(nove.filter((n) => !drzi.some((x) => x.u === n.u)));
+  v.kroky = vysl.map((x) => x.u.id);
+  return vysl;
+}
+
 function termin(u, ted) {
   const d = new Date(konec(u));
   return '<span class="ar-uk__st' + (konec(u) - ted < DEN ? ' ar-uk__st--spech' : ' ar-uk__st--do') + '">do ' + DNY[d.getDay()] + ' ' + d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getHours() + ':00</span>';
 }
-function ukolHtml(u, ted, otazka) {
-  const st = stavUkolu(u, s.stavy, ted), g = skupina(u, s.stavy, ted);
-  const stitky = (u.cena ? '<span class="ar-uk__st ar-uk__st--cena">' + esc(u.cena) + '</span>' : '') + (u.zisk ? '<span class="ar-uk__st ar-uk__st--zisk">' + esc(u.zisk) + '</span>' : '') +
-    (g === 'skoncilo' ? '<span class="ar-uk__st">skončilo</span>' : u.do ? termin(u, ted) : '') + (g === 'nebezi' ? '<span class="ar-uk__st">dnes neběží</span>' : '') +
-    (ceka(u, ted) ? '<span class="ar-uk__st ar-uk__st--az">' + esc(u.az) + '</span>' : '');
-  return '<li class="ar-uk' + (st ? ' ar-uk--' + st : '') + '" data-ar-klic="' + u.id + '"><img src="' + obr(u.o) + '" alt="" width="44" height="44"><div class="ar-uk__t"><b>' + esc(u.co) + '</b><p>' + esc(u.jak) + '</p>' +
-    (u.kde ? '<small>' + esc(u.kde) + '</small>' : '') + (stitky ? '<div class="ar-uk__stitky">' + stitky + '</div>' : '') +
-    '<div class="ar-uk__tl">' + Object.keys(STAVY).map((k) => '<button type="button" class="ar-uk__b ar-uk__b--' + k + '" data-ar-ukol="' + u.id + '" data-ar-stav="' + k + '" aria-pressed="' + (st === k) + '" aria-label="' + esc(STAVY[k] + ': ' + u.co) + '">' + STAVY[k] + '</button>').join('') +
-    (u.otazka && u.otazka !== otazka ? '<button type="button" class="ar-uk__vic" data-ar-otazka="' + esc(u.otazka) + '">Podrobně</button>' : '') + '</div></div></li>';
+const tlacitko = (u, st, k, obsah) => '<button type="button" class="ar-uk__b ar-uk__b--' + k + '" data-ar-ukol="' + u.id + '" data-ar-stav="' + k + '" aria-pressed="' + (st === k) + '" aria-label="' + esc(STAVY[k] + ': ' + u.co) + '">' + obsah + '</button>';
+
+/** Řádek úkolu: obrázek, název a kolečko Hotovo. Postup, cena a ostatní volby se rozbalí klepnutím. */
+function ukolHtml(u, ted, otazka, krok) {
+  const st = stavUkolu(u, s.stavy, ted), g = skupina(u, s.stavy, ted), klic = (krok ? 'k:' : 'u:') + u.id;
+  const cas = g === 'skoncilo' ? '<span class="ar-uk__st">skončilo</span>' : g === 'nebezi' ? '<span class="ar-uk__st">dnes neběží</span>' : u.do ? termin(u, ted) : '';
+  const nahore = cas + (ceka(u, ted) ? '<span class="ar-uk__st ar-uk__st--az">' + esc(u.az) + '</span>' : krok && u.cena ? '<span class="ar-uk__st">' + esc(u.cena) + '</span>' : '');
+  const dole = (u.cena && !(krok && !ceka(u, ted)) ? '<span class="ar-uk__st">' + esc(u.cena) + '</span>' : '') + (u.zisk ? '<span class="ar-uk__st ar-uk__st--zisk">' + esc(u.zisk) + '</span>' : '');
+  return '<li class="ar-uk' + (krok ? ' ar-uk--krok' : '') + (st ? ' ar-uk--' + st : '') + '" data-ar-klic="' + klic + '"><details data-ar-otevri="' + klic + '"' + (v.otevrene.has(klic) ? ' open' : '') + '><summary><img src="' + obr(u.o) + '" alt="" width="52" height="52">' +
+      '<span class="ar-uk__t"><b>' + esc(u.co) + '</b>' + (krok && u.kratce ? '<span class="ar-uk__k">' + esc(u.kratce) + '</span>' : '') + (nahore ? '<span class="ar-uk__stitky">' + nahore + '</span>' : '') + '</span></summary>' +
+    '<div class="ar-uk__vice"><p>' + esc(u.jak) + '</p>' + (u.kde ? '<small>' + esc(u.kde) + '</small>' : '') + (dole ? '<div class="ar-uk__stitky">' + dole + '</div>' : '') +
+      '<div class="ar-uk__tl">' + tlacitko(u, st, 'pozdeji', STAVY.pozdeji) + tlacitko(u, st, 'nebudu', STAVY.nebudu) +
+      (u.otazka || (krok && otazka) ? '<button type="button" class="ar-uk__vic" data-ar-otazka="' + esc(u.otazka || otazka) + '">Podrobně</button>' : '') + '</div></div></details>' +
+    tlacitko(u, st, 'hotovo', IKONY.fajfka) + '</li>';
 }
 
-function frontaHtml(f, ted) {
-  const sk = (u) => skupina(u, s.stavy, ted);
+function frontaHtml(f, ted, kroky) {
+  const sk = (u) => skupina(u, s.stavy, ted), videt = f.ukoly.filter((u) => u.opak !== 'den' && !(v.filtr === 'zbyva' && kroky.some((x) => x.u === u)));
   const ukaz = (u, g) => (v.filtr === 'vse' || g === (v.filtr === 'zbyva' ? 'ted' : v.filtr) || v.drzene.has(u.id));
-  const potom = v.filtr === 'zbyva' ? f.ukoly.filter((u) => ceka(u, ted) && (sk(u) === 'potom' || v.drzene.has(u.id))) : [];
-  const hned = f.ukoly.filter((u) => !potom.includes(u) && ukaz(u, sk(u)));
-  if (!hned.length && !potom.length && !v.fronta) return '';
-  const zbyva = f.ukoly.filter((u) => sk(u) === 'ted').length;
-  const nedelat = (v.filtr === 'zbyva' || v.filtr === 'vse') && f.nedelat.length;
+  const potom = v.filtr === 'zbyva' ? videt.filter((u) => ceka(u, ted) && (sk(u) === 'potom' || v.drzene.has(u.id))) : [];
+  const hned = videt.filter((u) => !potom.includes(u) && ukaz(u, sk(u)));
+  if (!hned.length && !potom.length) return '';
   const ul = (a, potomni) => '<ul class="ar-uky"' + (potomni ? ' data-ar-potom' : '') + '>' + a.map((u) => ukolHtml(u, ted, f.otazka)).join('') + '</ul>';
-  return '<section class="card ar-fr" id="ar-fr-' + f.id + '"><h3 class="ar-h" data-ar-klic="f-' + f.id + '"><img src="' + obr(f.o) + '" alt="" width="32" height="32">' + esc(f.nazev) + '<small>' + (zbyva ? 'zbývá ' + zbyva : 'teď nic nezbývá') + '</small></h3>' +
-    '<p class="ar-fr__uvod">' + esc(f.uvod) + '</p>' + (hned.length ? ul(hned) : potom.length ? '' : '<p class="ar-fr__nic">V tomhle výběru tu nic není.</p>') +
-    (potom.length ? '<h4 class="ar-fr__potom">Až potom</h4>' + ul(potom, true) : '') +
-    (nedelat ? '<div class="ar-fr__ne"><b>Nedělat a hlídat</b><ul>' + f.nedelat.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>' : '') +
-    '<button type="button" class="ar-uk__vic" data-ar-otazka="' + f.otazka + '">Podrobně v Poradně</button></section>';
+  const pocet = v.filtr === 'zbyva' ? [hned.length && hned.length + ' teď', potom.length && potom.length + ' později'].filter(Boolean).join(' · ') : String(hned.length), klic = 'f:' + f.id;
+  return '<details class="ar-fr" id="ar-fr-' + f.id + '" data-ar-otevri="' + klic + '"' + (v.otevrene.has(klic) ? ' open' : '') + '><summary data-ar-klic="' + klic + '"><img src="' + obr(f.o) + '" alt="" width="44" height="44"><b>' + esc(f.nazev) + '</b><small>' + pocet + '</small></summary><div class="ar-fr__t">' +
+    (f.uvod ? '<p class="ar-fr__uvod">' + esc(f.uvod) + '</p>' : '') + (hned.length ? ul(hned) : '') + (potom.length ? '<h4 class="ar-fr__potom">Až později</h4>' + ul(potom, true) : '') +
+    (v.filtr === 'zbyva' && f.nedelat.length ? '<div class="ar-fr__ne"><b>Nedělat</b><ul>' + f.nedelat.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>' : '') +
+    '<button type="button" class="ar-uk__vic" data-ar-otazka="' + f.otazka + '">Podrobně</button></div></details>';
 }
 
-export function ukolyHtml(smer) {
+/** Denní rutina: klepnutí na dlaždici = hotovo, druhé klepnutí to vrátí. V 17:00 se dlaždice samy vrátí. */
+function rutinaHtml(ted) {
+  const vse = FRONTY.flatMap((f) => f.ukoly).filter((u) => u.opak === 'den' && !['nebezi', 'skoncilo', 'potom', 'nebudu'].includes(skupina(u, s.stavy, ted)));
+  if (!vse.length) return '';
+  const hotovo = vse.filter((u) => stavUkolu(u, s.stavy, ted) === 'hotovo').length;
+  return '<section class="card ar-ruc"><h3 class="ar-h" data-ar-klic="rutina">Každý den <small>' + hotovo + ' z ' + vse.length + ' hotovo, nuluje se v 17:00</small></h3><div class="ar-rum">' + vse.map((u) => {
+    const st = stavUkolu(u, s.stavy, ted);
+    return '<button type="button" class="ar-ru" data-ar-klic="r:' + u.id + '" data-ar-ukol="' + u.id + '" data-ar-stav="hotovo" aria-pressed="' + (st === 'hotovo') + '"><img src="' + obr(u.o) + '" alt="" width="52" height="52"><b>' + esc(u.co) + '</b>' +
+      (u.cena ? '<small>' + esc(u.cena) + '</small>' : '') + '<i aria-hidden="true">' + IKONY.fajfka + '</i></button>';
+  }).join('') + '</div><details class="ar-vic" data-ar-otevri="r"' + (v.otevrene.has('r') ? ' open' : '') + '><summary>Jak na to</summary><ul class="ar-ruj">' + vse.map((u) => '<li><img src="' + obr(u.o) + '" alt="" loading="lazy" width="32" height="32"><span><b>' + esc(u.co) + '</b> ' + esc(u.jak) + '</span></li>').join('') + '</ul></details></section>';
+}
+
+/** Záložka Dnes. `nedelej` = krátký pás věcí, které teď nesmí padnout: [{ o, n, t }]. */
+export function dnesHtml(nedelej) {
   dotahni();
-  const ted = Date.now();
-  const vse = FRONTY.flatMap((f) => f.ukoly.map((u) => ({ f, u, g: skupina(u, s.stavy, ted) })));
-  const n = (g, a) => (a || vse).filter((x) => x.g === g).length;
-  const jednou = vse.filter((x) => !x.u.opak), denni = vse.filter((x) => x.u.opak === 'den' && x.g !== 'nebezi' && x.g !== 'skoncilo' && x.g !== 'nebudu');
-  const hotovo = n('hotovo', jednou), celkem = jednou.filter((x) => x.g !== 'nebudu' && x.g !== 'skoncilo').length;
-  const filtry = segment([['zbyva', 'Zbývá', n('ted')], ['hotovo', 'Hotovo', n('hotovo')], ['pozdeji', 'Později', n('pozdeji')], ['nebudu', 'Nebudu', n('nebudu')], ['vse', 'Vše', vse.length]], v.filtr, 'data-ar-filtr', 'Co ukázat');
-  const spech = vse.filter((x) => x.g === 'ted' && x.u.do).sort((a, b) => konec(a.u) - konec(b.u)).slice(0, 6)
-    .map((x) => '<button type="button" class="ar-spech" data-ar-fronta="' + x.f.id + '"><b>' + esc(x.u.co) + '</b>' + termin(x.u, ted) + '</button>').join('');
+  const ted = Date.now(), kroky = krokyTed(ted);
+  const vse = FRONTY.flatMap((f) => f.ukoly.filter((u) => u.opak !== 'den').map((u) => ({ f, u, g: skupina(u, s.stavy, ted) })));
+  const n = (g) => vse.filter((x) => x.g === g).length;
+  const fronty = FRONTY.map((f) => frontaHtml(f, ted, kroky)).join('');
   const umi = umiMotor('archeroUkolyUlozit');
-  const ulozeno = !umi ? 'Zaškrtnutí drží zatím jen v tomhle zařízení.' : chyba ? 'Neuložilo se, zkusím to znovu.' : 'Stejné na mobilu i na PC.';
-  return '<div class="ar-ukoly" data-ar-vyber="' + v.filtr + '|' + v.fronta + '"><section class="card ar-uk-hlava" data-ar-klic="hlava"><div class="ar-uk-hlava__cisla"><div><b class="cisla">' + hotovo + ' z ' + celkem + '</b><small>hotovo z jednorázových</small></div><div><b class="cisla">' + n('hotovo', denni) + ' z ' + denni.length + '</b><small>hotovo dnes</small></div>' +
-      '<div class="ar-uk-hlava__stav"><small>Stav účtu ' + KDY + '. ' + ulozeno + '</small><button type="button" class="ar-uk__vic" data-ar-kopie="1">Zkopírovat stav pro Clauda</button></div></div>' +
-      '<div class="ar-uk-hlava__pruh" role="progressbar" aria-valuemin="0" aria-valuemax="' + celkem + '" aria-valuenow="' + hotovo + '" aria-label="Hotové jednorázové úkoly"><i style="width:' + (celkem ? Math.round(hotovo / celkem * 100) : 0) + '%"></i></div>' + filtry +
-      '<div class="ar-fronty" role="group" aria-label="Fronta">' + [{ id: '', nazev: 'Všechny fronty' }].concat(FRONTY).map((f) => {
-        const z = f.id ? vse.filter((x) => x.f.id === f.id && x.g === 'ted').length : 0;
-        return '<button type="button" class="ar-fronta" data-ar-fronta="' + f.id + '" aria-pressed="' + (v.fronta === f.id) + '">' + esc(f.nazev) + (z ? '<span class="cisla">' + z + '</span>' : '') + '</button>';
-      }).join('') + '</div></section>' +
-    (v.fronta || v.filtr !== 'zbyva' ? '' : '<div class="ar-dva"><section class="card" data-ar-klic="spech"><h3 class="ar-h">Nejbližší konce</h3>' + (spech ? '<div class="ar-spechy">' + spech + '</div>' : '<p>Nic s termínem už nezbývá.</p>') + '</section>' + smer + '</div>') +
-    '<div class="ar-sloupce' + (v.fronta ? ' ar-sloupce--jedna' : '') + '">' + (FRONTY.filter((f) => !v.fronta || f.id === v.fronta).map((f) => frontaHtml(f, ted)).join('') || '<section class="card"><p>V tomhle výběru nic není.</p></section>') + '</div></div>';
+  const ulozeno = !umi ? 'Zaškrtnutí drží zatím jen v tomhle zařízení.' : chyba ? 'Neuložilo se, zkusím to znovu.' : 'Zaškrtnutí je stejné na mobilu i na PC.';
+  return '<div class="ar-ukoly" data-ar-vyber="' + v.filtr + '"><div class="ar-dnes"><section class="card ar-ted"><h2 class="ar-h">Teď udělej</h2>' +
+      (kroky.length ? '<ol class="ar-uky">' + kroky.map((x) => ukolHtml(x.u, ted, x.f.otazka, true)).join('') + '</ol>' : '<p>Všechno důležité máš hotové.</p>') + '</section>' +
+    '<div class="ar-dnes__b">' + rutinaHtml(ted) +
+    (nedelej && nedelej.length ? '<section class="card"><h3 class="ar-h">Zatím nech být</h3><ul class="ar-ne">' + nedelej.map((x) => '<li><img src="' + obr(x.o) + '" alt="" loading="lazy" width="52" height="52"><span><b>' + esc(x.n) + '</b><small>' + esc(x.t) + '</small></span></li>').join('') + '</ul></section>' : '') + '</div></div>' +
+    '<section class="card ar-dalsi"><h3 class="ar-h">Další úkoly <small>klepni na téma</small></h3>' +
+      segment([['zbyva', 'Zbývá', Math.max(0, n('ted') - kroky.filter((x) => skupina(x.u, s.stavy, ted) === 'ted').length + n('potom'))], ['hotovo', 'Hotovo', n('hotovo')], ['pozdeji', 'Později', n('pozdeji')], ['nebudu', 'Nebudu', n('nebudu')]], v.filtr, 'data-ar-filtr', 'Co ukázat') +
+      '<div class="ar-frm">' + (fronty || '<p>V tomhle výběru nic není.</p>') + '</div>' +
+      '<p class="ar-uk-pata" data-ar-klic="pata">Stav účtu ' + esc(KDY) + '. ' + ulozeno + ' <button type="button" class="ar-uk__vic" data-ar-kopie="1">Zkopírovat stav pro Clauda</button></p></section></div>';
 }
 
 /** Překreslí obsah záložky. Při stejném výběru vymění jen změněné kusy (data-ar-klic) – klepnutí nic neposune a obrázky nebliknou. */
@@ -162,21 +195,26 @@ export function prekresli(el, html) {
   const t = document.createElement('template');
   t.innerHTML = html;
   const kusy = (x) => [...x.querySelectorAll('[data-ar-klic]')];
-  const klice = (pole) => pole.map((x) => x.dataset.arKlic + (x.closest('[data-ar-potom]') ? '~' : '')).join(); // ~ = úkol pod „Až potom“
+  const klice = (pole) => pole.map((x) => x.dataset.arKlic + (x.closest('[data-ar-potom]') ? '~' : '')).join(); // ~ = úkol pod „Až později“
   const vyber = (x) => { const e = x.querySelector('.ar-ukoly'); return e ? e.dataset.arVyber : ''; };
-  const pas = () => el.querySelector('.ar-fronty');
-  const vlevo = pas() ? pas().scrollLeft : 0;
   const a = kusy(el), b = kusy(t.content);
-  if (!vyber(el) || vyber(el) !== vyber(t.content) || klice(a) !== klice(b)) el.replaceChildren(t.content);
-  else a.forEach((x, i) => {
+  if (!vyber(el) || vyber(el) !== vyber(t.content) || klice(a) !== klice(b)) { el.replaceChildren(t.content); return; }
+  const seg = el.querySelector('.segment'), novy = t.content.querySelector('.segment');
+  if (seg && novy && seg.outerHTML !== novy.outerHTML) seg.replaceWith(novy);
+  a.forEach((x, i) => {
     if (x.outerHTML === b[i].outerHTML) return;
     const f = x.contains(document.activeElement) ? document.activeElement.dataset : {};
     x.replaceWith(b[i]);
-    const zpet = f.arUkol ? b[i].querySelector('[data-ar-ukol="' + f.arUkol + '"][data-ar-stav="' + f.arStav + '"]') : null;
+    const vybrat = '[data-ar-ukol="' + f.arUkol + '"][data-ar-stav="' + f.arStav + '"]';
+    const zpet = !f.arUkol ? null : b[i].matches(vybrat) ? b[i] : b[i].querySelector(vybrat);
     if (zpet) zpet.focus({ preventScroll: true });
   });
-  if (vlevo && pas()) pas().scrollLeft = vlevo;
 }
+// Rozbalený úkol nebo téma zůstane rozbalené i po překreslení.
+document.addEventListener('toggle', (e) => {
+  const k = e.target.dataset && e.target.dataset.arOtevri;
+  if (k) v.otevrene[e.target.open ? 'add' : 'delete'](k);
+}, true);
 
 export function stavText() {
   const ted = Date.now(), r = ['Archero, stav úkolů ' + new Date(ted).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })];
@@ -187,19 +225,16 @@ export function stavText() {
   return r.length > 1 ? r.join('\n') : '';
 }
 
-/** Klepnutí na úkol, filtr, frontu nebo kopii. true = vyřízeno. */
+/** Odchod ze záložky: hotové kroky zmizí a seznam se příště složí znovu. */
+export function uklidUkoly() { v.drzene.clear(); v.kroky = []; }
+
+/** Klepnutí na úkol, filtr nebo kopii. true = vyřízeno. */
 export function klikUkoly(d) {
   if (d.arUkol) {
     const u = FRONTY.flatMap((f) => f.ukoly).find((x) => x.id === d.arUkol);
     zmen(u.id, stavUkolu(u, s.stavy, Date.now()) === d.arStav ? 'zbyva' : d.arStav);
   } else if (d.arFiltr) { v.filtr = d.arFiltr; v.drzene.clear(); }
-  else if (d.arFronta !== undefined) {
-    v.fronta = v.fronta === d.arFronta ? '' : d.arFronta; v.drzene.clear();
-    if (v.fronta) requestAnimationFrame(() => { // na telefonu je fronta až pod hlavičkou
-      const k = document.getElementById('ar-fr-' + v.fronta);
-      if (k && k.getBoundingClientRect().top > window.innerHeight * 0.6) k.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    });
-  } else if (d.arKopie) {
+  else if (d.arKopie) {
     const t = stavText();
     if (t) kopiruj(t, 'Stav úkolů zkopírovaný'); else toast('Zatím není nic zaškrtnuté.');
     return true;
@@ -207,5 +242,15 @@ export function klikUkoly(d) {
   zmeneno();
   return true;
 }
-/** Z hledání: ukázat frontu úkolu i s hotovými. */
-export function najdiUkol(fronta) { v.fronta = fronta; v.filtr = 'vse'; v.drzene.clear(); }
+/** Z hledání: rozbalí téma i úkol, ať je v jakémkoliv stavu. Vrátí klíč řádku k ukázání. */
+export function najdiUkol(fronta, id) {
+  uklidUkoly();
+  const u = FRONTY.flatMap((f) => f.ukoly).find((x) => x.id === id), ted = Date.now();
+  if (u && u.opak === 'den') { v.filtr = 'zbyva'; return 'r:' + id; }
+  if (u && vyberTed(s.stavy, ted).some((x) => x.u === u)) { v.filtr = 'zbyva'; v.otevrene.add('k:' + id); return 'k:' + id; }
+  const g = u ? skupina(u, s.stavy, ted) : 'ted';
+  v.filtr = ['hotovo', 'pozdeji', 'nebudu'].includes(g) ? g : 'zbyva';
+  v.otevrene.add('f:' + fronta);
+  if (u) v.otevrene.add('u:' + id);
+  return u ? 'u:' + id : 'f:' + fronta;
+}
