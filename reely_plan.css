@@ -186,6 +186,7 @@
   background: rgba(0, 0, 0, .55); color: #fff; }
 .do-galerie__lupa svg { width: 15px; height: 15px; }
 .do-galerie__napoveda { margin: 0; text-align: center; }
+.do-galerie__akce { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .do-galerie__znovu { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; }
 .do-galerie__znovu svg { width: 13px; height: 13px; }
 .do-galerie__poslat, .sp__poslat { border-radius: 999px; }

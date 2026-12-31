@@ -14,10 +14,10 @@
 // Snímky se načtou znovu, když motor hlásí novější změnu souborů (d.snimkyZmena), nebo tlačítkem Načíst snímky znovu.
 
 import { volej, jeDemo } from './api.js';
-import { umiMotor } from './stav.js';
+import { umiMotor, naPc } from './stav.js';
 import { esc, prepisSPolem, tvar } from './pomocne.js';
 import { IKONY } from './ikony.js';
-import { toast, toastAkce, segment } from './ui.js';
+import { toast, toastAkce, segment, kopiruj } from './ui.js';
 import { otevriPanel, jeOtevreny, elementPanelu } from './panely.js';
 import { nahledReeluHtml, reelPodleId, prijmiPopisekReelu, instagramReelu, pisPopisekReelu, stavPopiskuReelu, popisekReeluProOkno } from './reely.js';
 import * as RP from './reely_plan.js';
@@ -125,6 +125,8 @@ function mediaHtml(d) {
             '" aria-label="Snímek ' + (j + 1) + (s ? ' – poznámka ' + NAZVY_STAVU_POZN[s] : '') + '"' + (j === i ? ' aria-current="true"' : '') + '></button>'; }).join('') + '</span>' +
         '<button type="button" class="btn btn--ikona" data-do-snimek="1" aria-label="Další snímek"' + (i < g.obrazky.length - 1 ? '' : ' disabled') + '>›</button></div>' +
       '<small class="do-galerie__pocet cisla">' + (i + 1) + ' / ' + g.obrazky.length + (g.nacita ? ' · načítám nové…' : '') + '</small>' +
+      '<div class="do-galerie__akce"><button type="button" class="btn btn--ghost btn--sm" data-do-snimky-ulozit>' + IKONY.stahnout + '<span>Uložit snímky</span></button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-do-popisek-kopirovat>' + IKONY.kopirovat + '<span>Kopírovat popisek</span></button></div>' +
       (umiPoznamky() ? '<p class="napoveda do-galerie__napoveda">Klepni na snímek – zvětší se a napíšeš k němu, co upravit.</p>' + poslatHtml(d, 'do-galerie__poslat') : '') +
       znovu + '</div>';
   }
@@ -511,6 +513,29 @@ function ulozPredvyplneny() {
   if (d && predvyplneno[d.id] != null && (d.navrhy || [])[predvyplneno[d.id]]) zapisPopisek(d, d.navrhy[predvyplneno[d.id]]);
 }
 
+/** Uložit snímky (Michal 31. 12.: „stáhnu si to a nasdílím“): telefon = sdílení všech naráz (→ Uložit obrázky), hned v klepnutí, jinak ho Safari odmítne; PC = stažení. */
+function ulozSnimky(d, g) {
+  const soubory = g.obrazky.map((u, i) => {
+    const b = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(b.length);
+    for (let j = 0; j < b.length; j++) a[j] = b.charCodeAt(j);
+    return new File([a], d.id + '_' + String(cisloNa(g, i)).padStart(2, '0') + '.jpg', { type: 'image/jpeg' });
+  });
+  if (!naPc()) {
+    const nejde = () => toast('Uložit naráz nejde – klepni na snímek, podrž na něm prst a dej Přidat do Fotek', true);
+    let slib = null;
+    try { if (navigator.canShare && navigator.canShare({ files: soubory })) slib = navigator.share({ files: soubory }); } catch (e) { slib = null; }
+    if (slib) slib.catch((e) => { if (!e || e.name !== 'AbortError') nejde(); }); else nejde();
+    return;
+  }
+  soubory.forEach((s) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(s);
+    a.download = s.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
+  });
+}
+
 function odesliKarusel(d, p, hned) {
   const g = snimky[d.id];
   karusel.odesli(d, hned, { popisek: p.querySelector('[data-do-pole="popisek"]').value, kdy: p.querySelector('[data-dk-kdy]').value,
@@ -559,6 +584,8 @@ document.addEventListener('click', (e) => {
   if (g && ds.doSnimekNa != null && b.hasAttribute('data-do-snimek-na')) { g.i = Number(ds.doSnimekNa) || 0; obnovOkno(); return; }
   if (g && g.obrazky.length && b.hasAttribute('data-do-snimek-velky')) { otevriProhlizec(d, Math.min(g.i, g.obrazky.length - 1)); return; }
   if (b.hasAttribute('data-do-snimky-poslat')) { poslatPoznamky(); return; }
+  if (g && g.obrazky.length && b.hasAttribute('data-do-snimky-ulozit')) { ulozSnimky(d, g); return; }
+  if (b.hasAttribute('data-do-popisek-kopirovat')) { kopiruj(p.querySelector('[data-do-pole="popisek"]').value, 'Popisek zkopírovaný'); return; }
   if (b.hasAttribute('data-do-snimky-znovu')) { delete snimky[d.id]; dotahni(); obnovOkno(); }
 });
 

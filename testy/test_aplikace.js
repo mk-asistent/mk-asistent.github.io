@@ -10003,6 +10003,56 @@ function vychoziVikendTestu() {
     } finally { await t.ctx.close(); }
   });
 
+  await test('Reely → karusel: Uložit snímky = na iPhonu sdílení všech naráz hned v klepnutí (odmítnuté = rada podržet prst), na PC stažení; Kopírovat popisek', async () => {
+    const O = '[data-panel="dil-okno"] ', KARTA = '.rp-dil[data-rp-dil="u7"] [data-rp-otevrit]';
+    const demo = () => localStorage.setItem('asistent.pripojeni', JSON.stringify({ demo: true }));
+    for (const umi of [true, false]) {
+      const { ctx, page, chybyStranky } = await iphoneStranka('light', umi);
+      try {
+        await ctx.addInitScript(demo);
+        await page.goto(WEB);
+        await page.click('.hlava-ja [data-menu]');
+        await page.click('[data-panel="menu"] [data-menu-cil="reely"]');
+        await page.click('#p-reely [data-reely-zalozka="plan"]');
+        await page.click('#p-reely .rp-mobil ' + KARTA);
+        await page.waitForSelector(O + '[data-do-galerie] img');
+        await page.click(O + '[data-do-snimky-ulozit]');
+        if (umi) {
+          const s = await page.evaluate(() => window.__sdileni);
+          jistota(s.length === 1 && s[0].pocet === 2 && s[0].nazev === 'u7_01.jpg' && s[0].typ === 'image/jpeg' && s[0].velikost > 100 && s[0].udalost === 'click', 'sdílení: ' + JSON.stringify(s));
+          await page.evaluate(() => { window.__sdileniChyba = 'NotAllowedError'; });
+          await page.click(O + '[data-do-snimky-ulozit]');
+        }
+        await page.waitForFunction(() => /podrž na něm prst/.test(document.getElementById('toast').textContent));
+        const m = await page.evaluate((o) => [document.documentElement.scrollWidth - document.documentElement.clientWidth].concat(Array.from(document.querySelectorAll(o + '.do-galerie__akce .btn')).map((b) => Math.round(b.getBoundingClientRect().right))), O);
+        jistota(m[0] <= 0 && m.length === 3 && m[1] <= 390 && m[2] <= 390, 'telefon nepřetéká: ' + m);
+        if (umi) { await page.$eval(O + '.do-galerie__akce', (e) => e.scrollIntoView({ block: 'center' })); await page.screenshot({ path: path.join(VYSTUP, 'telefon_karusel_ulozit.png') }); }
+        if (chybyStranky.length) throw new Error('chyby stránky: ' + chybyStranky.join(' | '));
+      } finally { await ctx.close(); }
+    }
+    const { ctx, page, chybyStranky } = await novaStranka(prohlizec, { nazev: 'pc', sirka: 1920, vyska: 1080, dotyk: false }, 'light');
+    try {
+      await ctx.addInitScript(demo);
+      await ctx.addInitScript(() => { window.__zkopirovano = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (x) => { window.__zkopirovano.push(x); return Promise.resolve(); } } }); });
+      await page.goto(WEB);
+      await page.click('#rail [data-cil="reely"]');
+      await page.click('#p-reely [data-reely-zalozka="plan"]');
+      await page.click('#p-reely .rp-vlny ' + KARTA);
+      await page.waitForSelector(O + '[data-do-galerie] img');
+      const stazene = [];
+      page.on('download', (x) => stazene.push(x.suggestedFilename()));
+      await page.click(O + '[data-do-snimky-ulozit]');
+      for (let i = 0; i < 40 && stazene.length < 2; i++) await page.waitForTimeout(100);
+      jistota(stazene.sort().join() === 'u7_01.jpg,u7_02.jpg', 'stažené: ' + stazene);
+      await page.click(O + '[data-do-popisek-kopirovat]');
+      const z = await page.evaluate((o) => [window.__zkopirovano, document.querySelector(o + '[data-do-pole="popisek"]').value], O);
+      jistota(z[0].length === 1 && z[0][0] === z[1] && /^Podzim/.test(z[1]), 'zkopírovaný popisek');
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(VYSTUP, 'pc_karusel_ulozit.png') });
+      if (chybyStranky.length) throw new Error('chyby stránky: ' + chybyStranky.join(' | '));
+    } finally { await ctx.close(); }
+  });
+
   await test('Reely → okno dílu: klepnutí na kartu, Návrh 2 → Použít → popisek do plánu a na kartu, popisek reelu přes reelPopisekUlozit (fokus zůstane), poznámka pro Clauda → dilPopisekNavrhy, galerie karuselu; řádek Na řadě vystředěný na 1920 i 1280; telefon', async () => {
     planMojeTest = RP.moje(null, PLAN_TEST);
     drahyWebTest = {};
