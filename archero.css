@@ -295,7 +295,9 @@
 .ar-schod img { width: 28px; height: 28px; border-radius: 7px; }
 .ar-ik { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; margin: 2px 2px 2px 0; }
 .ar-ik img { flex: none; width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
-@media (max-width: 759px) { .ar-karty { grid-template-columns: minmax(0, 1fr); } .ar-runy { grid-template-columns: minmax(0, 1fr); } }
+.ar-karty--velke { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } .ar-karty--velke .ar-karta { flex-direction: column; align-items: stretch; gap: 8px; border-left-width: 1px; }
+.ar-karty--velke .ar-karta > img { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+@media (max-width: 759px) { .ar-karty { grid-template-columns: minmax(0, 1fr); } .ar-karty--velke { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ar-runy { grid-template-columns: minmax(0, 1fr); } }
 
 /* Denní eventy (12. 12. 2026): výstřižek ze hry + údaje, dnešní den svítí, týden v řádcích. */
 .ar-ev__den { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--o) 12%, transparent); }

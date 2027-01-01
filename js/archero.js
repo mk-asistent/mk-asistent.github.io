@@ -224,7 +224,7 @@ function blokHtml(b) {
   if (b && b.eventyMimo) return '<div class="ar-evy">' + b.eventyMimo.map((e) => eventKarta(e)).join('') + '</div>';
   if (b && b.tyden) return tydenHtml();
   if (b && b.foto) return '<figure class="ar-foto"><img src="' + obr(b.foto) + '" alt="" loading="lazy" width="640" height="452"><figcaption>' + esc(b.popis) + '</figcaption></figure>';
-  if (b && b.karty) return '<div class="ar-karty">' + b.karty.map((k, i) => '<div class="ar-karta' + (k.z ? ' ar-karta--' + k.z : '') + '">' + (k.o ? '<img src="' + obr(k.o) + '" alt="" loading="lazy" width="64" height="64">' : '<span class="ar-karta__bez" aria-hidden="true">' + esc(k.n[0]) + '</span>') +
+  if (b && b.karty) return '<div class="ar-karty' + (b.velke ? ' ar-karty--velke' : '') + '">' + b.karty.map((k, i) => '<div class="ar-karta' + (k.z ? ' ar-karta--' + k.z : '') + '">' + (k.o ? '<img src="' + obr(k.o) + '" alt="" loading="lazy" width="64" height="64">' : '<span class="ar-karta__bez" aria-hidden="true">' + esc(k.n[0]) + '</span>') +
     '<div class="ar-karta__t"><b>' + (b.cislovat ? '<span class="ar-karta__c cisla">' + (i + 1) + '</span>' : '') + esc(k.n) + '</b>' + (k.s ? '<span class="ar-karta__s cisla">' + esc(k.s) + '</span>' : '') +
     '<small>' + esc(k.t) + '</small></div>' + znamka(k.z) + '</div>').join('') + '</div>';
   if (b && b.runy) return '<div class="ar-runy">' + b.runy.map((x) => '<section class="ar-runa"><header><b>' + esc(x.n) + '</b><span>' + esc(x.co) + '</span></header>' +

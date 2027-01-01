@@ -24,7 +24,7 @@ export const CIL = {
         detail: ['Na Mythic +2 dá s Tridentem dvojitý crit.', 'Dvě Shadow Robe můžou padnout na rudu, Phantom Cloak ne.'], odkaz: [['trident', 'SS výbava a Warbracer']] },
       ring2: { o: 'i_dring', n: 'Dragon\'s Ring', ted: 'Mythic +2 Lv.98', cil: null, krok: 'nic, hotovo', detail: ['Chrání proti střelám. Jednou ho může vystřídat druhý Warsignet.'] },
       spirit2: { o: 'i_bone', n: 'Bone Warrior', ted: 'Titan Tales Lv.105', cil: null, krok: 'nic, hotovo', odkaz: [['drahokamy', 'Drahokamy']] },
-      medailon: { o: 'i_talisman', n: 'Celestial Talisman', ted: 'Mythic +2 Lv.105', cil: null, krok: 'Refine Advance', chybi: 'nic, stojí 1× Bulletproof Locket Legendary a máš dva', nech: 'Celestial Talisman Ancient Legendary a S medailony', detail: ['SS medailon ve hře zatím není.'] },
+      medailon: { o: 'i_talisman', n: 'Celestial Talisman', ted: 'Mythic +2 Lv.105', cil: null, krok: 'Refine Advance počká', chybi: 'jeden obyčejný Legendary medailon', nech: 'oba Bulletproof Lockety, Celestial Talisman Ancient Legendary a S medailony', detail: ['SS medailon ve hře zatím není.', 'Bulletproof Lockety jsou na build proti střelám.'], odkaz: [['resistance', 'Resistance build']] },
       kniha: { o: 'i_book', n: 'Enlightenment', ted: 'Mythic +1 Lv.110', cil: null, krok: 'nic, hotovo', nech: 'dvě obyčejné Epic knihy na Refine Advance', detail: ['Druhý stupeň dělat nechceš. Perfect Epic knihy proto půjdou na rudu, až se bude kovat Warsignet.'] }
     },
     pod: [
@@ -37,8 +37,8 @@ export const CIL = {
     ]
   },
   systemy: [
-    { id: 'hrdina', o: 'h_athena', n: 'Hrdinové', karta: 'hrdinove', z: 'ted', ted: 'Athena ★2, Assist Raidara 29, Helix 39, Wukong 29', krok: 'Taranis ★5 hned', chybi: 'nic: 152 z 150 úlomků a 200 000 zlata',
-      nech: '33 oranžových a 2 Luxury krabice pro Raidaru, 5 S krabic pro Wukonga' },
+    { id: 'hrdina', o: 'h_athena', n: 'Hrdinové', karta: 'hrdinove', z: 'ted', ted: 'Athena ★2, Assist Raidara 29, Helix 39, Wukong 29', krok: 'Aquea a Dragon Girl na Assist 20', chybi: 'nic: oranžové a Luxury krabice, 40 fialových Trialstone a 40 000 zlata',
+      nech: '5 červených S krabic pro Wukonga' },
     { id: 'draci', o: 'x_dr_shadex', n: 'Draci', karta: 'draci', z: 'ted', ted: 'Magmar Lv.51, Shadex Lv.77, Necrogon Lv.57', krok: 'Shadow Avatar na 8, potom Dragon truhly do 2. 1.', chybi: 'nic: 160 z 214 Exquisite Dragonite',
       nech: 'každého Shadexe, Swordiana, Mistariona a Viridaxe' },
     { id: 'drahokamy', o: 'j_calaite', n: 'Drahokamy', karta: 'drahokamy', z: 'ted', ted: 'součet 240', krok: 'přeskládat Bracelet z 23 na 27', chybi: 'nic, je to zdarma a dá se to vrátit' },
@@ -59,8 +59,8 @@ export const CIL = {
     { o: 'x_box_klice', n: 'Chest Key Choice', mam: '60 krabic', az: 'dvě na Celestite, 58 zavřených', dnes: 'Dvě vyměň za Celestite klíče, zbylých 58 nech zavřených na dorovnání Prismastone.', proc: 'Vybereš z nich klíče podle toho, co bude zrovna chybět. Nejspíš Prismastone na dorovnání 100 nebo 300 otevření v Rebate.' },
     { o: 'c_sigil', n: 'Sigil klíče', mam: '16', az: 'až jich bude 19, nejpozději 2. 1. 17:00', proc: 'Do stupně 120 chybí 19 truhel. Tři klíče dá Magic Tile ve třetím sloupci. Když nepadnou, nech všechno na další Carnival.' },
     { o: 'c_pet', n: 'Pet klíče', mam: '26', az: 'Pet Chest Carnival, odhad únor až březen', proc: 'Vrátí pár klíčů. Zvýšená šance je u Pet truhly pořád, čekáním nic neztratíš.', pojistka: 'Nejpozději konec května.' },
-    { o: 'b_oranz', n: 'Oranžové krabice hrdinů', mam: '33 a 2 Luxury', az: 'až bude fialový Trialstone i pro Raidaru', dnes: 'Všechny jsou pro Raidaru, zbude jen jeden úlomek. Neotvírej je ani po jedné.', proc: 'Raidara má 28 úlomků, krabice dají 53 a potřebuje 80 na Assist 30. Trialstone ale jde napřed Wukongovi.' },
-    { o: 'b_s_hrdina', n: 'S krabice hrdinů', mam: '5', az: 'až bude mít Wukong 55 z 60 úlomků, teď 37', dnes: 'Počkají na Wukonga, dokončí mu Assist 30.', proc: 'Dá mu to Assist 30, kde potřebuje i 50 fialových Trialstone. Těch máš 53. Athena v krabici není.' },
+    { o: 'k_lion', n: 'Bulletproof Locket', mam: '2 Legendary', az: 'až k nim budou další dva Legendary medailony', proc: 'Je to základ buildu na 100 % proti střelám. Nedávej je do Refine Advance. Ve Fuse z nich dělej jen vlastní Mythic.' },
+    { o: 'b_s_hrdina', n: 'S krabice hrdinů', mam: '5', az: 'až bude mít Wukong 55 z 60 úlomků, teď 37', dnes: 'Počkají na Wukonga, dokončí mu Assist 30.', proc: 'Na Assist 30 potřebuje i 50 fialových Trialstone. Dokupuj je každý týden v Soulstone Shopu. Athena v krabici není.' },
     { o: 'x_void_fragment', n: 'Void Fragment', mam: '141', az: '300 na druhý Flawless Divinite', proc: 'Patří na Warplate Mythic +1. První Divinite máš a je pro Trident.' },
     { o: 'm_stellarite', n: 'Stellarite', mam: '1 650', az: 'příští Growth Fund po levelu 111', proc: 'Stojí asi 3 500 (?) a jsou to nejlevnější gemy ve hře. Do balíčků v akcích nic nedávej.' },
     { o: 'x_g11', n: 'Gemy', mam: '4 571', az: 'rezerva', proc: '500 až 1 000 si nech na Quality Down v den kování Warsignetu. Jinak jen energie a druhý vstup do Ancient Maze.' }
