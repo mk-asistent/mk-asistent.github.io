@@ -10749,7 +10749,7 @@ function vychoziVikendTestu() {
     jistota(v.oprava === 'false,2:0,true,false,{"v":1}' && v.zapas === '1,true,false', 'oprava a vlastní zápas: ' + v.oprava + ' | ' + v.zapas);
     jistota(v.reel === 'ceka,,true,true', 'co se chystá: ' + v.reel);
     jistota(!volano.some((d) => d.nazev === 'Zkouška' || d.jmeno === 'Zkouška'), 'ukázka volala motor');
-    jistota(Object.keys(v.data).sort().join() === 'hraci,kdo,polozky,sady,ted,tymy,umi,verze,youtube,zapasy' && v.data.kdo.michal === true, 'studioData: ' + Object.keys(v.data));
+    jistota(Object.keys(v.data).sort().join() === 'hraci,kdo,polozky,sady,tabulky,tabulkyKdy,ted,tymy,umi,verze,youtube,zapasy' && v.data.kdo.michal === true, 'studioData: ' + Object.keys(v.data));
     const dnes = v.data.zapasy.filter((z) => iso(Date.parse(z.zacatek)) === iso(Date.now()));
     jistota(dnes.length === 1 && dnes[0].nazevTymu && dnes[0].soutez, 'jeden dnešní zápas: ' + dnes.length);
     const sGoly = v.data.zapasy.find((z) => z.goly && z.goly.length);

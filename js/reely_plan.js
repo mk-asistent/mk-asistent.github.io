@@ -101,6 +101,7 @@ function cistaZmena(u, vlny) {
   if (ma(u, 'termin') && (u.termin === null || platneDatum(u.termin))) r.termin = u.termin;
   if (typeof u.vlna === 'string' && vlny && vlny[u.vlna]) r.vlna = u.vlna;
   if (CAS.test(String(u.cas || ''))) r.cas = u.cas;
+  if (radek(u.nazev, 80)) r.nazev = radek(u.nazev, 80);
   if (odstavce(u.poznamka, 600)) r.poznamka = odstavce(u.poznamka, 600);
   FLAGY.forEach(function (k) { if (u[k] === true) r[k] = true; });
   if (typeof u.pozadano === 'number' && u.pozadano > 0) r.pozadano = u.pozadano;
@@ -209,6 +210,7 @@ export function spoj(p, m) {
     if (ma(u, 'termin')) { r.terminPlan = d.termin; r.termin = u.termin; }
     if (u.vlna) { r.vlnaPlan = d.vlna; r.vlna = u.vlna; }
     if (u.cas) r.cas = u.cas;
+    if (u.nazev) { r.puvodniNazev = d.nazev; r.nazev = u.nazev; } // Michal díl přejmenoval (Studio, 2. 1. 2027)
     if (u.poznamka) r.poznamkaMoje = u.poznamka;
     FLAGY.forEach(function (k) { if (u[k]) r[k] = true; });
     if (u.pozadano) r.pozadano = u.pozadano;
@@ -276,8 +278,8 @@ export function stavDilu(d, ctx) {
 }
 
 /** Klíče, které Michal smí změnit; u vlastního dílu i jeho obsah. */
-const ZMENY_VSUDE = ['termin', 'vlna', 'cas', 'poznamka', 'popisek', 'drahyHotove', 'hotovo', 'zruseno'];
-const ZMENY_VLASTNI = ['nazev', 'popis', 'format', 'tym'];
+const ZMENY_VSUDE = ['termin', 'vlna', 'cas', 'nazev', 'poznamka', 'popisek', 'drahyHotove', 'hotovo', 'zruseno'];
+const ZMENY_VLASTNI = ['popis', 'format', 'tym'];
 
 function zkontrolujZmenu(k, v, vlny) {
   if (k === 'termin') { if (v !== null && !platneDatum(v)) throw new Error('Termín musí být datum RRRR-MM-DD.'); return v; }
@@ -298,7 +300,7 @@ function zkontrolujZmenu(k, v, vlny) {
 
 /**
  * Akce reelyPlanUlozit nad vyčištěnými daty → nové „moje“ (obsah plan_moje.json bez kdy):
- *   { dil: { id, zmeny: { termin?, vlna?, cas?, poznamka?, drahyHotove?, hotovo?, zruseno?, (u vlastního i nazev, popis, format, tym) } } }
+ *   { dil: { id, zmeny: { termin?, vlna?, cas?, nazev?, poznamka?, drahyHotove?, hotovo?, zruseno?, (u vlastního i popis, format, tym) } } }
  *     null = vrátit podle plánu (u vlastního dílu termin null = bez termínu); co se shoduje s plánem, se neukládá
  *   { novy: { nazev, popis?, termin?, cas?, vlna?, format?, tym?, napad?, reel? } }   vlastní díl (i z nápadu – nápad zmizí; z reelu mimo plán)
  *   { napad: { nazev, popis? } | { id, smazat: true } }                        vlastní nápad
@@ -330,7 +332,7 @@ export function zmen(p, m, d, ted, stavy) {
     if (!pd && !vd) throw new Error('Díl v plánu není – obnov stránku.');
     Object.keys(zmeny).forEach(function (k) {
       if (ZMENY_VSUDE.indexOf(k) < 0 && !(vd && ZMENY_VLASTNI.indexOf(k) >= 0)) throw new Error('Tohle se u dílu z plánu měnit nedá: ' + k);
-      const v = zkontrolujZmenu(k, zmeny[k], vlny);
+      const v = k === 'nazev' && pd && !radek(zmeny[k], 80) ? null : zkontrolujZmenu(k, zmeny[k], vlny); // prázdný název dílu z plánu = vrátit původní
       if (vd) {
         if (v === null || v === false || v === '') { if (k === 'termin') vd.termin = null; else if (k !== 'nazev') delete vd[k]; }
         else vd[k] = v;
@@ -338,7 +340,7 @@ export function zmen(p, m, d, ted, stavy) {
         return;
       }
       const u = r.dily[id] || {};
-      const vychozi = k === 'termin' ? pd.termin : k === 'cas' ? pd.cas : k === 'vlna' ? pd.vlna : undefined;
+      const vychozi = k === 'termin' ? pd.termin : k === 'cas' ? pd.cas : k === 'vlna' ? pd.vlna : k === 'nazev' ? pd.nazev : undefined;
       if (v === null || v === false || v === '' || (vychozi !== undefined && v === vychozi)) delete u[k]; else u[k] = v;
       if (Object.keys(u).length) r.dily[id] = u; else delete r.dily[id];
     });

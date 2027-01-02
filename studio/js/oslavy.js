@@ -25,12 +25,12 @@ export function vykresliHrace(el) {
     '<div class="prepinac prepinac--tymy">' + vse.map((t) => '<button data-a="tym" data-id="' + esc(t) + '" class="' + (t === tym ? 'je' : '') + '">' + esc(U.TYMY[t] || t) + '</button>').join('') + '</div>' +
     (l.length ? '<p class="drobne">' + ma + ' z ' + l.length + ' má svoji oslavu.' + (S.oslavy[tym] && !umi('oslavy') ? ' Zatím jsou jen v tomhle zařízení.' : '') + '</p><div class="seznam seznam--hraci">' + l.map((h) =>
       '<button class="radek" data-a="hrac" data-id="' + esc(h.jmeno) + '"><em class="cislo">' + esc(h.cislo || '–') + '</em><span><b>' + esc(h.jmeno) + '</b><small>' + (h.oslava ? esc(oslavaText(h.oslava, h.vzor)) : 'Vybrat oblíbeného hráče') + '</small></span>' +
-      (h.oslava && S.zdroje.pantery[h.oslava] ? '<img src="pantery/' + esc(h.oslava) + '.webp" alt="" loading="lazy">' : IKONY.vpravo) + '</button>').join('') + '</div>' :
+      (h.oslava && S.zdroje.pantery[h.oslava] ? '<img src="pantery/male/' + esc(h.oslava) + '.webp" alt="" loading="lazy">' : IKONY.vpravo) + '</button>').join('') + '</div>' :
       '<p class="prazdno">Tenhle tým tu zatím nikoho nemá. Přidej první lidi, nebo zadej sestavu.</p>');
 }
 
 function vyberOslavu(h) {
-  const dl = (id, m) => '<button class="sab poza' + (h.oslava === id ? ' je' : '') + '" data-a="oslava" data-id="' + id + '"><img src="pantery/' + id + '.webp" alt="" loading="lazy"><span>' + esc(m.vzor || 'Panter') + '<small>' + esc(m.jak) + '</small></span></button>';
+  const dl = (id, m) => '<button class="sab poza' + (h.oslava === id ? ' je' : '') + '" data-a="oslava" data-id="' + id + '"><img src="pantery/male/' + id + '.webp" alt="" loading="lazy"><span>' + esc(m.vzor || 'Panter') + '<small>' + esc(m.jak) + '</small></span></button>';
   const d = okno('<h2>' + esc(h.jmeno) + '</h2><div class="formular"><label>Oblíbený hráč<input data-vzor maxlength="40" autocomplete="off" placeholder="Doplní se podle oslavy, jde přepsat" value="' + esc(h.vzor || '') + '"></label></div><div class="mrizka mrizka--male">' + pozy().map((p) => dl(p, S.zdroje.pantery[p])).join('') + '</div>' +
     (h.oslava ? '<button class="odkazove" data-a="zadna">Bez oslavy</button>' : ''), (el) => {
     const id = el.dataset.a === 'zadna' ? '' : el.dataset.id, m = S.zdroje.pantery[id] || {}, psal = $('[data-vzor]', d).value.trim();

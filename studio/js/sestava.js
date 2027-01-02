@@ -80,7 +80,7 @@ function prevezmiText(text) {
 
 export async function klikSestava(el) {
   const a = el.dataset.a, i = +el.dataset.i;
-  if (a === 'zpet') return history.length > 1 ? history.back() : hooky.prejdi('sablony');
+  if (a === 'zpet') return history.length > 1 ? history.back() : hooky.prejdi('zapas');
   if (a === 'sestava-hotovo') {
     uloz();
     const p = S.prace, vE = p && p.zapas === S.zapasId && p.strany.some((x) => (sablona(x.sablona) || {}).skupina === 'sestava');

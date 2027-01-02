@@ -59,6 +59,7 @@ const KOPIE_ZAPISU = {
   // Studio (studio/): kopii na serveru nemá; ve značkách změn je počet návrhů ke schválení (řádek na Přehledu)
   studioUlozit: ['zmeny'], studioZrusit: ['zmeny'], studioSchvalit: ['zmeny'],
   studioReel: ['reely', 'zmeny'], studioReelZrusit: ['reely', 'zmeny'], studioDilUlozit: ['reely'], studioReelKrok: [],
+  studioZmenit: ['reely', 'zmeny'], studioPribehZnovu: [], studioVzkaz: [], // změna smí návrh i schválit (i návrh na reel)
   studioKrok: [], studioHraci: [], studioZapas: [], studioYoutube: [], studioSada: [], studioSestava: [], studioFotkaTymuUlozit: [], studioPristupNovy: [], studioPristupUpravit: [], studioPristupZrusit: [],
   // krok zveřejnění na Instagram: aplikace ho posílá každých ~15 s – kopie zneplatní až změna stavu (js/ig.js zmenaOblasti)
   igKrok: [],

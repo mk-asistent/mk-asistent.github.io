@@ -32,7 +32,15 @@ export const ulozZasilku = (x) => dotaz('readwrite', (s) => s.put(x, ZASILKA + x
 export const smazZasilku = (id) => dotaz('readwrite', (s) => s.delete(ZASILKA + id)).then(() => true, () => false);
 export const nactiZasilky = () => dotaz('readonly', (s) => s.getAll(IDBKeyRange.bound(ZASILKA, ZASILKA + '\uffff'))).catch(() => []);
 export const nactiFotku = (id) => dotaz('readonly', (s) => s.get(id)).catch(() => null);
+// Stažené snímky karuselů a videa reelů (media.js): { znam, data }, `znam` se změní s novou podobou.
+const MEDIUM = 'media:';
+export const nactiMedium = (klic) => dotaz('readonly', (s) => s.get(MEDIUM + klic)).then((x) => x || null, () => null);
+export const ulozMedium = (klic, x) => dotaz('readwrite', (s) => s.put(x, MEDIUM + klic)).then(() => true, () => false);
+/** Nechá jen média s danými klíči; bez nich (odpojení) smaže všechna. */
+export const uklidMedia = (nechat) => dotaz('readonly', (s) => s.getAllKeys(IDBKeyRange.bound(MEDIUM, MEDIUM + '\uffff')))
+  .then((l) => Promise.all((l || []).filter((k) => !nechat || nechat.indexOf(k.slice(MEDIUM.length)) < 0).map((k) => dotaz('readwrite', (s) => s.delete(k)))))
+  .catch(() => null);
 /** Smaže fotky, které už žádná rozdělaná práce nepoužívá. */
 export const uklidFotky = (nechat) => dotaz('readonly', (s) => s.getAllKeys())
-  .then((klice) => Promise.all((klice || []).filter((k) => String(k).indexOf(ZASILKA) && nechat.indexOf(k) < 0).map((k) => dotaz('readwrite', (s) => s.delete(k)))))
+  .then((klice) => Promise.all((klice || []).filter((k) => !/^(fronta|media):/.test(k) && nechat.indexOf(k) < 0).map((k) => dotaz('readwrite', (s) => s.delete(k)))))
   .catch(() => null);

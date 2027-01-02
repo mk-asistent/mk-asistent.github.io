@@ -13,9 +13,14 @@
  "skluz": {"rozmer": [919, 1000], "oslava": true, "jak": "skluz po kolenou", "vzor": "Fernando Torres", "cislo": [[423.8, 466.3], [511.0, 453.5], [550.5, 514.0], [455.5, 541.1]]},
  "letadlo": {"rozmer": [739, 1000], "oslava": true, "jak": "letadlo", "vzor": "Vincenzo Montella", "cislo": [[307.0, 485.0], [375.9, 468.4], [398.3, 535.6], [337.0, 551.6]]},
  "salto": {"rozmer": [748, 1000], "oslava": true, "jak": "salto", "vzor": "Miroslav Klose", "cislo": [[302.0, 416.0], [370.0, 419.8], [372.0, 489.0], [301.0, 490.6]]},
- "tanec": {"rozmer": [597, 1000], "oslava": true, "jak": "tanec", "vzor": "Vinícius Júnior", "cislo": [[273.7, 425.4], [332.7, 424.0], [331.6, 494.0], [272.4, 493.1]]},
+ "tanec": {"rozmer": [597, 1000], "oslava": true, "jak": "tanec", "vzor": "Vinícius", "cislo": [[273.7, 425.4], [332.7, 424.0], [331.6, 494.0], [272.4, 493.1]]},
  "derby": {"rozmer": [616, 1000], "oslava": true, "jak": "svaly", "vzor": "Mario Balotelli"},
  "poskakuje": {"rozmer": [617, 1000], "oslava": true, "jak": "poskakování", "cislo": [[270.5, 406.0], [325.1, 394.4], [326.8, 464.1], [267.7, 473.9]]},
  "znak": {"rozmer": [431, 1000], "oslava": true, "jak": "políbení znaku", "cislo": [[270.2, 656.2], [342.1, 661.2], [351.4, 717.0], [273.4, 722.4]]},
- "rev": {"rozmer": [724, 1000], "oslava": true, "jak": "řev", "cislo": [[287.9, 493.7], [360.0, 507.4], [357.6, 582.1], [290.2, 570.1]]}
+ "rev": {"rozmer": [724, 1000], "oslava": true, "jak": "řev", "cislo": [[287.9, 493.7], [360.0, 507.4], [357.6, 582.1], [290.2, 570.1]]},
+ "zpoza_mava": {"rozmer": [1000, 899], "hrana_y": 841.5, "jak": "mává", "pozdeji": true},
+ "zpoza_raduje": {"rozmer": [1000, 789], "hrana_y": 789.3, "jak": "raduje se", "pozdeji": true},
+ "zpoza_kouka": {"rozmer": [1000, 786], "hrana_y": 718.3, "jak": "vykukuje", "pozdeji": true},
+ "zpoza_palec": {"rozmer": [835, 1000], "hrana_y": 941.2, "jak": "palec nahoru", "pozdeji": true},
+ "zboku_mava": {"rozmer": [728, 1000], "hrana_x": 662.9, "jak": "mává z boku", "pozdeji": true}
 }

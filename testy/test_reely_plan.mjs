@@ -87,7 +87,7 @@ test('zmen + spoj: termín, poznámka, vrácení podle plánu', () => {
   assert.deepEqual([s.termin, s.terminPlan, s.poznamkaMoje, s.poznamka], ['2030-11-25', '2030-11-20', 'hudba', undefined]);
   m = RP.moje(RP.zmen(p, m, { dil: { id: 'a', zmeny: { termin: '2030-11-20', poznamka: null } } }, 2), p);
   assert.deepEqual(m.dily, {}, 'shoda s plánem = žádná úprava');
-  assert.throws(() => RP.zmen(p, m, { dil: { id: 'a', zmeny: { nazev: 'jiný' } } }, 3), /měnit nedá/);
+  assert.throws(() => RP.zmen(p, m, { dil: { id: 'a', zmeny: { popis: 'jiný' } } }, 3), /měnit nedá/);
   assert.throws(() => RP.zmen(p, m, { dil: { id: 'x', zmeny: { termin: null } } }, 3), /není/);
   assert.throws(() => RP.zmen(p, m, { dil: { id: 'a', zmeny: { termin: '2030-13-01' } } }, 3), /Termín/);
   assert.throws(() => RP.zmen(p, m, {}, 3), /Není co/);
