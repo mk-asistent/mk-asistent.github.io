@@ -44,9 +44,9 @@ export function prohlizec(obrazky, od, velky) {
 }
 export const obrazekTl = (src, i, popis, skupina) => '<button type="button" class="nahled" data-a="zvetsit" data-i="' + i + '"' + (skupina ? ' data-skupina="' + skupina + '"' : '') + ' aria-label="Zvětšit: ' + esc(popis) + '"><img src="' + esc(src) + '" alt=""></button>';
 
-/** Který snímek karuselu půjde do příběhu – stejné tlačítko na miniatuře v editoru i u karuselu z plánu. */
+/** Které snímky karuselu půjdou do příběhu – stejné tlačítko na miniatuře v editoru i u karuselu z plánu. */
 export const doPribehuTl = (id, je) => '<button type="button" class="snimek__pribeh" data-a="do-pribehu" data-id="' + id + '" aria-pressed="' + je + '">' + (je ? 'V příběhu' : 'Do příběhu') + '</button>';
 
-/** Náhledy v okně vydání po formátech: [{ id: 'pribeh' | 'prispevek', nazev, obrazky: [adresa], akce?: HTML, pribeh?: index strany do příběhu }]. Prázdná adresa = ještě se kreslí nebo načítá. */
+/** Náhledy v okně vydání po formátech: [{ id: 'pribeh' | 'prispevek', nazev, obrazky: [adresa], akce?: HTML, pribeh?: [indexy stran do příběhu] }]. Prázdná adresa = ještě se kreslí nebo načítá. */
 export const nahledyHtml = (l) => l.map((s) => '<section class="vyd__format vyd__format--' + s.id + '"><h3>' + s.nazev + (s.obrazky.length > 1 ? ' · ' + s.obrazky.length : '') + '</h3><div class="' + (s.obrazky.length > 1 ? 'snimky' : 'vyd__jeden') + '">' +
-  s.obrazky.map((o, i) => { const n = o ? obrazekTl(o, i, s.nazev + ' ' + (i + 1), s.id) : '<div class="kostra kostra--' + s.id + '"></div>'; return s.pribeh === undefined ? n : '<div class="snimek">' + n + doPribehuTl(i, i === s.pribeh) + '</div>'; }).join('') + '</div>' + (s.akce ? '<div class="vyd__akce">' + s.akce + '</div>' : '') + '</section>').join('');
+  s.obrazky.map((o, i) => { const n = o ? obrazekTl(o, i, s.nazev + ' ' + (i + 1), s.id) : '<div class="kostra kostra--' + s.id + '"></div>'; return s.pribeh === undefined ? n : '<div class="snimek">' + n + doPribehuTl(i, s.pribeh.indexOf(i) >= 0) + '</div>'; }).join('') + '</div>' + (s.akce ? '<div class="vyd__akce">' + s.akce + '</div>' : '') + '</section>').join('');

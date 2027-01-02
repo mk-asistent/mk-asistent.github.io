@@ -21,6 +21,9 @@ export const SKUPINY = [
 export const ODDILY = [...new Set(SKUPINY.map((s) => s[1]))].filter((o) => o !== 'Sestava');
 export const oddilSkupiny = (sk) => (SKUPINY.find((s) => s[0] === sk) || [])[1] || 'Víkend a klub';
 
+/** Indexy stran karuselu označených do příběhu, vzestupně ([] = žádnou nikdo neoznačil). Starší rozdělaná práce má jednu v pribehStrana. */
+export const vybraneStrany = (p) => (p.pribehStrany || (p.pribehStrana >= 0 ? [p.pribehStrana] : [])).filter((i, j, l) => p.strany[i] && l.indexOf(i) === j).sort((a, b) => a - b);
+
 /** Pole, která jdou v editoru přepsat: popisek a jestli patří k zápasu (ta jsou předvyplněná). */
 export const POLE = {
   nadpis: ['Nadpis'], text: ['Text', 'dlouhe'], jmeno: ['Jméno'], cislo: ['Číslo'], strelec: ['Střelec'], minuta: ['Minuta'],

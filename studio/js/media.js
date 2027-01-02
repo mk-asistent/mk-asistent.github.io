@@ -61,7 +61,7 @@ const naBlob = (base64, typ) => { const b = atob(base64), u8 = new Uint8Array(b.
 /** Video reelu → Blob. Verzi umí říct až novější motor; podle délky by se přestříhaný reel nepoznal. */
 export const videoReelu = (d, predem) => nacti('video:' + d.reel, d.reelZmena || null, async () => { const r = await motor('studioReelVideo', { reel: d.reel }); return naBlob(r.data, r.typ); }, predem);
 /** Celé obrázky položky Studia → { obrazky, pribeh?, video? }. */
-export const obrazkyPolozky = (p) => nacti('polozka:' + p.id, p.otisk, async () => { const r = await motor('studioObrazky', { id: p.id }); return { obrazky: r.obrazky, pribeh: r.pribeh || '', video: !!r.video }; });
+export const obrazkyPolozky = (p) => nacti('polozka:' + p.id, p.otisk, async () => { const r = await motor('studioObrazky', { id: p.id }); return { obrazky: r.obrazky, pribeh: r.pribeh || '', pribehDalsi: r.pribehDalsi || [], video: !!r.video }; });
 export const videoPolozky = (p) => nacti('video-polozky:' + p.id, p.otisk, async () => { const r = await motor('studioObrazky', { id: p.id, video: true }); return naBlob(String(r.video).replace(/^data:[^,]*,/, ''), 'video/mp4'); });
 
 /** Smí se stahovat dopředu? 'nic' = mobilní data nebo šetření dat; 'male' = telefon a tablet, které síť neřeknou (iPhone, iPad), tam jen

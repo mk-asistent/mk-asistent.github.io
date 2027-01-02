@@ -384,7 +384,8 @@ const studioUkazka = [
   { id: 'studio_' + '2'.repeat(32), druh: 'karusel', nazev: 'Víkend klubu', popisek: 'Jak dopadl víkend? Listujte. 👉', kdo: STUDIO_JA, vytvoreno: ted - 30 * H,
     obrazky: [STUDIO_OBRAZEK, STUDIO_OBRAZEK, STUDIO_OBRAZEK], pribeh: STUDIO_OBRAZEK, kam: 'oboje', plan: { stav: 'hotovo', kdy: ted - 29 * H, zverejneno: ted - 29 * H, odkaz: '', pribehChyba: 'Instagram příběh odmítl: ukázka chyby' } }
 ];
-const studioPolozky = () => studioUkazka.map((x) => { const o = Object.assign(kopie(x), { nahled: x.nahled || x.obrazky[0], moje: x.kdo === STUDIO_JA, pocet: x.obrazky.length }, x.prace ? { upravit: true } : null, x.druh !== 'pribeh' && (x.pribeh || x.video) ? { maPribeh: true } : null, x.video ? { video: true } : null); ['obrazky', 'pribeh', 'prace'].forEach((k) => delete o[k]); return o; })
+const studioPribehu = (x) => { const n = x.druh === 'pribeh' ? x.obrazky.length : 1 + (x.pribehDalsi || []).length; return n > 1 ? { pribehu: n } : null; };
+const studioPolozky = () => studioUkazka.map((x) => { const o = Object.assign(kopie(x), { nahled: x.nahled || x.obrazky[0], moje: x.kdo === STUDIO_JA, pocet: x.obrazky.length }, x.prace ? { upravit: true } : null, x.druh !== 'pribeh' && (x.pribeh || x.video) ? { maPribeh: true } : null, studioPribehu(x), x.video ? { video: true } : null); ['obrazky', 'pribeh', 'pribehDalsi', 'prace'].forEach((k) => delete o[k]); return o; })
   .sort((a, b) => b.vytvoreno - a.vytvoreno);
 // co se chystá (motor: studioPlan) – vymyšlené díly: hotový reel, delší reel po termínu, karusel se 2 snímky, naplánovaný a nevyrobený
 const studioDilyUkazka = [
@@ -404,7 +405,7 @@ const studioPlanBezOtisku = () => kopie({ ted: Date.now(), skupiny: skupinyUkazk
   vyslo: studioVysloUkazka.concat(studioDilyUkazka.filter((d) => d.ig && d.ig.stav === 'hotovo').map((d) => Object.assign({ typ: 'reel', id: d.reel, nazev: d.nazev, nahled: d.nahled, tym: d.tym }, d.ig))),
   dily: studioDilyUkazka.filter((d) => !(d.ig && d.ig.stav === 'hotovo')).map((d) => {
     const x = studioUkazka.find((y) => y.dil === d.id && y.plan.stav !== 'hotovo');
-    return Object.assign({}, d, x ? { studio: Object.assign({ id: x.id, druh: x.druh, kdo: x.kdo, moje: x.kdo === STUDIO_JA, kam: x.kam, popisek: x.popisek, oznacit: x.oznacit || [], spoluautori: x.spoluautori || [] }, x.snimky ? { snimky: x.snimky, snimkyOtisk: x.snimkyOtisk || '' } : null, x.pribehSnimek ? { pribehSnimek: x.pribehSnimek } : null, x.plan) } : null);
+    return Object.assign({}, d, x ? { studio: Object.assign({ id: x.id, druh: x.druh, kdo: x.kdo, moje: x.kdo === STUDIO_JA, kam: x.kam, popisek: x.popisek, oznacit: x.oznacit || [], spoluautori: x.spoluautori || [] }, x.snimky ? { snimky: x.snimky, snimkyOtisk: x.snimkyOtisk || '' } : null, x.pribehSnimek ? { pribehSnimek: x.pribehSnimek } : null, x.pribehSnimky ? { pribehSnimky: x.pribehSnimky } : null, studioPribehu(x), x.plan) } : null);
   }).filter((d) => !studioUkazka.some((x) => x.dil === d.id && x.plan.stav === 'hotovo')) });
 // otisk plánu jako v motoru (beze změny → stránka ho nedostane znovu)
 const studioPlanUkazka = () => { const p = studioPlanBezOtisku(); let a = 5381; for (const z of JSON.stringify([p.dily, p.jine, p.vyslo, p.skupiny, p.jmena])) a = (Math.imul(a, 33) ^ z.charCodeAt(0)) >>> 0; return Object.assign(p, { otisk: a.toString(16).padStart(32, '0') }); };
@@ -1246,7 +1247,7 @@ const akce = {
     return { plan: kopie(pribehyPlan), pribehy: kopie(pribehyUkazka) };
   },
   // Studio: návrh od někoho jiného čeká na schválení; zveřejnění jen projde fázemi jako u reelů (nic nikam nejde)
-  studioData: (d) => Object.assign({ verze: 'ukázka', umi: ['plan', 'oznacit', 'oslavy', 'upravit', 'zapasy', 'tabulky', 'karusel', 'snimky', 'nazev', 'vzkaz', 'pribehznovu', 'video', 'zmenit', 'koncept', 'spoluautori'], kdo: { jmeno: STUDIO_JA, prava: 'zverejnit', michal: true }, ted: Date.now(), zapasy: studioZapasyUkazka(), hraci: kopie(studioHraciUkazka),
+  studioData: (d) => Object.assign({ verze: 'ukázka', umi: ['plan', 'oznacit', 'oslavy', 'upravit', 'zapasy', 'tabulky', 'karusel', 'snimky', 'nazev', 'vzkaz', 'pribehznovu', 'video', 'zmenit', 'koncept', 'spoluautori', 'pribehy'], kdo: { jmeno: STUDIO_JA, prava: 'zverejnit', michal: true }, ted: Date.now(), zapasy: studioZapasyUkazka(), hraci: kopie(studioHraciUkazka),
     youtube: kopie(studioYoutubeUkazka), sady: kopie(studioSadyUkazka), tymy: tymyUkazka(), polozky: studioPolozky(),
     tabulky: kopie(studioTabulkyUkazka), tabulkyKdy: new Date(ted - 6 * H).toISOString() }, d && d.plan ? { plan: Object.assign(studioPlanUkazka(), { overeno: false }) } : null),
   studioFotkaTymu: (d) => { const f = studioTymyUkazka[d.tym]; if (!f) throw new Error('Tým společnou fotku nemá.'); return { tym: d.tym, obrazek: f.obrazek }; },
@@ -1274,7 +1275,7 @@ const akce = {
       x.nazev = String(d.nazev).replace(/\s+/g, ' ').trim() || puvodni;
       if (x.nazev === puvodni) delete x.puvodniNazev; else x.puvodniNazev = puvodni;
     }
-    if (d.kam || d.oznacit || d.snimky) x.koncept = Object.assign({ kam: '', oznacit: [] }, x.koncept, d.kam ? { kam: d.kam } : null, d.oznacit ? { oznacit: d.oznacit } : null, d.spoluautori ? { spoluautori: d.spoluautori } : null, d.snimky ? { snimky: d.snimky, pribehSnimek: d.pribehSnimek || 0 } : null);
+    if (d.kam || d.oznacit || d.snimky) x.koncept = Object.assign({ kam: '', oznacit: [] }, x.koncept, d.kam ? { kam: d.kam } : null, d.oznacit ? { oznacit: d.oznacit } : null, d.spoluautori ? { spoluautori: d.spoluautori } : null, d.snimky ? { snimky: d.snimky, pribehSnimek: d.pribehSnimek || 0, pribehSnimky: d.pribehSnimky } : null);
     return { plan: studioPlanUkazka() };
   },
   studioVzkaz: (d) => {
@@ -1305,7 +1306,7 @@ const akce = {
     if (stary) studioUkazka.splice(studioUkazka.indexOf(stary), 1);
     if (!studioUkazka.some((x) => x.id === id)) studioUkazka.push({ id, kdo: STUDIO_JA, vytvoreno: Date.now() });
     Object.assign(studioNajdi(id), { druh: d.druh, nazev: String(d.nazev || ''), nahled: String(d.nahled || ''), popisek: d.druh === 'pribeh' ? '' : String(d.popisek || ''), obrazky: d.obrazky, otisk: String(d.otisk || ''),
-      oznacit: d.oznacit || [], spoluautori: d.spoluautori || [], pribeh: d.pribeh || '', kam: d.druh === 'pribeh' ? 'pribeh' : d.pribeh ? 'oboje' : 'prispevek', zasilka: d.zasilka, plan: { stav: 'ceka', kdy: Number(d.kdy) } }, d.dil ? { dil: d.dil } : null, d.prace ? { prace: String(d.prace) } : null, d.zapas ? { zapas: d.zapas } : null, d.skore ? { skore: d.skore } : null, zDilu ? { snimky: d.snimky, snimkyOtisk: d.snimkyOtisk || '' } : null, d.pribehSnimek ? { pribehSnimek: d.pribehSnimek } : null, d.video ? { video: String(d.video), pribeh: '' } : null);
+      oznacit: d.oznacit || [], spoluautori: d.spoluautori || [], pribeh: d.pribeh || '', pribehDalsi: d.pribehDalsi, pribehSnimky: d.pribehSnimky, kam: d.druh === 'pribeh' ? 'pribeh' : d.pribeh ? 'oboje' : 'prispevek', zasilka: d.zasilka, plan: { stav: 'ceka', kdy: Number(d.kdy) } }, d.dil ? { dil: d.dil } : null, d.prace ? { prace: String(d.prace) } : null, d.zapas ? { zapas: d.zapas } : null, d.skore ? { skore: d.skore } : null, zDilu ? { snimky: d.snimky, snimkyOtisk: d.snimkyOtisk || '' } : null, d.pribehSnimek ? { pribehSnimek: d.pribehSnimek } : null, d.video ? { video: String(d.video), pribeh: '' } : null);
     return { id, polozky: studioPolozky() };
   },
   studioZmenit: (d) => {
@@ -1314,7 +1315,7 @@ const akce = {
     if (x.plan.stav === 'nahrava') throw new Error('Příspěvek se už nahrává na Instagram – změnit ani zrušit to teď nejde.');
     if (d.kam === 'oboje' && !x.pribeh && !x.video && !d.pribeh) throw new Error('K příspěvku chybí obrázek do příběhu – pošli ho s ním.');
     if (x.druh === 'pribeh' && d.kam && d.kam !== 'pribeh') throw new Error('Příběh na příspěvek přepnout nejde – vytvoř příspěvek ze šablony.');
-    if (typeof d.pribeh === 'string' && d.pribeh) Object.assign(x, { pribeh: d.pribeh, pribehSnimek: d.pribehSnimek || 0 });
+    if (typeof d.pribeh === 'string' && d.pribeh) Object.assign(x, { pribeh: d.pribeh, pribehDalsi: d.pribehDalsi, pribehSnimek: d.pribehSnimek || 0, pribehSnimky: d.pribehSnimky });
     if (d.kam) x.kam = d.kam;
     if (d.popisek != null && x.druh !== 'pribeh') x.popisek = String(d.popisek).trim();
     if (d.oznacit != null) x.oznacit = d.oznacit;
@@ -1327,7 +1328,7 @@ const akce = {
     const x = studioNajdi(d.id), id = 'studio_' + x.id.slice(-31) + 'f';
     if (x.pribehZnovu) return { id: x.pribehZnovu, polozky: studioPolozky() };
     if (!x.plan.pribehChyba) throw new Error('Tahle položka nevyšlý příběh nemá – obnov stránku.');
-    studioUkazka.push({ id, druh: 'pribeh', kam: 'pribeh', nazev: x.nazev, popisek: '', kdo: x.kdo, vytvoreno: Date.now(), obrazky: [x.pribeh || x.obrazky[0]], oznacit: x.oznacit || [], plan: { stav: 'ceka', kdy: Date.now() } });
+    studioUkazka.push({ id, druh: 'pribeh', kam: 'pribeh', nazev: x.nazev, popisek: '', kdo: x.kdo, vytvoreno: Date.now(), obrazky: (x.pribeh ? [x.pribeh].concat(x.pribehDalsi || []) : x.obrazky.slice(0, 1)).slice(x.plan.pribehuVenku || 0), oznacit: x.plan.pribehuVenku ? [] : x.oznacit || [], plan: { stav: 'ceka', kdy: Date.now() } });
     if (x.video) studioNajdi(id).video = x.video;
     delete x.plan.pribehChyba;
     x.pribehZnovu = id;
@@ -1343,7 +1344,7 @@ const akce = {
   studioObrazky: (d) => {
     const x = studioNajdi(d.id);
     if (d.video) { if (!x.video) throw new Error('Tahle položka video nemá.'); return { id: x.id, video: true, typ: 'video/mp4', data: x.video.split(',')[1] }; }
-    return Object.assign({ id: x.id, druh: x.druh, popisek: x.popisek, obrazky: x.obrazky.slice() }, x.pribeh ? { pribeh: x.pribeh } : null, x.video ? { video: true } : null);
+    return Object.assign({ id: x.id, druh: x.druh, popisek: x.popisek, obrazky: x.obrazky.slice() }, x.pribeh ? { pribeh: x.pribeh } : null, x.pribehDalsi ? { pribehDalsi: x.pribehDalsi } : null, x.video ? { video: true } : null);
   },
   studioZrusit: (d) => { studioUkazka.splice(studioUkazka.indexOf(studioNajdi(d.id)), 1); return { polozky: studioPolozky() }; },
   studioSchvalit: (d) => { const x = studioNajdi(d.id); if (x.plan.stav !== 'navrh') throw new Error('Tohle už návrh není.'); x.plan = { stav: 'ceka', kdy: Number(d.kdy) }; return { id: x.id, polozky: studioPolozky() }; },

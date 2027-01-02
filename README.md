@@ -628,8 +628,11 @@ Asistenta je místo Reelů jen odkaz na Studio; stránka Reely (plán, dráhy, z
 - **Jedno okno vydání** pro všechno (`okno_vydani.js`; obrázek, karusel, reel i už naplánovaná věc): náhled · Kam (Příběh, Příspěvek, nebo obojí) · Popisek ·
   Koho označit · Spolupráce · Kdy. Obojí je jedna položka motoru, příběh jde hned po příspěvku. Snímky a videa se zvětší klepnutím (`prohlizec.js`), média zůstávají
   v zařízení (`media.js`, IndexedDB).
+- **Víc příběhů z karuselu** (motor 2027-01-02.5, `umi('pribehy')`): pod snímky v okně se označí, které jdou do příběhu, klidně všechny. Vyjdou hned po
+  příspěvku za sebou v pořadí karuselu (`pribeh` + `pribehDalsi`, v plánu `strana2` + `strany`), lidé jsou označení jen v prvním. Když Instagram některý
+  nevezme, další už nejdou a **Poslat zbylé příběhy** (`studioPribehZnovu`) pošle jen ty, které venku nejsou.
 - **Koho označit a Spolupráce** (`poleUctu` v `ig.js`): celá skupina, Vybrat lidi (jednotlivci, hledání, filtr skupin), nejvýš 20 účtů; kdo se nevešel, je napsaný
-  v poli. Spolupráce = pozvaní ke společnému příspěvku (`spoluautori`, Instagram `collaborators`, nejvýš 3, ne u příběhu). Když je Instagram odmítne, příspěvek
+  v poli. Otevřený seznam ukazuje výběr jen fajfkami a skupiny jen ve filtru (celá skupina = první řádek); jmenovky vybraných a tlačítka skupin jsou vidět po zavření. Spolupráce = pozvaní ke společnému příspěvku (`spoluautori`, Instagram `collaborators`, nejvýš 3, ne u příběhu). Když je Instagram odmítne, příspěvek
   vyjde bez nich a okno to řekne. Jestli pozvaný přijal, Instagram neprozradí.
 - **Kontrola uložení a vydání** (`kontrolaVydani` v `chysta_data.js`): v okně po řádcích uloženo, kdy vyjde, příspěvek vyšel, příběh vyšel nebo ne, koho Instagram
   neoznačil. Hlášky (`toast`) se stěhují do nejvyššího otevřeného okna, jinak by byly pod ním; nové okno proto zavírat přes `uklidOkno`.

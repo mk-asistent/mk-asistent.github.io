@@ -3,7 +3,7 @@
 
 import { IKONY } from '../../js/ikony.js';
 import { nactiObrazek, ROZMERY } from './kresli.js';
-import { naData, otiskObrazku, platnoDoPribehu, umiSdilet, stahniSoubory } from './ig.js';
+import { naData, otiskObrazku, platnoDoPribehu, umiSdilet, stahniSoubory, prepniDoPribehu } from './ig.js';
 import { oknoVydani, naPozadi, volbaZKam, kamZVolby } from './okno_vydani.js';
 import { prohlizec, nahledyHtml } from './prohlizec.js';
 import { polozka, opravovany, sleduj } from './polozky.js';
@@ -29,6 +29,8 @@ export function volbaPrace(p) {
   return v;
 }
 
+/** Které strany karuselu jdou do příběhu: označené v pořadí karuselu, bez označení první. Starší motor umí jen jednu. */
+const doPribehu = (p) => { const l = U.vybraneStrany(p); return !l.length ? [0] : umi('pribehy') ? l : l.slice(0, 1); };
 /** Bez velké pózy by panter na obrázku i ve videu chyběl nebo byl rozmazaný. */
 async function pozaVen(poza) {
   await nactiPozu(poza);
@@ -38,7 +40,7 @@ async function pozaVen(poza) {
 async function priprav(p, kde) {
   if (!(await nactiPismo())) throw new Error('Nenačetlo se klubové písmo a obrázek by vypadal jinak. Zkontroluj signál a otevři Studio znovu.');
   const druh = kde === 'pribeh' ? 'pribeh' : p.druh === 'karusel' ? 'karusel' : 'prispevek', c = document.createElement('canvas'), soubory = [], zaklad = 'vnorovy-' + sablona(p.strany[0].sablona).id.replace(/_/g, '-');
-  const strany = kde === 'pribeh' ? [p.strany[p.pribehStrana || 0] || p.strany[0]] : p.strany;
+  const strany = kde === 'pribeh' ? doPribehu(p).map((i) => p.strany[i]) : p.strany;
   for (const s of strany) await pozaVen(pozaStrany(s, kde === 'pribeh' && !sablona(s.sablona).pribeh ? 'prispevek' : druh, p.zapas));
   for (let i = 0; i < strany.length; i++) {
     const naVysku = kde !== 'pribeh' || !!sablona(strany[i].sablona).pribeh; // vzhled bez rozvržení na výšku půjde celý na rozmazaném pozadí
@@ -128,8 +130,8 @@ export async function otevriHotovo(w) {
   const nahled = (kde, v) => {
     const tl = (k) => { const o = ven[k], je = o && o.soubory; return (!je || umiSdilet(o.soubory) ? '<button type="button" class="tl tl--male" data-a="sdilet" data-id="' + k + '"' + (je ? '' : ' disabled') + '>' + IKONY.odeslat + 'Sdílet</button>' : '') + '<button type="button" class="tl tl--male" data-a="ulozit" data-id="' + k + '"' + (je ? '' : ' disabled') + '>' + IKONY.stahnout + 'Stáhnout</button>'; };
     if (hybe) return nahledVidea(kde, tl);
-    const obr = (k) => (ven[k] && ven[k].urls) || (k === 'pribeh' ? [''] : p.strany.map(() => ''));
-    skupiny = [v.pribeh ? { id: 'pribeh', nazev: 'Příběh', obrazky: obr('pribeh'), akce: tl('pribeh') } : null, v.prispevek ? { id: 'prispevek', nazev: p.druh === 'karusel' ? 'Karusel' : 'Příspěvek', obrazky: obr('prispevek'), akce: tl('prispevek'), pribeh: p.druh === 'karusel' && v.pribeh && p.strany.length > 1 ? Math.min(p.pribehStrana || 0, p.strany.length - 1) : undefined } : null].filter(Boolean);
+    const obr = (k) => (ven[k] && ven[k].urls) || (k === 'pribeh' ? doPribehu(p) : p.strany).map(() => '');
+    skupiny = [v.pribeh ? { id: 'pribeh', nazev: 'Příběh', obrazky: obr('pribeh'), akce: tl('pribeh') } : null, v.prispevek ? { id: 'prispevek', nazev: p.druh === 'karusel' ? 'Karusel' : 'Příspěvek', obrazky: obr('prispevek'), akce: tl('prispevek'), pribeh: p.druh === 'karusel' && v.pribeh && p.strany.length > 1 ? doPribehu(p) : undefined } : null].filter(Boolean);
     kde.innerHTML = nahledyHtml(skupiny);
     skupiny.forEach((x) => { if (!ven[x.id]) nakresli(x.id); });
   };
@@ -152,8 +154,8 @@ export async function otevriHotovo(w) {
     stav: st === 'ceka' ? 'plan' : st === 'navrh' && !smiZverejnit() ? 'navrh' : 'novy', jde, pevne: p.druh === 'karusel' ? 'prispevek' : '',
     v: Object.assign(volbaPrace(p), { popisek: p.popisek, ucty: (p.ucty || []).slice(), spolu: (p.spolu || []).slice(), rezim: vhodny > ted ? 'cas' : 'ted', cas: vhodny > ted ? vhodny : ted + 36e5 }, w || {}),
     hlaska: p.puvodniVyslo ? ['pozor', 'Původní obrázek už na Instagramu je. Tohle vyjde jako další příspěvek, původní tam smaž.'] : null,
-    navrhy, sUcty: sit && umi('oznacit'), nahled, otazka: () => veta, meni: { kam: true, popisek: true, ucty: true, kdy: sit },
-    popisKam: (v) => (hybe ? (v.prispevek ? 'Video vyjde mezi příspěvky jako reel' + (v.pribeh ? ' a hned po něm i v příběhu.' : '.') : 'Hudbu nebo anketu přidáš jen přes Sdílet.') : !jde.prispevek ? 'Tenhle vzhled je jen na výšku, do příspěvku vyber jiný.' : v.pribeh && v.prispevek ? 'Vyjde obojí naráz: nejdřív příspěvek, hned po něm příběh.' : v.pribeh ? 'Nálepku, hudbu nebo anketu přidáš jen přes Sdílet.' : ''),
+    navrhy, sUcty: sit && umi('oznacit'), pribehu: () => (hybe ? 1 : doPribehu(p).length), nahled, otazka: () => veta, meni: { kam: true, popisek: true, ucty: true, kdy: sit },
+    popisKam: (v) => (hybe ? (v.prispevek ? 'Video vyjde mezi příspěvky jako reel' + (v.pribeh ? ' a hned po něm i v příběhu.' : '.') : 'Hudbu nebo anketu přidáš jen přes Sdílet.') : !jde.prispevek ? 'Tenhle vzhled je jen na výšku, do příspěvku vyber jiný.' : v.pribeh && v.prispevek ? 'Vyjde obojí naráz: nejdřív příspěvek, hned po něm ' + (doPribehu(p).length > 1 ? 'příběhy za sebou.' : 'příběh.') + (p.druh === 'karusel' && umi('pribehy') && doPribehu(p).length < 2 ? ' Do příběhu můžeš označit víc stran.' : '') : v.pribeh ? 'Nálepku, hudbu nebo anketu přidáš jen přes Sdílet.' : ''),
     pred: stareSkore ? '<p class="hlaska hlaska--pozor" data-stare>' + IKONY.pozor + '<span>V popisku je pořád ' + p.skorePopisku + '.</span><button type="button" class="tl tl--male" data-a="popisek-skore">Opravit na ' + h.skore + '</button></p>' : '',
     navic: s.skupina === 'stream' ? '<section class="postup"><h3>Odkaz na přenos</h3>' + (y ? '<p class="drobne">Odkaz jde do příběhu jen jako nálepka: zkopíruj ho, dej Sdílet a v Instagramu přidej nálepku Odkaz.</p><button type="button" class="tl tl--male" data-a="yt">' + IKONY.kopirovat + 'Zkopírovat odkaz</button>' : '<p class="drobne">Ještě není zadaný. Přidáš ho na stránce Zápas.</p>') + '</section>' : '',
     brani: () => (hybe && !umi('video') ? 'Animaci zatím jde jen sdílet nebo stáhnout.' : (ven.video || {}).chyba || ''),
@@ -167,7 +169,7 @@ export async function otevriHotovo(w) {
       const k = el.dataset.id;
       if (a === 'zvetsit') return prohlizec(skupiny.find((x) => x.id === el.dataset.skupina).obrazky, +el.dataset.i);
       if (a === 'video-znovu') { delete ven.video; return d.vydani.nahled(); }
-      if (a === 'do-pribehu') { p.pribehStrana = +k; ulozPraci(); ((ven.pribeh || {}).urls || []).forEach((u) => URL.revokeObjectURL(u)); delete ven.pribeh; return d.vydani.nahled(); }
+      if (a === 'do-pribehu') { p.pribehStrany = prepniDoPribehu(doPribehu(p), +k); delete p.pribehStrana; ulozPraci(); ((ven.pribeh || {}).urls || []).forEach((u) => URL.revokeObjectURL(u)); delete ven.pribeh; return d.vydani.nahled(); }
       if (a === 'sdilet') { // bez jediného await před share()
         return navigator.share({ files: ven[k].soubory }).then(() => toast('Předáno')).catch((e) => { if (e.name !== 'AbortError') toast('Sdílení neprošlo. Podrž prst na obrázku a ulož ho do Fotek.', true); });
       }
@@ -195,7 +197,10 @@ function posli(p, v, ven, veta) {
     if (v.ucty.length) data.oznacit = v.ucty;
     if (v.spolu.length) data.spoluautori = v.spolu;
     if (video) data.video = await naData(video.soubory[0]);
-    if (v.kam === 'oboje') data.pribeh = video ? true : await naData((await hotove('pribeh')).soubory[0]);
+    if (v.kam === 'oboje') {
+      const [prvni, ...dalsi] = video ? [true] : await Promise.all((await hotove('pribeh')).soubory.map(naData));
+      data.pribeh = prvni; if (dalsi.length) data.pribehDalsi = dalsi;
+    }
     if (umi('upravit')) { // ať jde obrázek i po odeslání znovu otevřít a opravit
       const z = zapasNeboPrazdny(p.zapas), sk = U.skoreZapasu(z, prubeh(z.id)), zabaleno = zabalPraci(p);
       Object.assign(data, z.id ? { zapas: z.id } : null, sk && p.strany.some((s) => /^(konec|hrac)$/.test(sablona(s.sablona).skupina)) ? { skore: sk.join(':') } : null, // gól a poločas mají skóre své chvíle, to nezastará

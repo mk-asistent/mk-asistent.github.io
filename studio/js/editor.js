@@ -367,8 +367,13 @@ export function pisEditor(el) {
 }
 function znaky(jmena) { clearTimeout(casZnaku); casZnaku = setTimeout(() => pripravZnaky(jmena).then(kresliHned), 500); }
 
-/** Změna počtu nebo pořadí stran; strana vybraná do příběhu zůstane vybraná, i když se posune (smazanou nahradí první). */
-function vPoradi(fn) { const p = prace(), vybrana = p.strany[p.pribehStrana]; fn(p.strany); const i = p.strany.indexOf(vybrana); if (i >= 0) p.pribehStrana = i; else delete p.pribehStrana; }
+/** Změna počtu nebo pořadí stran; strany vybrané do příběhu zůstanou vybrané, i když se posunou (když nezbude žádná, půjde první). */
+function vPoradi(fn) {
+  const p = prace(), vybrane = U.vybraneStrany(p).map((i) => p.strany[i]);
+  fn(p.strany);
+  const nove = vybrane.map((s) => p.strany.indexOf(s)).filter((i) => i >= 0);
+  delete p.pribehStrana; if (nove.length) p.pribehStrany = nove; else delete p.pribehStrany;
+}
 /** Z příspěvku karusel: první strana zůstane, jak je. */
 function naKarusel() { const p = prace(); if (p.druh === 'karusel') return; p.strany = p.strany.map((s) => proFormat(s, 'karusel')); p.druh = 'karusel'; }
 function pridatStranu() {

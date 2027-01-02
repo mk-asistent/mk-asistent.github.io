@@ -330,6 +330,19 @@ test('kontrola uložení a vydání po řádcích', () => {
   const podruhe = (stav) => k(Object.assign({ pribehChyba: '', pribehZnovu: stav ? { stav, zverejneno: ted } : {} }, hotovo))[1];
   assert.deepEqual([podruhe('hotovo'), podruhe('chyba'), podruhe('')], ['ok: Příběh vyšel až napodruhé <0>.', 'pozor: Příběh nevyšel ani napodruhé.', 'ceka: Příběh šel ven znovu jako samostatná věc.']);
   assert.deepEqual(k({ stav: 'navrh' }), []); assert.deepEqual(k({ stav: 'chyba' }), []);
+  // víc příběhů za sebou: kolik jich bude, jak dopadly a co šlo znovu
+  const vic = (x, kam) => k(Object.assign({ pribehu: 4 }, x), kam);
+  assert.ok(/Hned po něm 4 příběhy za sebou\.$/.test(vic({ stav: 'ceka', kdy: ted + 60 * min })[1])); assert.ok(!/příběh/.test(vic({ stav: 'ceka', kdy: ted + 60 * min }, 'prispevek')[1]), 'jen příspěvek o příbězích nemluví');
+  assert.equal(vic({ stav: 'zverejnuji', kroky: { pribeh: ted } })[1], 'bezi: Příběhy se právě zveřejňují.');
+  assert.equal(vic(hotovo)[1], 'ok: Příběhy vyšly <-1>, všech 4.');
+  assert.equal(vic(Object.assign({ pribehuVenku: 2, pribehChyba: 'Vyšlo jen 2 z 4 příběhů: x' }, hotovo))[1], 'pozor: Vyšlo jen 2 z 4 příběhů: x');
+  const zbyle = (x) => vic(Object.assign({ pribehuVenku: 2, pribehZnovu: x }, hotovo))[1];
+  assert.deepEqual([zbyle({ stav: 'hotovo', zverejneno: ted }), zbyle({ stav: 'hotovo', pribehChyba: 'x' }), zbyle({})], ['ok: Zbylé příběhy vyšly až napodruhé <0>.', 'pozor: Ani napodruhé nevyšly všechny příběhy.', 'ceka: Zbylé příběhy šly ven znovu jako samostatná věc.']);
+});
+
+test('strany karuselu do příběhu: v pořadí karuselu, bez smazaných, přečte i starší jednu', () => {
+  const p = (x) => U.vybraneStrany(Object.assign({ strany: ['a', 'b', 'c', 'd'] }, x));
+  assert.deepEqual([p({}), p({ pribehStrana: 0 }), p({ pribehStrana: 2 }), p({ pribehStrana: 9 }), p({ pribehStrany: [3, 0, 3, 7] })], [[], [0], [2], [], [0, 3]]);
 });
 
 test('fronta pozná, co už v motoru opravdu je', () => {

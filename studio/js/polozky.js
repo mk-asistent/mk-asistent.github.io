@@ -35,7 +35,7 @@ export async function sleduj(id, znovu) {
       const r = await motor('studioKrok', Object.assign({ id, ted: true }, znovu && !i ? { znovu: true } : {}));
       prevezmi({ polozky: r.polozky }); prekresliSeznam();
       const p = polozka(id);
-      if (!p || !p.plan || !BEZI.test(p.plan.stav)) { if (p && p.plan && p.plan.stav === 'hotovo') toast(p.plan.pribehChyba ? 'Příspěvek vyšel, příběh ne. Otevři ho a zkus to znovu.' : 'Vyšlo na Instagramu', !!p.plan.pribehChyba); break; }
+      if (!p || !p.plan || !BEZI.test(p.plan.stav)) { if (p && p.plan && p.plan.stav === 'hotovo') toast(p.plan.pribehChyba ? (p.plan.pribehuVenku ? p.plan.pribehChyba + ' Otevři to a pošli zbylé.' : 'Příspěvek vyšel, příběh ne. Otevři ho a zkus to znovu.') : 'Vyšlo na Instagramu', !!p.plan.pribehChyba); break; }
       await new Promise((ok) => setTimeout(ok, 4000));
     }
   } catch (e) { toast(e.message, true); }
@@ -58,23 +58,23 @@ function stav(p) {
   const l = p.plan || {}, ted = Date.now();
   if (l.stav === 'navrh' || !l.stav) return ['ceka', 'Čeká na schválení' + (l.kdy && l.kdy > ted ? ' · ' + U.kdyKratce(l.kdy, ted) : '')];
   if (l.stav === 'ceka') return ['plan', l.kdy > ted ? 'Vyjde ' + U.kdyKratce(l.kdy, ted) : 'Vyjde během pár minut'];
-  if (l.stav === 'hotovo') return l.pribehChyba ? ['chyba', 'Příběh nevyšel'] : ['ok', 'Vyšlo' + (l.zverejneno ? ' ' + U.kdyKratce(l.zverejneno, ted) : '')];
+  if (l.stav === 'hotovo') return l.pribehChyba ? ['chyba', l.pribehuVenku ? 'Vyšla jen část příběhů' : 'Příběh nevyšel'] : ['ok', 'Vyšlo' + (l.zverejneno ? ' ' + U.kdyKratce(l.zverejneno, ted) : '')];
   if (l.stav === 'chyba') return ['chyba', l.chyba || 'Nepodařilo se zveřejnit'];
   return ['plan', 'Zveřejňuje se…'];
 }
 
-/** Náhledy celých obrázků: příspěvek a příběh zvlášť. `data()` = { obrazky, pribeh, video } nebo null, dokud se načítají. */
-function skupiny(druh, data, nahled, v, doPribehu) {
+/** Náhledy celých obrázků: příspěvek a příběh zvlášť. `data()` = { obrazky, pribeh, pribehDalsi?, video } nebo null, dokud se načítají; `kolik` příběhů to bude. */
+function skupiny(druh, data, kolik, v, doPribehu) {
   const l = data ? data.obrazky : [''], vysky = [];
   if (druh === 'pribeh') return [{ id: 'pribeh', nazev: 'Příběh', obrazky: l }];
-  if (v.pribeh) vysky.push({ id: 'pribeh', nazev: 'Příběh', obrazky: [data ? data.pribeh || doPribehu || '' : ''] });
+  if (v.pribeh) vysky.push({ id: 'pribeh', nazev: 'Příběh', obrazky: data ? [data.pribeh || doPribehu || ''].concat((data.pribeh && data.pribehDalsi) || []) : Array(kolik).fill('') });
   return vysky.concat({ id: 'prispevek', nazev: druh === 'karusel' ? 'Karusel' : 'Příspěvek', obrazky: l });
 }
 /** Společné chování náhledů v okně: zvětšení, přehrání a stažení, dodělaný obrázek do příběhu. `video()` = celé video položky. */
-function sNahledy(druh, nahled, nacti, video) {
+function sNahledy(druh, kolik, nacti, video) {
   let data = null, pribeh = '', l = [], soubor = null;
   const kresli = (kde, v, o) => {
-    l = data && data.video ? [{ id: 'pribeh', nazev: 'Video', obrazky: data.obrazky }] : skupiny(druh, data, nahled, v, pribeh); // video je pro příběh i příspěvek jedno
+    l = data && data.video ? [{ id: 'pribeh', nazev: 'Video', obrazky: data.obrazky }] : skupiny(druh, data, kolik || 1, v, pribeh); // video je pro příběh i příspěvek jedno
     kde.innerHTML = nahledyHtml(l);
     if (data && data.video) kde.querySelectorAll('.nahled').forEach((b) => { b.dataset.a = 'prehrat'; b.insertAdjacentHTML('beforeend', '<i class="vyd__hraj">' + IKONY.prehrat + '</i>'); });
     if (data && !data.video && v.pribeh && druh !== 'pribeh' && !data.pribeh && !pribeh) nactiObrazek(data.obrazky[0]).then((i) => { pribeh = obrazekDoPribehu(i); if (o && o.isConnected) o.vydani.nahled(); });
@@ -85,7 +85,7 @@ function sNahledy(druh, nahled, nacti, video) {
     spust(o) { Promise.resolve(nacti()).then((r) => { data = r; if (o.isConnected) { o.vydani.nahled(); o.vydani.pata(); } }, (e) => toast(e.message, true)); },
     async stahni() {
       if (!data) return toast('Ještě se načítá.');
-      if (!data.video) return stahniSoubory(data.obrazky.concat(data.pribeh || []).map((o, i) => souborZ(o, 'vnorovy-' + (i + 1) + '.jpg')));
+      if (!data.video) return stahniSoubory(data.obrazky.concat(data.pribeh || [], data.pribehDalsi || []).map((o, i) => souborZ(o, 'vnorovy-' + (i + 1) + '.jpg')));
       if (!soubor) {
         toast('Stahuju video…');
         try { soubor = new File([await video()], 'vnorovy.mp4', { type: 'video/mp4' }); } catch (e) { return toast(e.message, true); }
@@ -114,8 +114,8 @@ export function ukaz(p, w) {
   const l = p.plan || {}, ted = Date.now(), navrh = !l.stav || l.stav === 'navrh', michal = jeMichal(), smi = smiZverejnit(), vyslo = l.stav === 'hotovo', nove = !vyslo && jineSkore(p), reel = p.druh === 'reel';
   const s = navrh ? 'navrh' : l.stav === 'chyba' ? 'chyba' : vyslo ? 'ven' : l.stav === 'ceka' ? 'plan' : 'bezi';
   const zmenit = umi('zmenit') && !reel && (michal || (p.moje && (navrh || smi))), kdy = zmenit || michal, kam = p.kam || (p.druh === 'pribeh' ? 'pribeh' : 'prispevek');
-  const n = sNahledy(p.druh, p.nahled, () => (reel ? { obrazky: [p.nahled], pribeh: '' } : obrazkyPolozky(p)), () => videoPolozky(p));
-  const kdo = p.kdo && !p.moje ? p.kdo : '', kontrola = navrh || s === 'chyba' ? null : kontrolaVydani(Object.assign({ oznacit: p.oznacit, spoluautori: p.spoluautori, pribehZnovu: p.pribehZnovu && ((polozka(p.pribehZnovu) || {}).plan || {}) }, l), kam, ted, (t) => U.kdyKratce(t, ted));
+  const n = sNahledy(p.druh, p.pribehu, () => (reel ? { obrazky: [p.nahled], pribeh: '' } : obrazkyPolozky(p)), () => videoPolozky(p));
+  const kdo = p.kdo && !p.moje ? p.kdo : '', kontrola = navrh || s === 'chyba' ? null : kontrolaVydani(Object.assign({ pribehu: p.pribehu, oznacit: p.oznacit, spoluautori: p.spoluautori, pribehZnovu: p.pribehZnovu && ((polozka(p.pribehZnovu) || {}).plan || {}) }, l), kam, ted, (t) => U.kdyKratce(t, ted));
   const veta = s === 'chyba' ? 'Nevyšlo: ' + (l.chyba || 'Instagram to nepřijal.') : navrh ? (p.moje && !michal ? 'Čeká na schválení.' : 'Navrhuje ' + (kdo || 'kolega') + (l.kdy > ted ? ' na ' + U.kdyKratce(l.kdy, ted) : '') + '.') : '';
   const o = oknoVydani({
     klic: 'polozka:' + p.id, nazev: p.nazev, stav: s, meta: [DRUHY[p.druh], p.pocet > 1 ? p.pocet + ' ' + (p.pocet < 5 ? 'snímky' : 'snímků') : '', kdo].filter(Boolean).join(' · '),
@@ -123,9 +123,9 @@ export function ukaz(p, w) {
     zamceno: !(kdy || (s === 'chyba' && smi)), meni: { kam: zmenit, popisek: zmenit, ucty: zmenit, kdy },
     jde: { pribeh: true, prispevek: p.druh !== 'pribeh' }, pevne: p.druh === 'pribeh' ? 'pribeh' : 'prispevek', sUcty: true,
     v: Object.assign(volbaZKam(kam), { ucty: (p.oznacit || []).slice(), spolu: (p.spoluautori || []).slice(), popisek: p.popisek || '', rezim: l.kdy > ted || navrh ? 'cas' : 'ted', cas: l.kdy > ted ? l.kdy : ted + 36e5 }, w || {}),
-    nahled: n.kresli, otazka: () => (nove ? 'Na obrázku je ' + p.skore + '. Opravdu zveřejnit?' : ''),
+    pribehu: () => p.pribehu || 1, nahled: n.kresli, otazka: () => (nove ? 'Na obrázku je ' + p.skore + '. Opravdu zveřejnit?' : ''),
     vedlejsi: [
-      umi('pribehznovu') && vyslo && l.pribehChyba && (michal || (p.moje && smi)) ? { id: 'pribeh-znovu', text: 'Zkusit znovu příběh', hlavni: true } : null,
+      umi('pribehznovu') && vyslo && l.pribehChyba && (michal || (p.moje && smi)) ? { id: 'pribeh-znovu', text: l.pribehuVenku ? 'Poslat zbylé příběhy' : 'Zkusit znovu příběh', hlavni: true } : null,
       smiUpravit(p) && s !== 'bezi' ? { id: 'upravit', text: nove ? 'Opravit výsledek' : vyslo ? 'Upravit a poslat znovu' : 'Upravit obrázek', hlavni: !!nove } : null,
       /^https:\/\//.test(l.odkaz || '') ? { id: 'otevrit', text: 'Otevřít na Instagramu' } : null,
       reel ? null : { id: 'stahnout', text: 'Stáhnout', ikona: IKONY.stahnout },
@@ -138,7 +138,7 @@ export function ukaz(p, w) {
       d.close();
       if (a === 'upravit') return uprav(p);
       if (a === 'zrusit') return zrus(p);
-      if (a === 'pribeh-znovu') return naPozadi(Object.assign(radek(p, {}), { tise: 'Posílám příběh…' }), async () => { const r = await motor('studioPribehZnovu', { id: p.id }); prevezmi({ polozky: r.polozky }); sleduj(r.id); return 'Posílám příběh znovu…'; });
+      if (a === 'pribeh-znovu') return naPozadi(Object.assign(radek(p, {}), { tise: 'Posílám příběh…' }), async () => { const r = await motor('studioPribehZnovu', { id: p.id }); prevezmi({ polozky: r.polozky }); sleduj(r.id); return l.pribehuVenku ? 'Posílám zbylé příběhy…' : 'Posílám příběh znovu…'; });
     },
     poslat(v) {
       naPozadi(radek(p, v), async () => {
@@ -168,12 +168,12 @@ export function ukazZFronty(id, w) {
   const x = mojeFronta().find((y) => y.id === id);
   if (!x) return toast('Tohle už odeslané je.');
   const d = x.data, ted = Date.now(), pozde = !!d.nahrazuje && !!S.data && !opravovany({ nahrazuje: d.nahrazuje });
-  const n = sNahledy(d.druh, d.nahled, () => ({ obrazky: d.obrazky, pribeh: d.druh === 'pribeh' || d.video ? '' : d.pribeh || '', video: !!d.video }), async () => souborZ(d.video, 'vnorovy.mp4', 'video/mp4'));
+  const n = sNahledy(d.druh, 1 + (d.pribehDalsi || []).length, () => ({ obrazky: d.obrazky, pribeh: d.druh === 'pribeh' || d.video ? '' : d.pribeh || '', pribehDalsi: d.pribehDalsi, video: !!d.video }), async () => souborZ(d.video, 'vnorovy.mp4', 'video/mp4'));
   const o = oknoVydani({
     klic: 'fronta:' + id, nazev: d.nazev, stav: 'signal', meta: DRUHY[d.druh], hlaska: pozde ? ['pozor', PUVODNI_VYSLO] : ['', 'Čeká na signál. Samo to neodejde.'],
     jde: { pribeh: d.druh === 'pribeh' || !!d.pribeh, prispevek: d.druh !== 'pribeh' }, pevne: 'vse', meni: { kam: false, popisek: true, ucty: true, kdy: true }, sUcty: umi('oznacit'),
     v: Object.assign({ pribeh: d.druh === 'pribeh' || !!d.pribeh, prispevek: d.druh !== 'pribeh', popisek: d.popisek || '', ucty: (d.oznacit || []).slice(), spolu: (d.spoluautori || []).slice(), rezim: d.kdy > ted ? 'cas' : 'ted', cas: d.kdy > ted ? d.kdy : ted + 36e5 }, w || {}),
-    nahled: n.kresli, otazka: () => (pozde ? 'Opravdu zveřejnit jako další?' : x.otazka),
+    pribehu: () => 1 + (d.pribehDalsi || []).length, nahled: n.kresli, otazka: () => (pozde ? 'Opravdu zveřejnit jako další?' : x.otazka),
     vedlejsi: [d.prace ? { id: 'upravit', text: 'Upravit obrázek' } : null, { id: 'stahnout', text: 'Stáhnout', ikona: IKONY.stahnout }, { id: 'pryc', text: 'Zahodit', nebezpecne: true }].filter(Boolean),
     async klik(a, el, okno) {
       if (await n.klik(a, el)) return;

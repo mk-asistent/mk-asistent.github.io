@@ -1,6 +1,8 @@
 // Studio – co se chystá: z plánu motoru (studioPlan), položek Studia a fronty v zařízení složí krátké seznamy. Čisté funkce
 // bez DOM (test testy/test_studio.mjs). Co už vyšlo, sem nepatří.
 
+import { tvar } from '../../js/pomocne.js';
+
 export const DRUHY = { reel: 'Reel', karusel: 'Karusel', prispevek: 'Příspěvek', pribeh: 'Příběh', plakat: 'Plakát' };
 export const KAM = { prispevek: 'Příspěvek', oboje: 'Příspěvek + příběh', pribeh: 'Jen příběh' };
 export const PRIBEH_MAX_S = 60; // delší video Instagram do příběhu nevezme (motor IG_PRIBEH_VIDEO_S)
@@ -29,22 +31,26 @@ const POZDE = 20 * 6e4; // spouštěč motoru chodí po 10 minutách
  * Vrací [{ st: 'ok' | 'ceka' | 'bezi' | 'pozor' | 'info', text }]; návrh a chyba mají vlastní hlášku.
  */
 export function kontrolaVydani(p, kam, ted, kdy) {
-  const l = [], k = p.kroky || {}, obe = kam === 'oboje', pribeh = kam === 'pribeh', co = pribeh ? 'Příběh' : 'Příspěvek', dej = (st, text) => l.push({ st, text }), jmena = (x) => x.map((u) => '@' + u).join(', '), v = p.vynechano || {};
+  const l = [], k = p.kroky || {}, obe = kam === 'oboje', pribeh = kam === 'pribeh', co = pribeh ? 'Příběh' : 'Příspěvek', dej = (st, text) => l.push({ st, text }), jmena = (x) => x.map((u) => '@' + u).join(', '), v = p.vynechano || {}, n = (obe || pribeh) && p.pribehu > 1 ? p.pribehu : 0; // n = kolik příběhů jde za sebou (0 = jen jeden)
   if (p.stav === 'ceka') {
     dej('ok', 'Uloženo. Studio můžeš zavřít, vyjde to samo.');
     if (p.kdy < ted - POZDE) dej('pozor', co + ' měl vyjít ' + kdy(p.kdy) + ' a zatím nevyšel.');
-    else dej('ceka', co + (p.kdy > ted ? ' vyjde ' + kdy(p.kdy) + ', nejpozději o pár minut později.' : ' vyjde během pár minut.') + (obe ? ' Příběh hned po něm.' : ''));
+    else dej('ceka', co + (p.kdy > ted ? ' vyjde ' + kdy(p.kdy) + ', nejpozději o pár minut později.' : ' vyjde během pár minut.') + (n ? (obe ? ' Hned po něm ' + n + ' ' + tvar(n, 'příběh', 'příběhy', 'příběhů') + ' za sebou.' : ' Bude jich ' + n + ' za sebou.') : obe ? ' Příběh hned po něm.' : ''));
   } else if (p.stav === 'nahrava' || p.stav === 'zverejnuji') {
     if (k.pribeh && obe) dej('ok', 'Příspěvek vyšel.');
-    dej('bezi', k.pribeh && obe ? 'Příběh se právě zveřejňuje.' : p.stav === 'nahrava' ? 'Instagram to zpracovává, pak to vyjde samo.' : co + ' se právě zveřejňuje.');
+    dej('bezi', k.pribeh && obe ? (n ? 'Příběhy se právě zveřejňují.' : 'Příběh se právě zveřejňuje.') : p.stav === 'nahrava' ? 'Instagram to zpracovává, pak to vyjde samo.' : co + ' se právě zveřejňuje.');
     if (p.vypadek) dej('pozor', 'Instagram teď neodpovídá, za chvíli se to zkusí znovu.');
   } else if (p.stav === 'hotovo') {
     const t = p.zverejneno || p.kdy || 0, cas = (x) => (x ? ' ' + kdy(x) : ''), znovu = p.pribehZnovu, podrobne = !!p.kroky, spolu = p.spoluautori || []; // u starších věcí motor průběh maže, zbude jen čas vydání
     if (!pribeh) dej('ok', 'Příspěvek vyšel' + cas(obe ? k.zverejnuji || t : t) + '.');
     if (obe || pribeh) {
-      if (znovu) dej(znovu.stav === 'hotovo' ? 'ok' : znovu.stav === 'chyba' ? 'pozor' : 'ceka', znovu.stav === 'hotovo' ? 'Příběh vyšel až napodruhé' + cas(znovu.zverejneno) + '.' : znovu.stav === 'chyba' ? 'Příběh nevyšel ani napodruhé.' : 'Příběh šel ven znovu jako samostatná věc.');
-      else if (p.pribehChyba) dej('pozor', /^Vyšla jen/.test(p.pribehChyba) ? p.pribehChyba : 'Příběh nevyšel: ' + p.pribehChyba);
-      else if (pribeh || podrobne) dej('ok', 'Příběh vyšel' + cas(t) + '.');
+      if (znovu && n) { // z víc příběhů šly znovu jen ty, které nevyšly
+        const co = p.pribehuVenku ? 'Zbylé příběhy' : 'Příběhy';
+        if (znovu.stav === 'chyba' || znovu.pribehChyba) dej('pozor', 'Ani napodruhé nevyšly všechny příběhy.');
+        else dej(znovu.stav === 'hotovo' ? 'ok' : 'ceka', znovu.stav === 'hotovo' ? co + ' vyšly až napodruhé' + cas(znovu.zverejneno) + '.' : co + ' šly ven znovu jako samostatná věc.');
+      } else if (znovu) dej(znovu.stav === 'hotovo' ? 'ok' : znovu.stav === 'chyba' ? 'pozor' : 'ceka', znovu.stav === 'hotovo' ? 'Příběh vyšel až napodruhé' + cas(znovu.zverejneno) + '.' : znovu.stav === 'chyba' ? 'Příběh nevyšel ani napodruhé.' : 'Příběh šel ven znovu jako samostatná věc.');
+      else if (p.pribehChyba) dej('pozor', /^Vyšl[ao] jen/.test(p.pribehChyba) ? p.pribehChyba : (n ? 'Příběhy nevyšly: ' : 'Příběh nevyšel: ') + p.pribehChyba);
+      else if (pribeh || podrobne) dej('ok', (n ? 'Příběhy vyšly' : 'Příběh vyšel') + cas(t) + (n ? ', všech ' + n + '.' : '.'));
     }
     if (p.zminkyChyba) dej('pozor', 'V příběhu chybí označení lidí, Instagram ho nevzal.');
     if ((p.neoznaceni || []).length) dej('pozor', 'Instagram neoznačil: ' + jmena(p.neoznaceni) + '.');

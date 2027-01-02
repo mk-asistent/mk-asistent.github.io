@@ -4,6 +4,7 @@
 import { IKONY } from '../../js/ikony.js';
 import { S, $, esc, hooky, smiZverejnit, umi, toast, okno, kopiruj, nactiPlan, jePripojeno } from './jadro.js';
 import { kamHtml, poleUctu, MAX_SPOLU } from './ig.js';
+import { tvar } from '../../js/pomocne.js';
 import { doPole, kolizeDne, volnyDen } from './chysta_data.js';
 import { chystaTed } from './chysta_ted.js';
 import * as U from './udaje.js';
@@ -23,7 +24,7 @@ const kontrolaHtml = (l) => (l && l.length ? '<ul class="kontrola">' + l.map((r)
  *   v               { pribeh, prispevek, popisek, ucty, spolu, rezim: 'ted' | 'cas', cas } výchozí hodnoty (spolu = pozvaní ke společnému příspěvku)
  *   navrhy          [popisek, …]; sUcty = jde označovat; zamceno = jen ke čtení; meni = co jde měnit u odeslané věci ({ kam, popisek, ucty, kdy })
  *   nahled(kde, v, o)   vykreslí náhled vlevo (volá se i po změně Kam)
- *   popisKam(v)     věta pod volbou Kam
+ *   popisKam(v)     věta pod volbou Kam; pribehu(v) = kolik příběhů vyjde za sebou (bez ní jeden)
  *   otazka(v)       věta pro potvrzení zveřejnění hned; brani(v) = proč to ještě nejde ('' = jde)
  *   pred, navic     HTML nad poli a pod nimi (odkaz na přenos, vzkaz Claudovi…); prejmenovat(nazev) = jde změnit název
  *   bezPopisku      popisek neznáme, neukazuje se
@@ -58,13 +59,14 @@ export function oknoVydani(x) {
     if (t.popisek !== undefined) { v.popisek = e.target.value; oznacNavrh(); zmena(); }
     if (t.cas !== undefined) { v.cas = new Date(e.target.value).getTime() || 0; v.casZmenen = true; zmena(); }
   });
-  o.vydani = { v, zmeneno, nahled: () => x.nahled(n, v, o), pata, popisek: (text) => { v.popisek = text; $('[data-popisek]', o).value = text; oznacNavrh(); zmena(); } };
-  o.vydani.nahled(); obnov(); oznacNavrh();
+  o.vydani = { v, zmeneno, nahled: () => { x.nahled(n, v, o); obnov(); }, pata, popisek: (text) => { v.popisek = text; $('[data-popisek]', o).value = text; oznacNavrh(); zmena(); } };
+  o.vydani.nahled(); oznacNavrh();
   return o;
 
   function zmena() { if (x.psal) x.psal(v); zmeneno(); obnov(); }
   /** U naplánované věci nahoře stojí „Uloženo“ – jakmile se v okně něco změní, už to není pravda. */
   function zmeneno() { const k = $('.kontrola', o); if (k && lze) k.outerHTML = kontrolaHtml(NEULOZENO); }
+  function pribehu() { return x.pribehu ? x.pribehu(v) : 1; }
   function hlavniText() {
     if (!smi) return x.stav === 'navrh' ? 'Uložit změny' : 'Poslat ke schválení';
     const ted = v.rezim === 'ted' || !meni.kdy;
@@ -75,7 +77,7 @@ export function oknoVydani(x) {
   }
   /** Kdy a kam, přímo na tlačítku: čas je v okně výš a na telefonu není vidět. */
   function souhrn() {
-    const kam = v.pribeh && v.prispevek ? 'obojí' : v.pribeh ? 'jen příběh' : 'jen příspěvek';
+    const n = pribehu(), kam = v.pribeh && v.prispevek ? (n > 1 ? 'i ' + n + ' ' + tvar(n, 'příběh', 'příběhy', 'příběhů') : 'obojí') : v.pribeh ? 'jen příběh' : 'jen příspěvek';
     return '<small>' + (v.rezim === 'ted' && smi ? 'hned' : v.cas ? esc(U.kdyKratce(v.cas, Date.now())) : 'vyber termín') + ' · ' + kam + '</small>';
   }
   function obnov() {
@@ -84,7 +86,7 @@ export function oknoVydani(x) {
     if (info) { info.textContent = (x.popisKam && x.popisKam(v)) || ''; info.hidden = !info.textContent; }
     $('[data-popisek-cast]', o).hidden = !!x.bezPopisku || (media && !v.prispevek);
     if (spolu) spolu.hidden = !v.prispevek; // příběh společný být nemůže
-    const uv = ucty && $('[data-ucty-veta]', ucty); if (uv) uv.textContent = v.pribeh && v.prispevek ? 'Označení půjde do příběhu, ať to lidé můžou sdílet dál.' : v.pribeh ? 'Zmíníme je v příběhu.' : '';
+    const uv = ucty && $('[data-ucty-veta]', ucty); if (uv) uv.textContent = v.pribeh && v.prispevek ? 'Označení půjde do ' + (pribehu() > 1 ? 'prvního ' : '') + 'příběhu, ať to lidé můžou sdílet dál.' : v.pribeh ? 'Zmíníme je v příběhu.' : '';
     o.querySelectorAll('[data-kdy] button').forEach((b) => { const je = (b.dataset.id === 'ted') === ted; b.classList.toggle('je', je); b.setAttribute('aria-pressed', String(je)); });
     if (cas) {
       cas.hidden = ted && media;
