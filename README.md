@@ -623,10 +623,16 @@ Asistenta je místo Reelů jen odkaz na Studio; stránka Reely (plán, dráhy, z
 - **Chystá se** = první stránka, jen nevydané věci (`studio/js/chysta.js`, třídění čistě v `chysta_data.js`): Čeká na tebe · Nejbližší zápasy ·
   Vyjde samo · Hotové, čeká na termín · Ještě se vyrábí. Díl bez náhledu má nakreslenou obálku (`obalky.js`), nebo záběr z klipu, který připraví domácí PC
   (`REELY/nahledy_dilu.json`). Prošlé termíny jde jedním klepnutím dát na nejbližší volné dny. U dílu, který se vyrábí, jde upravit název, popisek a termín
-  a napsat Claudovi, co předělat (`studioVzkaz` → poznámka `…_stu.md`, odpověď z `REELY/vzkazy_claude.json`). Vyšlé věci jsou až pod „Co už vyšlo ze Studia“.
+  a napsat Claudovi, co předělat (`studioVzkaz` → poznámka `…_stu.md`, odpověď z `REELY/vzkazy_claude.json`). Vyšlé věci jsou až pod „Co už vyšlo“ (obrázky Studia
+  a z plánu motoru `vyslo` i reely, plakáty a příběhy z posledních 3 dnů).
 - **Jedno okno vydání** pro všechno (`okno_vydani.js`; obrázek, karusel, reel i už naplánovaná věc): náhled · Kam (Příběh, Příspěvek, nebo obojí) · Popisek ·
-  Koho označit · Kdy. Obojí je jedna položka motoru, příběh jde hned po příspěvku. Snímky a videa se zvětší klepnutím (`prohlizec.js`), média zůstávají
+  Koho označit · Spolupráce · Kdy. Obojí je jedna položka motoru, příběh jde hned po příspěvku. Snímky a videa se zvětší klepnutím (`prohlizec.js`), média zůstávají
   v zařízení (`media.js`, IndexedDB).
+- **Koho označit a Spolupráce** (`poleUctu` v `ig.js`): celá skupina, Vybrat lidi (jednotlivci, hledání, filtr skupin), nejvýš 20 účtů; kdo se nevešel, je napsaný
+  v poli. Spolupráce = pozvaní ke společnému příspěvku (`spoluautori`, Instagram `collaborators`, nejvýš 3, ne u příběhu). Když je Instagram odmítne, příspěvek
+  vyjde bez nich a okno to řekne. Jestli pozvaný přijal, Instagram neprozradí.
+- **Kontrola uložení a vydání** (`kontrolaVydani` v `chysta_data.js`): v okně po řádcích uloženo, kdy vyjde, příspěvek vyšel, příběh vyšel nebo ne, koho Instagram
+  neoznačil. Hlášky (`toast`) se stěhují do nejvyššího otevřeného okna, jinak by byly pod ním; nové okno proto zavírat přes `uklidOkno`.
 - **Zápasy připravené rovnou:** nejbližší zápas každého týmu (`nejblizsiZapasy`) má na Chystá se hotové náhledy (pozvánka, živě, sestava, pak podle
   průběhu), na Vytvořit se týmy přepínají jedním klepnutím. Pozvánka na pozdější zápas se sama nabídne na den zápasu (`vhodnyCas`).
 - **Zápasy mimo rozpis** (příprava, turnaj, mládež) se zadají jednou a vidí je všichni (`studioZapas`, nejvýš 40, po 60 dnech od odehrání zmizí).

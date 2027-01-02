@@ -75,18 +75,19 @@ const kdoJsem = () => { const k = (S.data && S.data.kdo) || {}; return k.id || k
 export const mojeFronta = () => S.fronta.filter((x) => x.kdo === kdoJsem());
 export async function doFronty(x) {
   x.kdo = kdoJsem(); x.id = [x.data.druh, x.data.otisk, x.kdo].join('|');
+  if (!x.data.zasilka) x.data.zasilka = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''); // podle něj motor pozná totéž i po ztracené odpovědi
   if (!(await ulozZasilku(x))) return false;
   S.fronta = S.fronta.filter((y) => y.id !== x.id).concat(x);
   return true;
 }
-/** Ze stránky zmizí hned; kdyby ji zařízení nesmazalo, příště ji podle otisku vyřadí srovnejFrontu. */
+/** Ze stránky zmizí hned; kdyby ji zařízení nesmazalo, příště ji vyřadí srovnejFrontu. */
 export function zFronty(id) {
   S.fronta = S.fronta.filter((x) => x.id !== id);
   return smazZasilku(id);
 }
 function srovnejFrontu() {
   const l = (S.data && S.data.polozky) || [];
-  mojeFronta().filter((x) => l.some((p) => p.moje && p.id !== x.data.nahrazuje && p.druh === x.data.druh && p.otisk === x.data.otisk)).forEach((x) => zFronty(x.id));
+  mojeFronta().filter((x) => l.some((p) => U.jeOdeslana(x, p))).forEach((x) => zFronty(x.id));
 }
 
 /** Proč se nenačetla data (bez signálu, neplatný přístup) – nahoře na stránkách, které z nich žijí. */
@@ -343,7 +344,7 @@ export function zabalPraci(p) {
   }
   return '';
 }
-/** Zabalený obrázek zpátky mezi rozdělané; `navic` = { nahrazuje?, zasilka?, kam, ucty, kdy }. Novější skóre a sestava z tohohle zařízení zůstanou. */
+/** Zabalený obrázek zpátky mezi rozdělané; `navic` = { nahrazuje?, zasilka?, kam, ucty, spolu, kdy }. Novější skóre a sestava z tohohle zařízení zůstanou. */
 export async function rozbalPraci(text, navic) {
   const b = JSON.parse(text), p = b.prace;
   if (!p || !Array.isArray(p.strany) || !p.strany.length || !p.strany.every((s) => sablona(s.sablona))) throw new Error('Tenhle obrázek už otevřít nejde. Vytvoř ho znovu ze šablony.');
@@ -543,9 +544,14 @@ export function nahledy(kde, fn) {
 
 // ---------------------------------------------------------------- drobnosti stránky
 
+// Otevřené okno (<dialog>) leží nad celou stránkou, i nad hláškou – ta se proto stěhuje do toho, které je navrchu, a po zavření zpátky.
+const hlaskaNavrch = () => { const t = $('#toast'), kam = Array.from(document.querySelectorAll('dialog[open]')).pop() || document.body; if (t.parentNode !== kam) kam.appendChild(t); return t; };
+/** Zavřené okno pryč ze stránky; hláška, která v něm zrovna je, zůstane vidět. */
+export const uklidOkno = (d) => d.addEventListener('close', () => { if (d.contains($('#toast'))) hlaskaNavrch(); d.remove(); });
 let casToastu = 0;
 export function toast(text, chyba) {
-  const t = $('#toast');
+  const t = hlaskaNavrch(), vv = window.visualViewport;
+  t.style.setProperty('--toast-y', (vv ? vv.offsetTop : 0) + 'px'); // s klávesnicí na iPhonu je vidět jen část okna
   t.textContent = text; t.className = 'toast je' + (chyba ? ' toast--chyba' : '');
   clearTimeout(casToastu); casToastu = setTimeout(() => { t.className = 'toast'; }, chyba ? 6000 : 3000);
 }
@@ -561,7 +567,7 @@ export function okno(html, akce, trida) {
     const el = e.target.closest('[data-a]');
     if (el && akce) akce(el, e);
   });
-  d.addEventListener('close', () => d.remove());
+  uklidOkno(d);
   document.body.appendChild(d); d.showModal();
   return d;
 }

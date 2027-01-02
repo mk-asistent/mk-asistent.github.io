@@ -311,4 +311,38 @@ test('panter jde dát kamkoli, střed zůstane v obrázku', () => {
   assert.ok(!panterNavrch(hrana, {}) && !panterNavrch(hrana, { dx: 50 }) && panterNavrch(hrana, { dy: -80 }) && panterNavrch(v, { dx: 20 }));
 });
 
+test('kontrola uložení a vydání po řádcích', () => {
+  const ted = 1e12, min = 6e4, kdy = (x) => '<' + (x - ted) / min + '>', k = (p, kam) => C.kontrolaVydani(p, kam || 'oboje', ted, kdy).map((r) => r.st + ': ' + r.text);
+  assert.deepEqual(k({ stav: 'ceka', kdy: ted + 60 * min }), ['ok: Uloženo. Studio můžeš zavřít, vyjde to samo.', 'ceka: Příspěvek vyjde <60>, nejpozději o pár minut později. Příběh hned po něm.']);
+  assert.ok(/během pár minut/.test(k({ stav: 'ceka', kdy: ted - 5 * min })[1])); assert.ok(/^pozor: Příběh měl vyjít <-40>/.test(k({ stav: 'ceka', kdy: ted - 40 * min }, 'pribeh')[1]), 'spouštěč neběží');
+  assert.deepEqual(k({ stav: 'zverejnuji', kroky: { pribeh: ted } }), ['ok: Příspěvek vyšel.', 'bezi: Příběh se právě zveřejňuje.']);
+  const hotovo = { stav: 'hotovo', zverejneno: ted - min, kroky: { zverejnuji: ted - 2 * min } };
+  assert.deepEqual(k(hotovo), ['ok: Příspěvek vyšel <-2>.', 'ok: Příběh vyšel <-1>.']);
+  assert.deepEqual(k(hotovo, 'prispevek'), ['ok: Příspěvek vyšel <-1>.']); assert.deepEqual(k(hotovo, 'pribeh'), ['ok: Příběh vyšel <-1>.']);
+  // každá věc, kterou Instagram nevzal, je vidět zvlášť
+  const vady = k(Object.assign({ pribehChyba: 'Zkouška', neoznaceni: ['hrac_ukazka2'], spoluautori: ['hrac_ukazka1'], vynechano: { spoluautori: 'x' } }, hotovo));
+  assert.equal(vady.filter((x) => /^pozor/.test(x)).length, 3); assert.ok(/Příběh nevyšel: Zkouška/.test(vady[1]) && /@hrac_ukazka2/.test(vady[2]) && /nevzal/.test(vady[3]));
+  assert.ok(/Musí ho přijmout/.test(k(Object.assign({ spoluautori: ['hrac_ukazka1'] }, hotovo)).pop()), 'přijetí pozvánky neumíme zjistit, řekne se to');
+  // motor průběh starších věcí maže: co neví, netvrdí
+  const stare = k({ stav: 'hotovo', zverejneno: ted - min, spoluautori: ['hrac_ukazka1'] });
+  assert.ok(stare.length === 2 && /^ok: Příspěvek vyšel/.test(stare[0]) && /^info: Starší záznam/.test(stare[1]), stare.join(' | ')); assert.deepEqual(k({ stav: 'hotovo', zverejneno: ted - min }, 'prispevek'), ['ok: Příspěvek vyšel <-1>.']);
+  // druhý pokus o příběh podle toho, jak opravdu dopadl
+  const podruhe = (stav) => k(Object.assign({ pribehChyba: '', pribehZnovu: stav ? { stav, zverejneno: ted } : {} }, hotovo))[1];
+  assert.deepEqual([podruhe('hotovo'), podruhe('chyba'), podruhe('')], ['ok: Příběh vyšel až napodruhé <0>.', 'pozor: Příběh nevyšel ani napodruhé.', 'ceka: Příběh šel ven znovu jako samostatná věc.']);
+  assert.deepEqual(k({ stav: 'navrh' }), []); assert.deepEqual(k({ stav: 'chyba' }), []);
+});
+
+test('fronta pozná, co už v motoru opravdu je', () => {
+  const ted = Date.now(), min = 6e4, x = { vzniklo: ted, data: { druh: 'prispevek', otisk: 'o1', popisek: 'Nový text', oznacit: ['hrac_ukazka1'], kdy: ted + 60 * min } };
+  const je = (o) => U.jeOdeslana(x, Object.assign({ id: 's1', moje: true, druh: 'prispevek', otisk: 'o1', popisek: 'Nový text', oznacit: ['hrac_ukazka1'], vytvoreno: ted - 99 * min, plan: { stav: 'ceka', kdy: ted + 60 * min } }, o));
+  assert.equal(je({}), true); assert.equal(je({ popisek: 'Nový text\n' }), true);
+  // starší položka se stejným obrázkem, ale jiným zněním: zásilka čeká dál
+  for (const jine of [{ popisek: 'Starý text' }, { oznacit: [] }, { spoluautori: ['hrac_ukazka2'] }, { plan: { stav: 'ceka', kdy: ted + 300 * min } }, { moje: false }, { otisk: 'o2' }]) assert.equal(je(jine), false, JSON.stringify(jine));
+  // rozhoduje obsah a číslo zásilky, nikdy hodiny: čerstvá položka s jiným zněním je pořád jiná věc
+  assert.equal(je({ popisek: 'Jiný text', vytvoreno: ted + min }), false); assert.equal(je({ kam: 'oboje' }), false); assert.equal(je({ kam: 'prispevek' }), true);
+  x.data.zasilka = 'a'.repeat(24);
+  assert.equal(je({ zasilka: 'a'.repeat(24), popisek: 'Upravený text', vytvoreno: ted - 99 * min }), true); assert.equal(je({ zasilka: 'b'.repeat(24) }), false, 'jiné číslo = jiné odeslání, i když obsah sedí'); assert.equal(je({}), true, 'starší motor číslo nevrací');
+  x.data.nahrazuje = 's1'; assert.equal(je({ zasilka: 'a'.repeat(24) }), false);
+});
+
 console.log((process.exitCode ? 'NEPROŠLO, v pořádku ' : 'Studio: v pořádku ') + ok + ' testů');

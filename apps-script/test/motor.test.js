@@ -293,7 +293,7 @@ function prostredi() {
   // karusel: stavyDeti = stavy kontejnerů jednotlivých obrázků, chybaDitete { pořadí: text } = obrázek, který Instagram odmítne,
   // vypadekDitete = při kolikátém dalším obrázku spadne spojení
   const ig = { deti: {}, stavyDeti: ['FINISHED'], detiPokusu: 0, chybaDitete: {}, vypadekDitete: 0, volani: [], stavy: ['IN_PROGRESS', 'FINISHED'], stavyPribehu: ['FINISHED'], chybaKontejneru: '', chybaPribehu: '', kontejneru: 0, medii: 0, pribehy: {},
-    publikovane: {}, ztratitZverejneni: 0, prispevky: [], pribehyUctu: [], chybaZminek: '', nedostupne: [], chybaPole: {} }; // chybaPole = { collaborators|cover_url: 'text' } – parametr, který Instagram odmítne
+    publikovane: {}, ztratitZverejneni: 0, prispevky: [], pribehyUctu: [], chybaZminek: '', nedostupne: [], chybaPole: {}, vypadekKontejneru: 0 }; // vypadekKontejneru = kolik dalších zakládání kontejneru spadne na straně Instagramu; chybaPole = { collaborators|cover_url: 'text' } – parametr, který Instagram odmítne
   const odpovedInstagram = (url, moznosti) => {
     const telo = moznosti.payload ? Object.fromEntries(new URLSearchParams(moznosti.payload)) : {};
     const cesta = url.replace(/^https:\/\/graph\.instagram\.com\/(v[\d.]+\/)?/, '').split('?')[0];
@@ -306,6 +306,7 @@ function prostredi() {
     if (cesta === '17841400000/stories') return json({ data: ig.pribehyUctu });
     if (cesta === '17841400000/media') {
       if (ig.chybaKontejneru) return json({ error: { message: ig.chybaKontejneru } }, 400);
+      if (ig.vypadekKontejneru) { ig.vypadekKontejneru--; return json({ error: { message: 'An unexpected error has occurred. Please retry your request later.', code: 2 } }, 500); }
       if (telo.media_type === 'STORIES' && ig.chybaPribehu) return json({ error: { message: ig.chybaPribehu } }, 400);
       if (telo.media_type === 'STORIES' && telo.user_tags && ig.chybaZminek) return json({ error: { message: ig.chybaZminek, code: 1 } }, 500);
       const pole = Object.keys(ig.chybaPole).find((k) => telo[k]);
@@ -4212,6 +4213,11 @@ test('Instagram: obálka z PC a spoluautoři jdou s reelem; co Instagram odmítn
   assert.deepStrictEqual(volani(p), [['REELS', 'klub_ukazka,liga.ukazka', OBALKA], ['REELS', '', OBALKA]]);
   z = planReelu(p);
   assert.deepStrictEqual([z.stav, json(z.vynechano), z.obalka], ['hotovo', { spoluautori: 'Instagram: Invalid parameter' }, true]);
+  // krátký výpadek Instagramu pozvání nezahodí; když trvá, vyjde bez nich
+  p = novy((ig) => { ig.vypadekKontejneru = 1; });
+  assert.deepStrictEqual([volani(p).map((x) => x[1]), planReelu(p).stav, 'vynechano' in planReelu(p), p.ig.zverejneno], [['klub_ukazka,liga.ukazka', 'klub_ukazka,liga.ukazka'], 'hotovo', false, 1]);
+  p = novy((ig) => { ig.vypadekKontejneru = 2; });
+  assert.deepStrictEqual([volani(p).map((x) => x[1]), planReelu(p).stav, !!planReelu(p).vynechano.spoluautori, p.ig.zverejneno], [['klub_ukazka,liga.ukazka', 'klub_ukazka,liga.ukazka', ''], 'hotovo', true, 1]);
   // odmítne obálku (chyba o obrázku) → spoluautoři zůstanou
   p = novy((ig) => { ig.chybaPole = { cover_url: 'The image could not be fetched' }; });
   assert.deepStrictEqual(volani(p), [['REELS', 'klub_ukazka,liga.ukazka', OBALKA], ['REELS', 'klub_ukazka,liga.ukazka', '']]);
@@ -7003,6 +7009,95 @@ test('Studio – obrázek s příběhem a účty: s příběhem se účty zmín�
   [[{ oznacit: Array.from({ length: 21 }, (_, i) => 'ucet' + i) }, /20/], [{ pribeh: 'x' }, /příběhu/], [{ dil: '../x' }, /díl/]].forEach((x) => assert.ok(x[1].test(p.volej('studioUlozit', zadostStudia('prispevek', 'X', x[0]), klic).chyba), JSON.stringify(x[0]).slice(0, 60)));
 });
 
+test('Studio – spolupráce: pozvání nese příspěvek, celý karusel i reel, příběh ne; nejvýš 3; co Instagram odmítne, se vynechá', () => {
+  const p = planStudia(), klic = p.pristup('Ukázka', 'zverejnit').pristup, spolu = ['hrac_ukazka1', 'hrac_ukazka2'];
+  const posli = (druh, znacka, navic) => p.volej('studioUlozit', zadostStudia(druh, znacka, Object.assign({ kdy: STUDIO_T, spoluautori: spolu }, navic)), klic);
+  const pozvani = (od) => p.kontejnery().slice(od).map((k) => [k.media_type || 'IMAGE', k.is_carousel_item ? 'snímek' : '', k.collaborators ? JSON.parse(k.collaborators).join() : '']);
+  const pust = (id) => p.volej('studioKrok', { id, ted: true }, klic).data.polozky.find((x) => x.id === id);
+  let o = posli('prispevek', 'SP', { pribeh: jpegStudia('pribeh SP') });
+  assert.strictEqual(o.ok, true, o.chyba);
+  assert.deepStrictEqual(json(o.data.polozky[0].spoluautori), spolu);
+  assert.strictEqual(pust(o.data.id).plan.stav, 'hotovo');
+  assert.deepStrictEqual(pozvani(0).map((x) => [x[0], x[2]]), [['IMAGE', spolu.join()], ['STORIES', '']], 'příběh pozvání nemá');
+  let od = p.kontejnery().length;
+  pust(posli('karusel', 'SK').data.id);
+  assert.deepStrictEqual(pozvani(od).filter((x) => x[2]), [['CAROUSEL', '', spolu.join()]], 'jen celý karusel, ne jeho snímky');
+  // jen příběh: pozvání se zahodí; víc než 3 ne; jiní pozvaní = jiná položka
+  assert.strictEqual(posli('pribeh', 'SB').data.polozky.find((x) => x.druh === 'pribeh').spoluautori, undefined);
+  assert.ok(/nejvýš 3/.test(posli('prispevek', 'S4', { spoluautori: ['a1', 'a2', 'a3', 'a4'] }).chyba));
+  // změna bez nahrání: jiní pozvaní, prázdný seznam je zruší, bez pole zůstanou
+  const id = posli('prispevek', 'SZ', { kdy: STUDIO_T + 36e5 }).data.id, zmen = (x) => { const r = p.volej('studioZmenit', Object.assign({ id }, x), klic); assert.strictEqual(r.ok, true, r.chyba); return r.data.polozky.find((y) => y.id === r.data.id).spoluautori; };
+  assert.deepStrictEqual([json(zmen({ popisek: 'Jiný' })), json(zmen({ spoluautori: ['hrac_ukazka2'] })), zmen({ spoluautori: [] })], [spolu, ['hrac_ukazka2'], undefined]);
+  // Instagram pozvání nevezme: příspěvek vyjde bez něj a stránka se to dozví
+  p.ig.chybaPole = { collaborators: 'Invalid parameter' }; od = p.kontejnery().length;
+  const x = pust(posli('prispevek', 'SX').data.id);
+  assert.deepStrictEqual([x.plan.stav, !!x.plan.vynechano.spoluautori, pozvani(od).slice(-1)[0][2]], ['hotovo', true, '']);
+  p.ig.chybaPole = {};
+  // reel a uložené rozdělané vydání dílu
+  o = p.volej('studioDilUlozit', { dil: 'a', kam: 'prispevek', oznacit: [], spoluautori: spolu }, klic);
+  assert.deepStrictEqual(json(o.data.plan.dily[0].koncept), { kam: 'prispevek', oznacit: [], spoluautori: spolu });
+  o = p.volej('studioReel', { reel: 'reel_a', kdy: STUDIO_T + 864e5, kam: 'oboje', popisek: 'Text', spoluautori: spolu }, klic);
+  assert.deepStrictEqual([json(o.data.plan.dily[0].ig.spoluautori), p.planReelu().reel_a.spoluautori], [spolu, spolu]);
+  // návrh kolegy: pozvaní zůstanou i po schválení
+  p.volej('studioReelZrusit', { reel: 'reel_a' }, klic);
+  const n = p.pristup('Ukázka Navrhář', 'navrh').pristup;
+  p.volej('studioReel', { reel: 'reel_a', kdy: STUDIO_T + 864e5, kam: 'oboje', popisek: 'Text', spoluautori: spolu }, n);
+  const s = p.dil('a').studio; assert.deepStrictEqual(json(s.spoluautori), spolu);
+  assert.strictEqual(p.volej('studioSchvalit', { id: s.id, kdy: STUDIO_T + 864e5 }).ok, true);
+  assert.deepStrictEqual(p.planReelu().reel_a.spoluautori, spolu);
+});
+
+test('Studio – číslo zásilky: motor ho vrátí jen tomu, kdo věc poslal; špatné číslo nebere', () => {
+  const p = planStudia(), klic = p.pristup('Ukázka', 'zverejnit').pristup, cislo = 'ab12'.repeat(6);
+  const posli = (znacka, zasilka) => { const r = p.volej('studioUlozit', zadostStudia('prispevek', znacka, { kdy: STUDIO_T + 36e5, zasilka }), klic); assert.strictEqual(r.ok, true, r.chyba); return r.data.polozky.find((x) => x.id === r.data.id); };
+  const x = posli('ZA', cislo);
+  assert.strictEqual(x.zasilka, cislo);
+  assert.strictEqual(posli('ZB', '<b>nic</b>').zasilka, undefined);
+  assert.strictEqual(p.volej('studioData', {}).data.polozky.find((y) => y.id === x.id).zasilka, undefined, 'Michal cizí číslo nevidí');
+  // totéž znovu = pořád jedna položka, platí nové číslo
+  const druhe = 'cd34'.repeat(6), y = posli('ZA', druhe);
+  assert.deepStrictEqual([y.id, y.zasilka], [x.id, druhe]);
+  // stejné odeslání s upraveným textem: nevyšlé nahradí, vyšlé už podruhé nevyjde
+  const uprav = (popisek) => p.volej('studioUlozit', zadostStudia('prispevek', 'ZA', { kdy: STUDIO_T + 36e5, zasilka: druhe, popisek, otisk: '' }), klic);
+  let o = uprav('Upravený'); assert.strictEqual(o.ok, true, o.chyba);
+  assert.notStrictEqual(o.data.id, x.id); assert.ok(!o.data.polozky.some((q) => q.id === x.id), 'původní znění je pryč');
+  const id = o.data.id; assert.strictEqual(p.volej('studioKrok', { id, ted: true }, klic).data.polozky.find((q) => q.id === id).plan.stav, 'hotovo');
+  const pocet = p.kontejnery().length; o = uprav('Ještě jinak');
+  assert.deepStrictEqual([o.ok, o.data.id, p.kontejnery().length, o.data.polozky.filter((q) => q.zasilka === druhe).length], [true, id, pocet, 1]);
+  // totéž odeslání beze změny nevyjde podruhé ani po hodinách (příběh se smí opakovat jen s novým číslem)
+  let cas = STUDIO_T; const pribeh = (zasilka) => { const r = p.volej('studioUlozit', zadostStudia('pribeh', 'ZP', { kdy: cas, zasilka }), klic); assert.strictEqual(r.ok, true, r.chyba); return r.data; }, treti = 'ef56'.repeat(6), pid = pribeh(treti).id;
+  p.volej('studioKrok', { id: pid, ted: true }, klic); cas = STUDIO_T + 3 * 36e5; p.nastavCas(cas);
+  assert.strictEqual(pribeh(treti).polozky.find((q) => q.id === pid).plan.stav, 'hotovo'); assert.strictEqual(pribeh('0a'.repeat(12)).polozky.find((q) => q.id === pid).plan.stav, 'ceka');
+  // spouštěč vydá původní znění, zatímco se oprava nahrává: oprava se nenaplánuje a nezůstane po ní nedodělek
+  const puvodni = p.volej('studioUlozit', zadostStudia('prispevek', 'ZM', { kdy: cas + 36e5 }), klic).data.id, naDisk = p.ctx.studioNaDisk_;
+  p.ctx.studioNaDisk_ = (...a) => { p.ctx.studioNaDisk_ = naDisk; p.ctx.upravPlan_((plan) => { Object.assign(plan[puvodni], { stav: 'hotovo', zverejneno: STUDIO_T }); }, 'STUDIO_PLAN'); return naDisk(...a); };
+  const pred = p.volej('studioData', {}, klic).data.polozky.length; o = p.volej('studioUlozit', zadostStudia('prispevek', 'ZM', { popisek: 'Oprava', kdy: STUDIO_T + 9 * 36e5 }), klic);
+  const po = p.volej('studioData', {}, klic).data.polozky;
+  assert.ok(/mezitím vyšel/.test(o.chyba), o.chyba); assert.deepStrictEqual([po.length, po.find((q) => q.id === puvodni).plan.stav], [pred, 'hotovo']);
+  // původní se zrovna začíná nahrávat: oprava neprojde a taky po ní nic nezůstane; totéž odeslané znovu se jen potvrdí
+  const zaraz = (znacka, zmena) => { const pid2 = p.volej('studioUlozit', zadostStudia('prispevek', znacka, { kdy: cas + 36e5 }), klic).data.id, puv = p.ctx.igLzeMenit_; let n = 0;
+    p.ctx.igLzeMenit_ = (...a) => { if (++n === 1) { p.ctx.igLzeMenit_ = puv; p.ctx.upravPlan_((plan) => { Object.assign(plan[pid2], zmena); }, 'STUDIO_PLAN'); } return puv(...a); }; return pid2; };
+  const z1 = zaraz('ZN', { stav: 'nahrava' }), pocet1 = p.volej('studioData', {}, klic).data.polozky.length; o = p.volej('studioUlozit', zadostStudia('prispevek', 'ZN', { popisek: 'Oprava', kdy: cas + 9 * 36e5 }), klic);
+  assert.ok(/nahrává/.test(o.chyba), o.chyba); assert.strictEqual(p.volej('studioData', {}, klic).data.polozky.length, pocet1); assert.ok(z1);
+  const z2 = zaraz('ZO', { stav: 'hotovo', zverejneno: cas }); o = p.volej('studioUlozit', zadostStudia('prispevek', 'ZO', { kdy: cas + 36e5 }), klic);
+  assert.deepStrictEqual([o.ok, o.data.id, o.data.polozky.find((q) => q.id === z2).plan.stav], [true, z2, 'hotovo']);
+});
+
+test('Studio – co v posledních dnech vyšlo: reel, plakát i to, co Instagram odmítl; starší a nevydané ne, vlastní obrázky jen jednou', () => {
+  const p = planStudia(), klic = p.pristup('Ukázka', 'zverejnit').pristup, h = 36e5;
+  assert.deepStrictEqual(json(p.volej('studioPlan', {}, klic).data.vyslo), []);
+  const otisk = p.volej('studioPlan', {}, klic).data.otisk;
+  p.vlastnosti.set('REELY_PLAN', JSON.stringify({ reel_venku: { stav: 'hotovo', kdy: STUDIO_T - 5 * h, zverejneno: STUDIO_T - 4 * h, pribeh: true, odkaz: 'https://www.instagram.com/reel/x/', oznacit: ['hrac_ukazka1'], neoznaceni: ['hrac_ukazka2'], pribehChyba: 'Zkouška', vynechano: { spoluautori: 'ne' } },
+    reel_dlouhy: { stav: 'hotovo', kdy: STUDIO_T - 200 * h, zverejneno: STUDIO_T - 200 * h } }));
+  p.vlastnosti.set('PLAKATY_PLAN', JSON.stringify({ '2026-12-26': { stav: 'hotovo', kdy: STUDIO_T - 30 * h, zverejneno: STUDIO_T - 30 * h }, '2027-01-09': { stav: 'ceka', kdy: STUDIO_T + 9 * h } }));
+  const d = p.volej('studioPlan', {}, klic).data, v = json(d.vyslo);
+  assert.deepStrictEqual(v.map((x) => [x.typ, x.id, x.kam]).sort(), [['plakat', '2026-12-26', 'prispevek'], ['reel', 'reel_venku', 'oboje']]);
+  const r = v.find((x) => x.typ === 'reel');
+  assert.deepStrictEqual([r.nazev, r.stav, r.zverejneno, r.pribehChyba, r.neoznaceni, !!r.vynechano, /^https/.test(r.odkaz)], ['Už vyšel', 'hotovo', STUDIO_T - 4 * h, 'Zkouška', ['hrac_ukazka2'], true, true]);
+  assert.ok(d.otisk !== otisk, 'změna se na stránku dostane');
+  assert.deepStrictEqual(json(d.jine.map((x) => x.id)), ['2027-01-09'], 'mezi tím, co se chystá, zůstává jen nevydané');
+});
+
 test('Studio – karusel dílu je v plánu jen jednou: cizí návrh nahradí Michal i ten, kdo smí zveřejňovat; cizí naplánovaný jen Michal', () => {
   const p = planStudia();
   const navrhar = p.pristup('Ukázka Navrhář', 'navrh').pristup, a = p.pristup('Ukázka A', 'zverejnit').pristup, b = p.pristup('Ukázka B', 'zverejnit').pristup;
@@ -7027,7 +7122,7 @@ test('Studio – oslavy: oblíbený hráč a póza zůstanou, i když je sestava
   const p = studioProstredi();
   const klic = p.pristup('Ukázka', 'navrh').pristup;
   const h = (hraci) => json(p.volej('studioHraci', { tym: 'A', hraci }, klic).data.hraci.A);
-  assert.deepStrictEqual(json(p.volej('studioData', {}, klic).data.umi), ['plan', 'oznacit', 'oslavy', 'upravit', 'zapasy', 'tabulky', 'karusel', 'snimky', 'nazev', 'vzkaz', 'pribehznovu', 'video', 'zmenit', 'koncept']);
+  assert.deepStrictEqual(json(p.volej('studioData', {}, klic).data.umi), ['plan', 'oznacit', 'oslavy', 'upravit', 'zapasy', 'tabulky', 'karusel', 'snimky', 'nazev', 'vzkaz', 'pribehznovu', 'video', 'zmenit', 'koncept', 'spoluautori']);
   assert.deepStrictEqual(h([{ jmeno: 'Jan Zkušební', cislo: 9, vzor: 'Erling Haaland', oslava: 'haaland' }]), [{ jmeno: 'Jan Zkušební', cislo: 9, vzor: 'Erling Haaland', oslava: 'haaland' }]);
   assert.deepStrictEqual(h([{ jmeno: 'ZKUSEBNI JAN', cislo: 10 }])[0], { jmeno: 'ZKUSEBNI JAN', cislo: 10, vzor: 'Erling Haaland', oslava: 'haaland' });
   assert.deepStrictEqual(h([{ jmeno: 'Jan Zkušební', vzor: '<b>x</b>', oslava: '../x' }])[0], { jmeno: 'Jan Zkušební', cislo: 10, vzor: 'Erling Haaland', oslava: 'haaland' });
@@ -7102,7 +7197,7 @@ test('Studio – připravený plán: první sestavení bez klipů a drah, pak je
   const zive = ['nastaveni.json', 'skupiny.json'];
   const a = mereni(p, 'studioPlan');
   assert.deepStrictEqual(a.cteno, ['plan.json', 'popisky_claude.json', 'reely.json', 'zapasy_audit.json'].concat(zive).sort(), 'klipy, dráhy ani videa se nečtou a nic dvakrát');
-  assert.deepStrictEqual(Object.keys(a.data).sort(), ['dily', 'jine', 'jmena', 'otisk', 'skupiny', 'ted'], 'starý tvar + otisk');
+  assert.deepStrictEqual(Object.keys(a.data).sort(), ['dily', 'jine', 'jmena', 'otisk', 'skupiny', 'ted', 'vyslo'], 'starý tvar + otisk + co vyšlo');
   assert.ok(/^[0-9a-f]{32}$/.test(a.data.otisk) && soubor(p, 'plan_pripraveny.json', 'studio'));
   // podruhé: jeden výpis známých složek a jen soubory, které se ověřují vždy
   let b = mereni(p, 'studioPlan');

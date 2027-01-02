@@ -429,3 +429,15 @@ export function pristupZOdkazu(text) {
 
 /** YouTube odkaz k zápasu: jen https a youtube.com / youtu.be. */
 export const jeYoutube = (s) => /^https:\/\/((www\.|m\.)?youtube\.com|youtu\.be)\/\S+$/i.test(String(s || '').trim());
+
+/**
+ * Je zásilka z fronty `x` { vzniklo, data } už v motoru jako položka `p`? Stejný obrázek nestačí: starší položka s jiným popiskem, lidmi
+ * nebo časem je jiná věc a zásilka musí čekat dál. Jistota je číslo zásilky, které motor u položky vrátí; bez něj (starší motor) musí
+ * sedět všechno, co odešlo. Hodiny zařízení se schválně neporovnávají, můžou jít špatně.
+ */
+export function jeOdeslana(x, p) {
+  const d = x.data, lide = (l) => (l || []).map((u) => String(u).toLowerCase()).sort().join(), text = (t) => String(t || '').replace(/\r/g, '').trim(), l = p.plan || {}, kam = d.druh === 'pribeh' ? 'pribeh' : d.pribeh ? 'oboje' : 'prispevek';
+  if (!p.moje || p.id === d.nahrazuje || p.druh !== d.druh || p.otisk !== d.otisk) return false;
+  if (d.zasilka && p.zasilka) return p.zasilka === d.zasilka;
+  return text(p.popisek) === text(d.popisek) && lide(p.oznacit) === lide(d.oznacit) && lide(p.spoluautori) === lide(d.spoluautori) && (!p.kam || p.kam === kam) && !(l.stav === 'ceka' && Math.abs(l.kdy - d.kdy) > 6e4);
+}

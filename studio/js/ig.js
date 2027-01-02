@@ -1,10 +1,14 @@
 // Studio – díly okna vydání: kam to má vyjít, účty k označení, obrázek do příběhu a otisk obrázků. Skupiny a jména lidí spravuje Michal v Asistentovi (Nastavení → Instagram), sem jen přijdou.
 
-import { S, $, esc, toast } from './jadro.js';
+import { IKONY } from '../../js/ikony.js';
+import { S, $, esc, umi, toast } from './jadro.js';
 import { rozvrzeni, malePlatno, SIRKA, VYSKA } from '../../js/pribeh_obrazek.js';
 import * as U from './udaje.js';
 
 export const MAX_UCTU = 20; // jako motor (IG_MAX_OZNACENI) – víc Instagram nevezme
+export const MAX_SPOLU = 3; // pozvaní ke společnému příspěvku (motor IG_MAX_SPOLUAUTORU)
+/** Pozvaní ke spolupráci do požadavku na motor; starší motor je nezná. */
+export const spoluProMotor = (v) => (umi('spoluautori') ? { spoluautori: v.spolu || [] } : null);
 const UCET = /^[a-z0-9._]{1,30}$/;
 
 /**
@@ -16,54 +20,76 @@ export const kamHtml = (v, jde, pevne) => '<div class="kam" role="group" aria-la
   return '<button type="button" data-a="kam-vyjde" data-id="' + k + '" aria-pressed="' + !!v[k] + '" class="' + (v[k] ? 'je' : '') + '"' + (drzi ? ' aria-disabled="true"' : '') + '><i aria-hidden="true"></i>' + (k === 'pribeh' ? 'Příběh' : 'Příspěvek') + '</button>';
 }).join('') + '</div>';
 
+/** Lidé ze skupin a adresáře: nejdřív se jménem podle abecedy, potom samotné účty. */
+const lide = (skupiny, jmena) => [...new Set(skupiny.flatMap((s) => s.ucty).concat(Object.keys(jmena)))].sort((a, b) => !jmena[a] - !jmena[b] || String(jmena[a] || a).localeCompare(String(jmena[b] || b), 'cs'));
+
 /**
- * Pole účtů v prvku `el`: skupiny jedním klepnutím, hledání člověka podle jména nebo @účtu. `zmena(ucty)` po každé úpravě.
- * Obsluhuje se samo (klepnutí ven neprojde), okno se kvůli němu nepřekresluje.
+ * Pole účtů v prvku `el`: celá skupina jedním klepnutím, jednotlivci ze seznamu (Vybrat lidi) nebo hledáním podle jména či @účtu.
+ * `zmena(ucty)` po každé úpravě; volby = { max, skupiny: false (bez tlačítek skupin), veta }. Obsluhuje se samo (klepnutí ven neprojde),
+ * okno se kvůli němu nepřekresluje. Co se nad limit nevešlo, zůstane napsané přímo v poli.
  */
-export function poleUctu(el, vybrane, popis, zmena) {
-  let ucty = vybrane.slice(), hledam = '', cele = false;
+export function poleUctu(el, vybrane, popis, zmena, volby) {
+  const o = Object.assign({ max: MAX_UCTU, skupiny: true, veta: '' }, volby);
+  let ucty = vybrane.slice(), hledam = '', cele = false, seznam = false, filtr = '', zbyli = [];
+  const castecne = {}; // skupina, která se nevešla celá → koho přidala (další klepnutí na ni je zase ubere, ručně vybraní zůstanou)
   const jmena = () => (S.plan && S.plan.jmena) || {}, skupiny = () => ((S.plan && S.plan.skupiny) || []).filter((s) => s.ucty.length);
-  const jmeno = (u) => jmena()[u] || '@' + u, cela = (s) => s.ucty.every((u) => ucty.indexOf(u) >= 0);
+  const jmeno = (u) => jmena()[u] || '@' + u, je = (u) => ucty.indexOf(u) >= 0, cela = (s) => s.ucty.every(je);
   const pridej = (l) => {
-    const nove = l.filter((u) => ucty.indexOf(u) < 0), volno = MAX_UCTU - ucty.length;
-    ucty = ucty.concat(nove.slice(0, volno));
-    if (nove.length > volno) toast('Instagram vezme nejvýš ' + MAX_UCTU + ' účtů, ' + (nove.length - volno) + ' se nevešlo.', true);
+    const nove = l.filter((u) => !je(u)), volno = Math.max(0, o.max - ucty.length);
+    ucty = ucty.concat(nove.slice(0, volno)); zbyli = nove.slice(volno);
+    if (zbyli.length) toast(limit, true); // kdo se nevešel, je napsané přímo v poli
+    return nove.slice(0, volno);
   };
-  const lide = () => [...new Set(skupiny().flatMap((s) => s.ucty).concat(Object.keys(jmena())))];
-  const nalezene = () => {
-    const h = U.bezDia(hledam.replace(/^@/, '').trim());
-    if (!h) return '';
-    const l = lide().filter((u) => ucty.indexOf(u) < 0 && (U.bezDia(jmeno(u)).indexOf(h) >= 0 || u.indexOf(h) >= 0)).slice(0, 8);
-    return l.map((u) => '<button type="button" class="cip" data-u="pridat" data-id="' + esc(u) + '">+ ' + esc(jmeno(u)) + '</button>').join('') +
-      (UCET.test(h) && l.indexOf(h) < 0 && ucty.indexOf(h) < 0 ? '<button type="button" class="cip" data-u="pridat" data-id="' + esc(h) + '">+ účet @' + esc(h) + '</button>' : '') || '<span class="drobne">Nikdo takový tu není.</span>';
+  const limit = 'Instagram vezme nejvýš ' + o.max + (o.max < 5 ? ' účty' : ' účtů') + '.', plnoText = () => limit + ' ' + (zbyli.length === 1 ? 'Nevešel se ' : 'Nevešli se ') + zbyli.slice(0, 6).map(jmeno).join(', ') + (zbyli.length > 6 ? ' a ' + (zbyli.length - 6) + ' dalších' : '') + '.';
+  const radek = (u, text, popisek) => '<button type="button" class="clovek" data-u="clovek" data-id="' + esc(u) + '"><i aria-hidden="true"></i><span><b>' + esc(text) + '</b>' + (popisek ? '<small>' + esc(popisek) + '</small>' : '') + '</span></button>';
+  /** Seznam lidí: nalezení, nebo (po Vybrat lidi) všichni či jedna skupina. */
+  const kresliLidi = () => {
+    const h = U.bezDia(hledam.replace(/^@/, '').trim()), box = $('[data-lide]', el), f = $('[data-filtr]', el), sk = skupiny(), jen = !h && sk.find((s) => s.id === filtr), j = jmena();
+    const l = h || seznam ? lide(sk, j).filter((u) => (h ? U.bezDia(jmeno(u)).indexOf(h) >= 0 || u.indexOf(h) >= 0 : !jen || jen.ucty.indexOf(u) >= 0)) : [];
+    f.hidden = !seznam || !!h || sk.length < 2;
+    f.innerHTML = f.hidden ? '' : [{ id: '', nazev: 'Všichni' }].concat(sk).map((s) => '<button type="button" data-u="filtr" data-id="' + esc(s.id) + '" aria-pressed="' + (s.id === (jen ? jen.id : '')) + '" class="' + (s.id === (jen ? jen.id : '') ? 'je' : '') + '">' + esc(s.nazev) + '</button>').join('');
+    box.innerHTML = l.map((u) => radek(u, jmeno(u), j[u] ? '@' + u : '')).join('') + (UCET.test(h) && l.indexOf(h) < 0 ? radek(h, '@' + h, 'přidat účet, který v seznamu není') : '') || (h || seznam ? '<p class="drobne">' + (h ? 'Nikdo takový tu není.' : 'Seznam lidí je prázdný. Doplníš ho v Asistentovi: Nastavení → Instagram.') + '</p>' : '');
+    box.hidden = !box.innerHTML; box.scrollTop = 0;
+    const t = $('[data-u="seznam"]', el); t.textContent = seznam ? 'Skrýt seznam' : 'Vybrat lidi'; t.setAttribute('aria-expanded', String(seznam));
   };
+  /** Kdo je vybraný – jen stav řádků, seznam se při vybírání neposune ani nepřijde o fokus. */
+  const oznacLidi = () => el.querySelectorAll('.clovek').forEach((b) => { const x = je(b.dataset.id); b.setAttribute('aria-pressed', String(x)); if (!x && ucty.length >= o.max) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); });
   const obnov = () => {
-    $('[data-pocet]', el).textContent = ucty.length ? ucty.length + ' z ' + MAX_UCTU : '';
-    $('[data-skupiny]', el).innerHTML = skupiny().map((s) => '<button type="button" class="cip' + (cela(s) ? ' je' : '') + '" aria-pressed="' + cela(s) + '" data-u="skupina" data-id="' + esc(s.id) + '">' + esc(s.nazev) + ' <i>' + s.ucty.length + '</i></button>').join('');
+    const plno = $('[data-plno]', el);
+    $('[data-pocet]', el).textContent = ucty.length ? ucty.length + ' z ' + o.max : '';
+    plno.hidden = !zbyli.length; $('span', plno).textContent = zbyli.length ? plnoText() : '';
+    $('[data-skupiny]', el).innerHTML = !o.skupiny ? '' : skupiny().map((s) => '<button type="button" class="cip' + (cela(s) || castecne[s.id] ? ' je' : '') + '" aria-pressed="' + (castecne[s.id] ? 'mixed' : cela(s)) + '" data-u="skupina" data-id="' + esc(s.id) + '">' + esc(s.nazev) + ' <i>' + s.ucty.length + '</i></button>').join('');
     const vidno = cele || ucty.length <= 6 ? ucty : ucty.slice(0, 5);
     $('[data-vybrane]', el).innerHTML = vidno.map((u) => '<button type="button" class="cip cip--vybrany" data-u="pryc" data-id="' + esc(u) + '" aria-label="Odebrat ' + esc(jmeno(u)) + '">' + esc(jmeno(u)) + ' ×</button>').join('') +
       (vidno.length < ucty.length ? '<button type="button" class="cip" data-u="cele">a dalších ' + (ucty.length - vidno.length) + '</button>' : '');
-    $('[data-nalezene]', el).innerHTML = nalezene();
+    oznacLidi();
   };
-  el.innerHTML = '<div class="ucty"><div class="ucty__hlava"><h3>' + popis + '</h3><small data-pocet></small></div><p class="drobne" data-ucty-veta></p><div class="cipy cipy--okno" data-skupiny></div><div class="jmena" data-vybrane></div>' +
-    '<input type="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Najít člověka nebo účet" placeholder="Najít člověka nebo @účet"><div class="jmena" data-nalezene></div></div>';
-  el.addEventListener('input', (e) => { e.stopPropagation(); hledam = e.target.value; $('[data-nalezene]', el).innerHTML = nalezene(); });
+  el.innerHTML = '<div class="ucty"><div class="ucty__hlava"><h3>' + popis + '</h3><small data-pocet></small></div><p class="drobne" data-ucty-veta>' + esc(o.veta) + '</p><p class="hlaska hlaska--pozor" data-plno role="status" hidden>' + IKONY.pozor + '<span></span></p><div class="cipy cipy--okno" data-skupiny></div><div class="jmena" data-vybrane></div>' +
+    '<div class="ucty__hledat"><input type="search" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="' + popis + ': najít člověka nebo účet" placeholder="Jméno nebo @účet"><button type="button" class="tl tl--male" data-u="seznam"></button></div><div class="prepinac" data-filtr></div><div class="lide" data-lide></div></div>';
+  el.addEventListener('input', (e) => { e.stopPropagation(); hledam = e.target.value; kresliLidi(); oznacLidi(); });
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-u]');
     if (!b) return;
     e.stopPropagation();
     const a = b.dataset.u, id = b.dataset.id;
     if (a === 'cele') { cele = true; return obnov(); }
+    if (a === 'seznam' || a === 'filtr') {
+      if (a === 'filtr') filtr = id; else { seznam = !seznam; hledam = ''; $('input', el).value = ''; }
+      kresliLidi(); oznacLidi();
+      return a === 'filtr' && $('[data-filtr] .je', el).focus();
+    }
+    zbyli = [];
     if (a === 'skupina') {
       const s = skupiny().find((x) => x.id === id), jine = skupiny().filter((x) => x !== s && cela(x)).flatMap((x) => x.ucty);
-      if (cela(s)) ucty = ucty.filter((u) => s.ucty.indexOf(u) < 0 || jine.indexOf(u) >= 0); else pridej(s.ucty);
+      if (castecne[id] || cela(s)) { const pryc = castecne[id] || s.ucty; ucty = ucty.filter((u) => pryc.indexOf(u) < 0 || jine.indexOf(u) >= 0); delete castecne[id]; } else { const pridani = pridej(s.ucty); if (zbyli.length && pridani.length) castecne[id] = pridani; }
     }
-    if (a === 'pryc') ucty = ucty.filter((u) => u !== id);
-    if (a === 'pridat') { pridej([id]); hledam = ''; $('input', el).value = ''; }
+    if (a === 'pryc' || a === 'clovek') Object.keys(castecne).forEach((k) => { castecne[k] = castecne[k].filter((u) => u !== id); }); // od teď ho drží člověk, ne skupina
+    if (a === 'pryc' || (a === 'clovek' && je(id))) ucty = ucty.filter((u) => u !== id);
+    else if (a === 'clovek') { pridej([id]); if (!seznam && !zbyli.length) { hledam = ''; $('input', el).value = ''; kresliLidi(); } }
     obnov(); zmena(ucty.slice());
   });
-  obnov();
-  return { obnov };
+  kresliLidi(); obnov();
+  return { obnov: () => { kresliLidi(); obnov(); } };
 }
 
 // ---------------------------------------------------------------- obrázky

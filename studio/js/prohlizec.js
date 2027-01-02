@@ -1,7 +1,7 @@
 // Studio – obrázek přes celou obrazovku: šipkami nebo tahem na další, klepnutím přiblížit na místo, kam se klepne.
 
 import { IKONY } from '../../js/ikony.js';
-import { $, esc } from './jadro.js';
+import { $, esc, uklidOkno } from './jadro.js';
 
 /** `obrazky` = adresy, `od` = kterým začít; `velky(i)` volitelně vrátí slib originálu (malý se do té doby ukáže hned). */
 export function prohlizec(obrazky, od, velky) {
@@ -38,7 +38,7 @@ export function prohlizec(obrazky, od, velky) {
     const dx = e.changedTouches[0].clientX - dotyk.x, dy = e.changedTouches[0].clientY - dotyk.y; dotyk = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) { e.preventDefault(); posun(dx < 0 ? 1 : -1); }
   });
-  d.addEventListener('close', () => d.remove());
+  uklidOkno(d);
   document.body.appendChild(d); ukaz(); d.showModal();
   return d;
 }
