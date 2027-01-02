@@ -5695,6 +5695,7 @@ function studioUlozit_(d, kdo) {
   stare.forEach(function (k) { igLzeMenit_(planTed[k], nazevDruhu); });
 
   const pryc = [];
+  let zalozena = false; // záznam vznikl v tomhle požadavku
   if (!s[id]) {
     const volnych = Object.keys(s).filter(function (k) { return stare.indexOf(k) < 0 && igRozpracovana_(planTed[k]); }).length;
     if (volnych >= MAX_STUDIO) throw new Error('Ve Studiu čeká ' + MAX_STUDIO + ' položek – nejdřív některou zruš nebo nech vyjít.');
@@ -5724,10 +5725,11 @@ function studioUlozit_(d, kdo) {
       return false;
     });
     if (zbytecna && slozka) slozka.setTrashed(true);
+    zalozena = !zbytecna;
     if (zbytecna === 'jina') throw new Error('Tohle se právě ukládá z minulého pokusu. Podívej se za chvíli, jestli je to hotové.');
   } else if (zasilka && s[id].zasilka !== zasilka) upravStudio_('studio.json', function (x) { if (x[id]) x[id].zasilka = zasilka; }); // totéž poslané znovu: potvrdit nové číslo
   let novyNavrh = false, mezitim = false, hotova = false;
-  const uklid = function () { if (!s[id]) { upravStudio_('studio.json', function (x) { delete x[id]; }); try { studioDoKose_(id); } catch (chyba) { /* zůstane soukromé na Disku */ } } };
+  const uklid = function () { if (zalozena && !nactiPlan_('STUDIO_PLAN')[id]) { upravStudio_('studio.json', function (x) { delete x[id]; }); try { studioDoKose_(id); } catch (chyba) { /* zůstane soukromé na Disku */ } } };
   try { upravPlan_(function (p) {
     const z = p[id];
     igLzeMenit_(z, nazevDruhu);

@@ -7081,6 +7081,11 @@ test('Studio – číslo zásilky: motor ho vrátí jen tomu, kdo věc poslal; �
   assert.ok(/nahrává/.test(o.chyba), o.chyba); assert.strictEqual(p.volej('studioData', {}, klic).data.polozky.length, pocet1); assert.ok(z1);
   const z2 = zaraz('ZO', { stav: 'hotovo', zverejneno: cas }); o = p.volej('studioUlozit', zadostStudia('prispevek', 'ZO', { kdy: cas + 36e5 }), klic);
   assert.deepStrictEqual([o.ok, o.data.id, o.data.polozky.find((q) => q.id === z2).plan.stav], [true, z2, 'hotovo']);
+  // dva stejné požadavky naráz: první položku založí a začne se nahrávat, druhý ji nesmí uklidit
+  const stejna = zadostStudia('prispevek', 'ZR', { kdy: cas + 36e5 }); let z3 = '';
+  p.ctx.studioNaDisk_ = (...a) => { p.ctx.studioNaDisk_ = naDisk; z3 = p.volej('studioUlozit', stejna, klic).data.id; p.ctx.upravPlan_((plan) => { plan[z3].stav = 'nahrava'; }, 'STUDIO_PLAN'); return naDisk(...a); };
+  o = p.volej('studioUlozit', stejna, klic); assert.ok(/nahrává/.test(o.chyba), o.chyba);
+  assert.strictEqual(p.volej('studioData', {}, klic).data.polozky.find((q) => q.id === z3).plan.stav, 'nahrava', 'položka prvního požadavku zůstala');
 });
 
 test('Studio – co v posledních dnech vyšlo: reel, plakát i to, co Instagram odmítl; starší a nevydané ne, vlastní obrázky jen jednou', () => {
