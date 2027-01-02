@@ -5726,22 +5726,22 @@ function studioUlozit_(d, kdo) {
     if (zbytecna && slozka) slozka.setTrashed(true);
     if (zbytecna === 'jina') throw new Error('Tohle se právě ukládá z minulého pokusu. Podívej se za chvíli, jestli je to hotové.');
   } else if (zasilka && s[id].zasilka !== zasilka) upravStudio_('studio.json', function (x) { if (x[id]) x[id].zasilka = zasilka; }); // totéž poslané znovu: potvrdit nové číslo
-  let novyNavrh = false, mezitim = false;
-  upravPlan_(function (p) {
+  let novyNavrh = false, mezitim = false, hotova = false;
+  const uklid = function () { if (!s[id]) { upravStudio_('studio.json', function (x) { delete x[id]; }); try { studioDoKose_(id); } catch (chyba) { /* zůstane soukromé na Disku */ } } };
+  try { upravPlan_(function (p) {
     const z = p[id];
     igLzeMenit_(z, nazevDruhu);
     stare.forEach(function (k) { igLzeMenit_(p[k], nazevDruhu); });
     mezitim = stare.some(function (k) { return studioVyslo_(s[k], p[k]); }); // nahrávání trvá, spouštěč mohl starší znění zatím vydat
-    if (mezitim) return;
+    hotova = !!z && z.stav === 'hotovo' && !(z0 && z0.stav === 'hotovo'); // totéž vyšlo, než se sem dostalo opakování
+    if (mezitim || hotova) return;
     stare.concat(pryc).forEach(function (k) { if (stare.indexOf(k) >= 0 || !igRozpracovana_(p[k])) delete p[k]; });
     if (!smi && z && z.stav === 'ceka') return; // Michal ji už schválil – beze změny
     novyNavrh = !smi && !(z && z.stav === 'navrh');
     p[id] = igNovaPolozka_(z, Object.assign({ kdy: kdy, stav: smi ? 'ceka' : 'navrh' }, druh === 'pribeh' ? { jenPribeh: true } : doPribehu || videoIPribeh ? { pribeh: true } : null, video ? { video: true } : null));
-  }, 'STUDIO_PLAN');
-  if (mezitim) {
-    if (!s[id]) { upravStudio_('studio.json', function (x) { delete x[id]; }); try { studioDoKose_(id); } catch (chyba) { /* zůstane soukromé na Disku */ } }
-    throw new Error('Původní obrázek mezitím vyšel na Instagramu. Opravený pošli jako nový.');
-  }
+  }, 'STUDIO_PLAN'); } catch (chyba) { uklid(); throw chyba; } // nenaplánované nesmí zůstat jako nedodělek
+  if (hotova) return { id: id, polozky: studioPolozky_(kdo) };
+  if (mezitim) { uklid(); throw new Error('Původní obrázek mezitím vyšel na Instagramu. Opravený pošli jako nový.'); }
   if (stare.length) upravStudio_('studio.json', function (x) { stare.forEach(function (k) { delete x[k]; }); });
   stare.concat(pryc).forEach(function (k) { try { studioDoKose_(k); } catch (chyba) { /* zůstanou soukromé na Disku */ } });
   // ntfy jde přes cizí server – jméno toho, kdo návrh poslal, ukáže až aplikace (pravidlo u upozorni_)

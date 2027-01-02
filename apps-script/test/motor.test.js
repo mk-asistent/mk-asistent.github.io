@@ -7074,6 +7074,13 @@ test('Studio – číslo zásilky: motor ho vrátí jen tomu, kdo věc poslal; �
   const pred = p.volej('studioData', {}, klic).data.polozky.length; o = p.volej('studioUlozit', zadostStudia('prispevek', 'ZM', { popisek: 'Oprava', kdy: STUDIO_T + 9 * 36e5 }), klic);
   const po = p.volej('studioData', {}, klic).data.polozky;
   assert.ok(/mezitím vyšel/.test(o.chyba), o.chyba); assert.deepStrictEqual([po.length, po.find((q) => q.id === puvodni).plan.stav], [pred, 'hotovo']);
+  // původní se zrovna začíná nahrávat: oprava neprojde a taky po ní nic nezůstane; totéž odeslané znovu se jen potvrdí
+  const zaraz = (znacka, zmena) => { const pid2 = p.volej('studioUlozit', zadostStudia('prispevek', znacka, { kdy: cas + 36e5 }), klic).data.id, puv = p.ctx.igLzeMenit_; let n = 0;
+    p.ctx.igLzeMenit_ = (...a) => { if (++n === 1) { p.ctx.igLzeMenit_ = puv; p.ctx.upravPlan_((plan) => { Object.assign(plan[pid2], zmena); }, 'STUDIO_PLAN'); } return puv(...a); }; return pid2; };
+  const z1 = zaraz('ZN', { stav: 'nahrava' }), pocet1 = p.volej('studioData', {}, klic).data.polozky.length; o = p.volej('studioUlozit', zadostStudia('prispevek', 'ZN', { popisek: 'Oprava', kdy: cas + 9 * 36e5 }), klic);
+  assert.ok(/nahrává/.test(o.chyba), o.chyba); assert.strictEqual(p.volej('studioData', {}, klic).data.polozky.length, pocet1); assert.ok(z1);
+  const z2 = zaraz('ZO', { stav: 'hotovo', zverejneno: cas }); o = p.volej('studioUlozit', zadostStudia('prispevek', 'ZO', { kdy: cas + 36e5 }), klic);
+  assert.deepStrictEqual([o.ok, o.data.id, o.data.polozky.find((q) => q.id === z2).plan.stav], [true, z2, 'hotovo']);
 });
 
 test('Studio – co v posledních dnech vyšlo: reel, plakát i to, co Instagram odmítl; starší a nevydané ne, vlastní obrázky jen jednou', () => {
