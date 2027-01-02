@@ -161,7 +161,8 @@ async function posli(el, d, volba) {
     if (umi('upravit')) { // ať jde obrázek i po odeslání znovu otevřít a opravit
       Object.assign(p, { kam: volba.kam, ucty: volba.ucty, kdy: naCas ? kdy : 0 });
       const z = zapasNeboPrazdny(p.zapas), sk = U.skoreZapasu(z, prubeh(z.id)), zabaleno = zabalPraci(p);
-      Object.assign(data, z.id ? { zapas: z.id } : null, sk && p.strany.some((s) => U.maSkore(sablona(s.sablona))) ? { skore: sk.join(':') } : null, zabaleno ? { prace: zabaleno } : null, opravovany(p) ? { nahrazuje: p.nahrazuje } : null);
+      Object.assign(data, z.id ? { zapas: z.id } : null, sk && p.strany.some((s) => /^(konec|hrac)$/.test(sablona(s.sablona).skupina)) ? { skore: sk.join(':') } : null, // gól a poločas mají skóre své chvíle, to nezastará
+        zabaleno ? { prace: zabaleno } : null, opravovany(p) ? { nahrazuje: p.nahrazuje } : null);
     }
     zasilka = { vzniklo: Date.now(), otazka: ven.otazka, data }; ulozeno = await doFronty(zasilka); // dřív než odejde: iPhone může stránku kdykoli ukončit
     if (ulozeno && p.zasilka && p.zasilka !== zasilka.id) await zFronty(p.zasilka); // opravená verze nahrazuje tu, která čekala na signál
