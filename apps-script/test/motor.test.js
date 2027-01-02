@@ -7132,7 +7132,7 @@ test('Studio – oslavy: oblíbený hráč a póza zůstanou, i když je sestava
   const p = studioProstredi();
   const klic = p.pristup('Ukázka', 'navrh').pristup;
   const h = (hraci) => json(p.volej('studioHraci', { tym: 'A', hraci }, klic).data.hraci.A);
-  assert.deepStrictEqual(json(p.volej('studioData', {}, klic).data.umi), ['plan', 'oznacit', 'oslavy', 'upravit', 'zapasy', 'tabulky', 'karusel', 'snimky', 'nazev', 'vzkaz', 'pribehznovu', 'video', 'zmenit', 'koncept', 'spoluautori']);
+  assert.deepStrictEqual(json(p.volej('studioData', {}, klic).data.umi), ['plan', 'oznacit', 'oslavy', 'upravit', 'zapasy', 'tabulky', 'karusel', 'snimky', 'nazev', 'vzkaz', 'pribehznovu', 'video', 'zmenit', 'koncept', 'spoluautori', 'pribehy']);
   assert.deepStrictEqual(h([{ jmeno: 'Jan Zkušební', cislo: 9, vzor: 'Erling Haaland', oslava: 'haaland' }]), [{ jmeno: 'Jan Zkušební', cislo: 9, vzor: 'Erling Haaland', oslava: 'haaland' }]);
   assert.deepStrictEqual(h([{ jmeno: 'ZKUSEBNI JAN', cislo: 10 }])[0], { jmeno: 'ZKUSEBNI JAN', cislo: 10, vzor: 'Erling Haaland', oslava: 'haaland' });
   assert.deepStrictEqual(h([{ jmeno: 'Jan Zkušební', vzor: '<b>x</b>', oslava: '../x' }])[0], { jmeno: 'Jan Zkušební', cislo: 10, vzor: 'Erling Haaland', oslava: 'haaland' });
@@ -7481,6 +7481,91 @@ test('Studio – koncept karuselu: vybrané snímky a snímek do příběhu zůs
   assert.deepStrictEqual([p.dil('cisla').studio.pribehSnimek, p.dil('cisla').studio.snimkyOtisk], [3, p.dil('cisla').snimkyOtisk], 'stránka pozná, z které verze snímků karusel je');
   p.volej('studioZmenit', { id, pribeh: jpegStudia('pribeh jedna'), pribehSnimek: 1 }, klic);
   assert.strictEqual(p.dil('cisla').studio.pribehSnimek, 1);
+});
+
+test('Studio – víc příběhů z karuselu: jdou hned po příspěvku za sebou v pořadí snímků, zmínky má jen první; kontroly, výměna i koncept', () => {
+  const p = planStudia(), klic = p.pristup('Ukázka', 'zverejnit').pristup, ka = p.schranka.deti.REELY.deti.karusely.deti.cisla;
+  ka.createFile('03.jpg', 'JPEG3');
+  const tri = (z) => ({ pribeh: jpegStudia(z + '1'), pribehDalsi: [jpegStudia(z + '2'), jpegStudia(z + '3')], pribehSnimek: 1, pribehSnimky: [1, 2, 3] });
+  const posli = (navic) => p.volej('studioUlozit', Object.assign({ druh: 'karusel', dil: 'cisla', zDilu: true, snimky: [1, 2, 3], snimkyOtisk: p.dil('cisla').snimkyOtisk, popisek: 'K', kdy: STUDIO_T + 36e5, oznacit: 'hrac_ukazka1' }, navic), klic);
+  // kontroly
+  [[{ pribeh: jpegStudia('a'), pribehDalsi: ['nesmysl'] }, /Obrázek do příběhu 2/], [{ pribeh: jpegStudia('a'), pribehDalsi: Array(10).fill(jpegStudia('b')) }, /nejvýš 10/]].forEach((x) => assert.ok(x[1].test(posli(x[0]).chyba), String(x[1])));
+  assert.ok(/jen z karuselu/.test(p.volej('studioUlozit', zadostStudia('prispevek', 'X', tri('x')), klic).chyba));
+  // koncept dílu si pamatuje celý výběr
+  p.volej('studioDilUlozit', { dil: 'cisla', kam: 'oboje', oznacit: [], snimky: [1, 2, 3], snimkyOtisk: p.dil('cisla').snimkyOtisk, pribehSnimek: 1, pribehSnimky: [1, 3, 3, 'x'] }, klic);
+  assert.deepStrictEqual(json(p.dil('cisla').koncept), { kam: 'oboje', oznacit: [], snimky: [1, 2, 3], pribehSnimek: 1, pribehSnimky: [1, 3] });
+  // jiný počet příběhů = jiná věc; stejná žádost znovu nic nezdvojí
+  const id = posli(tri('a')).data.id, jeden = posli({ pribeh: jpegStudia('a1'), pribehSnimek: 1 }).data.id;
+  assert.ok(id !== jeden && posli(tri('a')).data.id === id && posli(tri('a')).data.id === id);
+  assert.deepStrictEqual(Object.keys(p.plan()), [id], 'jiný výběr téhož dílu nahradí předchozí, i když o něm stránka neví – jinak by vyšel dvakrát');
+  const soubory = () => p.slozkaPolozky(id).soubory.filter((f) => !f.isTrashed()).map((f) => f.getName()), x = () => p.volej('studioData', {}, klic).data.polozky.find((y) => y.id === id);
+  assert.deepStrictEqual(json([soubory(), x().pribehu, x().kam, p.dil('cisla').studio.pribehSnimky, p.dil('cisla').studio.pribehu]), [['pribeh.jpg', 'pribeh-2.jpg', 'pribeh-3.jpg'], 3, 'oboje', [1, 2, 3], 3]);
+  const o = p.volej('studioObrazky', { id }, klic).data;
+  assert.deepStrictEqual(json([o.pribeh, o.pribehDalsi]), [jpegStudia('a1'), [jpegStudia('a2'), jpegStudia('a3')]]);
+  // výměna výběru: dva místo tří, staré obrázky do koše; jeden zpátky
+  p.volej('studioZmenit', { id, pribeh: jpegStudia('b1'), pribehDalsi: [jpegStudia('b3')], pribehSnimek: 1, pribehSnimky: [1, 3] }, klic);
+  assert.deepStrictEqual(json([soubory(), x().pribehu, p.dil('cisla').studio.pribehSnimky]), [['pribeh.jpg', 'pribeh-2.jpg'], 2, [1, 3]]);
+  p.volej('studioZmenit', { id, pribeh: jpegStudia('c2'), pribehSnimek: 2 }, klic);
+  assert.deepStrictEqual(json([soubory(), x().pribehu, p.dil('cisla').studio.pribehSnimky, p.dil('cisla').studio.pribehSnimek]), [['pribeh.jpg'], null, null, 2]);
+  p.volej('studioZmenit', Object.assign({ id, kdy: STUDIO_T + 36e5 }, tri('d')), klic);
+  // vydání: karusel, pak tři příběhy
+  p.nastavCas(STUDIO_T + 61 * 60e3);
+  p.ctx.instagramKazdych10Min();
+  const k = p.kontejnery(), pr = k.filter((y) => y.media_type === 'STORIES'), z = p.plan()[id];
+  assert.deepStrictEqual([k.map((y) => y.media_type || 'dítě').join(), pr.map((y) => (/pribeh(-\d)?\.jpg/.exec(y.image_url) || [])[0]), pr.map((y) => !!y.user_tags)], ['dítě,dítě,dítě,CAROUSEL,STORIES,STORIES,STORIES', ['pribeh.jpg', 'pribeh-2.jpg', 'pribeh-3.jpg'], [true, false, false]]);
+  assert.deepStrictEqual([z.stav, z.pribehChyba, z.pribehu, z.pribehuVenku, p.ig.zverejneno, 'strany' in z, 'sdileno' in z, p.verejne()], ['hotovo', '', 3, 3, 4, false, false, []]);
+  // jen příspěvek: uložené příběhy ven nejdou
+  p.zmenPlan(id, { stav: 'ceka', kdy: p.T }); p.ctx.upravPlan_((plan) => { delete plan[id].pribeh; }, 'STUDIO_PLAN');
+  const pred = p.ig.zverejneno; p.ctx.studioZverejni_(id);
+  assert.deepStrictEqual([p.ig.zverejneno - pred, p.plan()[id].pribehu], [1, undefined]);
+});
+
+test('Studio – víc příběhů: výpadek, ztracená odpověď i ukončený běh uprostřed → pokračuje se dalším, nic nevyjde dvakrát ani se nevynechá', () => {
+  const vydane = (p) => p.ig.volani.filter((v) => /media_publish$/.test(v.cesta)).map((v) => v.telo.creation_id);
+  [5, 6, 7, 8].forEach((ktery) => ['pred', 'ztracena', 'spadl'].forEach((jak) => ['spouštěč', 'aplikace', 'Zkusit znovu'].forEach((kdo) => {
+    const p = studioProstredi(), co = [ktery, jak, kdo].join(' / '), kontejner = 'kontejner-' + ktery; // 1–3 snímky, 4 karusel, 5–8 příběhy
+    const id = p.volej('studioUlozit', zadostStudia('karusel', 'K', { kdy: STUDIO_T, pribeh: jpegStudia('1'), pribehDalsi: ['2', '3', '4'].map(jpegStudia) })).data.id;
+    if (jak === 'spadl') {
+      const volej = p.ctx.igVolej_, uprav = p.ctx.upravPlan_; let konec = false;
+      p.ctx.igVolej_ = (cesta, metoda, prm) => { if (konec) throw new Error('konec běhu'); const o = volej(cesta, metoda, prm); konec = !!prm && prm.creation_id === kontejner; return o; };
+      p.ctx.upravPlan_ = (fn, v) => { if (konec) throw new Error('konec běhu'); return uprav(fn, v); };
+      try { p.ctx.studioZverejni_(id); } catch (e) { /* běh skončil */ }
+      p.ctx.igVolej_ = volej; p.ctx.upravPlan_ = uprav;
+    } else { pokazZverejneni(p, kontejner, jak, 1); p.ctx.studioZverejni_(id); }
+    assert.ok(p.plan()[id].stav === 'zverejnuji', co + ' ' + p.plan()[id].stav);
+    p.nastavCas(STUDIO_T + 10 * 60e3);
+    if (kdo === 'spouštěč') p.ctx.instagramKazdych10Min(); else p.volej('studioKrok', Object.assign({ id, ted: true }, kdo === 'aplikace' ? null : { znovu: true }));
+    const z = p.plan()[id];
+    assert.deepStrictEqual([z.stav, z.pribehChyba, z.pribehuVenku, p.ig.zverejneno, vydane(p).filter((x, i, l) => l.indexOf(x) === i).join(), p.ig.kontejneru, p.verejne()], ['hotovo', '', 4, 5, [4, 5, 6, 7, 8].map((x) => 'kontejner-' + x).join(), 8, []], co);
+    assert.ok(!('strany' in z) && !('stranyOverit' in z) && !('strana2Overit' in z), co);
+  })));
+});
+
+test('Studio – víc příběhů: co Instagram nevezme, zastaví další; zbylé jde poslat znovu bez těch, které už venku jsou, i opakovaně', () => {
+  const p = studioProstredi(), klic = p.pristup('Ukázka', 'zverejnit').pristup, uloz = (z) => p.volej('studioUlozit', zadostStudia('karusel', z, { kdy: p.T || STUDIO_T, oznacit: 'hrac_ukazka1', pribeh: jpegStudia(z + 1), pribehDalsi: [2, 3, 4].map((i) => jpegStudia(z + i)) }), klic).data.id;
+  const vadny = (jmeno) => { const volej = p.ctx.igVolej_; p.ctx.igVolej_ = (cesta, metoda, prm) => { if (prm && prm.media_type === 'STORIES' && prm.image_url.indexOf(jmeno) >= 0) throw new Error('Instagram: vadný obrázek'); return volej(cesta, metoda, prm); }; return () => { p.ctx.igVolej_ = volej; }; };
+  const pribehy = () => p.kontejnery().filter((y) => y.media_type === 'STORIES').map((y) => y.image_url.replace(/^.*?(pribeh(-\d)?|\d\d)\.jpg.*$/, '$1') + (y.user_tags ? ' @' : ''));
+  let id = uloz('K'), oprav = vadny('pribeh-3.jpg');
+  p.ctx.instagramKazdych10Min(); oprav();
+  let z = p.plan()[id];
+  assert.deepStrictEqual([z.stav, z.pribehuVenku, z.pribehChyba, p.ig.zverejneno, pribehy()], ['hotovo', 2, 'Vyšlo jen 2 z 4 příběhů: Instagram: vadný obrázek', 3, ['pribeh @', 'pribeh-2']]);
+  // zbylé dva jako samostatná věc, bez zmínek; i z ní jeden nevyjde a jde poslat znovu
+  let o = p.volej('studioPribehZnovu', { id }, klic).data, n = o.polozky.find((x) => x.id === o.id);
+  assert.deepStrictEqual(json([n.druh, n.pocet, n.pribehu, n.oznacit, p.slozkaPolozky(o.id).soubory.map((f) => f.getName())]), ['pribeh', 2, 2, [], ['01.jpg', '02.jpg']]);
+  oprav = vadny('02.jpg'); p.volej('studioKrok', { id: o.id, ted: true }, klic); oprav();
+  z = p.plan()[o.id];
+  assert.deepStrictEqual([z.stav, z.pribehuVenku, z.pribehChyba, p.ig.zverejneno], ['hotovo', 1, 'Vyšlo jen 1 z 2 příběhů: Instagram: vadný obrázek', 4]);
+  o = p.volej('studioPribehZnovu', { id: o.id }, klic).data;
+  assert.strictEqual(p.slozkaPolozky(o.id).soubory.length, 1);
+  p.volej('studioKrok', { id: o.id, ted: true }, klic);
+  assert.deepStrictEqual([p.plan()[o.id].stav, p.plan()[o.id].pribehu, p.ig.zverejneno, p.verejne()], ['hotovo', undefined, 5, []]);
+  // nevezme-li hned první, nejde žádný a znovu se pošlou všechny i se zmínkami
+  id = uloz('L'); oprav = vadny('pribeh.jpg'); p.ctx.instagramKazdych10Min(); oprav();
+  assert.deepStrictEqual([p.plan()[id].pribehuVenku, p.plan()[id].pribehChyba], [0, 'Instagram: vadný obrázek']);
+  o = p.volej('studioPribehZnovu', { id }, klic).data; n = o.polozky.find((x) => x.id === o.id);
+  assert.deepStrictEqual(json([n.pocet, n.oznacit]), [4, ['hrac_ukazka1']]);
+  const pred = pribehy().length; p.volej('studioKrok', { id: o.id, ted: true }, klic);
+  assert.deepStrictEqual([p.plan()[o.id].pribehuVenku, pribehy().slice(pred)], [4, ['01 @', '02', '03', '04']]);
 });
 
 test('Studio – verze snímků: pozná i výměnu staršího snímku, když nejnovější čas i počet zůstanou', () => {
