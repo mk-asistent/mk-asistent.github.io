@@ -341,7 +341,7 @@ test('fronta pozná, co už v motoru opravdu je', () => {
   // rozhoduje obsah a číslo zásilky, nikdy hodiny: čerstvá položka s jiným zněním je pořád jiná věc
   assert.equal(je({ popisek: 'Jiný text', vytvoreno: ted + min }), false); assert.equal(je({ kam: 'oboje' }), false); assert.equal(je({ kam: 'prispevek' }), true);
   x.data.zasilka = 'a'.repeat(24);
-  assert.equal(je({ zasilka: 'a'.repeat(24), popisek: 'Upravený text', vytvoreno: ted - 99 * min }), true); assert.equal(je({ zasilka: 'b'.repeat(24), popisek: 'Jiný text' }), false);
+  assert.equal(je({ zasilka: 'a'.repeat(24), popisek: 'Upravený text', vytvoreno: ted - 99 * min }), true); assert.equal(je({ zasilka: 'b'.repeat(24) }), false, 'jiné číslo = jiné odeslání, i když obsah sedí'); assert.equal(je({}), true, 'starší motor číslo nevrací');
   x.data.nahrazuje = 's1'; assert.equal(je({ zasilka: 'a'.repeat(24) }), false);
 });
 

@@ -136,12 +136,12 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC]]) {
     await p.locator('.okno [data-zavrit]').click();
     await snimek(p, jmeno + '_karusel');
     // strana vybraná do příběhu zůstane vybraná, i když se posune; po smazání platí první
-    const doPribehu = () => p.waitForTimeout(400).then(() => p.evaluate(() => JSON.parse(localStorage.getItem('studio.prace')).pribehStrana || 0));
+    const doPribehu = (ma, proc) => p.waitForFunction((n) => (JSON.parse(localStorage.getItem('studio.prace')).pribehStrana || 0) === n, ma).catch(() => assert.fail(proc || 'do příběhu jde strana ' + ma)); // ukládá se se zpožděním
     await p.evaluate(() => { const x = JSON.parse(localStorage.getItem('studio.prace')); localStorage.setItem('studio.prace', JSON.stringify(Object.assign(x, { pribehStrana: 1, aktivni: 1 }))); });
     await p.reload(); await p.waitForFunction(() => window.studioPripraveno); await p.waitForSelector('.pas--strany');
-    await klik(p, 'str-vpravo'); assert.strictEqual(await doPribehu(), 2, 'posunula se i se svou stranou');
-    await klik(p, 'str-vlevo'); await klik(p, 'str-vlevo'); assert.strictEqual(await doPribehu(), 0); await klik(p, 'str-vpravo'); assert.strictEqual(await doPribehu(), 1, 'i vybraná první se posune');
-    await klik(p, 'str-pryc'); assert.strictEqual(await doPribehu(), 0, 'smazaná strana do příběhu nejde');
+    await klik(p, 'str-vpravo'); await doPribehu(2, 'posunula se i se svou stranou');
+    await klik(p, 'str-vlevo'); await klik(p, 'str-vlevo'); await doPribehu(0); await klik(p, 'str-vpravo'); await doPribehu(1, 'i vybraná první se posune');
+    await klik(p, 'str-pryc'); await doPribehu(0, 'smazaná strana do příběhu nejde');
   }));
 }
 
@@ -594,7 +594,7 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC]]) {
     await p.locator('[data-a="skore"][data-kdo="nase"][data-o="1"]').click();
     await p.evaluate(() => { location.hash = '#/chysta'; }); await p.waitForSelector('.chy');
     const radek = p.locator('.chy', { hasText: 'Starý výsledek' });
-    assert.strictEqual(await radek.count(), 1, 'starý výsledek je označený');
+    await radek.first().waitFor(); assert.strictEqual(await radek.count(), 1, 'starý výsledek je označený');
     await snimek(p, jmeno + '_stary_vysledek', true);
     await radek.click(); await p.locator('.okno [data-a="upravit"]').click();
     await p.waitForSelector('#platno');
@@ -630,7 +630,7 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC]]) {
     // zápas mimo rozpis: uvidí ho všichni, hned je v nabídce, jde upravit i smazat
     await klik(p, 'vyber-zapas', '.cipy--tymy'); await p.waitForSelector('.okno--zapasy'); await snimek(p, jmeno + '_vyber_zapasu');
     await p.locator('.okno [data-a="vlastni"]').click(); await p.waitForSelector('.okno form');
-    assert.ok(/každý, kdo Studio používá/.test(await p.locator('.okno').innerText()));
+    assert.ok(/každý, kdo Studio používá/.test(await p.locator('.okno[open]').innerText()));
   }));
 
   test('co nás čeká: týden, měsíc, příprava – ' + jmeno, () => studio(Object.assign({ hash: '#/ceka' }, volby), DEMO, async (p) => {

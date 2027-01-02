@@ -7054,8 +7054,16 @@ test('Studio – číslo zásilky: motor ho vrátí jen tomu, kdo věc poslal; �
   assert.strictEqual(x.zasilka, cislo);
   assert.strictEqual(posli('ZB', '<b>nic</b>').zasilka, undefined);
   assert.strictEqual(p.volej('studioData', {}).data.polozky.find((y) => y.id === x.id).zasilka, undefined, 'Michal cizí číslo nevidí');
-  // totéž znovu = pořád jedna položka
-  assert.strictEqual(posli('ZA', cislo).id, x.id);
+  // totéž znovu = pořád jedna položka, platí nové číslo
+  const druhe = 'cd34'.repeat(6), y = posli('ZA', druhe);
+  assert.deepStrictEqual([y.id, y.zasilka], [x.id, druhe]);
+  // stejné odeslání s upraveným textem: nevyšlé nahradí, vyšlé už podruhé nevyjde
+  const uprav = (popisek) => p.volej('studioUlozit', zadostStudia('prispevek', 'ZA', { kdy: STUDIO_T + 36e5, zasilka: druhe, popisek, otisk: '' }), klic);
+  let o = uprav('Upravený'); assert.strictEqual(o.ok, true, o.chyba);
+  assert.notStrictEqual(o.data.id, x.id); assert.ok(!o.data.polozky.some((q) => q.id === x.id), 'původní znění je pryč');
+  const id = o.data.id; assert.strictEqual(p.volej('studioKrok', { id, ted: true }, klic).data.polozky.find((q) => q.id === id).plan.stav, 'hotovo');
+  const pocet = p.kontejnery().length; o = uprav('Ještě jinak');
+  assert.deepStrictEqual([o.ok, o.data.id, p.kontejnery().length, o.data.polozky.filter((q) => q.zasilka === druhe).length], [true, id, pocet, 1]);
 });
 
 test('Studio – co v posledních dnech vyšlo: reel, plakát i to, co Instagram odmítl; starší a nevydané ne, vlastní obrázky jen jednou', () => {

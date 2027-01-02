@@ -438,6 +438,6 @@ export const jeYoutube = (s) => /^https:\/\/((www\.|m\.)?youtube\.com|youtu\.be)
 export function jeOdeslana(x, p) {
   const d = x.data, lide = (l) => (l || []).map((u) => String(u).toLowerCase()).sort().join(), text = (t) => String(t || '').replace(/\r/g, '').trim(), l = p.plan || {}, kam = d.druh === 'pribeh' ? 'pribeh' : d.pribeh ? 'oboje' : 'prispevek';
   if (!p.moje || p.id === d.nahrazuje || p.druh !== d.druh || p.otisk !== d.otisk) return false;
-  if (d.zasilka && p.zasilka === d.zasilka) return true;
+  if (d.zasilka && p.zasilka) return p.zasilka === d.zasilka;
   return text(p.popisek) === text(d.popisek) && lide(p.oznacit) === lide(d.oznacit) && lide(p.spoluautori) === lide(d.spoluautori) && (!p.kam || p.kam === kam) && !(l.stav === 'ceka' && Math.abs(l.kdy - d.kdy) > 6e4);
 }

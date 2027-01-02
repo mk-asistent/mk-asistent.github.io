@@ -5666,6 +5666,9 @@ function studioUlozit_(d, kdo) {
   // položku pod tímhle id mezitím změnil studioZmenit → tohle není opakování téže žádosti, ale nové znění
   if (s[id] && s[id].zmeneno) id = 'studio_' + otiskKlice_(obsah.concat(s[id].zmeneno).join('\n')).slice(0, 32);
   const planTed = nactiPlan_('STUDIO_PLAN');
+  const tataz = function (x, k) { return !!zasilka && k !== id && x[k].zasilka === zasilka && (x[k].kdo || {}).id === kdo.id; }; // stejné odeslání s upraveným textem
+  const vysla = Object.keys(s).filter(function (k) { return tataz(s, k) && studioVyslo_(s[k], planTed[k]); })[0];
+  if (vysla) return { id: vysla, polozky: studioPolozky_(kdo) };
   const z0 = planTed[id];
   if (s[id] && studioVyslo_(s[id], z0)) {
     // právě vyšla (odpověď se ztratila a stránka to zkouší znovu) – nic dalšího; příběh jde po čase pověsit znovu
@@ -5683,6 +5686,7 @@ function studioUlozit_(d, kdo) {
       throw new Error('Tenhle obrázek smí opravit jen ten, kdo ho poslal, nebo Michal.');
     }
     if (s[k].druh !== druh || studioVyslo_(s[k], planTed[k])) return false;
+    if (tataz(s, k)) return true;
     if ((s[k].kdo || {}).id === kdo.id) return !!otisk && s[k].otisk === otisk;
     if (!dil || !(s[k].dil === dil || (s[k].otisk && s[k].otisk === studioOtiskDilu_(dil)))) return false;
     if (kdo.michal || (smi && (planTed[k] || {}).stav === 'navrh')) return true;
@@ -5701,6 +5705,7 @@ function studioUlozit_(d, kdo) {
     const praceId = prace ? slozka.createFile('prace.json', prace).getId() : '';
     const zbytecna = upravStudio_('studio.json', function (x) {
       if (x[id]) return true; // totéž mezitím uložila souběžná žádost
+      if (Object.keys(x).some(function (k) { return tataz(x, k) && stare.indexOf(k) < 0; })) return 'jina'; // jiné znění téže zásilky
       x[id] = { druh: druh, nazev: nazev, nahled: nahled, popisek: popisek, kdo: { id: kdo.id, jmeno: kdo.jmeno }, vytvoreno: Date.now(), pocet: soubory.length,
         otisk: otisk, soubory: soubory };
       if (oznacit.length) x[id].oznacit = oznacit;
@@ -5719,7 +5724,8 @@ function studioUlozit_(d, kdo) {
       return false;
     });
     if (zbytecna && slozka) slozka.setTrashed(true);
-  }
+    if (zbytecna === 'jina') throw new Error('Tohle se právě ukládá z minulého pokusu. Podívej se za chvíli, jestli je to hotové.');
+  } else if (zasilka && s[id].zasilka !== zasilka) upravStudio_('studio.json', function (x) { if (x[id]) x[id].zasilka = zasilka; }); // totéž poslané znovu: potvrdit nové číslo
   let novyNavrh = false;
   upravPlan_(function (p) {
     const z = p[id];
