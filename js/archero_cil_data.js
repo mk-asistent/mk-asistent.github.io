@@ -70,7 +70,7 @@ export const CIL = {
   etapy: [
     { o: 'x_tri_drak', kdy: 'teď', n: 'Jen to, co nic nebere cíli', t: 'Přeskládat drahokamy, tři skiny a barva Cerulean na Trident, Shadow Avatar 8, Dragonfury Quadrant +4. Všechno ostatní šetřit.' },
     { o: 'k_split', kdy: 'leden', n: 'Náramky na Warbracer', t: '5 obyčejných Epic, z toho 3 stejné. Split Bracelet do Wish hned, od 2. 1. 17:00 každý den Quick Raid Normal 101, a když nejde, Normal 94 nebo 87.' },
-    { o: 'x_ss_warbracer', kdy: 'konec ledna až únor (odhad)', n: 'Ukovat Warbracer', t: 'Chybějící rudu dají přebytky z raidů a Prismastone truhly v Rebate. Potom zkusit Celestial Bracer v kovárně v Mythic +2, jinak Quality Down na Mythic, a kovat.' },
+    { o: 'x_ss_warbracer', kdy: 'konec ledna až únor (odhad)', n: 'Ukovat Warbracer', t: 'Chybějící rudu dají přebytky z raidů a Prismastone truhly v Rebate. Potom zkusit Celestial Bracer v kovárně v Mythic +2, jinak Quality Down na Mythic (cenu si přečti v okně, čekáme 500 až 1 000 gemů), a kovat.' },
     { o: 'x_ss_trident', kdy: 'souběžně', n: 'Trident Mythic +1', t: 'Zbraně padají ve stejných raidech. Chybí 2 Demon King Spearshield, jeden může být v Mystariu (?). K tomu Wukong Assist 30 a hvězdy pro Scepter a Die of Destiny.' },
     { o: 'i_warplate', kdy: 'do konce roku 2027', n: 'Warplate +2, Warsignet, Athena ★4', t: 'Prsten až z dalších 2 500 rudy. Judgment Wings a šestý totem jdou cestou.' }
   ],
