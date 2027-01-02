@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { DATA } from '../js/archero_data.js';
 import * as UKOLY from '../js/archero_ukoly_data.js';
 import * as CIL from '../js/archero_cil_data.js';
-import { PLNE } from '../js/archero_poradna_plne.js';
+import * as S from '../js/archero_stranky.js';
+import { hledejArchero } from '../js/archero_hledat.js';
 
 const KOREN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const vysl = [];
@@ -43,13 +44,28 @@ for (const n of Object.keys({ ...DATA.snimky, ...DATA.snimkyVyjimky })) ok(n ===
 const OMLUVY = /starší snímek|snímek je starší|(dřív|včera) jsem|jsem (ti )?(radil|psal)|^Oprava:|celá odpověď je z/i;
 for (const [kde, t] of texty) if (OMLUVY.test(t)) ok(false, 'zastaralý text ' + kde + ': ' + t.slice(0, 110));
 
-// 3) celá odpověď notebooku jen z posledního stavu účtu a žádná navíc
-const pouzite = DATA.poradna.flatMap((o) => (o.plna ? [].concat(o.plna === true ? o.id : o.plna).map((k) => [o, k]) : []));
-for (const [o, k] of pouzite) {
-  ok(PLNE[k], 'celá odpověď ' + o.id + ' → ' + k + ' existuje');
-  ok(o.plnaDen === den, 'celá odpověď ' + o.id + ' je z ' + o.plnaDen + ', stav účtu z ' + den);
+// 3) každá stránka se dá celá přečíst na jednom místě: má oddíly, trvalá id se neopakují, vložený oddíl existuje (a nevkládá se do kruhu)
+const stranky = S.vsechnyStranky(), dojdi = (c, kde) => {
+  if (/^tab:/.test(c)) return ok(['dnes', 'postava', 'farma', 'zasoby'].includes(c.slice(4)), 'odkaz na záložku ' + c + ' (' + kde + ')');
+  const { id, oddil } = S.rozlozCil(c), p = S.stranka(id);
+  if (!p) return ok(false, 'odkaz na neexistující stránku ' + c + ' (' + kde + ')');
+  if (oddil && !S.oddil(p, oddil)) ok(false, 'odkaz na neexistující oddíl ' + c + ' (' + kde + ')');
+};
+for (const p of stranky) {
+  const ids = new Set(), bez = [];
+  ok(S.oddily(p).length, 'stránka ' + p.id + ' má oddíly');
+  for (const o of S.oddily(p)) {
+    if (ids.has(o.id)) ok(false, 'dvakrát stejný oddíl ' + p.id + '/' + o.id); ids.add(o.id);
+    if (o.chybi) ok(false, 'vložený oddíl neexistuje: ' + p.id + ' ← ' + o.vloz);
+    if (!o.n || !(o.bloky || []).length) ok(false, 'prázdný oddíl ' + p.id + '/' + o.id);
+    if (o.podrobne && !o.s) bez.push(o.id);
+    if (o.adresaZNazvu) ok(false, 'oddíl bez pevného id (přejmenování by rozbilo odkaz): ' + p.id + '/' + o.id);
+  }
+  ok(!bez.length, 'stránka ' + p.id + ': podrobné oddíly mají stručný výtah' + (bez.length ? ', chybí ' + bez : ''));
+  p.souvisi.forEach(([c]) => dojdi(c, p.id));
+  (function jdi(x) { if (!x || typeof x !== 'object') return; if (x.kam) dojdi(x.kam, p.id); if (x.stranky) x.stranky.forEach((c) => dojdi(c, p.id)); for (const k in x) { if (['o', 'obr', 'foto', 'ikona'].includes(k) && typeof x[k] === 'string' && !fs.existsSync(path.join(KOREN, 'archero', x[k] + '.jpg'))) ok(false, 'obrázek ' + x[k] + ' (' + p.id + ')'); jdi(x[k]); } })(p.bloky);
+  ok(fs.existsSync(path.join(KOREN, 'archero', p.ikona + '.jpg')), 'stránka ' + p.id + ' má ikonu ' + p.ikona);
 }
-for (const k of Object.keys(PLNE)) ok(pouzite.some(([, x]) => x === k), 'celá odpověď ' + k + ' patří k nějaké kartě');
 
 // 4) akce, která skončila před stavem účtu, na stránku nepatří
 for (const a of DATA.akce) if (a.do && a.do < den) ok(false, 'skončená akce ' + a.n + ' (' + a.do + ')');
@@ -67,30 +83,21 @@ for (const [jmeno, s] of Object.entries(DATA.draci)) {
 const radek = CIL.CIL.systemy.find((x) => x.id === 'draci');
 ok(Object.keys(DATA.draci).every((j) => radek.ted.includes(j) && radek.ted.includes(String(DATA.draci[j].level))), 'přehled postavy má stejné draky jako DATA.draci: ' + radek.ted);
 
-// 6) nic není ztracené: každá karta má kudy na ni přijít, každý odkaz vede na existující kartu nebo záložku
-const karty = new Set(DATA.poradna.map((o) => o.id));
-const ZALOZKY = ['dnes', 'postava', 'farma', 'zasoby'], SEKCE = ['kniha', 'zdroje'], SKUPINY = ['Postava', 'Jak hrát', 'Farmení', 'Nákupy', 'Slovníky'];
-const vede = new Set();
-const cil = (id, kde) => {
-  if (id.startsWith('tab:')) return ok(ZALOZKY.includes(id.slice(4)), 'odkaz na záložku ' + id + ' (' + kde + ')');
-  if (id.startsWith('sekce:')) return ok(SEKCE.includes(id.slice(6)), 'odkaz na sekci ' + id + ' (' + kde + ')');
-  if (!karty.has(id)) return ok(false, 'odkaz na zrušenou kartu ' + id + ' (' + kde + ')');
-  if (!kde.includes(id)) vede.add(id);
-};
-(function odkazy(x, kde) {
-  if (!x || typeof x !== 'object') return;
-  for (const k in x) {
-    const tady = kde + '.' + (x[k] && x[k].id ? x[k].id : k);
-    if (k === 'odkaz' && Array.isArray(x[k])) x[k].forEach(([id]) => cil(id, kde));
-    else if ((k === 'otazka' || k === 'karta') && typeof x[k] === 'string' && !kde.startsWith('.DATA.poradna')) cil(x[k], kde);
-    else odkazy(x[k], tady);
-  }
-})({ DATA, UKOLY, CIL }, '');
+// 6) nic není ztracené: na každou kartu se dá dojít a má krátkou odpověď, každý úkol, systém a slot vede na existující stránku
+const SKUPINY = ['Postava', 'Výbava', 'Jak hrát', 'Bossové', 'Farmení', 'Nákupy', 'Slovníky'];
 for (const o of DATA.poradna) {
   ok(SKUPINY.includes(o.skupina), 'karta ' + o.id + ' má platnou skupinu: ' + o.skupina);
-  ok(o.skupina !== 'Postava' || CIL.CIL.systemy.some((s) => s.karta === o.id) || vede.has(o.id), 'na kartu ' + o.id + ' vede dlaždice nebo odkaz');
   ok(o.kratce && o.kratce.length <= 220, 'karta ' + o.id + ' má krátkou odpověď (' + (o.kratce || '').length + ' znaků)');
 }
+CIL.CIL.systemy.forEach((s) => dojdi(s.karta, 'systém ' + s.id));
+Object.keys(CIL.CIL.postava.sloty).forEach((s) => ok(S.strankaSlotu(s), 'slot ' + s + ' má stránku'));
+UKOLY.FRONTY.forEach((f) => { dojdi(f.otazka, 'fronta ' + f.id); f.ukoly.forEach((u) => [].concat(u.stranka || u.otazka || []).forEach((c) => dojdi(c, 'úkol ' + u.id))); });
+DATA.akce.forEach((a) => a.otazka && dojdi(a.otazka, 'akce ' + a.n));
+// 7) hledání: název stránky otevře tu stránku, skloněné a české slovo taky, „trident barva“ rovnou oddíl
+const prvni = (q) => { const v = hledejArchero(q)[0]; return v ? v.cil.stranka : ''; };
+ok(!stranky.filter((p) => prvni(p.nazev) !== p.id).length, 'hledání: každá stránka je první na svůj název, kromě: ' + stranky.filter((p) => prvni(p.nazev) !== p.id).map((p) => p.nazev));
+Object.entries({ Tridentu: 'trident', 'Athény': 'athena', 'trojzubec': 'trident', 'trident barva': 'trident/barvy', 'trident dýky': 'trident/dyky', 'trident boss': 'trident/bossove-postup', 'trident skilly': 'trident/skilly', shadex: 'draci', 'deštník': 'boss-giant-umbrella', Warbraceru: 'warbracer', pavouk: 'boss-savage-spider', houba: 'boss-giant-mushroom' })
+  .forEach(([q, c]) => ok(prvni(q) === c, 'hledání „' + q + '“ → ' + c + ', teď ' + prvni(q)));
 const vsechnyUkoly = UKOLY.FRONTY.flatMap((f) => f.ukoly);
 ok(new Set(vsechnyUkoly.map((u) => u.id)).size === vsechnyUkoly.length, 'id úkolů se neopakují: ' + vsechnyUkoly.length);
 for (const u of vsechnyUkoly) for (const p of u.po || []) ok(vsechnyUkoly.some((x) => x.id === p), 'úkol ' + u.id + ' čeká na existující úkol ' + p);

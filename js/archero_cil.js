@@ -1,9 +1,10 @@
 // Archero → Postava (24. 12. 2026, přepracováno 31. 12.): co mám na sobě a kam to míří, systémy účtu, klíče a dlouhodobý plán.
-// Čisté funkce data → HTML; data js/archero_cil_data.js. Pohled na postavu má sloty rozmístěné jako obrazovka Equipment ve hře,
+// Čisté funkce data → HTML; data js/archero_cil_data.js, klepnutí na kus i systém otevře jeho stránku (js/archero_stranky.js). Pohled na postavu má sloty rozmístěné jako obrazovka Equipment ve hře,
 // postavaHtml používá i karta PvP (sloty bez tlačítek).
 
 import { esc } from './pomocne.js';
 import { CIL } from './archero_cil_data.js';
+import { strankaSlotu } from './archero_stranky.js';
 
 const obr = (n) => 'archero/' + n + '.jpg';
 const img = (o, w, popis) => '<img src="' + obr(o) + '" alt="' + esc(popis || '') + '" loading="lazy" width="' + w + '" height="' + w + '">';
@@ -17,13 +18,11 @@ function slot(s, jmeno, strana) {
   return '<li class="ar-po__s ar-po__s--' + strana + ' ar-po__s--' + s.z + '">' + img(s.o, 72, s.n) +
     '<div><small>' + esc(jmeno) + ' <i>' + (ZNACKY[s.z] || '') + '</i></small><b>' + esc(s.n) + '</b><span>' + esc(s.t) + '</span></div></li>';
 }
-/** Kam vede klepnutí: systém s vlastní kartou ji otevře rovnou (další krok má nahoře), ostatní malé okno. */
-const klepni = (x, klic) => (x.karta ? 'data-ar-otazka="' + esc(x.karta) : 'data-ar-detail="' + klic) + '"';
-/** Slot účtu: co je nasazené, malý obrázek = čím se to nahradí. */
+/** Slot účtu: co je nasazené, malý obrázek = čím se to nahradí. Klepnutí otevře stránku toho kusu nebo systému. */
 function slotUctu(s, jmeno, strana, klic) {
   if (!s) return '';
   const y = s.y && CIL.systemy.find((x) => x.id === s.y);
-  return '<li><button type="button" class="ar-po__s ar-po__s--' + strana + (s.cil ? ' ar-po__s--cil' : '') + '" ' + (y ? klepni(y, 'y:' + y.id) : klepni(s, 'p:' + klic)) + '><span class="ar-po__o">' + img(s.o, 72, '') + (s.cil ? img(s.cil.o, 30, '') : '') + '</span>' +
+  return '<li><button type="button" class="ar-po__s ar-po__s--' + strana + (s.cil ? ' ar-po__s--cil' : '') + '" data-ar-stranka="' + esc(y ? y.karta : strankaSlotu(klic)) + '"><span class="ar-po__o">' + img(s.o, 72, '') + (s.cil ? img(s.cil.o, 30, '') : '') + '</span>' +
     '<div><small>' + esc(jmeno) + '</small><b>' + esc(s.n) + '</b><span>' + esc(s.ted) + (s.cil ? ' → ' + esc(s.cil.n) : '') + '</span></div></button></li>';
 }
 
@@ -38,22 +37,9 @@ export const postavaUctuHtml = () => postavaHtml(CIL.postava, slotUctu);
 
 const ZN = { ted: ['Teď', 'ano'], cekat: ['Počká', 'mozna'], ok: ['Hotovo', 'ok'] };
 /** Dlaždice systémů: obrázek, stav a jeden další krok. */
-export const systemyHtml = () => '<div class="ar-dlm">' + CIL.systemy.map((s) => '<button type="button" class="ar-dl" ' + klepni(s, 'y:' + s.id) + '>' + img(s.o, 56) +
+export const systemyHtml = () => '<div class="ar-dlm">' + CIL.systemy.map((s) => '<button type="button" class="ar-dl" data-ar-stranka="' + esc(s.karta) + '">' + img(s.o, 56) +
   '<span class="ar-dl__t"><b>' + esc(s.n) + '</b><small>' + esc(s.ted) + '</small>' + (s.krok ? '<span class="ar-dl__k">' + esc(s.krok) + '</span>' : '') + '</span>' +
   (ZN[s.z] ? '<span class="ar-zn ar-zn--' + ZN[s.z][1] + '">' + ZN[s.z][0] + '</span>' : '') + '</button>').join('') + '</div>';
-
-const pary = (x) => [['Teď', x.ted], ['Cíl', x.cil && (x.cil.n || x.cil)], ['Další krok', x.krok], ['Chybí', x.chybi], ['Nech si', x.nech], ['Můžeš spotřebovat', x.krmivo]].filter((p) => p[1]);
-const detail = (x) => ({ nazev: x.n, obr: x.o, maly: true, snimek: x.foto, podnadpis: '', text: [{ pary: pary(x) }].concat(x.detail && x.detail.length ? [x.detail] : [], x.odkaz ? [{ odkaz: x.odkaz }] : []) });
-/** Další krok systému, kterému karta patří – první věc v kartě. */
-export const krokKarty = (id) => { const s = CIL.systemy.find((x) => x.karta === id); return s ? pary(s) : null; };
-export function detailSlotu(k) {
-  const s = CIL.postava.sloty[k] || CIL.postava.pod.find((x) => x.id === k);
-  return s && detail(s);
-}
-export function detailSystemu(id) {
-  const s = CIL.systemy.find((x) => x.id === id);
-  return s && detail(s);
-}
 
 /** Klíče a krabice: kolik mám a na co čekají, důvod po rozkliknutí. */
 export const setriHtml = () => '<ul class="ar-se-m">' + CIL.setri.map((k) => '<li><details class="ar-se"><summary>' + img(k.o, 52) + '<span class="ar-se__t"><b>' + esc(k.n) + ' <span class="cisla">' + esc(k.mam) + '</span></b><small>' + esc(k.az) + '</small></span></summary><p>' +

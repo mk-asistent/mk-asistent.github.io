@@ -8,6 +8,7 @@ import { segment, toast, kopiruj } from './ui.js';
 import { volej } from './api.js';
 import { IKONY } from './ikony.js';
 import { FRONTY, KDY } from './archero_ukoly_data.js';
+import { ukolyKTematu } from './archero_stranky.js';
 
 const KLIC = 'asistent.volby.archeroUkoly';
 const H = 3600e3, DEN = 24 * H, RESET = 16 * H; // herní den začíná v 16:00 UTC = 17:00 u nás (v létě 18:00)
@@ -148,7 +149,7 @@ function ukolHtml(u, ted, otazka, krok) {
       '<span class="ar-uk__t"><b>' + esc(u.co) + '</b>' + (krok && u.kratce ? '<span class="ar-uk__k">' + esc(u.kratce) + '</span>' : '') + (nahore ? '<span class="ar-uk__stitky">' + nahore + '</span>' : '') + '</span></summary>' +
     '<div class="ar-uk__vice"><p>' + esc(u.jak) + '</p>' + (u.kde ? '<small>' + esc(u.kde) + '</small>' : '') + (dole ? '<div class="ar-uk__stitky">' + dole + '</div>' : '') +
       '<div class="ar-uk__tl">' + tlacitko(u, st, 'pozdeji', STAVY.pozdeji) + tlacitko(u, st, 'nebudu', STAVY.nebudu) +
-      (u.otazka || (krok && otazka) ? '<button type="button" class="ar-uk__vic" data-ar-otazka="' + esc(u.otazka || otazka) + '">Podrobně</button>' : '') + '</div></div></details>' +
+      (u.stranka || u.otazka || (krok && otazka) ? '<button type="button" class="ar-uk__vic" data-ar-stranka="' + esc([].concat(u.stranka || u.otazka || otazka)[0]) + '">Otevřít stránku</button>' : '') + '</div></div></details>' +
     tlacitko(u, st, 'hotovo', IKONY.fajfka) + '</li>';
 }
 
@@ -163,7 +164,7 @@ function frontaHtml(f, ted, kroky) {
   return '<details class="ar-fr" id="ar-fr-' + f.id + '" data-ar-otevri="' + klic + '"' + (v.otevrene.has(klic) ? ' open' : '') + '><summary data-ar-klic="' + klic + '"><img src="' + obr(f.o) + '" alt="" width="44" height="44"><b>' + esc(f.nazev) + '</b><small>' + pocet + '</small></summary><div class="ar-fr__t">' +
     (f.uvod ? '<p class="ar-fr__uvod">' + esc(f.uvod) + '</p>' : '') + (hned.length ? ul(hned) : '') + (potom.length ? '<h4 class="ar-fr__potom">Až později</h4>' + ul(potom, true) : '') +
     (v.filtr === 'zbyva' && f.nedelat.length ? '<div class="ar-fr__ne"><b>Nedělat</b><ul>' + f.nedelat.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>' : '') +
-    '<button type="button" class="ar-uk__vic" data-ar-otazka="' + f.otazka + '">Podrobně</button></div></details>';
+    '<button type="button" class="ar-uk__vic" data-ar-stranka="' + f.otazka + '">Otevřít stránku</button></div></details>';
 }
 
 /** Denní rutina: klepnutí na dlaždici = hotovo, druhé klepnutí to vrátí. V 17:00 se dlaždice samy vrátí. */
@@ -176,6 +177,14 @@ function rutinaHtml(ted) {
     return '<button type="button" class="ar-ru" data-ar-klic="r:' + u.id + '" data-ar-ukol="' + u.id + '" data-ar-stav="hotovo" aria-pressed="' + (st === 'hotovo') + '"><img src="' + obr(u.o) + '" alt="" width="52" height="52"><b>' + esc(u.co) + '</b>' +
       (u.cena ? '<small>' + esc(u.cena) + '</small>' : '') + '<i aria-hidden="true">' + IKONY.fajfka + '</i></button>';
   }).join('') + '</div><details class="ar-vic" data-ar-otevri="r"' + (v.otevrene.has('r') ? ' open' : '') + '><summary>Jak na to</summary><ul class="ar-ruj">' + vse.map((u) => '<li><img src="' + obr(u.o) + '" alt="" loading="lazy" width="32" height="32"><span><b>' + esc(u.co) + '</b> ' + esc(u.jak) + '</span></li>').join('') + '</ul></details></section>';
+}
+
+/** Úkoly na stránce tématu: stejné řádky, stav i termín jako na záložce Dnes. Nejdřív co jde teď, pak co na něco čeká, hotové dole. */
+export function ukolyTematuHtml(id) {
+  dotahni();
+  const ted = Date.now(), POR = { ted: 0, nebezi: 1, potom: 2, pozdeji: 3, hotovo: 4, nebudu: 5 };
+  const pole = ukolyKTematu(id).map((x, i) => ({ u: x.u, i, g: skupina(x.u, s.stavy, ted) })).filter((x) => x.g !== 'skoncilo').sort((a, b) => POR[a.g] - POR[b.g] || (b.u.priorita || 1) - (a.u.priorita || 1) || a.i - b.i);
+  return pole.length ? '<ul class="ar-uky">' + pole.map((x) => ukolHtml(x.u, ted)).join('') + '</ul>' : '<p>Teď tu není nic k udělání.</p>';
 }
 
 /** Záložka Dnes. `nedelej` = krátký pás věcí, které teď nesmí padnout: [{ o, n, t }]. */

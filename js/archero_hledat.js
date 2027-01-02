@@ -1,63 +1,55 @@
-// Hledání na stránce Archero (13. 12. 2026): jedno místo pro hledání nad celou stránkou (Účet, Co teď, Poradna i celé
-// odpovědi, Peníze, Kniha, Zdroje) a pro společné hledání Ctrl K (js/hledat.js). Bez diakritiky, všechna slova musí sedět.
-// Cíl výsledku = { zalozka?, otazka?, sekce?, verze?, detail?, fronta?, ukol?, mod?, slova } – otevírá ho otevriVysledek() v js/archero.js.
+// Hledání v Archeru: jedno místo pro pole na stránce i pro společné Ctrl K (js/hledat.js). Bez diakritiky, všechna slova musí sedět.
+// „trident“ → nejdřív stránka Trident, „trident barva“ → její oddíl. Cíl výsledku = { stranka? ('id/oddíl'), zalozka?, fronta?, ukol?,
+// mod?, radek?, slova } – otevírá ho otevriVysledek() v js/archero.js.
 
 import { esc } from './pomocne.js';
 import { DATA } from './archero_data.js';
 import { CIL } from './archero_cil_data.js';
 import { STAGE } from './archero_stage.js';
 import { FRONTY } from './archero_ukoly_data.js';
+import { vsechnyStranky, oddily, texty, norm } from './archero_stranky.js';
 
-// znak po znaku, ať délka textu sedí a jde zvýraznit místo nálezu
-export const norm = (s) => String(s == null ? '' : s).replace(/[^\x00-\x7f]/g, (z) => z.normalize('NFD').charAt(0)).toLowerCase();
+const HLAVNI = new Set(['trident', 'athena', 'bossove', 'skilly', 'ss', 'warbracer']); // při stejné shodě první
 
 // co Michal napíše česky, ale na stránce je to anglicky
-const JINAK = { trojzubec: 'trident', tucnak: 'penguin', kapybara: 'capy', jednorozec: 'unicorn', medved: 'bear', zaba: 'frog', fenix: 'phoenix', liska: 'fox',
+const JINAK = { trojzubec: 'trident', dyky: 'daggers', zbroj: 'armor', naramek: 'bracelet', prsten: 'ring', stit: 'aegis', drak: 'draci', draka: 'draci', draku: 'draci', tucnak: 'penguin', kapybara: 'capy', jednorozec: 'unicorn', medved: 'bear', zaba: 'frog', fenix: 'phoenix', liska: 'fox',
   hvezdy: '★', totemy: 'totem', dracak: 'dragon', legendarni: 'legendary', epicky: 'epic', mazlicek: 'mazlic', mazlicka: 'mazlic' };
 
-const VYNECH = new Set(['o', 'z', 'd', 'obr', 'foto', 'id', 'ikona', 'odkaz', 'volne', 'ne', 'cislovat', 'url', 'znamka']);
-/** Všechny texty bloku (tabulky, karty, seznamy); id skillů se převedou na názvy. */
-function texty(b) {
-  if (b == null || typeof b === 'boolean') return [];
-  if (typeof b !== 'object') return [DATA.skilly[b] ? DATA.skilly[b][0] : String(b)];
-  if (Array.isArray(b)) return b.flatMap(texty);
-  return Object.entries(b).flatMap(([k, v]) => VYNECH.has(k) ? [] : texty(v));
-}
-const bezMd = (s) => String(s).replace(/[`*#>|]/g, ' ').replace(/\s+/g, ' ');
+// kdo vlastní stránku nemá → společná stránka, kde o něm je všechno
+const KDE_JE = { draci: 'shadex swordian mistarion voideon thunderfrost magmar necrogon geogon infernox glacion jadeon starrite', mazlicci: 'capy penguin unicorn ignitus frog thunderworm nightstar butterfly turtle starfire',
+  hrdinove: 'wukong raidara helix onir arthur zeus atreus melinda soulstone trialstone', empyrium: 'scepter die of destiny evernight lamp judgment wings kridla glittersand', sigily: 'arcana swift counter destruction aura arrow shower spinning rim war frenzy',
+  drahokamy: 'jewel kunzite tourmaline emerald ruby calaite lapis topaz amber amethyst', runy: 'oltar altar', relikvie: 'aegis shield insight crown', nakupy: 'prismastone stellarite', kupony: 'illunar auristone',
+  trident: 'zbran weapon', warbracer: 'naramek', bracer: 'naramek', warplate: 'zbroj', warsignet: 'prsten', band: 'prsten', dring: 'prsten', talisman: 'medailon', enlightenment: 'kniha', laserbat: 'duch', bonewarrior: 'duch',
+  // bossové česky
+  'boss-giant-umbrella': 'destnik', 'boss-savage-spider': 'pavouk', 'boss-savage-spider-ii': 'pavouk', 'boss-giant-mushroom': 'houba', 'boss-crab-boss': 'krab', 'boss-queen-bee': 'vcela', 'boss-fire-queen-bee': 'vcela', 'boss-medusa': 'meduza',
+  'boss-green-bat': 'netopyr', 'boss-giant-owl': 'sova', 'boss-ice-worm': 'cerv', 'boss-giant-octopus': 'chobotnice', 'boss-wasp': 'vosa srsen', 'boss-scythe-pharoah': 'faraon', 'boss-scythe-pharoah-iii': 'faraon', 'boss-skeleton-king': 'kostlivec',
+  'boss-giant-skeleton': 'kostlivec', 'boss-shark-man': 'zralok', 'boss-wolfhound': 'vlk', 'boss-scarecrow': 'strasak', 'boss-party-tree': 'strom', 'boss-death-knight': 'rytir', 'boss-cactus': 'kaktus', 'boss-slime': 'sliz' };
 
 let rejstrik = null;
+/** Záznam = celá stránka (skupina „Stránky“) nebo jeden oddíl (skupina = název stránky). Vložený oddíl se počítá tam, kde je napsaný;
+ *  na hostitelské stránce se najde, jen když dotaz jmenuje i ji („trident boss“). */
 function zaznamy() {
   if (rejstrik) return rejstrik;
   const r = [];
-  const pridej = (skupina, nazev, kusy, cil, obr) => { const text = kusy.join(' · '); r.push({ skupina, nazev, text, cil, obr, nn: norm(nazev), nt: norm(text) }); };
-  const text = (x) => [x.ted, x.cil && x.cil.n, x.krok, x.chybi, x.nech, x.krmivo].filter(Boolean).concat(texty(x.detail));
-  Object.entries(CIL.postava.sloty).forEach(([k, s]) => pridej('Postava', s.n, text(s), { zalozka: 'postava', detail: 'p:' + k }, s.o));
-  CIL.systemy.forEach((s) => pridej('Postava', s.n, text(s), s.karta ? { otazka: s.karta } : { zalozka: 'postava', detail: 'y:' + s.id }, s.o));
-  CIL.setri.forEach((k) => pridej('Klíče a krabice', k.n, [k.mam, k.az, k.proc, k.pojistka].filter(Boolean), { zalozka: 'zasoby' }, k.o));
-  for (const o of DATA.poradna) pridej(o.skupina, o.nazev, [o.otazka, o.co || '', o.kratce || ''].concat(texty(o.bloky), (o.obrazky || []).map((f) => f.popis)), { otazka: o.id, verze: 'kratce' }, o.ikona);
-  Object.entries(DATA.skilly).forEach(([id, s]) => pridej('Skilly', s[0], [s[2], s[3]], { otazka: 'skilly', verze: 'kratce', detail: 'k:' + id }, 'sk_' + id));
+  const pridej = (skupina, nazev, kusy, cil, obr, navic) => { const text = kusy.filter(Boolean).join(' · '); r.push(Object.assign({ skupina, nazev, text, cil, obr, nn: norm(nazev), nt: norm(text) }, navic)); };
+  const parTexty = (p) => p.pary.map(([n, x]) => n + ': ' + x);
+  for (const p of vsechnyStranky()) {
+    pridej('Stránky', p.nazev, [p.kratce || p.co, p.co].concat(parTexty(p), texty(p.uvod)), { stranka: p.id }, p.ikona, { stranka: true, hlavni: HLAVNI.has(p.id), take: ' ' + (KDE_JE[p.id] || '') });
+    oddily(p).filter((o) => o.id !== 'ukoly' && !o.chybi).forEach((o) => pridej(p.nazev, o.n || p.nazev, [o.s].concat(texty(o.bloky)), { stranka: p.id + '/' + o.id }, p.ikona, { oddil: true, vlozeny: !!o.z, take: ' ' + o.id.replace(/-/g, ' ') }));
+    if (p.obrazky.length) pridej(p.nazev, 'Snímky ze hry', p.obrazky.map((f) => f.popis), { stranka: p.id + '/snimky' }, p.ikona, { oddil: true });
+  }
+  Object.entries(DATA.skilly).forEach(([id, s]) => pridej('Skilly', s[0], [s[2], s[3]], { stranka: 'skill-' + id }, 'sk_' + id));
+  CIL.setri.forEach((k) => pridej('Klíče a krabice', k.n, [k.mam, k.az, k.proc, k.pojistka], { zalozka: 'zasoby' }, k.o));
   FRONTY.forEach((f) => {
-    f.ukoly.forEach((u) => pridej('Úkoly', u.co, [u.kratce, u.jak, u.kde, u.cena, u.zisk, u.az].filter(Boolean), { zalozka: 'dnes', fronta: f.id, ukol: u.id }, u.o));
+    f.ukoly.forEach((u) => pridej('Úkoly', u.co, [u.kratce, u.jak, u.kde, u.cena, u.zisk, u.az], { zalozka: 'dnes', fronta: f.id, ukol: u.id }, u.o));
     f.nedelat.forEach((t) => pridej('Úkoly', f.nazev + ': nedělat', [t], { zalozka: 'dnes', fronta: f.id }, f.o));
   });
-  DATA.stav.cisla.forEach((x) => pridej('Postava', x[0], [x[1], x[2] || ''], { zalozka: 'postava' }));
-  DATA.kolekce.forEach((k) => pridej('Postava', k.nazev, [k.co], { zalozka: 'postava' }, k.obr));
+  DATA.stav.cisla.forEach((x) => pridej('Čísla účtu', x[0], [x[1], x[2]], { zalozka: 'postava' }));
+  DATA.kolekce.forEach((k) => pridej('S kusy v batohu', k.nazev, [k.co], { zalozka: 'postava' }, k.obr));
   DATA.zasoby.forEach((k) => pridej('Materiály', k.nazev, [k.co], { zalozka: 'zasoby' }, k.obr));
-  DATA.akce.forEach((a) => pridej('Akce', a.n, [a.t], a.otazka ? { otazka: a.otazka } : { zalozka: 'farma' }, a.o));
-  DATA.kniha.forEach((k) => pridej('Kniha', k.nazev, [k.kratce].concat(texty(k.body)), { sekce: 'kniha' }));
-  DATA.zdroje.forEach((s) => s.polozky.forEach((z) => pridej('Zdroje', z.nazev, [z.co || ''], { sekce: 'zdroje' })));
+  DATA.akce.forEach((a) => pridej('Akce', a.n, [a.t], a.otazka ? { stranka: a.otazka } : { zalozka: 'farma' }, a.o));
   rejstrik = r;
   return r;
-}
-
-let plneRejstrik = null;
-function plneZaznamy(PLNE) {
-  if (plneRejstrik || !PLNE) return plneRejstrik || [];
-  plneRejstrik = DATA.poradna.filter((o) => o.plna).flatMap((o) => (Array.isArray(o.plna) ? o.plna : [o.id]).filter((k) => PLNE[k]).map((k) => {
-    const text = bezMd(PLNE[k]);
-    return { skupina: 'Celé odpovědi', nazev: o.nazev, text, nn: norm(o.nazev), nt: norm(text), cil: { otazka: o.id, verze: 'plne' }, obr: o.ikona };
-  }));
-  return plneRejstrik;
 }
 
 const REZIM = { n: 'N', normal: 'N', h: 'H', hero: 'H', i: 'I', inferno: 'I' };
@@ -69,7 +61,7 @@ function kapitola(q) {
   const mod = REZIM[m[1]]; const k = STAGE[mod].find((r) => r[0] === Number(m[2]));
   if (!k) return [];
   return [{ skupina: 'Kapitola', nazev: JMENO[mod] + ' ' + k[0], ukazka: esc(k[1] + ' místností' + (k[6] ? ' · XP ' + k[6] + ' tis. · peří ' + k[7] + ' · Glittersand ' + k[8] : '')),
-    cil: { otazka: 'stage', verze: 'kratce', mod, radek: mod + k[0] }, obr: 'st_' + k[3][0] }];
+    cil: { stranka: 'stage', mod, radek: mod + k[0] }, obr: 'st_' + k[3][0] }];
 }
 
 /** Úryvek kolem nálezu se zvýrazněnými slovy (už jako bezpečné HTML). */
@@ -85,20 +77,38 @@ function ukazka(z, slova) {
   return h + (od + 150 < z.text.length ? '…' : '');
 }
 
-function najdi(slova, PLNE) {
+/** Skloněný název stránky nebo věci → tvar, pod kterým je napsaná („Tridentu“ → trident, „Atheny“ → athena). */
+let nazvySlov = null;
+function zakladniTvar(s) {
+  if (!nazvySlov) nazvySlov = new Set(vsechnyStranky().map((p) => norm(p.nazev)).concat(Object.values(KDE_JE)).join(' ').split(/[^a-z]+/).filter((w) => w.length > 3));
+  if (nazvySlov.has(s) || s.length < 5) return s;
+  const spolecne = (w) => { let i = 0; while (i < w.length && w[i] === s[i]) i++; return i; };
+  const m = [...nazvySlov].map((w) => [w, spolecne(w)]).filter(([w, n]) => n >= 4 && w.length - n <= 1 && s.length - n <= 2).sort((a, b) => b[1] - a[1])[0];
+  return m ? m[0] : s;
+}
+
+function najdi(slova) {
   const zacatekSlova = (t, s) => { const i = t.indexOf(s); return i >= 0 && (i === 0 || !/[a-z0-9]/.test(t[i - 1])); };
-  return zaznamy().concat(plneZaznamy(PLNE)).map((z) => {
-    if (!slova.every((s) => z.nn.includes(s) || z.nt.includes(s))) return null;
-    const body = slova.reduce((b, s) => b + (zacatekSlova(z.nn, s) ? 10 : z.nn.includes(s) ? 6 : 0) + (zacatekSlova(z.nt, s) ? 2 : 1), 0) - (z.skupina === 'Celé odpovědi' ? 3 : 0);
-    return { z, body };
+  return zaznamy().map((z) => {
+    // slovo z názvu stránky platí i pro její oddíly („trident barva“ najde oddíl Barvy), samotné ale oddíl nevybere
+    const stranka = z.oddil ? norm(z.skupina) : '', vlastni = slova.filter((s) => z.nn.includes(s) || z.nt.includes(s) || (z.take || '').includes(' ' + s));
+    if (z.vlozeny && !slova.some((s) => !z.nn.includes(s) && stranka.includes(s))) return null;
+    if (!vlastni.length || !slova.every((s) => vlastni.includes(s) || stranka.includes(s))) return null;
+    const vId = (s) => s.length > 2 && (z.take || '').includes(' ' + s);
+    const body = slova.reduce((b, s) => b + (zacatekSlova(z.nn, s) ? 10 : z.nn.includes(s) || vId(s) ? 6 : 0) + (zacatekSlova(z.nt, s) ? 2 : z.nt.includes(s) ? 1 : 0) + (stranka.includes(s) ? 4 : 0), 0);
+    const vNadpisu = z.oddil && slova.length > 1 && slova.every((s) => z.nn.includes(s) || vId(s) || stranka.includes(s)) && slova.some((s) => zacatekSlova(z.nn, s) || vId(s)) ? 14 + (stranka === slova[0] ? 16 : stranka.startsWith(slova[0]) ? 6 : 0) : 0; // první slovo = o čem to má být
+    return { z, body: body + vNadpisu + (z.stranka && slova.every((s) => z.nn.includes(s) || vId(s)) ? 30 + (z.hlavni ? 5 : 0) + (z.nn === slova.join(' ') ? 5 : 0) : 0) };
   }).filter(Boolean).sort((a, b) => b.body - a.body);
 }
 
-/** Výsledky seřazené podle shody: [{ skupina, nazev, ukazka (HTML), cil, obr }]. PLNE = celé odpovědi, když už jsou načtené. */
-export function hledejArchero(dotaz, PLNE) {
+/** Výsledky seřazené podle shody: [{ skupina, nazev, ukazka (HTML), cil, obr, oddil }]; skupiny v pořadí nejlepšího nálezu. */
+export function hledejArchero(dotaz) {
   const puvodni = norm(dotaz).split(/[\s,;„“"()]+/).filter((s) => s.length > 1 || /\d/.test(s)); // jednopísmenné předložky nic nezúží
   if (!puvodni.length) return [];
-  let slova = puvodni.map((s) => JINAK[s] || s); let nalezy = najdi(slova, PLNE);
-  if (!nalezy.length) { slova = puvodni.map((s) => JINAK[s] || (s.length > 5 ? s.slice(0, -2) : s.length > 4 ? s.slice(0, -1) : s)); nalezy = najdi(slova, PLNE); } // jiná koncovka
-  return kapitola(dotaz).concat(nalezy.map(({ z }) => ({ skupina: z.skupina, nazev: z.nazev, ukazka: ukazka(z, slova), obr: z.obr, cil: Object.assign({ slova }, z.cil) })));
+  // jak to napsal · česky → jak je to ve hře · jiná koncovka („trident barva“ → Barvy Tridentu); u jednoho slova jen když nic přesného není
+  const kmen = (s) => JINAK[s] || (s.length > 5 ? s.slice(0, -2) : s.length > 4 ? s.slice(0, -1) : s), nalezy = new Map();
+  const pridej = (slova, min) => najdi(slova).forEach((n) => { const m = nalezy.get(n.z), body = n.body - min; if (!m || m.body < body) nalezy.set(n.z, { z: n.z, slova, body }); });
+  pridej(puvodni, 0); const vHre = puvodni.map((s) => JINAK[s] || zakladniTvar(s)); if (vHre.join() !== puvodni.join()) pridej(vHre, 0);
+  if (puvodni.length > 1 || !nalezy.size) pridej(puvodni.map(kmen), 3);
+  return kapitola(dotaz).concat([...nalezy.values()].sort((a, b) => b.body - a.body).map(({ z, slova }) => ({ skupina: z.skupina, nazev: z.nazev, ukazka: ukazka(z, slova), obr: z.obr, oddil: !!z.oddil, cil: Object.assign({ slova }, z.cil) })));
 }

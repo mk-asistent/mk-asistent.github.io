@@ -77,6 +77,7 @@ function start() {
   stav.studioNavrhu = Number((uloziste.cti('asistent.data.studio') || {}).navrhu) || 0;
   // odkaz na kartu nebo rešerši knihovny (#knihovna/<id> – sdílený, znovunačtení) otevře stránku Knihovna, modul pak kartu
   if (/^#knihovna\//.test(location.hash)) stav.pohled = 'knihovna';
+  if (/^#archero\//.test(location.hash)) stav.pohled = 'archero'; // stránka tématu v Archeru (#archero/trident)
   if (!SEKCE.some((s) => s[0] === stav.pohled)) stav.pohled = 'dnes';
   const zAdresy = zkratkaZAdresy(); // rychlé akce z ikony aplikace (manifest shortcuts) a klepnutí na oznámení
   kal.pripravGesta($('p-kalendar'));
@@ -500,6 +501,7 @@ function vykresli() {
   if (stav.pohled === 'plakaty') plakaty.dotahni();
   if (stav.pohled === 'knihovna' && knihovnaModul) knihovnaModul.dotahni();
   else if (knihovnaModul) knihovnaModul.mimoKnihovnu(); // jiná sekce: podstránka karty zavřená, adresa bez #knihovna/…
+  if (stav.pohled !== 'archero' && archeroModul) archeroModul.mimoArchero(); // totéž pro stránku tématu v Archeru
   const p = pocty();
   document.querySelectorAll('[data-pohled]').forEach((el) => { el.hidden = el.dataset.pohled !== stav.pohled; });
   // levý pás: celý jen na Dnes (nebo připnutý), jinde úzký s ikonami – víc místa na práci
@@ -691,7 +693,7 @@ function vykresliHorni(p) {
 function vykresliHlavu(p) {
   const titul = SEKCE.find((s) => s[0] === stav.pohled)[1];
   // titulek okna (záložka prohlížeče, přepínání oken): „Přehled · Asistent“
-  const nazevOkna = (stav.pohled === 'knihovna' && knihovnaModul && knihovnaModul.titulek()) || titul; // podstránka: „Oppenheimer · Knihovna“
+  const nazevOkna = (stav.pohled === 'knihovna' && knihovnaModul && knihovnaModul.titulek()) || (stav.pohled === 'archero' && archeroModul && archeroModul.titulek()) || titul; // podstránka: „Oppenheimer · Knihovna“
   if (document.title !== nazevOkna + ' · Asistent') document.title = nazevOkna + ' · Asistent';
   let pod = '';
   if (stav.pohled === 'dnes') {
@@ -1479,8 +1481,11 @@ function vykresliVzdelavani(el) {
   if (!el.firstChild) nastavHtml(el, '<section class="card">' + kostra(5) + '</section>');
 }
 
-/** Klepnutí na Knihovnu (pás, menu), když je otevřená podstránka karty: zpět na seznam (jako „← Knihovna“). */
-function naSeznamKnihovny(cil) { return cil === 'knihovna' && stav.pohled === 'knihovna' && !!knihovnaModul && knihovnaModul.naSeznam(); }
+/** Klepnutí na Knihovnu nebo Archero (pás, menu), když je otevřená jejich podstránka: zpět na seznam, u Archera na záložky. */
+function naSeznamKnihovny(cil) {
+  if (cil === 'archero') return stav.pohled === 'archero' && !!archeroModul && archeroModul.naSeznam();
+  return cil === 'knihovna' && stav.pohled === 'knihovna' && !!knihovnaModul && knihovnaModul.naSeznam();
+}
 function klikKnihovna(el) {
   if (knihovnaModul) return knihovnaModul.klikKnihovna(el);
   if (el.hasAttribute('data-kn-modul-znovu')) { stav.chyby.knihovnaModul = null; knihovna(); zmeneno(); return true; }
@@ -1652,7 +1657,7 @@ document.addEventListener('keydown', (e) => {
 // #mini v adrese (ruční změna, Zpět) → mini, bez něj celá aplikace
 window.addEventListener('hashchange', () => {
   if (!window.asistentBezi) return;
-  if (location.hash === '#mini') prepniMini(true); else if (miniRezim && !/^#knihovna\//.test(location.hash)) prepniMini(false);
+  if (location.hash === '#mini') prepniMini(true); else if (miniRezim && !/^#(knihovna|archero)\//.test(location.hash)) prepniMini(false);
 });
 
 // odchod z aplikace (do pozadí, zavření, přenačtení): snímek pro okamžitý start příště (js/start.js)

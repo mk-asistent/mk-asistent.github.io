@@ -11,7 +11,7 @@
   try {
     var cti = function (k) { var v = localStorage.getItem(k); return v == null ? null : JSON.parse(v); };
     var s = cti('asistent.data.snimek'), p = cti('asistent.pripojeni');
-    var pohled = /^#knihovna\//.test(location.hash) ? 'knihovna' : cti('asistent.pohled') || 'dnes'; // odkaz na kartu knihovny
+    var pohled = /^#knihovna\//.test(location.hash) ? 'knihovna' : /^#archero\//.test(location.hash) ? '' : cti('asistent.pohled') || 'dnes'; // odkaz na kartu knihovny; stránka Archera bez snímku (byl by z jiné stránky)
     // rychlé akce z ikony aplikace (manifest shortcuts): Pošta / Přehled rovnou svou stránku; mini okno (#mini) snímek celé aplikace ne
     var zkratka = (/[?&]zkratka=(\w+)/.exec(location.search) || [])[1];
     if (zkratka === 'posta') pohled = 'posta';

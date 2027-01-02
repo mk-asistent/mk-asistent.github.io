@@ -221,7 +221,7 @@ export function klikHledat(el) {
     akce = () => { prejdi('vzdelavani'); import('./vzdelavani.js').then((m) => m.otevriZHledani(hKurz, Number(hTema))); };
   } else if (el.dataset.hArchero) {
     const cil = nalezyArchero[Number(el.dataset.hArchero)].cil;
-    akce = () => { prejdi('archero'); import('./archero.js').then((m) => m.otevriVysledek(cil)); };
+    akce = () => { import('./archero.js').then((m) => m.otevriVysledek(cil)); }; // stránka tématu = krok v historii, Zpět vrátí sem
   } else if (el.dataset.hPrikaz) {
     akce = PRIKAZY[Number(el.dataset.hPrikaz)][3];
   }
