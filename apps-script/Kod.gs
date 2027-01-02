@@ -4381,15 +4381,18 @@ function igKroky_(o) {
     return Date.now() - (z.zacatek || 0) > 60 * 60e3 ? odmitl('Instagram obrázky nezpracoval ani za hodinu.') : 'pracuje';
   };
 
-  // 0) Zkusit znovu / nový plán po chybě: starý kontejner přece jen vyšel → dokončit s ním; jinak ho zahodit (nikdy nevyšel)
+  // 0) Zkusit znovu / nový plán po chybě: starý kontejner přece jen vyšel → dokončit s ním; nevyšel → zahodit ho; neví se → zeptat se
   if (z.kontejnerOverit) {
     let s0 = null;
     try {
       ucet = igUcet_();
       s0 = igVolej_(z.kontejnerOverit, 'get', { fields: 'status_code,status' });
     } catch (e) {
-      // Instagram kontejner nezná (vypršel, smazaný) = nevyšel; jiná chyba (spojení, klíč) = zkusit příště
+      // Instagram kontejner nezná (vypršel, smazaný); jiná chyba (spojení, klíč) = zkusit příště
       if (!igNezna_(e)) return vypadek(e);
+      // k ověření zůstává jen kontejner, který se už zkoušel zveřejnit → rozhodne člověk, další Zkusit znovu už projde
+      nastav({ kontejnerOverit: null, kontejnerPribehOverit: null, strana2Overit: null, stranyOverit: null });
+      return chyba('Instagram už neumí říct, jestli to minule přece jen nevyšlo. Podívej se na profil, a když to tam není, dej Zkusit znovu.');
     }
     if (s0 && s0.status_code === 'PUBLISHED') {
       const chce = z.pribeh || z.jenPribeh; // mezitím přepnuté na jen příspěvek → starý příběh ven nejde
@@ -5805,6 +5808,7 @@ function studioUlozit_(d, kdo) {
     mezitim = stare.some(function (k) { return studioVyslo_(s[k], p[k]); }); // nahrávání trvá, spouštěč mohl starší znění zatím vydat
     hotova = !!z && z.stav === 'hotovo' && !(z0 && z0.stav === 'hotovo'); // totéž vyšlo, než se sem dostalo opakování
     if (mezitim || hotova) return;
+    if (!kdo.michal && stare.some(function (k) { return p[k] && p[k].stav !== 'navrh' && (s[k].kdo || {}).id !== kdo.id; })) throw new Error('Michal ten návrh mezitím schválil. Obnov stránku a domluvte se spolu.');
     const ulozene = studioSoubor_('studio.json', true);
     if (!ulozene[id]) throw new Error('Uložení se nedokončilo. Zkus to znovu.'); // souběžný požadavek záznam po chybě uklidil
     if (Object.keys(ulozene).some(function (k) { return !!p[k] && soubezna(ulozene, k); })) throw new Error(SOUBEZNA); // naplánovala se dřív

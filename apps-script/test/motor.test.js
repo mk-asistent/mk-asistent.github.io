@@ -7645,6 +7645,29 @@ test('Studio – dva různé výběry téhož dílu odeslané naráz: naplánuje
   });
 });
 
+test('Studio – Zkusit znovu, když Instagram starý pokus už nezná: samo nic neodešle, pošle to až druhé klepnutí', () => {
+  const p = studioProstredi(), id = p.volej('studioUlozit', zadostStudia('prispevek', 'A', { kdy: STUDIO_T })).data.id, volej = p.ctx.igVolej_;
+  p.ctx.igVolej_ = (cesta, metoda, prm) => { if (/media_publish$/.test(cesta)) { volej(cesta, metoda, prm); throw new Error('Address unavailable'); } if (cesta === 'kontejner-1' && p.ig.zverejneno) throw new Error('Address unavailable'); return volej(cesta, metoda, prm); };
+  for (let i = 0; i < 4; i++) { p.nastavCas(STUDIO_T + i * 10 * 60e3); p.ctx.instagramKazdych10Min(); }
+  assert.deepStrictEqual([p.plan()[id].stav, p.ig.zverejneno], ['chyba', 1]);
+  p.ctx.igVolej_ = (cesta, metoda, prm) => { if (cesta === 'kontejner-1') throw new Error('Unsupported get request. Object does not exist'); return volej(cesta, metoda, prm); };
+  p.volej('studioKrok', { id, ted: true, znovu: true });
+  assert.deepStrictEqual([p.plan()[id].stav, /Podívej se na profil/.test(p.plan()[id].chyba), p.ig.zverejneno], ['chyba', true, 1]);
+  p.nastavCas(STUDIO_T + 50 * 60e3); p.ctx.instagramKazdych10Min(); assert.strictEqual(p.ig.zverejneno, 1, 'spouštěč nic neposílá');
+  p.volej('studioKrok', { id, ted: true, znovu: true });
+  assert.deepStrictEqual([p.plan()[id].stav, p.ig.zverejneno], ['hotovo', 2]);
+});
+
+test('Studio – návrh, který Michal schválil během nahrávání náhrady, kolega nepřepíše', () => {
+  const p = studioProstredi(), a = p.pristup('Ukázka A', 'zverejnit').pristup, b = p.pristup('Ukázka B', 'navrh').pristup, naDisk = p.ctx.studioNaDisk_; let uz = false;
+  const id = p.volej('studioUlozit', zadostStudia('prispevek', 'B'), b).data.id;
+  p.ctx.studioNaDisk_ = (...x) => { if (!uz) { uz = true; assert.ok(p.volej('studioSchvalit', { id, kdy: STUDIO_T + 36e5 }).ok); } return naDisk(...x); };
+  const o = p.volej('studioUlozit', zadostStudia('prispevek', 'A', { nahrazuje: id }), a);
+  assert.ok(/mezitím schválil/.test(o.chyba), JSON.stringify(o)); assert.deepStrictEqual([Object.keys(p.plan()), p.plan()[id].stav, p.volej('studioData').data.polozky.length], [[id], 'ceka', 1]);
+  const id2 = p.volej('studioUlozit', zadostStudia('prispevek', 'C'), b).data.id;
+  assert.ok(p.volej('studioUlozit', zadostStudia('prispevek', 'D', { nahrazuje: id2 }), a).ok && !p.plan()[id2], 'neschválený návrh nahradit smí');
+});
+
 test('Studio – co někdo naplánuje nebo navrhne, vidí i ostatní se jménem, obrázky a karusely bez popisku a označených; naplánované jim nezmění', () => {
   const p = planStudia(), a = p.pristup('Ukázka A', 'zverejnit').pristup, b = p.pristup('Ukázka B', 'navrh').pristup;
   const idA = p.volej('studioUlozit', zadostStudia('prispevek', 'A', { popisek: 'Tajný popisek', kdy: STUDIO_T + 36e5, oznacit: 'hrac_ukazka1' }), a).data.id, idB = p.volej('studioUlozit', zadostStudia('pribeh', 'B', { kdy: STUDIO_T + 72e5 }), b).data.id;
