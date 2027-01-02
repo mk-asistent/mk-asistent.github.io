@@ -279,7 +279,8 @@
 .ar-karta__t small { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
 .ar-karta__c { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-right: 6px; border-radius: 10px; background: var(--o); color: var(--surface); font-size: 12px; }
 .ar-karta .ar-zn { position: absolute; top: 8px; right: 8px; }
-.ar-karta__t:not(:last-child) b::before { content: ''; float: right; width: 62px; height: 16px; }
+.ar-karta__t:not(:last-child) b::before { content: ''; float: right; width: 66px; height: 20px; }
+.ar-karta--ok .ar-karta__t:not(:last-child) b::before { width: 84px; }
 .ar-runy { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin: 0 0 12px; }
 .ar-runa { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .ar-runa header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 9px 12px; background: color-mix(in srgb, var(--o) 14%, transparent); }
