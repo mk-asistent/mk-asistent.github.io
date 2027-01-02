@@ -7086,6 +7086,11 @@ test('Studio – číslo zásilky: motor ho vrátí jen tomu, kdo věc poslal; �
   p.ctx.studioNaDisk_ = (...a) => { p.ctx.studioNaDisk_ = naDisk; z3 = p.volej('studioUlozit', stejna, klic).data.id; p.ctx.upravPlan_((plan) => { plan[z3].stav = 'nahrava'; }, 'STUDIO_PLAN'); return naDisk(...a); };
   o = p.volej('studioUlozit', stejna, klic); assert.ok(/nahrává/.test(o.chyba), o.chyba);
   assert.strictEqual(p.volej('studioData', {}, klic).data.polozky.find((q) => q.id === z3).plan.stav, 'nahrava', 'položka prvního požadavku zůstala');
+  // záznam mezitím zmizel: nesmí se naplánovat nic, co neexistuje
+  const puvPlan = p.ctx.upravPlan_, predtim = Object.keys(p.ctx.nactiPlan_('STUDIO_PLAN')).length;
+  p.ctx.upravPlan_ = (...a) => { p.ctx.upravPlan_ = puvPlan; p.ctx.upravStudio_('studio.json', (x) => { Object.keys(x).filter((k) => x[k].nazev === 'Zkouška ZS').forEach((k) => delete x[k]); }); return puvPlan(...a); };
+  o = p.volej('studioUlozit', zadostStudia('prispevek', 'ZS', { kdy: cas + 36e5 }), klic);
+  assert.ok(/nedokončilo/.test(o.chyba), o.chyba); assert.strictEqual(Object.keys(p.ctx.nactiPlan_('STUDIO_PLAN')).length, predtim);
 });
 
 test('Studio – co v posledních dnech vyšlo: reel, plakát i to, co Instagram odmítl; starší a nevydané ne, vlastní obrázky jen jednou', () => {

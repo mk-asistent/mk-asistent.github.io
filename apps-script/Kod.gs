@@ -5740,6 +5740,7 @@ function studioUlozit_(d, kdo) {
     mezitim = stare.some(function (k) { return studioVyslo_(s[k], p[k]); }); // nahrávání trvá, spouštěč mohl starší znění zatím vydat
     hotova = !!z && z.stav === 'hotovo' && !(z0 && z0.stav === 'hotovo'); // totéž vyšlo, než se sem dostalo opakování
     if (mezitim || hotova) return;
+    if (!studioSoubor_('studio.json', true)[id]) throw new Error('Uložení se nedokončilo. Zkus to znovu.'); // souběžný požadavek záznam po chybě uklidil
     stare.concat(pryc).forEach(function (k) { if (stare.indexOf(k) >= 0 || !igRozpracovana_(p[k])) delete p[k]; });
     if (!smi && z && z.stav === 'ceka') return; // Michal ji už schválil – beze změny
     novyNavrh = !smi && !(z && z.stav === 'navrh');
