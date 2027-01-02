@@ -5753,8 +5753,10 @@ function studioUlozit_(d, kdo) {
   });
   stare.forEach(function (k) { igLzeMenit_(planTed[k], nazevDruhu); });
   // totéž v jiném znění, které přibylo až během nahrávání (souběžné odeslání) – volá se pod zámkem nad čerstvým seznamem
-  const soubezna = function (x, k, plan) {
-    return k !== id && stare.indexOf(k) < 0 && (tataz(x, k) || (x[k].druh === druh && !studioVyslo_(x[k], plan[k]) && ((!!dil && x[k].dil === dil) || (!!otisk && x[k].otisk === otisk && (x[k].kdo || {}).id === kdo.id))));
+  // (i když mezitím stihlo vyjít; co bylo venku už na začátku, nevadí)
+  const venkuPredem = Object.keys(s).filter(function (k) { return studioVyslo_(s[k], planTed[k]); });
+  const soubezna = function (x, k) {
+    return k !== id && stare.indexOf(k) < 0 && (tataz(x, k) || (x[k].druh === druh && venkuPredem.indexOf(k) < 0 && ((!!dil && x[k].dil === dil) || (!!otisk && x[k].otisk === otisk && (x[k].kdo || {}).id === kdo.id))));
   };
   const SOUBEZNA = 'Tohle se právě ukládá z minulého pokusu. Podívej se za chvíli, jestli je to hotové.';
 
@@ -5770,8 +5772,7 @@ function studioUlozit_(d, kdo) {
     const praceId = prace ? slozka.createFile('prace.json', prace).getId() : '';
     const zbytecna = upravStudio_('studio.json', function (x) {
       if (x[id]) return true; // totéž mezitím uložila souběžná žádost
-      const plan = nactiPlan_('STUDIO_PLAN');
-      if (Object.keys(x).some(function (k) { return soubezna(x, k, plan); })) return 'jina';
+      if (Object.keys(x).some(function (k) { return soubezna(x, k); })) return 'jina';
       x[id] = { druh: druh, nazev: nazev, nahled: nahled, popisek: popisek, kdo: { id: kdo.id, jmeno: kdo.jmeno }, vytvoreno: Date.now(), pocet: soubory.length,
         otisk: otisk, soubory: soubory };
       if (oznacit.length) x[id].oznacit = oznacit;
@@ -5806,7 +5807,7 @@ function studioUlozit_(d, kdo) {
     if (mezitim || hotova) return;
     const ulozene = studioSoubor_('studio.json', true);
     if (!ulozene[id]) throw new Error('Uložení se nedokončilo. Zkus to znovu.'); // souběžný požadavek záznam po chybě uklidil
-    if (Object.keys(ulozene).some(function (k) { return !!p[k] && soubezna(ulozene, k, p); })) throw new Error(SOUBEZNA); // naplánovala se dřív
+    if (Object.keys(ulozene).some(function (k) { return !!p[k] && soubezna(ulozene, k); })) throw new Error(SOUBEZNA); // naplánovala se dřív
     stare.concat(pryc).forEach(function (k) { if (stare.indexOf(k) >= 0 || !igRozpracovana_(p[k])) delete p[k]; });
     if (!smi && z && z.stav === 'ceka') return; // Michal ji už schválil – beze změny
     novyNavrh = !smi && !(z && z.stav === 'navrh');
@@ -5979,10 +5980,11 @@ function studioPribehZnovu_(d, kdo) {
   // zmínky nese první příběh – když už vyšel, zbylé jdou bez nich
   let venku = Number(z.pribehuVenku) || 0;
   if (z.pribehOverit) { // u posledního pokusu se ztratila odpověď
-    let stav = '';
-    try { stav = igVolej_(z.pribehOverit, 'get', { fields: 'status_code' }).status_code; } catch (e) {
-      if (!igNezna_(e)) throw new Error('Instagram teď neodpovídá a není jisté, jestli příběh přece jen nevyšel. Zkus to za chvíli.');
-    }
+    let stav = '', nezna = false;
+    try { stav = igVolej_(z.pribehOverit, 'get', { fields: 'status_code' }).status_code; } catch (e) { nezna = igNezna_(e); }
+    // bez jasné odpovědi se nic neposílá, mohl by vyjít podruhé
+    if (nezna) throw new Error('Instagram už neumí říct, jestli příběh přece jen nevyšel. Podívej se na něj v Instagramu, a když chybí, pošli ho jako nový.');
+    if (!/^(PUBLISHED|FINISHED|EXPIRED|ERROR|IN_PROGRESS)$/.test(stav)) throw new Error('Instagram teď neodpovídá a není jisté, jestli příběh přece jen nevyšel. Zkus to za chvíli.');
     if (stav === 'PUBLISHED') venku++;
   }
   const zbyva = (x.druh === 'pribeh' ? x.soubory || [] : x.pribeh ? [x.pribeh].concat(x.pribehDalsi || []) : []).slice(venku);

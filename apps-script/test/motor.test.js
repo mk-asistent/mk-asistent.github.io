@@ -7586,6 +7586,8 @@ test('Studio – víc příběhů: ztracená odpověď při posledním pokusu ni
     assert.ok(z.stav === 'hotovo' && !!z.pribehChyba && z.pribehOverit === 'kontejner-' + ktery && !JSON.stringify(p.volej('studioData').data.polozky).includes('pribehOverit'), co + ' ' + JSON.stringify(z));
     assert.ok(/není jisté/.test(p.volej('studioPribehZnovu', { id }).chyba) && p.plan()[id].pribehChyba, co + ': dokud se to neví, nic se neposílá');
     spoj();
+    const volej = p.ctx.igVolej_; p.ctx.igVolej_ = (cesta, metoda, prm) => { if (cesta === 'kontejner-' + ktery) throw new Error('Unsupported get request. Object does not exist'); return volej(cesta, metoda, prm); };
+    assert.ok(/neumí říct/.test(p.volej('studioPribehZnovu', { id }).chyba) && p.plan()[id].pribehChyba, co + ': neznámý kontejner taky nic neposílá'); p.ctx.igVolej_ = volej;
     const o = p.volej('studioPribehZnovu', { id }).data, zbyva = n - (ktery - 4); z = p.plan()[id];
     assert.deepStrictEqual([o.id === id, 'pribehChyba' in z, 'pribehOverit' in z, z.pribehuVenku], [!zbyva, false, false, n > 1 ? ktery - 4 : undefined], co);
     p.volej('studioKrok', { id: o.id, ted: true });
@@ -7632,17 +7634,18 @@ test('Studio – víc příběhů: po ověření starého pokusu se chybějící
 });
 
 test('Studio – dva různé výběry téhož dílu odeslané naráz: naplánuje se jen jeden, druhý se ozve', () => {
-  [['stejný člověk', 0], ['dva lidé', 1]].forEach(([co, jiny]) => {
+  [['stejný člověk', 0], ['dva lidé', 1], ['druhý mezitím i vyšel', 1, 1]].forEach(([co, jiny, vyjde]) => {
     const p = planStudia(), a = p.pristup('Ukázka A', 'zverejnit').pristup, b = jiny ? p.pristup('Ukázka B', 'zverejnit').pristup : a, otisk = p.dil('cisla').snimkyOtisk;
     const zadost = (z) => ({ druh: 'karusel', dil: 'cisla', zDilu: true, snimky: [1, 2], snimkyOtisk: otisk, popisek: 'K', kdy: STUDIO_T + 36e5, pribeh: jpegStudia(z), pribehSnimek: 1 });
     const naDisk = p.ctx.studioPribehyNaDisk_; let vnitrni = null, uz = false;
-    p.ctx.studioPribehyNaDisk_ = (slozka, l) => { if (!uz) { uz = true; vnitrni = p.volej('studioUlozit', zadost('druhý'), b); } return naDisk(slozka, l); };
+    p.ctx.studioPribehyNaDisk_ = (slozka, l) => { if (!uz) { uz = true; vnitrni = p.volej('studioUlozit', zadost('druhý'), b); if (vyjde) { p.volej('studioKrok', { id: vnitrni.data.id, ted: true }, b); assert.strictEqual(p.plan()[vnitrni.data.id].stav, 'hotovo'); } } return naDisk(slozka, l); };
     const o = p.volej('studioUlozit', zadost('první'), a);
     assert.deepStrictEqual([vnitrni.ok, o.ok, /právě ukládá/.test(o.chyba), Object.keys(p.plan())], [true, false, true, [vnitrni.data.id]], co);
+    if (vyjde) assert.strictEqual(p.volej('studioUlozit', zadost('třetí'), a).ok, true, 'vyšlý díl jde vědomě poslat znovu');
   });
 });
 
-test('Studio – co někdo naplánuje nebo navrhne, vidí i ostatní se jménem, ale bez popisku a označených; měnit to nemůžou', () => {
+test('Studio – co někdo naplánuje nebo navrhne, vidí i ostatní se jménem, obrázky a karusely bez popisku a označených; naplánované jim nezmění', () => {
   const p = planStudia(), a = p.pristup('Ukázka A', 'zverejnit').pristup, b = p.pristup('Ukázka B', 'navrh').pristup;
   const idA = p.volej('studioUlozit', zadostStudia('prispevek', 'A', { popisek: 'Tajný popisek', kdy: STUDIO_T + 36e5, oznacit: 'hrac_ukazka1' }), a).data.id, idB = p.volej('studioUlozit', zadostStudia('pribeh', 'B', { kdy: STUDIO_T + 72e5 }), b).data.id;
   const jine = (klic) => p.volej('studioPlan', {}, klic).data.jine;
