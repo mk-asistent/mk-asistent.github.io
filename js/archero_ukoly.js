@@ -24,6 +24,13 @@ function zacatekObdobi(u, ted) {
   return z;
 }
 export const konec = (u) => { const [r, m, d] = u.do.split('-').map(Number); return Date.UTC(r, m - 1, d) + (u.utc != null ? u.utc * H : RESET); }; // utc = konec v jinou hodinu než 17:00
+/** Karty samy zapomenou, co skončilo: položka seznamu s `do` po konci zmizí, `pak: { od, …nové hodnoty }` přepíše text. */
+export function orez(u, ted) {
+  if (!u || typeof u !== 'object') return;
+  if (Array.isArray(u)) for (let i = u.length - 1; i >= 0; i--) if (u[i] && u[i].do && ted >= konec(u[i])) u.splice(i, 1);
+  if (u.pak && ted >= konec({ do: u.pak.od })) { const { od, ...nove } = u.pak; delete u.pak; Object.assign(u, nove); }
+  Object.values(u).forEach((x) => orez(x, ted));
+}
 /** Úkol ještě na něco čeká. `od` = kdy se sám přesune mezi dnešní (ISO čas), bez něj čeká na Michala. */
 const ceka = (u, ted) => !!u.az && !(u.od && ted >= Date.parse(u.od));
 const herniDen = (ted) => new Date(zacatekDne(ted) + DEN).getUTCDay();

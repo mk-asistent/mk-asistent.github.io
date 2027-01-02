@@ -13,7 +13,7 @@ import { CIL } from './archero_cil_data.js';
 import { STAGE, VEJCE, SILA, TRUHLY } from './archero_stage.js';
 import { hledejArchero, norm } from './archero_hledat.js';
 import { postavaHtml, postavaUctuHtml, systemyHtml, planHtml, setriHtml, detailSlotu, detailSystemu, krokKarty } from './archero_cil.js';
-import { dnesHtml, prekresli, klikUkoly, najdiUkol, uklidUkoly, dalsiZmena, konec as konecDne } from './archero_ukoly.js';
+import { dnesHtml, prekresli, klikUkoly, najdiUkol, uklidUkoly, dalsiZmena, konec as konecDne, orez } from './archero_ukoly.js';
 
 const VOLBY = 'asistent.volby.archero';
 const OKNO = 'ar-detail';
@@ -243,7 +243,7 @@ function blokHtml(b) {
   if (b && b.vic) return '<details class="ar-vic"><summary>' + esc(b.vic) + '</summary>' + b.bloky.map(blokHtml).join('') + '</details>';
   if (b && b.pary) return '<dl class="ar-pary">' + b.pary.map(([n, x]) => '<dt>' + esc(n) + '</dt><dd>' + esc(x) + '</dd>').join('') + '</dl>';
   if (b && b.pozor) return '<p class="ar-por__pozor">' + esc(b.pozor) + '</p>';
-  return '<p>' + esc(b) + '</p>';
+  return '<p>' + esc(b && b.text || b) + '</p>';
 }
 
 // Celá odpověď (Michal 8. 12.: „rád si to někdy přečtu“): markdown notebooku z js/archero_poradna_plne.js, načte se
@@ -421,6 +421,7 @@ export function vykresliArchero(el) {
   if (!el) return;
   clearTimeout(budik); // otevřená stránka se překreslí sama, když něco začne nebo skončí
   budik = setTimeout(zmeneno, dalsiZmena(Date.now(), DATA.akce.flatMap((a) => [a.do && konecDne({ do: a.do }), a.od && konecDne({ do: a.od, utc: a.utc })].filter(Boolean))) - Date.now() + 500);
+  orez([DATA.poradna, DATA.farma, CIL.setri, CIL.systemy, CIL.etapy], Date.now());
   const hlava = segment(ZALOZKY, c.zalozka, 'data-ar-zalozka', 'Část');
   const html = c.hledat.trim().length > 1 ? hledaniHtml() : OBSAH[c.zalozka]();
   prekresliOkna();
