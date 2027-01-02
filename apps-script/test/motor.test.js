@@ -293,7 +293,7 @@ function prostredi() {
   // karusel: stavyDeti = stavy kontejnerů jednotlivých obrázků, chybaDitete { pořadí: text } = obrázek, který Instagram odmítne,
   // vypadekDitete = při kolikátém dalším obrázku spadne spojení
   const ig = { deti: {}, stavyDeti: ['FINISHED'], detiPokusu: 0, chybaDitete: {}, vypadekDitete: 0, volani: [], stavy: ['IN_PROGRESS', 'FINISHED'], stavyPribehu: ['FINISHED'], chybaKontejneru: '', chybaPribehu: '', kontejneru: 0, medii: 0, pribehy: {},
-    publikovane: {}, ztratitZverejneni: 0, prispevky: [], pribehyUctu: [], chybaZminek: '', nedostupne: [], chybaPole: {} }; // chybaPole = { collaborators|cover_url: 'text' } – parametr, který Instagram odmítne
+    publikovane: {}, ztratitZverejneni: 0, prispevky: [], pribehyUctu: [], chybaZminek: '', nedostupne: [], chybaPole: {}, vypadekKontejneru: 0 }; // vypadekKontejneru = kolik dalších zakládání kontejneru spadne na straně Instagramu; chybaPole = { collaborators|cover_url: 'text' } – parametr, který Instagram odmítne
   const odpovedInstagram = (url, moznosti) => {
     const telo = moznosti.payload ? Object.fromEntries(new URLSearchParams(moznosti.payload)) : {};
     const cesta = url.replace(/^https:\/\/graph\.instagram\.com\/(v[\d.]+\/)?/, '').split('?')[0];
@@ -306,6 +306,7 @@ function prostredi() {
     if (cesta === '17841400000/stories') return json({ data: ig.pribehyUctu });
     if (cesta === '17841400000/media') {
       if (ig.chybaKontejneru) return json({ error: { message: ig.chybaKontejneru } }, 400);
+      if (ig.vypadekKontejneru) { ig.vypadekKontejneru--; return json({ error: { message: 'An unexpected error has occurred. Please retry your request later.', code: 2 } }, 500); }
       if (telo.media_type === 'STORIES' && ig.chybaPribehu) return json({ error: { message: ig.chybaPribehu } }, 400);
       if (telo.media_type === 'STORIES' && telo.user_tags && ig.chybaZminek) return json({ error: { message: ig.chybaZminek, code: 1 } }, 500);
       const pole = Object.keys(ig.chybaPole).find((k) => telo[k]);
@@ -4212,6 +4213,11 @@ test('Instagram: obálka z PC a spoluautoři jdou s reelem; co Instagram odmítn
   assert.deepStrictEqual(volani(p), [['REELS', 'klub_ukazka,liga.ukazka', OBALKA], ['REELS', '', OBALKA]]);
   z = planReelu(p);
   assert.deepStrictEqual([z.stav, json(z.vynechano), z.obalka], ['hotovo', { spoluautori: 'Instagram: Invalid parameter' }, true]);
+  // krátký výpadek Instagramu pozvání nezahodí; když trvá, vyjde bez nich
+  p = novy((ig) => { ig.vypadekKontejneru = 1; });
+  assert.deepStrictEqual([volani(p).map((x) => x[1]), planReelu(p).stav, 'vynechano' in planReelu(p), p.ig.zverejneno], [['klub_ukazka,liga.ukazka', 'klub_ukazka,liga.ukazka'], 'hotovo', false, 1]);
+  p = novy((ig) => { ig.vypadekKontejneru = 2; });
+  assert.deepStrictEqual([volani(p).map((x) => x[1]), planReelu(p).stav, !!planReelu(p).vynechano.spoluautori, p.ig.zverejneno], [['klub_ukazka,liga.ukazka', 'klub_ukazka,liga.ukazka', ''], 'hotovo', true, 1]);
   // odmítne obálku (chyba o obrázku) → spoluautoři zůstanou
   p = novy((ig) => { ig.chybaPole = { cover_url: 'The image could not be fetched' }; });
   assert.deepStrictEqual(volani(p), [['REELS', 'klub_ukazka,liga.ukazka', OBALKA], ['REELS', 'klub_ukazka,liga.ukazka', '']]);

@@ -79,14 +79,14 @@ export async function doFronty(x) {
   S.fronta = S.fronta.filter((y) => y.id !== x.id).concat(x);
   return true;
 }
-/** Ze stránky zmizí hned; kdyby ji zařízení nesmazalo, příště ji podle otisku vyřadí srovnejFrontu. */
+/** Ze stránky zmizí hned; kdyby ji zařízení nesmazalo, příště ji vyřadí srovnejFrontu. */
 export function zFronty(id) {
   S.fronta = S.fronta.filter((x) => x.id !== id);
   return smazZasilku(id);
 }
 function srovnejFrontu() {
   const l = (S.data && S.data.polozky) || [];
-  mojeFronta().filter((x) => l.some((p) => p.moje && p.id !== x.data.nahrazuje && p.druh === x.data.druh && p.otisk === x.data.otisk)).forEach((x) => zFronty(x.id));
+  mojeFronta().filter((x) => l.some((p) => U.jeOdeslana(x, p))).forEach((x) => zFronty(x.id));
 }
 
 /** Proč se nenačetla data (bez signálu, neplatný přístup) – nahoře na stránkách, které z nich žijí. */

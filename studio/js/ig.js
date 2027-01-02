@@ -30,13 +30,15 @@ const lide = (skupiny, jmena) => [...new Set(skupiny.flatMap((s) => s.ucty).conc
  */
 export function poleUctu(el, vybrane, popis, zmena, volby) {
   const o = Object.assign({ max: MAX_UCTU, skupiny: true, veta: '' }, volby);
-  let ucty = vybrane.slice(), hledam = '', cele = false, seznam = false, filtr = '', zbyli = [], castecna = ''; // castecna = skupina, která se nevešla celá (druhé klepnutí ji zase vypne)
+  let ucty = vybrane.slice(), hledam = '', cele = false, seznam = false, filtr = '', zbyli = [];
+  const castecne = {}; // skupina, která se nevešla celá → koho přidala (další klepnutí na ni je zase ubere, ručně vybraní zůstanou)
   const jmena = () => (S.plan && S.plan.jmena) || {}, skupiny = () => ((S.plan && S.plan.skupiny) || []).filter((s) => s.ucty.length);
   const jmeno = (u) => jmena()[u] || '@' + u, je = (u) => ucty.indexOf(u) >= 0, cela = (s) => s.ucty.every(je);
   const pridej = (l) => {
     const nove = l.filter((u) => !je(u)), volno = Math.max(0, o.max - ucty.length);
     ucty = ucty.concat(nove.slice(0, volno)); zbyli = nove.slice(volno);
     if (zbyli.length) toast(limit, true); // kdo se nevešel, je napsané přímo v poli
+    return nove.slice(0, volno);
   };
   const limit = 'Instagram vezme nejvýš ' + o.max + (o.max < 5 ? ' účty' : ' účtů') + '.', plnoText = () => limit + ' ' + (zbyli.length === 1 ? 'Nevešel se ' : 'Nevešli se ') + zbyli.slice(0, 6).map(jmeno).join(', ') + (zbyli.length > 6 ? ' a ' + (zbyli.length - 6) + ' dalších' : '') + '.';
   const radek = (u, text, popisek) => '<button type="button" class="clovek" data-u="clovek" data-id="' + esc(u) + '"><i aria-hidden="true"></i><span><b>' + esc(text) + '</b>' + (popisek ? '<small>' + esc(popisek) + '</small>' : '') + '</span></button>';
@@ -56,7 +58,7 @@ export function poleUctu(el, vybrane, popis, zmena, volby) {
     const plno = $('[data-plno]', el);
     $('[data-pocet]', el).textContent = ucty.length ? ucty.length + ' z ' + o.max : '';
     plno.hidden = !zbyli.length; $('span', plno).textContent = zbyli.length ? plnoText() : '';
-    $('[data-skupiny]', el).innerHTML = !o.skupiny ? '' : skupiny().map((s) => '<button type="button" class="cip' + (cela(s) || s.id === castecna ? ' je' : '') + '" aria-pressed="' + (s.id === castecna ? 'mixed' : cela(s)) + '" data-u="skupina" data-id="' + esc(s.id) + '">' + esc(s.nazev) + ' <i>' + s.ucty.length + '</i></button>').join('');
+    $('[data-skupiny]', el).innerHTML = !o.skupiny ? '' : skupiny().map((s) => '<button type="button" class="cip' + (cela(s) || castecne[s.id] ? ' je' : '') + '" aria-pressed="' + (castecne[s.id] ? 'mixed' : cela(s)) + '" data-u="skupina" data-id="' + esc(s.id) + '">' + esc(s.nazev) + ' <i>' + s.ucty.length + '</i></button>').join('');
     const vidno = cele || ucty.length <= 6 ? ucty : ucty.slice(0, 5);
     $('[data-vybrane]', el).innerHTML = vidno.map((u) => '<button type="button" class="cip cip--vybrany" data-u="pryc" data-id="' + esc(u) + '" aria-label="Odebrat ' + esc(jmeno(u)) + '">' + esc(jmeno(u)) + ' ×</button>').join('') +
       (vidno.length < ucty.length ? '<button type="button" class="cip" data-u="cele">a dalších ' + (ucty.length - vidno.length) + '</button>' : '');
@@ -79,8 +81,8 @@ export function poleUctu(el, vybrane, popis, zmena, volby) {
     zbyli = [];
     if (a === 'skupina') {
       const s = skupiny().find((x) => x.id === id), jine = skupiny().filter((x) => x !== s && cela(x)).flatMap((x) => x.ucty);
-      if (cela(s) || id === castecna) { ucty = ucty.filter((u) => s.ucty.indexOf(u) < 0 || jine.indexOf(u) >= 0); castecna = ''; } else { pridej(s.ucty); castecna = zbyli.length ? id : ''; }
-    } else castecna = '';
+      if (castecne[id] || cela(s)) { const pryc = castecne[id] || s.ucty; ucty = ucty.filter((u) => pryc.indexOf(u) < 0 || jine.indexOf(u) >= 0); delete castecne[id]; } else { const pridani = pridej(s.ucty); if (zbyli.length && pridani.length) castecne[id] = pridani; }
+    }
     if (a === 'pryc' || (a === 'clovek' && je(id))) ucty = ucty.filter((u) => u !== id);
     else if (a === 'clovek') { pridej([id]); if (!seznam && !zbyli.length) { hledam = ''; $('input', el).value = ''; kresliLidi(); } }
     obnov(); zmena(ucty.slice());

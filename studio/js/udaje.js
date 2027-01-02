@@ -429,3 +429,14 @@ export function pristupZOdkazu(text) {
 
 /** YouTube odkaz k zápasu: jen https a youtube.com / youtu.be. */
 export const jeYoutube = (s) => /^https:\/\/((www\.|m\.)?youtube\.com|youtu\.be)\/\S+$/i.test(String(s || '').trim());
+
+/**
+ * Je zásilka z fronty `x` { vzniklo, data } už v motoru jako položka `p`? Stejný obrázek nestačí: starší položka s jiným popiskem, lidmi
+ * nebo časem je jiná věc a zásilka musí čekat dál. Co v motoru vzniklo až po zařazení do fronty, je ona sama (jen se ztratila odpověď).
+ */
+export function jeOdeslana(x, p) {
+  const d = x.data, lide = (l) => (l || []).map((u) => String(u).toLowerCase()).sort().join(), text = (t) => String(t || '').replace(/\r/g, '').trim(), l = p.plan || {};
+  if (!p.moje || p.id === d.nahrazuje || p.druh !== d.druh || p.otisk !== d.otisk) return false;
+  if (p.vytvoreno > x.vzniklo - 6e4) return true; // minuta na rozdíl hodin
+  return text(p.popisek) === text(d.popisek) && lide(p.oznacit) === lide(d.oznacit) && lide(p.spoluautori) === lide(d.spoluautori) && !(l.stav === 'ceka' && Math.abs(l.kdy - d.kdy) > 6e4);
+}

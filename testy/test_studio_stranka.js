@@ -731,8 +731,8 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC], ['ipad', { viewp
     assert.ok(/Nevešli se .*Hráč 24/.test(await u.locator('[data-plno]').innerText()), 'kdo se nevešel, je napsané u pole');
     const naPlno = async (kde) => { await kde.evaluate((x) => x.scrollIntoView({ block: 'center' })); await kde.click({ force: true }); }; // zašedlý, ale klepnout jde a řekne proč
     await naPlno(u.locator('.clovek[aria-disabled]').first()); assert.strictEqual(await u.locator('[data-pocet]').innerText(), '20 z 20');
-    await u.locator('[data-u="skupina"]', { hasText: 'Všichni hráči' }).click(); assert.ok(await u.locator('[data-plno]').isVisible() && await vybrano(u) > 0, 'klepnutí na plný seznam mezitím skupinu zase přidává');
-    await u.locator('[data-u="skupina"]', { hasText: 'Všichni hráči' }).click(); assert.ok(await u.locator('[data-plno]').isHidden() && await vybrano(u) === 0, 'druhé klepnutí vypne i skupinu, která se nevešla celá');
+    await u.locator('[data-u="skupina"]', { hasText: 'Všichni hráči' }).click(); assert.ok(await u.locator('[data-plno]').isHidden(), 'po uvolnění upozornění zmizí');
+    assert.deepStrictEqual(await u.locator('.cip--vybrany').evaluateAll((l) => l.map((x) => x.dataset.id)), ['hrac_velky13'], 'další klepnutí vypne i skupinu, která se nevešla celá; ručně vybraný zůstane');
     // spolupráce: nejvýš 3, jen u příspěvku
     await s.locator('[data-u="seznam"]').click();
     for (const x of ['hrac_ukazka1', 'trener_ukazka', 'hrac_velky5']) await s.locator('.clovek[data-id="' + x + '"]').click();
@@ -749,6 +749,8 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC], ['ipad', { viewp
     assert.ok(/Uloženo\. Studio můžeš zavřít/.test(await p.locator('.okno .kontrola').innerText()) && /Příběh hned po něm/.test(await p.locator('.okno .kontrola').innerText()));
     assert.strictEqual(await vybrano(s), 2, 'pozvaní se uložili');
     await p.waitForTimeout(300); await snimek(p, jmeno + '_ulozeno');
+    await s.locator('.cip--vybrany').first().click(); assert.ok(/nejsou uložené/.test(await p.locator('.okno .kontrola').innerText()) && !/Studio můžeš zavřít/.test(await p.locator('.okno .kontrola').innerText()), 'rozdělaná změna už není uložená');
+    await p.locator('.okno h2').scrollIntoViewIfNeeded(); await snimek(p, jmeno + '_neulozeno');
     await p.locator('.okno__zavrit').first().click();
   }));
 }

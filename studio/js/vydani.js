@@ -50,7 +50,7 @@ export function otevriVydani(id, w) {
       d.pribehVysel ? ['', 'Do příběhu už vyšel ' + U.kdyKratce(d.pribehVysel, ted) + '.'] : !media ? ['', 'Ještě se vyrábí' + (C.ETAPY[d.stav] ? ': ' + C.ETAPY[d.stav] : '') + '.' + (smi ? ' Název, popisek a termín jdou nachystat už teď.' : '')] : null;
   let url = '', video = null, snimky = karusel ? snimkyHned(d) : null;
   const o = oknoVydani({
-    klic: 'dil:' + d.id, nazev: d.nazev, stav, zamceno, hlaska, kontrola, v: Object.assign(vych, w || {}), navrhy: d.navrhy || [], sUcty: media,
+    klic: 'dil:' + d.id, nazev: d.nazev, stav, zamceno, hlaska, kontrola, neulozeno: !!w, v: Object.assign(vych, w || {}), navrhy: d.navrhy || [], sUcty: media,
     meta: [C.DRUHY[karusel ? 'karusel' : 'reel'], karusel ? (d.snimku ? d.snimku + ' ' + tvar(d.snimku, 'snímek', 'snímky', 'snímků') : '') : d.delka ? C.delka(d.delka) : '', U.TYMY[d.tym] || d.tym].filter(Boolean).join(' · '),
     jde: { pribeh: C.jdeDoPribehu(d), prispevek: true }, pevne: karusel ? 'prispevek' : '',
     popisKam: (v) => (karusel ? (v.pribeh ? 'Karusel jde do příspěvků, do příběhu snímek, který označíš.' : 'Karusel jde do příspěvků.') : !C.jdeDoPribehu(d) || v.pribeh ? C.pribehReelu(d) : ''),
@@ -103,9 +103,9 @@ export function otevriVydani(id, w) {
     if (a === 'snimek') {
       const c = +el.dataset.id, i = v.snimky.indexOf(c); vybrano = true;
       if (i >= 0) v.snimky.splice(i, 1); else if (v.snimky.length >= MAX_SNIMKU) return toast('Instagram vezme nejvýš ' + MAX_SNIMKU + ' snímků. Nejdřív jiný vynech.', true); else { v.snimky.push(c); v.snimky.sort((x, y) => x - y); }
-      return okno.vydani.nahled();
+      okno.vydani.zmeneno(); return okno.vydani.nahled();
     }
-    if (a === 'do-pribehu') { v.pribehSnimek = +el.dataset.id; return okno.vydani.nahled(); }
+    if (a === 'do-pribehu') { v.pribehSnimek = +el.dataset.id; okno.vydani.zmeneno(); return okno.vydani.nahled(); }
     if (a === 'prehrat') {
       if (video) return hraj();
       el.classList.add('nacita'); el.setAttribute('aria-label', 'Načítám video');

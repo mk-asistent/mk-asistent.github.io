@@ -11,13 +11,13 @@ import * as U from './udaje.js';
 export const kamZVolby = (v) => (v.pribeh && v.prispevek ? 'oboje' : v.pribeh ? 'pribeh' : 'prispevek');
 export const volbaZKam = (kam) => ({ pribeh: kam !== 'prispevek', prispevek: kam !== 'pribeh' });
 
-const ZNAK = { ok: 'fajfka', ceka: 'cas', bezi: 'cas', pozor: 'pozor' };
+const ZNAK = { ok: 'fajfka', ceka: 'cas', bezi: 'cas', pozor: 'pozor', info: 'info' }, NEULOZENO = [{ st: 'pozor', text: 'Změny ještě nejsou uložené. Dokud je neuložíš, platí to, co bylo naplánované předtím.' }];
 /** Co je uložené, co už vyšlo a co ne (kontrolaVydani) – vždy na stejném místě pod názvem. */
 const kontrolaHtml = (l) => (l && l.length ? '<ul class="kontrola">' + l.map((r) => '<li class="kontrola--' + r.st + '">' + IKONY[ZNAK[r.st]] + '<span>' + esc(r.text) + '</span></li>').join('') + '</ul>' : '');
 
 /**
  * x = {
- *   klic            klíč řádku v Chystá se (kvůli „ten den už vychází“), nazev, meta, hlaska?: [druh, text], kontrola?: [{ st, text }] (kontrolaVydani),
+ *   klic            klíč řádku v Chystá se (kvůli „ten den už vychází“), nazev, meta, hlaska?: [druh, text], kontrola?: [{ st, text }] (kontrolaVydani), neulozeno: hodnoty se minule nepodařilo uložit,
  *   stav            'novy' | 'koncept' | 'navrh' | 'plan' | 'chyba' | 'signal' | 'vyroba' | 'bezi' | 'ven'
  *   jde             { pribeh, prispevek } co vůbec jde; pevne = 'prispevek' (karusel je příspěvek vždycky)
  *   v               { pribeh, prispevek, popisek, ucty, spolu, rezim: 'ted' | 'cas', cas } výchozí hodnoty (spolu = pozvaní ke společnému příspěvku)
@@ -35,9 +35,9 @@ const kontrolaHtml = (l) => (l && l.length ? '<ul class="kontrola">' + l.map((r)
  */
 export function oknoVydani(x) {
   const v = Object.assign({ ucty: [], spolu: [], popisek: '', rezim: 'cas', cas: 0 }, x.v), smi = smiZverejnit(), navrhy = x.navrhy || [], meni = x.meni || { kam: true, popisek: true, ucty: true, kdy: true };
-  const lze = !x.zamceno && x.stav !== 'bezi' && x.stav !== 'ven', media = x.stav !== 'vyroba', spoluprace = media && x.sUcty && x.jde.prispevek && (umi('spoluautori') || v.spolu.length > 0);
+  const lze = !x.zamceno && x.stav !== 'bezi' && x.stav !== 'ven', media = x.stav !== 'vyroba', spoluprace = media && x.sUcty && x.jde.prispevek && (umi('spoluautori') || !lze);
   const html = '<h2 data-nazev><span>' + esc(x.nazev) + '</span>' + (x.prejmenovat ? '<button type="button" class="kulate kulate--male" data-a="prejmenovat" aria-label="Přejmenovat">' + IKONY.psat + '</button>' : '') + '</h2>' + (x.meta ? '<p class="drobne vyd__meta">' + esc(x.meta) + '</p>' : '') +
-    (x.hlaska ? '<p class="hlaska' + (x.hlaska[0] ? ' hlaska--' + x.hlaska[0] : '') + '">' + IKONY[x.hlaska[0] === 'pozor' ? 'pozor' : 'info'] + '<span>' + esc(x.hlaska[1]) + '</span></p>' : '') + kontrolaHtml(x.kontrola) +
+    (x.hlaska ? '<p class="hlaska' + (x.hlaska[0] ? ' hlaska--' + x.hlaska[0] : '') + '">' + IKONY[x.hlaska[0] === 'pozor' ? 'pozor' : 'info'] + '<span>' + esc(x.hlaska[1]) + '</span></p>' : '') + kontrolaHtml(x.kontrola && x.neulozeno ? NEULOZENO : x.kontrola) +
     '<div class="vyd"><div class="vyd__vlevo" data-nahled></div><div class="vyd__vpravo formular">' + (x.pred || '') +
     (media && (x.jde.pribeh || x.jde.prispevek) ? '<section><h3>Kam</h3><div data-kam></div><p class="drobne" data-kam-info></p></section>' : '') +
     '<section data-popisek-cast><div class="popisek-hlava"><h3>Popisek</h3><span>' + (lze && meni.popisek ? navrhy.map((n, i) => '<button type="button" class="cip" data-a="navrh" data-i="' + i + '">Návrh ' + (i + 1) + '</button>').join('') : '') + '<button type="button" class="kulate kulate--male" data-a="kopie-popisku" aria-label="Zkopírovat popisek">' + IKONY.kopirovat + '</button></span></div>' +
@@ -58,11 +58,13 @@ export function oknoVydani(x) {
     if (t.popisek !== undefined) { v.popisek = e.target.value; oznacNavrh(); zmena(); }
     if (t.cas !== undefined) { v.cas = new Date(e.target.value).getTime() || 0; v.casZmenen = true; zmena(); }
   });
-  o.vydani = { v, nahled: () => x.nahled(n, v, o), pata, popisek: (text) => { v.popisek = text; $('[data-popisek]', o).value = text; oznacNavrh(); zmena(); } };
+  o.vydani = { v, zmeneno, nahled: () => x.nahled(n, v, o), pata, popisek: (text) => { v.popisek = text; $('[data-popisek]', o).value = text; oznacNavrh(); zmena(); } };
   o.vydani.nahled(); obnov(); oznacNavrh();
   return o;
 
-  function zmena() { if (x.psal) x.psal(v); obnov(); }
+  function zmena() { if (x.psal) x.psal(v); zmeneno(); obnov(); }
+  /** U naplánované věci nahoře stojí „Uloženo“ – jakmile se v okně něco změní, už to není pravda. */
+  function zmeneno() { const k = $('.kontrola', o); if (k && lze) k.outerHTML = kontrolaHtml(NEULOZENO); }
   function hlavniText() {
     if (!smi) return x.stav === 'navrh' ? 'Uložit změny' : 'Poslat ke schválení';
     const ted = v.rezim === 'ted' || !meni.kdy;

@@ -115,11 +115,11 @@ export function ukaz(p, w) {
   const s = navrh ? 'navrh' : l.stav === 'chyba' ? 'chyba' : vyslo ? 'ven' : l.stav === 'ceka' ? 'plan' : 'bezi';
   const zmenit = umi('zmenit') && !reel && (michal || (p.moje && (navrh || smi))), kdy = zmenit || michal, kam = p.kam || (p.druh === 'pribeh' ? 'pribeh' : 'prispevek');
   const n = sNahledy(p.druh, p.nahled, () => (reel ? { obrazky: [p.nahled], pribeh: '' } : obrazkyPolozky(p)), () => videoPolozky(p));
-  const kdo = p.kdo && !p.moje ? p.kdo : '', kontrola = navrh || s === 'chyba' ? null : kontrolaVydani(Object.assign({ spoluautori: p.spoluautori, pribehZnovu: p.pribehZnovu }, l), kam, ted, (t) => U.kdyKratce(t, ted));
+  const kdo = p.kdo && !p.moje ? p.kdo : '', kontrola = navrh || s === 'chyba' ? null : kontrolaVydani(Object.assign({ oznacit: p.oznacit, spoluautori: p.spoluautori, pribehZnovu: p.pribehZnovu && ((polozka(p.pribehZnovu) || {}).plan || {}) }, l), kam, ted, (t) => U.kdyKratce(t, ted));
   const veta = s === 'chyba' ? 'Nevyšlo: ' + (l.chyba || 'Instagram to nepřijal.') : navrh ? (p.moje && !michal ? 'Čeká na schválení.' : 'Navrhuje ' + (kdo || 'kolega') + (l.kdy > ted ? ' na ' + U.kdyKratce(l.kdy, ted) : '') + '.') : '';
   const o = oknoVydani({
     klic: 'polozka:' + p.id, nazev: p.nazev, stav: s, meta: [DRUHY[p.druh], p.pocet > 1 ? p.pocet + ' ' + (p.pocet < 5 ? 'snímky' : 'snímků') : '', kdo].filter(Boolean).join(' · '),
-    hlaska: nove ? ['pozor', 'Na obrázku je ' + p.skore + ', výsledek je teď ' + nove + '. ' + veta] : veta ? [s === 'chyba' ? 'pozor' : '', veta] : null, kontrola,
+    hlaska: nove ? ['pozor', 'Na obrázku je ' + p.skore + ', výsledek je teď ' + nove + '. ' + veta] : veta ? [s === 'chyba' ? 'pozor' : '', veta] : null, kontrola, neulozeno: !!w,
     zamceno: !(kdy || (s === 'chyba' && smi)), meni: { kam: zmenit, popisek: zmenit, ucty: zmenit, kdy },
     jde: { pribeh: true, prispevek: p.druh !== 'pribeh' }, pevne: p.druh === 'pribeh' ? 'pribeh' : 'prispevek', sUcty: true,
     v: Object.assign(volbaZKam(kam), { ucty: (p.oznacit || []).slice(), spolu: (p.spoluautori || []).slice(), popisek: p.popisek || '', rezim: l.kdy > ted || navrh ? 'cas' : 'ted', cas: l.kdy > ted ? l.kdy : ted + 36e5 }, w || {}),

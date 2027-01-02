@@ -3672,9 +3672,10 @@ function igPribehParametry_(media, oznacit) {
  * v neoznaceni (aplikace je ukáže, Michal je doznačí ručně na Instagramu).
  * Spoluautoři a obálka (29. 12. 2026): dokumentace je má u reelů, ale neříká, jestli i s přihlášením přes Instagram, ani jakou
  * chybu vrátí. Když je Instagram odmítne, reel vyjde bez nich – nejdřív bez spoluautorů, pak i bez obálky; co se vynechalo
- * a proč, je ve vynechano { spoluautori?, obalka? }.
+ * a proč, je ve vynechano { spoluautori?, obalka? }. Chyba, která o spoluautorech nemluví, může být jen výpadek Instagramu: stejný
+ * požadavek se zkusí ještě jednou (`podruhe`), teprve pak bez nich (kontejner sám nic nezveřejní).
  */
-function igKontejner_(ucet, parametry) {
+function igKontejner_(ucet, parametry, podruhe) {
   try {
     return { id: String(igVolej_(ucet.id + '/media', 'post', parametry).id), zminkyChyba: '', neoznaceni: [], vynechano: {} };
   } catch (e) {
@@ -3700,6 +3701,7 @@ function igKontejner_(ucet, parametry) {
       }
     }
     if (parametry.cover_url && /cover|image/i.test(text)) return bezPole('cover_url', 'obalka'); // chyba mluví o obálce
+    if (parametry.collaborators && !podruhe && !/collaborat|invalid|param/i.test(text)) return igKontejner_(ucet, parametry, true);
     if (parametry.collaborators) return bezPole('collaborators', 'spoluautori');
     if (parametry.cover_url) return bezPole('cover_url', 'obalka');
     if (parametry.media_type !== 'STORIES' || !parametry.user_tags) throw e;
