@@ -691,13 +691,13 @@ Data jen čtená: `CLAUDE_SCHRANKA/VZDELAVANI/kurzy/<id>.json` píše Claude (fo
 (vadný soubor přeskočí). Ukázka má vymyšlený kurz.
 
 ## Archero (mobilní hra)
-Čtyři záložky: **Dnes** (úkoly) · **Postava** (výbava a systémy) · **Farmení** · **Zásoby**. Každé téma, kus výbavy, skill i boss má
+Čtyři záložky: **Přehled** (postava, cíl, co teď, systémy; výchozí při každém otevření) · **Farmení** (i seznam Každý den) · **Zásoby** · **Úkoly**. Každé téma, kus výbavy, skill i boss má
 **vlastní stránku** `#archero/<id>` (přes 110 stránek), odevšad se otevře tatáž. Oddíl má adresu `#archero/trident/barvy`, Zpět vrací na stejné místo.
 - **Podrobně / Stručně** je jeden přepínač nahoře na stránce a platí všude. Výchozí je Podrobně, Stručně ukáže u dlouhých oddílů krátký výtah.
 - Souhrnná stránka (Trident, Warbracer, Athena…) skládá i oddíly z jiných stránek: text je na jednom místě a jinam se vkládá `{ vloz: [stránka, oddíl] }`.
 - Data: `js/archero_data.js` (témata, zásoby, akce), `js/archero_boss_data.js` (bossové), `js/archero_cil_data.js` (výbava a cíl), `js/archero_ukoly_data.js`
   (úkoly). Model stránek `js/archero_stranky.js` (formát bloků v hlavičce), vykreslení `js/archero.js`, hledání `js/archero_hledat.js` (pole na stránce i Ctrl K).
-- **Úkoly:** Hotovo · Nebudu · Později; denní se vrátí v 17:00. Tentýž úkol je v Dnes i na stránce tématu. Stav se ukládá do zařízení a přes motor
+- **Úkoly:** Hotovo · Nebudu · Později; denní věci se neodškrtávají, jsou jako seznam na Farmení. Tentýž úkol je v Úkolech i na stránce tématu. Stav se ukládá do zařízení a přes motor
   (`archeroUkoly`, `archeroUkolyUlozit`) do `CLAUDE_SCHRANKA/ARCHERO/ukoly.json`. `id` úkolu se nemění, visí na něm zaškrtnutí.
 - **Testy:** `test_archero_aktualnost.mjs` (data, odkazy, obrázky), `test_archero_stranky.js` (klikání), `test_archero_ukoly.js`, `snimky_archero.js` (vzhled všech stránek).
 
@@ -986,9 +986,9 @@ použití vydává ze zařízení; funkce Firebase (obnovHned) až při první o
 Intervaly: `INTERVALY_MIN` v `firebase/functions/obnova.js`, platnost kopií `MAX_STARI_ID` a oblasti zápisů `KOPIE_ZAPISU`
 v `js/ucet.js`.
 
-**Nová verze aplikace** (service worker, `js/start.js`): přenačte se hned jen ve skryté aplikaci nebo do 8 s po otevření /
-návratu z pozadí, a to bez otevřeného panelu a rozepsaného textu; jinak toast „načte se, až ji zavřeš“ a přenačtení při
-odchodu do pozadí (dřív to Michala vyhazovalo z Nastavení).
+**Nová verze aplikace** (service worker, `js/start.js`): načte se sama, když tím nic nezmizí (žádný panel, rozepsaný text ani
+nahrávání; text v hledání nevadí) a aplikace je skrytá, nikdo na ni od otevření nesáhl, nebo na ni tři minuty nesáhl. Stránka, téma
+Archera i posun zůstanou. Jinak svítí „Nová verze aplikace · Načíst teď“, dokud se nenačte. Test `testy/test_nova_verze.js`.
 
 ## Ztracené odpovědi motoru
 Google odpověď na POST webové aplikace občas ztratí (hlavně když běží víc pomalých dotazů naráz): prohlížeč pak skončí na

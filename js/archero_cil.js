@@ -5,6 +5,7 @@
 import { esc } from './pomocne.js';
 import { CIL } from './archero_cil_data.js';
 import { strankaSlotu } from './archero_stranky.js';
+import { dilek, nazevKusu } from './archero_vyroba.js';
 
 const obr = (n) => 'archero/' + n + '.jpg';
 const img = (o, w, popis) => '<img src="' + obr(o) + '" alt="' + esc(popis || '') + '" loading="lazy" width="' + w + '" height="' + w + '">';
@@ -30,14 +31,22 @@ function slotUctu(s, jmeno, strana, klic) {
 export function postavaHtml(p, slotHtml = slot) {
   const sloupec = (pole, strana) => '<ul class="ar-po__sl">' + pole.map(([k, n]) => slotHtml(p.sloty[k], n, strana, k)).join('') + '</ul>';
   return '<div class="ar-po"><div class="ar-po__m">' + sloupec(LEVE, 'l') +
-    '<figure class="ar-po__h"><img src="' + obr(p.stred) + '" alt="' + esc(p.popis) + '" loading="lazy" width="440" height="610"><figcaption>' + esc(p.popis) + '</figcaption></figure>' +
+    '<figure class="ar-po__h">' + (p.kam ? '<button type="button" data-ar-stranka="' + esc(p.kam) + '">' : '') + '<img src="' + obr(p.stred) + '" alt="' + esc(p.popis) + '" loading="lazy" width="440" height="610">' + (p.kam ? '</button>' : '') + '<figcaption>' + esc(p.popis) + '</figcaption></figure>' +
     sloupec(PRAVE, 'p') + '</div><ul class="ar-po__pod">' + slotHtml(p.sloty.kniha, 'Spellbook', 'd', 'kniha') + (p.pod || []).map((x) => slotHtml(x, x.j, 'd', x.id)).join('') + '</ul></div>';
 }
 export const postavaUctuHtml = () => postavaHtml(CIL.postava, slotUctu);
 
 const ZN = { ted: ['Teď', 'ano'], cekat: ['Počká', 'mozna'], ok: ['Hotovo', 'ok'] };
-/** Dlaždice systémů: obrázek, stav a jeden další krok. */
-export const systemyHtml = () => '<div class="ar-dlm">' + CIL.systemy.map((s) => '<button type="button" class="ar-dl" data-ar-stranka="' + esc(s.karta) + '">' + img(s.o, 56) +
+/** Cíl v obrázcích: čtyři SS kusy, co mám a co je na řadě. */
+export const cilHtml = () => '<section class="ar-cil"><h3>Cíl: ' + esc(CIL.prehled.cil) + ' <small>' + esc(CIL.prehled.stav) + '</small></h3><ul>' + CIL.prehled.kusy.map(([d, s, k, t, kam, mam]) => '<li><button type="button" class="' + (mam ? 'je-mam' : '') + '" data-ar-stranka="' + esc(kam) + '">' + dilek([d, k], s) +
+  '<b>' + esc(nazevKusu(d)) + '</b><small>' + esc(t) + '</small></button></li>').join('') + '</ul><p>' + esc(CIL.prehled.chybi) + '</p></section>';
+/** Co teď: kroky, které posouvají cíl nebo brzy končí. Nic se neodškrtává, klepnutí otevře místo, kde je to vysvětlené. */
+export function tedHtml(stav, ted, termin) {
+  const pole = CIL.prehled.ted.map((x) => { const st = x.u ? stav(x.u) : ''; return st === 'hotovo' && x.potom ? { ...x, ...x.potom } : st ? null : x; }).filter(Boolean).slice(0, 6);
+  return '<ol class="ar-tedm">' + pole.map((x) => { const t = termin(x, ted); return '<li><button type="button" data-ar-stranka="' + esc(x.kam) + '">' + img(x.o, 52) + '<span><b>' + esc(x.n) + '</b><small>' + esc(x.k) + '</small>' + (t ? '<span class="ar-uk__stitky">' + t + '</span>' : '') + '</span></button></li>'; }).join('') + '</ol>';
+}
+/** Dlaždice systémů: obrázek, stav a jeden další krok; co jde udělat teď, je první. */
+export const systemyHtml = () => '<div class="ar-dlm">' + CIL.systemy.filter((s) => s.z === 'ted').concat(CIL.systemy.filter((s) => s.z !== 'ted')).map((s) => '<button type="button" class="ar-dl" data-ar-stranka="' + esc(s.karta) + '">' + img(s.o, 56) +
   '<span class="ar-dl__t"><b>' + esc(s.n) + '</b><small>' + esc(s.ted) + '</small>' + (s.krok ? '<span class="ar-dl__k">' + esc(s.krok) + '</span>' : '') + '</span>' +
   (ZN[s.z] ? '<span class="ar-zn ar-zn--' + ZN[s.z][1] + '">' + ZN[s.z][0] + '</span>' : '') + '</button>').join('') + '</div>';
 

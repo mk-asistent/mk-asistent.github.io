@@ -1,4 +1,4 @@
-// Archero (Michal 7. 12. 2026): herní účet z videí – co udělat dnes, postava a její cíl, farmení a všechno ostatní.
+// Archero (Michal 7. 12. 2026): herní účet z videí – přehled s postavou a cílem, farmení, zásoby a úkoly.
 // Data jsou statická (js/archero_data.js, archero_boss_data.js, archero_cil_data.js, archero_ukoly_data.js; píše Claude), obrázky
 // ze hry v archero/. Z motoru se čte a zapisuje jen stav úkolů (js/archero_ukoly.js). Modul načte app.js až na stránce Archero;
 // klepnutí si obsluhuje sám (atributy data-ar-…).
@@ -15,18 +15,20 @@ import { CIL } from './archero_cil_data.js';
 import { STAGE, VEJCE, SILA, TRUHLY } from './archero_stage.js';
 import { stranka, oddily, oddil, rozlozCil, strankySkupiny, zminky, norm, obrazkyBossu, SKUPINA_SEKCI } from './archero_stranky.js';
 import { hledejArchero } from './archero_hledat.js';
-import { postavaHtml, postavaUctuHtml, systemyHtml, planHtml, setriHtml } from './archero_cil.js';
-import { dnesHtml, prekresli, klikUkoly, najdiUkol, uklidUkoly, dalsiZmena, ukolyTematuHtml, konec as konecDne, orez } from './archero_ukoly.js';
+import { cilHtml, tedHtml, postavaHtml, postavaUctuHtml, systemyHtml, planHtml, setriHtml } from './archero_cil.js';
+import { dnesHtml, denniHtml, konciHtml, vyberUkolu, vyrizeno, terminKroku, prekresli, klikUkoly, najdiUkol, uklidUkoly, dalsiZmena, ukolyTematuHtml, konec as konecDne, orez } from './archero_ukoly.js';
+import { vyrobaHtml } from './archero_vyroba.js';
 
 const VOLBY = 'asistent.volby.archero';
 const OKNO = 'ar-detail';
-const ZALOZKY = [['dnes', 'Dnes'], ['postava', 'Postava'], ['farma', 'Farmení'], ['zasoby', 'Zásoby']];
+// Přehled je první a výchozí při každém otevření (Michal 2. 1. 2027); id `postava` a `dnes` zůstala kvůli odkazům a historii
+const ZALOZKY = [['postava', 'Přehled'], ['farma', 'Farmení'], ['zasoby', 'Zásoby'], ['dnes', 'Úkoly']];
 const ulozene = uloziste.cti(VOLBY) || {};
 // stranka = id otevřené stránky tématu ('' = záložky), oddil = kam na ní skočit, hloubka = kolik kroků historie zpátky je záložka,
 // podrobne = jedno nastavení pro všechny stránky, ukazane = podrobné oddíly, které si Michal ve stručném zobrazení rozbalil
-const c = { zalozka: ZALOZKY.some((z) => z[0] === ulozene.cast) ? ulozene.cast : 'dnes', podrobne: ulozene.podrobne !== false, obl: Array.isArray(ulozene.obl) ? ulozene.obl : [],
+const c = { zalozka: 'postava', podrobne: ulozene.podrobne !== false, obl: Array.isArray(ulozene.obl) ? ulozene.obl : [],
   mod: STAGE[ulozene.mod] ? ulozene.mod : 'N', kus: '', vejce: '', hledat: '', detail: null, stranka: '', oddil: '', hloubka: 0, odkud: null, ukazane: new Set() };
-const ulozVolby = () => uloziste.pis(VOLBY, { cast: c.zalozka, obl: c.obl, mod: c.mod, podrobne: c.podrobne });
+const ulozVolby = () => uloziste.pis(VOLBY, { obl: c.obl, mod: c.mod, podrobne: c.podrobne });
 
 const obr = (n) => 'archero/' + n + '.jpg';
 /** Obrázek věci; když ho nemáme, první písmeno názvu. */
@@ -43,27 +45,27 @@ const odkaz = (u, t) => '<a href="' + esc(u) + '" target="_blank" rel="noopener 
 
 // ---------------------------------------------------------------- záložky
 
-/** Postava: kdo jsem, co mám na sobě a kam to míří, systémy, jak hrát; dlouhodobý plán sbalený. */
+/** Přehled: kdo jsem a kam mířím, co teď, co mám na sobě, systémy, jak hrát; zbytek sbalený. */
 function postavaZalozkaHtml() {
   const s = DATA.stav;
   const kol = (pole) => '<div class="ar-mrizka ar-mrizka--kol">' + pole.map((k) => '<div class="ar-kol"><img src="' + obr(k.obr) + '" alt="" loading="lazy"><b>' + esc(k.nazev) + '</b><small>' + esc(k.co) + '</small></div>').join('') + '</div>';
   const cislo = (x) => '<li><small>' + esc(x[0]) + '</small><b class="cisla">' + esc(x[1]) + '</b>' + (x[2] ? '<span>' + esc(x[2]) + '</span>' : '') + '</li>';
-  return '<section class="ar-hrdina"><img src="' + obr('hrdina') + '" alt="' + esc(s.titul) + '" width="150" height="210">' +
-      '<div class="ar-hrdina__t"><span class="ar-stitek">' + esc(s.kdy) + '</span><h2>' + esc(s.titul) + '</h2><ul class="ar-hrdina__c">' + s.cisla.slice(0, 4).map(cislo).join('') + '</ul></div></section>' +
-    '<section class="card"><h3 class="ar-h">Na sobě a cíl <small>klepni na kus, malý obrázek = čím se nahradí</small></h3>' + postavaUctuHtml() + '</section>' +
+  return '<div class="ar-uvod"><section class="card ar-kdo"><h2 class="ar-h">' + esc(s.titul) + ' <small>' + esc(s.kdy.charAt(0).toLowerCase() + s.kdy.slice(1)) + ', klepni na kus, malý obrázek je jeho náhrada</small></h2><ul class="ar-kdo__c">' + s.cisla.slice(0, 4).map(cislo).join('') + '</ul>' + postavaUctuHtml() + '</section>' +
+      '<div class="ar-uvod__b">' + cilHtml() + '<section class="card"><h3 class="ar-h">Co teď <small>klepni pro vysvětlení</small></h3>' + tedHtml(vyrizeno, Date.now(), terminKroku) + konciHtml(CIL.prehled.ted.flatMap((x) => x.u || [])) +
+        '<p class="ar-nech"><b>Zatím nech být.</b> ' + esc(CIL.prehled.nech) + '</p>' +
+        '<p class="ar-odkazy"><button type="button" class="btn btn--ghost btn--sm" data-ar-stranka="tab:farma">Každý den</button><button type="button" class="btn btn--ghost btn--sm" data-ar-stranka="tab:dnes">Všechny úkoly</button></p></section></div></div>' +
     '<section class="card"><h3 class="ar-h">Co vylepšit dál <small>klepni pro celou stránku</small></h3>' + systemyHtml() + '</section>' +
     '<section class="card"><h3 class="ar-h">Jak hrát</h3>' + dlazdiceStranek([stranka('trident')].concat(stranky('Jak hrát'))) + '</section>' +
-    '<section class="card"><h3 class="ar-h">Výbava a hrdina <small>každý kus na své stránce</small></h3>' + dlazdiceStranek(stranky('Výbava').filter((p) => p.id !== 'trident')) + '</section>' +
+    '<div class="ar-kapm"><details class="card ar-kap"><summary><b>Další stránky výbavy</b><small>Výroba, drahokamy a každý kus zvlášť</small></summary>' + dlazdiceStranek(stranky('Výbava').filter((p) => p.id !== 'trident')) + '</details>' +
     '<details class="card ar-kap"><summary><b>S kusy v batohu</b><small>Materiál na SS výbavu, nic nerozebírat</small></summary>' + kol(DATA.kolekce) + '</details>' +
     '<details class="card ar-kap"><summary><b>Dlouhodobý plán</b><small>Pořadí SS kusů a co kvůli tomu nechávat</small></summary>' + planHtml() + '</details>' +
-    '<details class="card ar-kap"><summary><b>Všechna čísla účtu</b><small>' + esc(s.kdy) + '</small></summary><p>' + esc(s.shrnuti) + '</p><ul class="ar-cisla">' + s.cisla.slice(4).map(cislo).join('') + '</ul></details>';
+    '<details class="card ar-kap"><summary><b>Všechna čísla účtu</b><small>' + esc(s.kdy) + '</small></summary><p>' + esc(s.shrnuti) + '</p><ul class="ar-cisla">' + s.cisla.slice(4).map(cislo).join('') + '</ul></details></div>';
 }
 
 /** Farmení: jedna odpověď, kam dát energii, dnešní eventy, kapitoly a běžící akce. */
 function farmaZalozkaHtml() {
   const F = DATA.farma; const ted = Date.now(); const den = herniDen(ted);
   const ev = DATA.poradna.flatMap((o) => o.bloky || []).find((b) => b.eventy).eventy;
-  const mini = (pole) => '<div class="ar-dne">' + pole.map((e) => '<button type="button" data-ar-stranka="denni"><img src="' + obr(e.o) + '" alt="" loading="lazy" width="150" height="87"><b>' + esc(e.n) + '</b><small>' + esc(e.v) + '</small></button>').join('') + '</div>';
   const datum = (d) => { const [, m, x] = d.split('-').map(Number); return x + '. ' + m + '.'; };
   const od = (a) => (a.od ? konecDne({ do: a.od, utc: a.utc }) : 0);
   const ceka = (a) => od(a) > ted || (a.od && !a.jiste); // odhadnutý začátek sám nespustí „Běží teď“, dokud ho nepotvrdí hra
@@ -72,7 +74,7 @@ function farmaZalozkaHtml() {
     return dlazdice(a.otazka ? kam(a.otazka) : 'disabled', a.o, a.n, t, pak ? '' : a.z); };
   const bezici = akce.filter((a) => !ceka(a)), budouci = akce.filter(ceka);
   return '<section class="card"><h2 class="ar-h">Kam dát energii</h2><p class="ar-por__kratce">' + esc(F.verdikt) + '</p>' + blokHtml({ karty: F.karty, cislovat: true }) + '</section>' +
-    '<section class="card"><h3 class="ar-h">Dnešní eventy <small>v 17:00 se mění</small></h3>' + mini(ev.filter((e) => bezi(e.d, den))) + '</section>' +
+    '<section class="card"><h3 class="ar-h">Každý den v tomhle pořadí <small>jen co dnes běží, v 17:00 se mění</small></h3>' + denniHtml(ev.filter((e) => bezi(e.d, den))) + '<p class="ar-odkazy"><button type="button" class="btn btn--ghost btn--sm" data-ar-stranka="denni">Všechny denní eventy</button></p></section>' +
     '<div class="ar-dva"><section class="card"><h3 class="ar-h">Běží teď</h3><div class="ar-dlm ar-dlm--jedna">' + bezici.map(akceHtml).join('') + '</div></section>' +
       '<section class="card"><h3 class="ar-h">Přijde</h3><div class="ar-dlm ar-dlm--jedna">' + budouci.map(akceHtml).join('') + '</div></section></div>' +
     '<section class="card"><h3 class="ar-h">Kde co padá v Quick Raidu <small>nejvyšší kapitola, která ti jde</small></h3>' + farmaHtml() + '<p class="ar-odkazy"><button type="button" class="btn btn--ghost btn--sm" data-ar-stranka="stage">Všechny kapitoly</button></p></section>' +
@@ -249,6 +251,7 @@ function blokHtml(b) {
   if (b && b.utoky) return '<div class="ar-utoky">' + b.utoky.map(([n, jak, co]) => '<section><h4>' + esc(n) + '</h4><dl>' + (jak ? '<dt>Poznáš</dt><dd>' + esc(jak) + '</dd>' : '') + (co ? '<dt>Udělej</dt><dd>' + esc(co) + '</dd>' : '') + '</dl></section>').join('') + '</div>';
   if (b && b.nadpis) return '<h4 class="ar-por__nadpis">' + esc(b.nadpis) + '</h4>';
   if (b && b.tab) return tabulkaHtml(b.tab);
+  if (b && b.vyroba) return vyrobaHtml(b.vyroba);
   if (b && b.vic) return '<details class="ar-vic"><summary>' + esc(b.vic) + '</summary>' + b.bloky.map(blokHtml).join('') + '</details>';
   if (b && b.pary) return '<dl class="ar-pary">' + b.pary.map(([n, x]) => '<dt>' + esc(n) + '</dt><dd>' + esc(x) + '</dd>').join('') + '</dl>';
   if (b && b.pozor) return '<p class="ar-por__pozor">' + esc(b.pozor) + '</p>';
@@ -404,10 +407,23 @@ const BEZ = () => location.pathname + location.search;
 const zAdresy = () => { const m = /^#archero\/([\w-]+)(?:\/([\w-]+))?$/.exec(location.hash); const z = rozlozCil(m ? m[1] + '/' + (m[2] || '') : ''); return stranka(z.id) ? z : { id: '', oddil: '' }; };
 const adresa = (id, o) => '#archero/' + id + (o ? '/' + o : '');
 const krok = (co, s, url) => { try { history[co](s, '', url); } catch (e) { /* nic */ } };
-{ const z = zAdresy(); c.stranka = z.id; c.oddil = z.oddil; c.hloubka = z.id ? (history.state || {}).arHloubka || 0 : 0; }
+let naMisto = null; // posun po načtení nové verze aplikace
+let rozbal = null;  // rozbalené kusy stránky, které se mají po návratu zase otevřít
+{ const z = zAdresy(), h = history.state || {}, s = h.arStav; c.stranka = z.id; c.oddil = z.oddil; c.hloubka = z.id || s ? h.arHloubka || 0 : 0;
+  if (s) { Object.assign(c, { zalozka: s.zalozka, hledat: s.hledat, kus: s.kus, vejce: s.vejce, mod: s.mod, ukazane: new Set(s.ukazane) }); naMisto = s.posun; rozbal = s.otevrene; vyberUkolu(s.uk); const { arStav, ...zb } = h; krok('replaceState', zb); } }
 
 /** Kde teď Michal je, do záznamu historie, ze kterého odchází (Zpět to vrátí i s posunem). */
-const zapamatuj = () => krok('replaceState', Object.assign({}, history.state, { arStav: { zalozka: c.zalozka, hledat: c.hledat, posun: Math.round(window.scrollY), ukazane: [...c.ukazane], kus: c.kus, vejce: c.vejce, mod: c.mod } }));
+const zapamatuj = () => krok('replaceState', Object.assign({}, history.state, { arStav: { zalozka: c.zalozka, hledat: c.hledat, posun: Math.round(window.scrollY), ukazane: [...c.ukazane], kus: c.kus, vejce: c.vejce, mod: c.mod, otevrene: [...klicovane()].filter(([, d]) => d.open).map(([k]) => k), uk: vyberUkolu() } }));
+/** Rozbalovací kusy stránky podle nadpisu (stejný nadpis víckrát = pořadí). */
+function klicovane() {
+  const m = new Map();
+  document.querySelectorAll('#p-archero .ar-obsah details').forEach((d) => { const t = (d.querySelector('summary') || d).textContent.trim().slice(0, 80); let i = 0; while (m.has(t + '#' + i)) i++; m.set(t + '#' + i, d); });
+  return m;
+}
+function rozbalZas() { if (rozbal) { const m = klicovane(); rozbal.forEach((k) => { if (m.has(k)) m.get(k).open = true; }); } rozbal = null; }
+
+/** Před načtením nové verze (js/start.js): záložka, téma, rozbalené oddíly, hledání i posun přežijí. */
+export function zapamatujMisto() { zapamatuj(); return true; }
 
 function ukaz(posun, zamer) {
   const el = document.getElementById('p-archero');
@@ -451,22 +467,22 @@ window.addEventListener('popstate', (e) => {
   const odkud = c.odkud;
   if (stav.pohled !== 'archero') prejdi('archero');
   Object.assign(c, { stranka: z.id, oddil: z.oddil, hloubka: s.arHloubka || 0, hledat: st ? st.hledat : '', kus: (st && st.kus) || '', vejce: (st && st.vejce) || '', mod: (st && st.mod) || c.mod }); c.ukazane = new Set(st ? st.ukazane : []);
-  if (st) { c.zalozka = st.zalozka; const { arStav, ...zb } = s; krok('replaceState', zb); }
+  rozbal = st ? st.otevrene : null;
+  if (st) { c.zalozka = st.zalozka; vyberUkolu(st.uk); const { arStav, ...zb } = s; krok('replaceState', zb); }
   ukaz(st ? st.posun : z.id && z.oddil ? null : 0);
   if (!z.id && odkud) { c.odkud = null; if (odkud !== 'archero') { prejdi(odkud); zmeneno(); } } // otevřené z Ctrl K na jiné stránce
 });
 
-/** Klepnutí na Archero v menu, když je otevřená stránka tématu: zpátky na záložky. Vrací true, když něco udělala. */
+/** Klepnutí na Archero v menu: ze stránky tématu zpátky na záložky, z jiné záložky nebo hledání na Přehled. Vrací true, když něco udělala. */
 export function naSeznam() {
-  if (!c.stranka) return false;
+  if (!c.stranka) { if (c.zalozka === 'postava' && !c.hledat) return false; naZalozku('postava'); return true; }
   if (c.hloubka > 0 && !c.odkud) { history.go(-c.hloubka); return true; }
   krok('replaceState', null, BEZ()); Object.assign(c, { stranka: '', oddil: '', hloubka: 0, odkud: null }); ukaz(0);
   return true;
 }
-/** Odchod do jiné sekce aplikace: stránka tématu zavřená, adresa bez #archero. */
+/** Odchod do jiné sekce aplikace: příště zase od Přehledu, stránka tématu i hledání zavřené, adresa bez #archero. */
 export function mimoArchero() {
-  if (!c.stranka && !/^#archero\//.test(location.hash)) return;
-  Object.assign(c, { stranka: '', oddil: '', hloubka: 0, odkud: null }); c.ukazane.clear();
+  Object.assign(c, { zalozka: 'postava', hledat: '', stranka: '', oddil: '', hloubka: 0, odkud: null }); c.ukazane.clear();
   document.documentElement.classList.remove('ar-podstranka');
   if (/^#archero\//.test(location.hash)) krok('replaceState', null, BEZ());
 }
@@ -521,14 +537,14 @@ let budik = 0;
 export function vykresliArchero(el) {
   if (!el) return;
   clearTimeout(budik); // otevřená stránka se překreslí sama, když něco začne nebo skončí
-  budik = setTimeout(zmeneno, dalsiZmena(Date.now(), DATA.akce.flatMap((a) => [a.do && konecDne({ do: a.do }), a.od && konecDne({ do: a.od, utc: a.utc })].filter(Boolean))) - Date.now() + 500);
-  orez([DATA.poradna, DATA.farma, CIL.setri, CIL.systemy, CIL.etapy], Date.now());
+  budik = setTimeout(zmeneno, dalsiZmena(Date.now(), DATA.akce.flatMap((a) => [a.do && konecDne({ do: a.do }), a.od && konecDne({ do: a.od, utc: a.utc })].filter(Boolean)).concat(CIL.prehled.ted.map((x) => (x.od ? Date.parse(x.od) : 0)))) - Date.now() + 500);
+  orez([DATA.poradna, DATA.farma, CIL.prehled.ted, CIL.setri, CIL.systemy, CIL.etapy], Date.now());
   const hledam = c.hledat.trim().length > 1, p = hledam ? null : stranka(c.stranka);
   const hlava = segment(ZALOZKY, c.stranka ? '' : c.zalozka, 'data-ar-zalozka', 'Část');
   const html = hledam ? hledaniHtml() : p ? strankaHtml(p) : OBSAH[c.zalozka]();
   document.documentElement.classList.toggle('ar-podstranka', !!p);
   const byl = posledni.get(el) || {};
-  if (byl.hlava === hlava && byl.html === html && el.querySelector('.ar-stranka')) { srovnejPole(el); return; }
+  if (byl.hlava === hlava && byl.html === html && el.querySelector('.ar-stranka')) { srovnejPole(el); rozbalZas(); return; }
   posledni.set(el, { hlava, html });
   if (!el.querySelector('.ar-stranka')) {
     el.innerHTML = '<div class="ar-stranka"><div class="ar-hlava"><div class="ar-zalozky"></div><label class="ar-hledat">' + IKONY.hledat +
@@ -536,8 +552,10 @@ export function vykresliArchero(el) {
   }
   if (byl.hlava !== hlava || !el.querySelector('.ar-zalozky').firstChild) el.querySelector('.ar-zalozky').innerHTML = hlava;
   const obsah = el.querySelector('.ar-obsah'); obsah.dataset.cast = hledam ? 'hledani' : p ? 'tema' : c.zalozka;
-  if (p) { prekresliStranku(obsah, p, html); if (poprve) { poprve = false; if (c.oddil) requestAnimationFrame(() => naOddil(c.oddil)); } } else { castiStranky = { id: '', html: new Map() }; hlidejVysky(null); prekresli(obsah, html); }
-  srovnejPole(el);
+  if (p) { prekresliStranku(obsah, p, html); if (poprve && naMisto == null && c.oddil) requestAnimationFrame(() => naOddil(c.oddil)); } else { castiStranky = { id: '', html: new Map() }; hlidejVysky(null); prekresli(obsah, html); }
+  srovnejPole(el); rozbalZas();
+  if (naMisto != null) { drz({ posun: naMisto }); naMisto = null; }
+  poprve = false;
 }
 
 function srovnejPole(el) { const p = el.querySelector('[data-ar-hledat]'); if (p && p.value !== c.hledat) p.value = c.hledat; }

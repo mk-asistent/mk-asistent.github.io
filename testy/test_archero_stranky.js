@@ -19,9 +19,16 @@ async function projdi(b, jm, w, h, url) {
   const zalozka = () => p.evaluate(() => { const a = document.querySelector('#p-archero .ar-obsah'); return a && a.dataset.cast; });
   const hledej = async (t) => { await p.fill('#p-archero [data-ar-hledat]', t); await p.waitForFunction(() => document.querySelector('#p-archero .ar-obsah').dataset.cast === 'hledani'); };
 
-  // 1) Postava → Trident → další stránka → dvakrát Zpět: stejná záložka i místo, žádné okno
+  // 1) Přehled → Trident → další stránka → dvakrát Zpět: stejná záložka i místo, žádné okno
   await p.goto(url + '/#archero'); await p.waitForFunction(() => !!window.asistentOtevri); await p.evaluate(() => window.asistentOtevri('archero'));
-  await p.click('[data-ar-zalozka="postava"]'); await klid();
+  await klid(); ok(await zalozka() === 'postava' && (await p.innerText('.ar-zalozky .active, .ar-zalozky [aria-pressed="true"], .ar-zalozky [aria-selected="true"]')) === 'Přehled', jm + ' Archero začíná Přehledem');
+  ok(await p.locator('#p-archero .ar-obsah [data-ar-ukol]').count() === 0, jm + ' na Přehledu se nic neodškrtává');
+  const ted = await p.$$eval('#p-archero .ar-tedm button', (x) => x.map((e) => e.dataset.arStranka)); ok(ted.length > 1 && ted.length <= 6, jm + ' Co teď má nejvýš 6 kroků: ' + ted.length);
+  for (const kam of ted) { const [id, od] = kam.split('/'); await p.locator('#p-archero .ar-tedm [data-ar-stranka="' + kam + '"]').first().click(); ok(await naTemu(id), jm + ' Co teď → ' + kam); if (od) { await p.waitForTimeout(450); ok((v = await videt(od)) === true, jm + ' Co teď skočí na ' + kam + ', ' + v); } await p.goBack(); await naTemu(''); await klid(); }
+  await p.click('[data-ar-zalozka="farma"]'); await klid(); ok(await p.locator('.ar-denm li').count() >= 6 && await p.locator('#p-archero .ar-obsah [data-ar-ukol]').count() === 0, jm + ' Farmení: Každý den je obyčejný seznam');
+  await p.evaluate(() => document.querySelector('[data-cil="archero"], [data-menu-cil="archero"]').click()); await klid(); ok(await zalozka() === 'postava', jm + ' klepnutí na Archero v menu vrátí Přehled, je ' + await zalozka());
+  await p.evaluate(() => window.asistentOtevri('archero')); await p.click('[data-ar-zalozka="farma"]'); await p.fill('#p-archero [data-ar-hledat]', 'wukong'); await p.evaluate(() => window.asistentOtevri('zdravi')); await klid(); await p.evaluate(() => window.asistentOtevri('archero')); await klid();
+  ok(await zalozka() === 'postava' && await p.inputValue('#p-archero [data-ar-hledat]') === '', jm + ' po návratu z jiné stránky aplikace zase Přehled bez hledání, je ' + await zalozka());
   const sel = '#p-archero .ar-obsah [data-ar-stranka="trident"]'; await p.evaluate(() => { window.addEventListener('click', () => { window.__posunKliku = Math.round(window.scrollY); }, { capture: true }); });
   await p.locator(sel).first().click(); const puvodne = await p.evaluate(() => window.__posunKliku); ok(await naTemu('trident'), jm + ' Postava → Trident otevře stránku'); await klid();
   ok(await p.evaluate(() => !document.querySelector('[data-panel^="ar-"]')), jm + ' Trident není okno'); ok(await posun() === 0, jm + ' stránka začíná nahoře');
@@ -49,7 +56,7 @@ async function projdi(b, jm, w, h, url) {
   await p.evaluate(() => { location.hash = '#archero/boss-giant-umbrella'; }); await naTemu('boss-giant-umbrella'); ok(await p.getAttribute('[data-ar-rezim="strucne"]', 'aria-pressed') === 'true', jm + ' volba platí na všech stránkách');
   await p.click('[data-ar-rezim="podrobne"]'); await klid();
 
-  // 4) úkol je jeden: splněný na stránce Trident je splněný i v Dnes
+  // 4) úkol je jeden: splněný na stránce Trident je splněný i v Úkolech
   await p.evaluate(() => { location.hash = '#archero/trident/ukoly'; }); await naTemu('trident'); await p.waitForTimeout(400);
   const klic = await p.evaluate(() => { const e = document.querySelector('#ar-o-ukoly [data-ar-ukol$=":hotovo"], #ar-o-ukoly [data-ar-ukol]'); return e && e.dataset.arUkol; });
   ok(klic, jm + ' na Tridentu jsou úkoly');

@@ -1,4 +1,4 @@
-// Archero → Dnes: zaškrtávání, ukládání přes napodobený motor, dvě zařízení, výpadek, starý motor. Spuštění: NODE_PATH=…/kbz_tipovacka/testy/node_modules node testy/test_archero_ukoly.js
+// Archero → Úkoly: zaškrtávání, ukládání přes napodobený motor, dvě zařízení, výpadek, starý motor. Spuštění: NODE_PATH=…/kbz_tipovacka/testy/node_modules node testy/test_archero_ukoly.js
 const http=require('http'),fs=require('fs'),path=require('path');
 const {chromium}=require('playwright');
 const KOREN=path.join(__dirname,'..'), VYSTUP=path.join(__dirname,'vystup'); fs.mkdirSync(VYSTUP,{recursive:true}); const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.webmanifest':'application/manifest+json','.json':'application/json','.svg':'image/svg+xml'};
@@ -28,17 +28,17 @@ const vysl=[]; const ok=(p,t)=>vysl.push((p?'ok   ':'CHYBA ')+t);
    const k0=await kroky(); ok(k0.length>0&&k0.length<=5,'mobil nejvýš pět kroků: '+k0.join(', '));
    const vidno=await p.evaluate(()=>{ window.scrollTo(0,0); const lista=document.querySelector('.lista-dole, .mobil-lista, nav.dole'); const dno=lista&&lista.getBoundingClientRect().top>300?lista.getBoundingClientRect().top:innerHeight-90; return [...document.querySelectorAll('.ar-ted .ar-uk')].filter((e)=>e.getBoundingClientRect().bottom<=dno).length; });
    ok(vidno>=2,'mobil: bez posunu jsou vidět aspoň dva kroky: '+vidno);
-   ok(await p.evaluate(()=>[...document.querySelectorAll('.ar-uk>.ar-uk__b,.ar-ru,.ar-fr>summary')].every(x=>x.offsetParent===null||x.getBoundingClientRect().height>=43.5)),'mobil tlačítka aspoň 44 px');
+   ok(await p.evaluate(()=>[...document.querySelectorAll('.ar-uk>.ar-uk__b,.ar-fr>summary')].every(x=>x.offsetParent===null||x.getBoundingClientRect().height>=43.5)),'mobil tlačítka aspoň 44 px');
    ok(await p.evaluate(()=>[...document.querySelectorAll('.ar-ukoly img')].every(x=>!x.complete||x.naturalWidth>0)),'obrázky úkolů se načetly');
    // stránka se klepnutím nepohne
    HOTOVY=k0[0]; const t=p.locator('.ar-ted [data-ar-ukol="'+HOTOVY+'"][data-ar-stav="hotovo"]'); await t.scrollIntoViewIfNeeded(); const y1=(await t.boundingBox()).y; await t.tap(); await p.waitForTimeout(300); const y2=(await t.boundingBox()).y;
    ok(Math.abs(y1-y2)<1,'mobil klepnutí nic neposune '+y1+' → '+y2); ok(await t.getAttribute('aria-pressed')==='true','mobil Hotovo svítí');
    const k1=await kroky(); ok(k1[0]===HOTOVY,'odškrtnutý krok zůstane na místě'); ok(k1.length>=k0.length,'pod ním přibude další, když nějaký je: '+k0.length+' → '+k1.length);
-   const ru=p.locator('.ar-ru').first(), ruId=await ru.getAttribute('data-ar-ukol'); await ru.tap(); await p.waitForTimeout(200); ok(await p.locator('.ar-ru[data-ar-ukol="'+ruId+'"]').getAttribute('aria-pressed')==='true','dlaždice rutiny svítí: '+ruId);
+   ok(await p.locator('.ar-ukoly .ar-ru, .ar-ukoly [data-ar-klic^="r:"]').count()===0,'denní věci se v Úkolech neodškrtávají');
    // téma se rozbalí, úkol v něm taky, Nebudu se uloží
    const fr=p.locator('.ar-fr').first(); await fr.locator(':scope > summary').tap(); await p.waitForTimeout(300); const uk=fr.locator('.ar-uk').first(); await uk.locator('summary').tap(); await p.waitForTimeout(200);
    const neb=(await uk.getAttribute('data-ar-klic')).slice(2); await uk.locator('[data-ar-stav="nebudu"]').tap(); await p.waitForTimeout(2500);
-   ok(disk[HOTOVY]&&disk[HOTOVY].stav==='hotovo'&&disk[neb]&&disk[neb].stav==='nebudu'&&disk[ruId],'mobil uloženo přes motor, zápisů '+zapisy); ok(await p.locator('.ar-fr[open]').count()>=1,'téma zůstalo rozbalené i po uložení');
+   ok(disk[HOTOVY]&&disk[HOTOVY].stav==='hotovo'&&disk[neb]&&disk[neb].stav==='nebudu','mobil uloženo přes motor, zápisů '+zapisy); ok(await p.locator('.ar-fr[open]').count()>=1,'téma zůstalo rozbalené i po uložení');
    await p.screenshot({path:VYSTUP+`/archero_u_mobil_obrazovka.png`});
    await p.click('[data-ar-filtr="hotovo"]'); await p.waitForTimeout(200); ok(await p.locator('.ar-dalsi [data-ar-klic="u:'+HOTOVY+'"]').count()===1,'filtr Hotovo ukáže odškrtnutý krok');
    await p.click('[data-ar-filtr="nebudu"]'); await p.waitForTimeout(200); ok(await p.locator('.ar-dalsi [data-ar-klic="u:'+neb+'"]').count()===1,'filtr Nebudu ukáže '+neb);
