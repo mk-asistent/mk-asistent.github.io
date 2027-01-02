@@ -654,6 +654,9 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC]]) {
   test('co nás čeká a tabulka – ' + jmeno, () => studio(Object.assign({ hash: '#/ceka' }, volby), DEMO, async (p) => {
     await nahledyHotove(p); assert.ok(await preteka(p) <= 0, 'stránka přetéká do strany');
     assert.ok(/Co nás čeká/.test(await p.locator('nav .je').first().innerText()), 'je v horní liště');
+    // znaky mají soupeři ze všech nabízených týdnů a měsíců, ne jen z nejbližších zápasů
+    await p.evaluate(async () => { const { S, hooky } = await import('./js/jadro.js'), d = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10); while (!S.data) await new Promise((ok) => setTimeout(ok, 100)); S.data.zapasy.push({ id: 'zkouska', tym: 'A', zacatek: d + 'T15:00:00+01:00', domaci: 'FK Agro Vnorovy', hoste: 'TJ Sokol Krumvíř', doma: true }); hooky.prekresli(); });
+    assert.ok(await p.evaluate(async () => { const { znakPro } = await import('./js/jadro.js'); for (let i = 0; i < 24 && !znakPro('TJ Sokol Krumvíř'); i++) await new Promise((ok) => setTimeout(ok, 250)); return !!znakPro('TJ Sokol Krumvíř'); }), 'soupeř za tři týdny nemá znak');
     assert.strictEqual(await p.locator('[data-id^="tabulka_"]').count(), 3, 'tři podoby tabulky');
     await p.locator('.prepinac [data-a="tabulka"][data-id="B"]').click(); await nahledyHotove(p); await snimek(p, jmeno + '_ceka', true);
     await p.locator('[data-id="tabulka_cela|B"]').click(); await p.waitForSelector('#platno');
