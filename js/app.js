@@ -41,6 +41,9 @@ const viditelna = (s) => ['fotbal', 'treninky', 'vzdelavani', 'reely', 'plakaty'
 // Studio (studio/) – samostatná stránka na příběhy, příspěvky a karusely, smí do ní i někdo další; tady je jen odkaz za Plakáty
 const umiStudio = () => umiMotor('studioPristupy');
 const navrhuStudia = () => (umiStudio() ? stav.studioNavrhu : 0);
+// Co se chystá na Instagram, je od 2. 1. 2027 celé ve Studiu (Michal: „chtěl bych to mít vše ve studiu“) → v pásu a v menu je místo Reelů jen
+// Studio. Stránka Reely zůstává na plán, dráhy a zápasy: vede na ni Studio (?otevri=reely), Přehled, hledání a oznámení.
+const vNabidce = (s) => viditelna(s) && !(s[0] === 'reely' && umiMotor('studioPlan'));
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
 const TELEFON = window.matchMedia('(max-width: 759px)');
 const SIROKA_POSTA = window.matchMedia('(min-width: 1000px)'); // Pošta se seznamem a detailem vedle sebe
@@ -642,7 +645,7 @@ function vykresliRail(p) {
   const html =
     '<div class="rail__hlava"><button type="button" class="rail__logo" data-cil="dnes" aria-label="Asistent – Přehled, hlavní stránka">' +
       '<span class="znak">' + IKONY.dnes + '</span><div><b>Asistent</b><small>osobní přehled</small></div></button>' + pripnout + '</div>' +
-    SEKCE.filter(viditelna).map((s) => tl('data-cil="' + s[0] + '"', s[1], ikonaSekce(s[0]), odznakSekce(s[0], p), stav.pohled === s[0]) +
+    SEKCE.filter(vNabidce).map((s) => tl('data-cil="' + s[0] + '"', s[1], ikonaSekce(s[0]), odznakSekce(s[0], p), stav.pohled === s[0]) +
       (s[0] === 'plakaty' && umiStudio() ? tl('data-studio', 'Studio', IKONY.studio, navrhuStudia(), false) : '')).join('') +
     '<div class="rail__spodek">' +
       // mini přehled (jen PC – Asistent na PC, js/mini.js): stejné okno přepne na malý přehled, Ctrl+Shift+A zpět
@@ -791,7 +794,7 @@ function otevriMenu() {
 function menuHtml() {
   const p = pocty();
   const ucet = (stav.info && stav.info.ucet) || (jeDemo() ? 'ukázka' : '');
-  return '<nav class="menu" aria-label="Sekce">' + SEKCE.filter(viditelna).map((s) => {
+  return '<nav class="menu" aria-label="Sekce">' + SEKCE.filter(vNabidce).map((s) => {
     const n = odznakSekce(s[0], p);
     const tl = (atr, ikona, nazev, pocet) => '<button type="button" class="menu__btn" ' + atr + '>' + ikona + '<span>' + nazev + '</span>' +
       (pocet ? '<span class="pocet cisla">' + pocet + '</span>' : '') + '</button>';
@@ -823,7 +826,7 @@ function otevriRychle() {
       (umiMotor('autoZapsat') ? volba('myti', IKONY.kapka, 'auto', 'Mytí auta', 'výdaj za myčku – částka jako minule, stačí Zapsat') : '') +
       // příběh na Instagram z fotky z telefonu (js/pribehy.js) – fotku vybere až v okně příběhu
       (pribehy.umi() ? volba('pribeh', IKONY.instagram, 'fialova', 'Příběh z fotky', 'na Instagram klubu, i se zmínkami účtů') : '') +
-      (umiStudio() ? volba('studio', IKONY.studio, 'fialova', 'Studio', 'příběh, příspěvek nebo karusel klubu ze šablony') : '') +
+      (umiStudio() ? volba('studio', IKONY.studio, 'fialova', 'Studio', umiMotor('studioPlan') ? 'co se chystá na Instagram a nový příspěvek' : 'příběh, příspěvek nebo karusel klubu ze šablony') : '') +
       // účtenka: popisek ke stálému poli pro fotku (js/auto.js – překreslení ho nesmaže) – klepnutí otevře nabídku iPhonu
       // (Fotky / Vyfotit / Soubory); po výběru se „+“ zavře a průběh je vidět v kartičce dole
       (umiMotor('autoUctenka') ? auto.popisekFotky('rychle__foto', '<i class="kruh kruh--auto">' + IKONY.foto + '</i><b>Účtenky</b>' +
@@ -1641,7 +1644,7 @@ document.addEventListener('keydown', (e) => {
   if (pise(e) || e.ctrlKey || e.metaKey || e.altKey) return;
   // jednoduché klávesy (PC, iPad s klávesnicí)
   if (e.key === '/') { e.preventDefault(); hledat.otevriHledani(); return; }
-  if (!horniPanel() && /^[1-9]$/.test(e.key)) { const s = SEKCE.filter(viditelna)[Number(e.key) - 1]; if (s) prejdi(s[0]); return; }
+  if (!horniPanel() && /^[1-9]$/.test(e.key)) { const s = SEKCE.filter(vNabidce)[Number(e.key) - 1]; if (s) prejdi(s[0]); return; }
   if (!horniPanel() && stav.pohled === 'kalendar' && e.key.toLowerCase() === 'n') { udalost.otevriFormular({ den: stav.kal.vybrany }); return; }
   if (posta.klavesaPosta(e)) e.preventDefault();
 });

@@ -9613,10 +9613,10 @@ function vychoziVikendTestu() {
       try {
         await page.goto(WEB);
         await page.waitForSelector('#rail [data-cil="knihovna"]', { state: 'attached' });
-        const stranky = [...new Set(await page.$$eval('#rail [data-cil]', (x) => x.map((e) => e.dataset.cil)))];
+        const stranky = [...new Set(await page.$$eval('#rail [data-cil]', (x) => x.map((e) => e.dataset.cil))), 'reely']; // Reely v pásu nejsou (vede na ně Studio), šířku mít musí
         jistota(stranky.length >= 12, 'v pásu chybí stránky: ' + stranky.join(','));
         for (const s of stranky) {
-          await page.click('#rail [data-cil="' + s + '"]');
+          if (s === 'reely') await page.goto(WEB + '?otevri=reely'); else await page.click('#rail [data-cil="' + s + '"]');
           await page.waitForSelector('#p-' + s + ':not([hidden])');
           await page.waitForFunction((id) => { const p = document.getElementById(id); return p && p.querySelector('.card, [class*="karta"], .kpi, table') && !p.querySelector('.kostra'); }, 'p-' + s, { timeout: 8000 }).catch(() => { /* změří se, co je */ });
           await page.waitForTimeout(300);
@@ -9928,8 +9928,7 @@ function vychoziVikendTestu() {
     const { ctx, page, chybyStranky } = await novaStranka(prohlizec, { nazev: 'pc', sirka: 1920, vyska: 1080, dotyk: false }, 'light');
     try {
       await ctx.addInitScript(() => localStorage.setItem('asistent.pripojeni', JSON.stringify({ demo: true })));
-      await page.goto(WEB);
-      await page.click('#rail [data-cil="reely"]');
+      await page.goto(WEB + '?otevri=reely'); // v ukázce motor umí Studio → Reely nejsou v pásu ani v menu
       await page.click('#p-reely [data-reely-zalozka="plan"]');
       await page.waitForSelector('#p-reely .rp-vlny ' + KARTA);
       jistota(/Naplánovat/.test(await page.textContent('#p-reely .rp-vlny ' + KARTA + ' .rp-dil__akce')), 'na kartě karuselu Naplánovat');
@@ -9986,9 +9985,7 @@ function vychoziVikendTestu() {
     const t = await novaStranka(prohlizec, VELIKOSTI[0]);
     try {
       await t.ctx.addInitScript(() => localStorage.setItem('asistent.pripojeni', JSON.stringify({ demo: true })));
-      await t.page.goto(WEB);
-      await t.page.click('.hlava-ja [data-menu]');
-      await t.page.click('[data-panel="menu"] [data-menu-cil="reely"]');
+      await t.page.goto(WEB + '?otevri=reely');
       await t.page.click('#p-reely [data-reely-zalozka="plan"]');
       await otevri(t.page, '.rp-mobil');
       await t.page.waitForTimeout(500);
@@ -10010,9 +10007,7 @@ function vychoziVikendTestu() {
       const { ctx, page, chybyStranky } = await iphoneStranka('light', umi);
       try {
         await ctx.addInitScript(demo);
-        await page.goto(WEB);
-        await page.click('.hlava-ja [data-menu]');
-        await page.click('[data-panel="menu"] [data-menu-cil="reely"]');
+        await page.goto(WEB + '?otevri=reely');
         await page.click('#p-reely [data-reely-zalozka="plan"]');
         await page.click('#p-reely .rp-mobil ' + KARTA);
         await page.waitForSelector(O + '[data-do-galerie] img');
@@ -10034,8 +10029,7 @@ function vychoziVikendTestu() {
     try {
       await ctx.addInitScript(demo);
       await ctx.addInitScript(() => { window.__zkopirovano = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (x) => { window.__zkopirovano.push(x); return Promise.resolve(); } } }); });
-      await page.goto(WEB);
-      await page.click('#rail [data-cil="reely"]');
+      await page.goto(WEB + '?otevri=reely');
       await page.click('#p-reely [data-reely-zalozka="plan"]');
       await page.click('#p-reely .rp-vlny ' + KARTA);
       await page.waitForSelector(O + '[data-do-galerie] img');
@@ -10617,6 +10611,25 @@ function vychoziVikendTestu() {
     } finally { motor.studioPristupy = nechat; }
   });
 
+  await test('Studio místo Reelů: s motorem, který umí studioPlan, je v pásu a v menu jen Studio; Reely dál otevře odkaz ze Studia', async () => {
+    motor.studioPlan = () => ({ ted: Date.now(), dily: [], jine: [], skupiny: [], jmena: {} });
+    try {
+      for (const v of [{ nazev: 'pc', sirka: 1920, vyska: 1000, dotyk: false }, VELIKOSTI[0]]) {
+        const { ctx, page, chybyStranky } = await novaStranka(prohlizec, v), kde = v.nazev + ': ';
+        await page.goto(WEB);
+        await pripraveno(page);
+        if (v.dotyk) await page.tap('.hlava-ja [data-menu]');
+        const M = v.dotyk ? '[data-panel="menu"] [data-menu-cil' : '#rail [data-cil', O = v.dotyk ? '.menu__btn[data-studio]' : '#rail [data-studio]';
+        await page.waitForSelector(O);
+        jistota(await page.locator(M + '="reely"]').count() === 0 && await page.locator(M + '="plakaty"]').count() === 1, kde + 'Reely v navigaci nejsou');
+        await page.goto(WEB + '?otevri=reely');
+        await page.waitForSelector('#p-reely:not([hidden])');
+        jistota(!chybyStranky.length, kde + 'chyby stránky: ' + chybyStranky.join(' | '));
+        await ctx.close();
+      }
+    } finally { delete motor.studioPlan; }
+  });
+
   await test('Studio na Přehledu (PC i telefon): návrhy ke schválení ve Vyžaduje pozornost, odkaz v pásu / menu a v „+“, po schválení řádek zmizí', async () => {
     for (const v of [{ nazev: 'pc', sirka: 1920, vyska: 1000, dotyk: false }, VELIKOSTI[0]]) {
       studioNavrhu = 2;
@@ -10720,10 +10733,23 @@ function vychoziVikendTestu() {
       o.pristup = /^st_/.test(p.pristup) && p.pristupy.length === 2 && (await v('studioPristupUpravit', { id: p.id, prava: 'zverejnit' })).pristupy[1].prava === 'zverejnit' &&
         (await v('studioPristupZrusit', { id: p.id })).pristupy.length === 1 && (await v('studioPristupy')).pristupy.length === 1;
       o.zmeny = (await v('zmeny')).studioNavrhu;
+      // co se chystá: reel naplánovat, pustit naoko, zrušit; snímky karuselu a náhled videa
+      const plan = await v('studioPlan'), reel = plan.dily.find((d) => d.reel && !d.ig && !d.studio), karusel = plan.dily.find((d) => d.format === 'karusel' && d.snimku > 1);
+      const r = await v('studioReel', { reel: reel.reel, kdy: Date.now() + 36e5, kam: 'oboje', popisek: 'Zkouška', oznacit: ['hrac_ukazka1'] });
+      const stavReelu = (x) => { const d = x.plan.dily.find((y) => y.id === reel.id); return d.ig && d.ig.stav; };
+      o.reel = [stavReelu(r), stavReelu(await v('studioReelZrusit', { reel: reel.reel })) || '', (await v('studioSnimky', { dil: karusel.id })).obrazky.length === karusel.snimku, /^video\//.test((await v('studioReelVideo', { reel: reel.reel })).typ)].join();
+      // oprava odeslaného: rozdělaný obrázek se vrátí, nový nahradí starý; zápas mimo rozpis vidí všichni
+      const obr = (otisk, navic) => Object.assign({ druh: 'prispevek', nazev: 'Výhra', obrazky: ['data:image/jpeg;base64,/9j/1'], nahled: '', otisk, popisek: '', kdy: Date.now() + 36e5, prace: '{"v":1}', zapas: 'z1', skore: '1:0' }, navic);
+      const stary = await v('studioUlozit', obr('aa1')), novy = await v('studioUlozit', obr('aa2', { nahrazuje: stary.id, skore: '2:0' })), polozka = novy.polozky.find((x) => x.id === novy.id);
+      o.oprava = [novy.polozky.some((x) => x.id === stary.id), polozka.skore, polozka.upravit, 'prace' in polozka, (await v('studioPrace', { id: novy.id })).prace].join();
+      const pridany = await v('studioZapas', { zapas: { id: 'v12345', tym: 'Starší žáci', zacatek: '2027-02-20T14:00', domaci: 'FK Agro Vnorovy', hoste: 'Zkouška', doma: true } });
+      o.zapas = [pridany.zapasy.filter((z) => z.vlastni).length, (await v('studioData')).zapasy.some((z) => z.id === 'v12345'), (await v('studioZapas', { smazat: 'v12345' })).zapasy.some((z) => z.vlastni)].join();
       return o;
     });
+    jistota(v.oprava === 'false,2:0,true,false,{"v":1}' && v.zapas === '1,true,false', 'oprava a vlastní zápas: ' + v.oprava + ' | ' + v.zapas);
+    jistota(v.reel === 'ceka,,true,true', 'co se chystá: ' + v.reel);
     jistota(!volano.some((d) => d.nazev === 'Zkouška' || d.jmeno === 'Zkouška'), 'ukázka volala motor');
-    jistota(Object.keys(v.data).sort().join() === 'hraci,kdo,polozky,sady,ted,tymy,verze,youtube,zapasy' && v.data.kdo.michal === true, 'studioData: ' + Object.keys(v.data));
+    jistota(Object.keys(v.data).sort().join() === 'hraci,kdo,polozky,sady,ted,tymy,umi,verze,youtube,zapasy' && v.data.kdo.michal === true, 'studioData: ' + Object.keys(v.data));
     const dnes = v.data.zapasy.filter((z) => iso(Date.parse(z.zacatek)) === iso(Date.now()));
     jistota(dnes.length === 1 && dnes[0].nazevTymu && dnes[0].soutez, 'jeden dnešní zápas: ' + dnes.length);
     const sGoly = v.data.zapasy.find((z) => z.goly && z.goly.length);

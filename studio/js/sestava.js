@@ -60,7 +60,7 @@ export function vykresliSestavu(el) {
     '<div class="sestava__sloupce"><section class="karta"><h2>Základ</h2>' + s.zaklad.map((p, i) => radek(p, i, 'zaklad')).join('') + '<p class="drobne">Pořadí určuje místo na hřišti. Klepnutím na ⋯ hráče přesuneš.</p>' + '</section>' +
     '<section class="karta"><h2>Náhradníci</h2>' + s.nahradnici.map((p, i) => radek(p, i, 'nahradnici')).join('') + '<button class="tl tl--male" data-a="nahradnik">' + IKONY.plus + 'Přidat náhradníka</button>' +
     '<div class="formular"><label>Trenér<input data-s="trener" autocomplete="off" value="' + esc(s.trener || '') + '"></label><label>Rozestavení<select data-s="rozestaveni">' + ROZESTAVENI.map((r) => '<option' + (r === s.rozestaveni ? ' selected' : '') + '>' + r + '</option>').join('') + '</select></label></div>' +
-    (novi.length ? '<button class="tl" data-a="ulozit-hrace">' + IKONY.lide + (novi.length === 1 ? 'Zapamatovat nového hráče' : 'Zapamatovat ' + novi.length + ' nových hráčů') + '</button>' : '') + '</section></div>' + dlHraci() + '</div>';
+    (novi.length ? '<button class="tl" data-a="ulozit-hrace">' + IKONY.lide + (novi.length === 1 ? 'Zapamatovat nového hráče' : 'Zapamatovat ' + novi.length + ' nových hráčů') + '</button>' : '') + '<button class="tl tl--male" data-kam="hraci">' + IKONY.hvezda + 'Kdo jak slaví</button></section></div>' + dlHraci() + '</div>';
 }
 
 /** Hráči ze sestavy, kteří v seznamu týmu chybí nebo mají jiné číslo. */

@@ -259,17 +259,66 @@ export function mistoPantera(v, m, u, W) {
   if (v.loket && m.bod_lokte) { x = v.loket[0] - vod(m.bod_lokte[0]); y = v.loket[1] - m.bod_lokte[1] / mh * h; }
   if (x === undefined) x = (W - w) / 2;
   if (y === undefined) y = 0;
-  if (u && u.zrcadlit && v.hrana_x === undefined && !v.loket) x = W - x - w;
-  return { x: x + ((u && u.dx) || 0), y, w, h, otoc };
+  return { x, y, w, h, otoc };
+}
+
+/** Vrstva s panterem: ze šablony, nebo volný panter, kterého si člověk přidal (kreslí se navrch, `paty` = kde stojí). */
+export function vrstvaPantera(sablona, format, u) {
+  const v = (sablona[format] || []).find((x) => x.t === 'panter');
+  if (v || !u || !u.pridany) return v || null;
+  // šablony s fotkou a šikmým řezem (panterMaly) mají skóre nízko – panter stojí menší pod ním
+  const maly = sablona.panterMaly, [paty, h] = format === 'pribeh' ? (maly ? [[850, 1890], 380] : [[800, 1850], 540]) : maly ? [[940, 1340], 260] : [[890, 1340], 400];
+  return { t: 'panter', poza: 'gol', paty, h, stin: 'zvedni' };
+}
+/** Vykukující panter drží hranu šablony: i zvětšený se jí drží, dokud ho člověk neodtáhne jinam. Jde otočit na druhou stranu. */
+export const drziHranu = (v, u) => /^vykukuje/.test(v.poza) && !(u && u.poza && u.poza !== v.poza);
+
+/** Poloha zvolené pózy. Jiná póza stojí nohama tam, kde stál (nebo se držel) panter šablony; `vel` ji mění od pat, u vykukující od
+ *  hrany. dx a dy ho posouvají kamkoli, střed ale zůstane v obrázku (H = výška plátna) – i když se příspěvek změní na příběh. */
+export function polohaPantera(v, pozy, u, W, H) {
+  u = u || {};
+  const poza = u.poza && pozy[u.poza] ? u.poza : v.poza, m = pozy[poza], k = u.vel || 1;
+  if (!m) return null;
+  let r;
+  if (drziHranu(v, u)) {
+    const w = v.h * m.rozmer[0] / m.rozmer[1];
+    r = mistoPantera(Object.assign({}, v, { h: v.h * k }, v.x === undefined ? null : { x: v.x + w * (1 - k) / 2 }, v.y === undefined ? null : { y: v.y + v.h * (1 - k) / 2 }), m, u, W);
+  } else {
+    if (poza === v.poza && !v.paty) r = mistoPantera(v, m, u, W);
+    else {
+      let p = v.paty;
+      if (!p) { const o = mistoPantera(v, pozy[v.poza], null, W); p = [o.x + o.w / 2, v.hrana_y !== undefined ? v.hrana_y : o.y + o.h]; }
+      const h = v.h * (/^vykukuje/.test(v.poza) ? 1.6 : 1), w = h * m.rozmer[0] / m.rozmer[1];
+      r = { x: p[0] - w / 2, y: p[1] - h, w, h, otoc: false };
+    }
+    r = { x: r.x + r.w * (1 - k) / 2, y: r.y + r.h * (1 - k), w: r.w * k, h: r.h * k, otoc: r.otoc };
+  }
+  const posun = (d, stred, max) => (d ? Math.max(0, Math.min(max, stred + d)) - stred : 0), dx = posun(u.dx, r.x + r.w / 2, W), dy = posun(u.dy, r.y + r.h / 2, H || Infinity);
+  return { x: r.x + dx, y: r.y + dy, w: r.w, h: r.h, otoc: r.otoc, poza, dx, dy };
+}
+/** Odtažený panter leží navrch, jinak by se ztratil za pruhem nebo tabulí. Vykukující posunutý jen do strany se dál drží hrany. */
+export const panterNavrch = (v, u) => !!(v && u && (v.paty || u.dy || (u.dx && !drziHranu(v, u))));
+
+/** Číslo do plošky na dresu (čtyři rohy v bodech obrázku, pantery.json `cislo`). Ploška je malá, stačí rovnoběžník. */
+function cisloNaDres(ctx, c, cislo) {
+  const pul = (a, b, c2, d, i) => (a[i] - b[i] + c2[i] - d[i]) / 2;
+  const x = [0, 1].map((i) => pul(c[1], c[0], c[2], c[3], i)), y = [0, 1].map((i) => pul(c[3], c[0], c[2], c[1], i)), s = [0, 1].map((i) => (c[0][i] + c[1][i] + c[2][i] + c[3][i]) / 4);
+  ctx.transform(x[0] / 100, x[1] / 100, y[0] / 100, y[1] / 100, s[0] - (x[0] + y[0]) / 2, s[1] - (x[1] + y[1]) / 2);
+  ctx.fillStyle = BARVY.bila; ctx.font = font(128, 800); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(String(cislo), 50, 50 + 128 * VERZALKY / 2, 104);
 }
 
 function panter(ctx, v, h, zdroje) {
-  const u = h.panter || {}, m = zdroje.pantery && zdroje.pantery[v.poza];
-  if (u.skryt || !m || !m.img) return;
-  const r = mistoPantera(v, m, u, ctx.canvas.width);
+  const pozy = zdroje.pantery || {};
+  let u = h.panter || {};
+  if (u.skryt) return;
+  if (u.poza && !(pozy[u.poza] || {}).img) u = Object.assign({}, u, { poza: '' }); // ještě se načítá – zatím panter šablony
+  const r = polohaPantera(v, pozy, u, ctx.canvas.width, ctx.canvas.height), m = r && pozy[r.poza];
+  if (!m || !m.img) return;
   ctx.save();
   if (r.otoc) { ctx.translate(r.x + r.w, r.y); ctx.scale(-1, 1); } else ctx.translate(r.x, r.y);
   ctx.drawImage(m.img, 0, 0, r.w, r.h);
+  if (m.cislo && u.cislo && !r.otoc) { ctx.scale(r.w / m.rozmer[0], r.h / m.rozmer[1]); cisloNaDres(ctx, m.cislo, u.cislo); }
   ctx.restore();
 }
 
@@ -405,6 +454,45 @@ function zapasy(ctx, v, h) {
   });
 }
 
+/** Mřížka pro n kartiček do plochy w × h: tolik sloupců, aby karta vyšla co největší; neúplný řádek se pak dá na střed. */
+export function mrizkaKaret(n, w, h) {
+  let r = null;
+  for (let s = 1; s <= 4; s++) {
+    const radku = Math.ceil(n / s), mezera = Math.round(w * (s > 2 ? 0.02 : 0.026));
+    let kw = (w - mezera * (s - 1)) / s, kh = (h - mezera * (radku - 1)) / radku;
+    kh = Math.min(kh, kw * 1.16); kw = Math.min(kw, kh * 1.55);
+    if (!r || Math.min(kw, kh * 1.1) > Math.min(r.kw, r.kh * 1.1) + 1) r = { sloupcu: s, radku, kw, kh, mezera };
+  }
+  return r;
+}
+export const MAX_KARET = 16;
+
+/** Přehled zápasů v kartičkách: proužek s týmem (nebo kolem) a doma / venku, znak soupeře, název, den a čas. Doma červeně. */
+function karty(ctx, v, h) {
+  const l = (h.zapasy || []).slice(0, MAX_KARET);
+  if (!l.length) return;
+  const m = mrizkaKaret(l.length, v.w, v.h), { kw, kh } = m, y0 = v.y + (v.h - m.radku * kh - (m.radku - 1) * m.mezera) / 2, hl = kh * 0.17, kraj = kw * 0.055;
+  l.forEach((z, i) => {
+    const r = Math.floor(i / m.sloupcu), vRade = Math.min(m.sloupcu, l.length - r * m.sloupcu);
+    const x = v.x + (v.w - vRade * kw - (vRade - 1) * m.mezera) / 2 + (i % m.sloupcu) * (kw + m.mezera), y = y0 + r * (kh + m.mezera), b = z.doma ? BARVY.cervena : '#3b3e46';
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 9; ctx.fillStyle = '#fbfbf9'; ctx.fillRect(x, y, kw, kh); ctx.restore();
+    const g = ctx.createLinearGradient(x, y, x + kw, y + kh); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#e9e9e5'); ctx.fillStyle = g; ctx.fillRect(x, y, kw, kh);
+    ctx.fillStyle = b; ctx.fillRect(x, y, kw, hl);
+    const vel = hl * 0.62, pw = kw * 0.3;
+    T(ctx, h, { text: z.stitek || z.tym, x: x + kraj, y, h: hl, w: kw - 2 * kraj - pw - 8, vel, min: vel * 0.55, vaha: 800, kurziva: true, velka: true });
+    T(ctx, h, { text: z.doma ? 'doma' : 'venku', x: x + kw - kraj - pw, y, h: hl, w: pw, vel: vel * 0.8, vaha: 700, kurziva: false, velka: true, mezery: 1, zarov: 'vpravo' });
+    const zh = kh * 0.43;
+    znakDo(ctx, z.znak, z.souper, x + kraj, y + hl + kh * 0.035, kw - 2 * kraj, zh);
+    T(ctx, h, { text: z.souper, x: x + kraj, y: y + hl + zh + kh * 0.06, h: kh * 0.14, w: kw - 2 * kraj, vel: kh * 0.135, min: kh * 0.07, vaha: 800, kurziva: false, velka: true, zarov: 'stred', barva: 'inkoust' });
+    const dy = y + kh * 0.815, dh = kh * 0.145;
+    ctx.fillStyle = 'rgba(16,17,21,.13)'; ctx.fillRect(x + kraj, dy, kw - 2 * kraj, 2);
+    if (z.den && z.cas) {
+      T(ctx, h, { text: z.den, x: x + kraj, y: dy + kh * 0.012, h: dh, w: kw * 0.5, vel: kh * 0.098, min: kh * 0.06, vaha: 700, kurziva: false, velka: true, barva: '#3b3e46' });
+      T(ctx, h, { text: z.cas, x: x + kw * 0.57, y: dy + kh * 0.012, h: dh, w: kw * 0.43 - kraj, vel: kh * 0.128, min: kh * 0.07, vaha: 800, kurziva: true, zarov: 'vpravo', barva: z.doma ? 'tmavocervena' : 'inkoust' });
+    } else T(ctx, h, { text: z.den || z.cas || 'termín upřesníme', x: x + kraj, y: dy + kh * 0.012, h: dh, w: kw - 2 * kraj, vel: kh * 0.1, min: kh * 0.06, vaha: 700, kurziva: false, velka: true, zarov: 'stred', barva: '#3b3e46' });
+  });
+}
+
 // ---------------------------------------------------------------- hlavní smyčka
 
 function vrstva(ctx, v, h, zdroje, volby) {
@@ -423,6 +511,7 @@ function vrstva(ctx, v, h, zdroje, volby) {
     case 'seznam': seznam(ctx, v, h); break;
     case 'hriste': hriste(ctx, v, h, zdroje); break;
     case 'zapasy': zapasy(ctx, v, h); break;
+    case 'karty': karty(ctx, v, h); break;
     default: break; // neznámá vrstva z novější šablony se přeskočí
   }
 }
@@ -431,7 +520,7 @@ let pomocne = null;
 
 /**
  * Nakreslí šablonu do plátna. `h` = hodnoty: texty pro {zástupce}, fotky [{img, x, y, zoom}], znaky {nas, souper, domaci,
- * hoste}, panter {skryt, zrcadlit, dx}, strelci, zaklad, nahradnici, rozestaveni, zapasy. `zdroje` = { dres, pantery }.
+ * hoste}, panter {skryt, zrcadlit, dx, dy, vel, poza, pridany, cislo}, strelci, zaklad, nahradnici, rozestaveni, zapasy. `zdroje` = { dres, pantery }.
  */
 export function kresli(canvas, sablona, format, h, zdroje, volby) {
   const [W, H] = ROZMERY[format];
@@ -440,7 +529,8 @@ export function kresli(canvas, sablona, format, h, zdroje, volby) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = BARVY.inkoust; ctx.fillRect(0, 0, W, H);
   const hodnoty = Object.assign({}, sablona.vychozi, h, { foto: !!(h.fotky && h.fotky[0]), foto2: !!(h.fotky && h.fotky[1]) });
-  (sablona[format] || []).forEach((v) => {
+  const vP = vrstvaPantera(sablona, format, h.panter), vrstvy = sablona[format] || [];
+  (panterNavrch(vP, h.panter) ? vrstvy.filter((v) => v !== vP).concat(vP) : vrstvy).forEach((v) => {
     if (!plati(v.kdyz, hodnoty)) return;
     const alfa = v.alfa === undefined ? 1 : v.alfa;
     if (!v.vytrat && !v.stin && alfa === 1) { ctx.save(); vrstva(ctx, v, hodnoty, zdroje, volby || {}); ctx.restore(); return; }

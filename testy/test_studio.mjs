@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as U from '../studio/js/udaje.js';
-import { rozestav, plati, doplnText, vyrezFotky, posunFotku } from '../studio/js/kresli.js';
+import { rozestav, plati, doplnText, vyrezFotky, posunFotku, vrstvaPantera, polohaPantera, drziHranu, panterNavrch, mrizkaKaret, MAX_KARET } from '../studio/js/kresli.js';
+import * as C from '../studio/js/chysta_data.js';
 
 let ok = 0;
 const test = (nazev, fn) => { try { fn(); ok++; } catch (e) { console.error('CHYBA – ' + nazev + '\n', e.message); process.exitCode = 1; } };
@@ -120,7 +121,8 @@ test('sady: jeden vzhled drží celý zápas', () => {
 
 test('šablony: metadata, formáty, pole', () => {
   const l = JSON.parse(fs.readFileSync(new URL('../studio/sablony.json', import.meta.url), 'utf8')), ids = l.map((s) => s.id);
-  const pozy = Object.keys(JSON.parse(fs.readFileSync(new URL('../studio/pantery/pantery.json', import.meta.url), 'utf8')));
+  const pantery = JSON.parse(fs.readFileSync(new URL('../studio/pantery/pantery.json', import.meta.url), 'utf8')), pozy = Object.keys(pantery), sw = fs.readFileSync(new URL('../studio/sw.js', import.meta.url), 'utf8');
+  pozy.forEach((x) => { assert.ok(fs.existsSync(new URL('../studio/pantery/' + x + '.webp', import.meta.url)) && sw.includes('pantery/' + x + '.webp'), 'obrázek pózy ' + x); assert.ok(!pantery[x].oslava || pantery[x].jak, x + ': popis oslavy'); });
   assert.equal(new Set(ids).size, ids.length);
   const skupiny = new Set(U.SKUPINY.map((s) => s[0]));
   const zname = new Set(Object.keys(U.POLE).concat('foto', 'foto2', 'zaklad', 'nahradnici', 'rozestaveni', 'strelci', 'zapasy'));
@@ -162,6 +164,76 @@ test('kreslení: rozestavení, podmínky, výřez', () => {
   const p = posunFotku({ x: 0, y: 0, zoom: 1 }, 200, 100, m, 25, 30); assert.equal(p.x, -0.5); assert.equal(p.y, 0);
   assert.equal(vyrezFotky(200, 100, 100, 100, p).x, -25);
   assert.equal(posunFotku({ x: 0, y: 0 }, 200, 100, m, 900, 0).x, -1);
+});
+
+test('chystá se: co čeká, co vyjde samo, co je hotové', () => {
+  const ted = t('2027-01-10T12:00:00'), h = 36e5, pol = { id: 's1', druh: 'prispevek', nazev: 'Pozvánka', kdo: 'Kája', kam: 'prispevek', oznacit: ['a', 'b'], plan: { stav: 'navrh', kdy: ted + 30 * h } };
+  const dil = (id, o) => Object.assign({ id, nazev: id, format: 'reel', termin: '2027-01-12', cas: '', navrhy: [] }, o), reel = { reel: 'r', delka: 40 };
+  const plan = { dily: [dil('vyroba', { termin: null }), dil('hotovy', reel), dil('driv', Object.assign({}, reel, { termin: '2027-01-08' })), dil('bez', Object.assign({}, reel, { termin: null })), dil('ig', Object.assign({ ig: { stav: 'ceka', kdy: ted + 5 * h, kam: 'oboje', oznacit: ['a'] } }, reel)),
+    dil('spadl', Object.assign({ ig: { stav: 'chyba', kdy: ted - h, chyba: 'Instagram odmítl' } }, reel)), dil('karusel', { format: 'karusel', snimku: 4, studio: { id: 's2', druh: 'karusel', stav: 'ceka', kdy: ted + 2 * h, kam: 'prispevek' } }), dil('jednosnimek', { format: 'karusel', snimku: 1 })],
+  jine: [{ typ: 'plakat', id: '2027-01-16', stav: 'ceka', kdy: ted + 9 * h, kam: 'oboje', nazev: 'Plakát' }] };
+  const polozky = [pol, { id: 's2', druh: 'karusel', nazev: 'karusel', plan: { stav: 'ceka', kdy: ted + 2 * h } }, { id: 's3', druh: 'pribeh', nazev: 'venku', plan: { stav: 'hotovo', kdy: ted - h } }];
+  const klice = (v) => Object.keys(v).map((k) => v[k].map((r) => r.klic));
+  const m = C.chystaSe(plan, polozky, [{ id: 'f1', data: { nazev: 'Gól', druh: 'pribeh', kdy: ted - h } }], true, ted);
+  assert.deepEqual(klice(m), [['fronta:f1', 'polozka:s1', 'dil:spadl'], ['dil:karusel', 'dil:ig', 'plakat:2027-01-16'], ['dil:driv', 'dil:hotovy', 'dil:bez'], ['dil:jednosnimek', 'dil:vyroba']]);
+  assert.equal(m.cekaNaTebe[1].ucty, 2); assert.equal(m.cekaNaTebe[2].chyba, 'Instagram odmítl'); assert.equal(m.cekaNaTebe[0].kdy, 0);
+  // kolega návrh neschvaluje, jen vidí, že čeká
+  const k = C.chystaSe(plan, polozky, [], false, ted);
+  assert.deepEqual(k.cekaNaTebe.map((r) => r.klic), ['dil:spadl']); assert.ok(k.vyjde.some((r) => r.klic === 'polozka:s1' && r.stav === 'navrh'));
+  assert.deepEqual(klice(C.chystaSe(null, [], [], true, ted)), [[], [], [], []]);
+  // dva příspěvky v jeden den hlásí, samotný příběh ne
+  assert.equal(C.kolizeDne(m, 'dil:hotovy', ted + 8 * h), 'karusel'); assert.equal(C.kolizeDne(m, 'dil:karusel', ted + 90 * h), '');
+  assert.equal(C.kolizeDne({ vyjde: [{ klic: 'x', kdy: ted, kam: 'pribeh', nazev: 'P' }] }, 'y', ted), '');
+  assert.equal(C.vychoziCas(plan.dily[1], ted), t('2027-01-12T17:00:00')); assert.equal(C.vychoziCas(plan.dily[2], ted), t('2027-01-11T17:00:00'));
+  assert.equal(C.pribehReelu({ reel: 'r', delka: 59 }), ''); assert.ok(/ukázka \(0:15\)/.test(C.pribehReelu({ reel: 'r', delka: 94, pribehDelka: 15 }))); assert.ok(/jen příspěvek/.test(C.pribehReelu({ reel: 'r', delka: 94 })));
+});
+
+test('panter: zvolená oslava stojí tam, kde panter šablony, a jde zvětšit od pat', () => {
+  const pozy = { gol: { rozmer: [800, 1000] }, ronaldo: { rozmer: [1000, 1000] }, vykukuje_nad: { rozmer: [900, 600], hrana_y: 500 } };
+  const v = { t: 'panter', poza: 'gol', x: 100, y: 500, h: 500 }, s = { pribeh: [v], prispevek: [] };
+  const a = polohaPantera(v, pozy, {}, 1080), b = polohaPantera(v, pozy, { poza: 'ronaldo' }, 1080), c = polohaPantera(v, pozy, { poza: 'ronaldo', vel: 2, dx: 10, dy: -20 }, 1080);
+  assert.equal(a.poza, 'gol'); assert.equal(b.poza, 'ronaldo'); assert.equal(b.y + b.h, a.y + a.h); assert.equal(b.x + b.w / 2, a.x + a.w / 2);
+  assert.equal(c.h, 2 * b.h); assert.equal(c.y + c.h, b.y + b.h - 20); assert.equal(c.x + c.w / 2, b.x + b.w / 2 + 10);
+  // vykukující drží hranu, jiná póza na ní stojí
+  const hrana = { t: 'panter', poza: 'vykukuje_nad', x: 700, hrana_y: 1000, h: 250 };
+  assert.ok(drziHranu(hrana, {}) && !drziHranu(hrana, { poza: 'ronaldo' })); assert.equal(Math.round(polohaPantera(hrana, pozy, { poza: 'ronaldo' }, 1080).y + polohaPantera(hrana, pozy, { poza: 'ronaldo' }, 1080).h), 1000);
+  // šablona bez pantera: až když si ho člověk přidá
+  assert.equal(vrstvaPantera(s, 'prispevek', {}), null); assert.ok(vrstvaPantera(s, 'prispevek', { pridany: true }).paty); assert.equal(vrstvaPantera(s, 'pribeh', { pridany: true }), v);
+  assert.equal(polohaPantera(v, pozy, { poza: 'neznama' }, 1080).poza, 'gol');
+});
+
+test('zápasy připravené rovnou: nejbližší každého týmu, mládež z plakátu, doporučený čas', () => {
+  const z = (id, tym, zacatek, o) => Object.assign({ id, tym, zacatek, domaci: 'FK Agro Vnorovy', hoste: 'TJ Soupeř', doma: true, vysledek: '' }, o), ted = t('2027-03-27T10:00:00');
+  const l = [z('a1', 'A', '2027-03-21T15:00'), z('a2', 'A', '2027-03-28T15:00'), z('a3', 'A', '2027-04-04T15:00'), z('b1', 'B', '2027-03-28T10:00'), z('v1abc', 'Mladší žáci', '2027-04-03T09:00', { vlastni: true })];
+  assert.deepEqual(U.nejblizsiZapasy(l, ted).map((x) => x.id), ['a2', 'b1', 'v1abc']);
+  assert.deepEqual(U.nejblizsiZapasy([l[0]], ted), [], 'po sezóně už nic');
+  // pozvánka v den zápasu v 9:00 (i když se v noci mění čas), brzký výkop dřív, sestava hodinu před ním
+  assert.equal(U.vhodnyCas('dnes', l[1], ted), t('2027-03-28T09:00:00')); assert.equal(U.vhodnyCas('stream', l[3], ted), t('2027-03-28T07:00:00')); assert.equal(U.vhodnyCas('sestava', l[1], ted), t('2027-03-28T14:00:00'));
+  assert.equal(U.vhodnyCas('gol', l[1], ted), 0); assert.equal(U.vhodnyCas('dnes', l[1], t('2027-03-28T08:00:00')), 0); assert.equal(U.vhodnyCas('dnes', l[1], t('2027-01-02T08:00:00')), 0); assert.equal(U.vhodnyCas('dnes', null, ted), 0);
+  const m = U.mladezZapasy({ '2026-10-17': { doma: [['ST. ŽÁCI', 'RATÍŠKOVICE B', 'x.jpg', 'NEDĚLE', '12:15']], venku: [], tyden: [] } });
+  assert.equal(m.length, 1); assert.equal(m[0].tym, 'Starší žáci'); assert.equal(U.cas(m[0]), t('2026-10-18T12:15:00')); assert.ok(m[0].doma);
+});
+
+test('co nás čeká: týden, měsíc, příprava, jeden tým', () => {
+  const z = (id, tym, zacatek, o) => Object.assign({ id, tym, zacatek, domaci: 'TJ Soupeř', hoste: 'FK Agro Vnorovy', doma: false, vysledek: '', soutez: '6. liga dospělí', kolo: 14 }, o), ted = t('2027-03-24T10:00:00');
+  const l = [z('a', 'A', '2027-03-27T15:00'), z('b', 'B', '2027-03-28T15:00'), z('c', 'A', '2027-04-03T15:00'), z('v1abc', 'A', '2027-03-26T18:00', { vlastni: true, kolo: '', soutez: '' }), z('v2abc', 'A', '2027-03-25T18:00', { vlastni: true, soutez: 'Zimní turnaj' })];
+  const tyden = U.prehledZapasu(l, {}, ted), mesic = U.prehledZapasu(l, { typ: 'mesic', od: '2027-04' }, ted), pr = U.prehledZapasu(l, { typ: 'priprava' }, ted), jen = U.prehledZapasu(l, { typ: 'mesic', tym: 'B' }, ted);
+  assert.equal(tyden.nadpis, 'CO NÁS ČEKÁ'); assert.equal(tyden.datum, '22.–28. března'); assert.deepEqual(tyden.zapasy.map((x) => x.den), ['čt 25. 3.', 'pá 26. 3.', 'so 27. 3.', 'ne 28. 3.']);
+  assert.equal(mesic.nadpis, 'DUBEN'); assert.equal(mesic.zapasy.length, 1); assert.equal(mesic.zapasy[0].stitek, '14. kolo', 'u jednoho týmu je na kartě kolo');
+  assert.deepEqual(pr.zapasy.map((x) => x.stitek), ['Příprava'], 'turnaj do přípravy nepatří'); assert.equal(jen.datum, 'B tým · 2027');
+  assert.deepEqual(U.obdobiSeZapasy(l, 'mesic', '', ted).map((x) => [x.klic, x.pocet]), [['2027-03', 4], ['2027-04', 1]]);
+  // v neděli večer po posledním zápase se nabídne rovnou další týden
+  assert.equal(U.prehledZapasu(l, {}, t('2027-03-28T20:00:00')).od, '2027-03-29'); assert.deepEqual(U.prehledZapasu([], {}, ted).zapasy, []);
+  for (let n = 1; n <= MAX_KARET; n++) { const k = mrizkaKaret(n, 900, 1200); assert.ok(k.sloupcu * k.radku >= n && k.sloupcu * k.kw + (k.sloupcu - 1) * k.mezera <= 901 && k.radku * k.kh + (k.radku - 1) * k.mezera <= 1201, n + ' karet se vejde'); }
+});
+
+test('panter jde dát kamkoli, střed zůstane v obrázku', () => {
+  const pozy = { gol: { rozmer: [800, 1000] }, vykukuje_nad: { rozmer: [900, 600], hrana_y: 500 } }, hrana = { t: 'panter', poza: 'vykukuje_nad', x: 700, hrana_y: 1000, h: 250 }, v = { t: 'panter', poza: 'gol', x: 100, y: 500, h: 500 };
+  const a = polohaPantera(hrana, pozy, {}, 1080, 1920), b = polohaPantera(hrana, pozy, { dy: -300, vel: 1.5 }, 1080, 1920);
+  assert.ok(b.y < a.y && b.h > a.h, 'i vykukující se posune nahoru a zvětší');
+  const c = polohaPantera(v, pozy, { dx: 9000, dy: 9000 }, 1080, 1920); assert.equal(Math.round(c.x + c.w / 2), 1080); assert.equal(Math.round(c.y + c.h / 2), 1920); assert.ok(c.dx < 9000 && c.dy < 9000, 'vrátí skutečný posun');
+  // jakmile se odtáhne z místa, patří nad karty a pruhy, ne pod ně
+  assert.ok(!panterNavrch(hrana, {}) && !panterNavrch(hrana, { dx: 50 }) && panterNavrch(hrana, { dy: -80 }) && panterNavrch(v, { dx: 20 }));
 });
 
 console.log((process.exitCode ? 'NEPROŠLO, v pořádku ' : 'Studio: v pořádku ') + ok + ' testů');

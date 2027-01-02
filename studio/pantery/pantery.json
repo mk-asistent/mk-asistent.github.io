@@ -1,45 +1,21 @@
 {
- "mava": {
-  "rozmer": [
-   713,
-   1350
-  ]
- },
- "vykukuje_nad": {
-  "rozmer": [
-   938,
-   760
-  ],
-  "hrana_y": 691.2
- },
- "vykukuje_oci": {
-  "rozmer": [
-   880,
-   520
-  ],
-  "hrana_y": 451.6
- },
- "vykukuje_bok": {
-  "rozmer": [
-   666,
-   1000
-  ],
-  "hrana_x": 592.5
- },
- "opira_se": {
-  "rozmer": [
-   639,
-   1350
-  ],
-  "bod_lokte": [
-   548.2,
-   765.1
-  ]
- },
- "gol": {
-  "rozmer": [
-   873,
-   1350
-  ]
- }
+ "mava": {"rozmer": [713, 1350], "jak": "mává"},
+ "vykukuje_nad": {"rozmer": [938, 760], "hrana_y": 691.2},
+ "vykukuje_oci": {"rozmer": [880, 520], "hrana_y": 451.6},
+ "vykukuje_bok": {"rozmer": [666, 1000], "hrana_x": 592.5},
+ "opira_se": {"rozmer": [639, 1350], "bod_lokte": [548.2, 765.1]},
+ "gol": {"rozmer": [873, 1350], "jak": "raduje se"},
+ "ronaldo": {"rozmer": [820, 1000], "oslava": true, "jak": "rozkročený výskok", "vzor": "Cristiano Ronaldo", "cislo": [[336.2, 429.8], [406.4, 425.4], [408.5, 496.8], [333.7, 500.9]]},
+ "mbappe": {"rozmer": [445, 1000], "oslava": true, "jak": "založené ruce", "vzor": "Kylian Mbappé"},
+ "haaland": {"rozmer": [701, 1000], "oslava": true, "jak": "meditace", "vzor": "Erling Haaland", "cislo": [[261.5, 564.1], [348.1, 566.0], [346.4, 654.1], [263.2, 652.0]]},
+ "bellingham": {"rozmer": [787, 1000], "oslava": true, "jak": "rozpažené ruce", "vzor": "Jude Bellingham", "cislo": [[325.6, 404.9], [389.3, 401.4], [391.8, 470.6], [320.4, 473.9]]},
+ "palmer": {"rozmer": [433, 1000], "oslava": true, "jak": "zima", "vzor": "Cole Palmer"},
+ "skluz": {"rozmer": [919, 1000], "oslava": true, "jak": "skluz po kolenou", "vzor": "Fernando Torres", "cislo": [[423.8, 466.3], [511.0, 453.5], [550.5, 514.0], [455.5, 541.1]]},
+ "letadlo": {"rozmer": [739, 1000], "oslava": true, "jak": "letadlo", "vzor": "Vincenzo Montella", "cislo": [[307.0, 485.0], [375.9, 468.4], [398.3, 535.6], [337.0, 551.6]]},
+ "salto": {"rozmer": [748, 1000], "oslava": true, "jak": "salto", "vzor": "Miroslav Klose", "cislo": [[302.0, 416.0], [370.0, 419.8], [372.0, 489.0], [301.0, 490.6]]},
+ "tanec": {"rozmer": [597, 1000], "oslava": true, "jak": "tanec", "vzor": "Vinícius Júnior", "cislo": [[273.7, 425.4], [332.7, 424.0], [331.6, 494.0], [272.4, 493.1]]},
+ "derby": {"rozmer": [616, 1000], "oslava": true, "jak": "svaly", "vzor": "Mario Balotelli"},
+ "poskakuje": {"rozmer": [617, 1000], "oslava": true, "jak": "poskakování", "cislo": [[270.5, 406.0], [325.1, 394.4], [326.8, 464.1], [267.7, 473.9]]},
+ "znak": {"rozmer": [431, 1000], "oslava": true, "jak": "políbení znaku", "cislo": [[270.2, 656.2], [342.1, 661.2], [351.4, 717.0], [273.4, 722.4]]},
+ "rev": {"rozmer": [724, 1000], "oslava": true, "jak": "řev", "cislo": [[287.9, 493.7], [360.0, 507.4], [357.6, 582.1], [290.2, 570.1]]}
 }

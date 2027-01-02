@@ -617,16 +617,32 @@ Motor: akce `plakaty`, `plakatUlozit`, `plakatNastaveni`, `plakatPopisek`, `plak
 Samostatná stránka `studio/` ve stejném repu, vlastní aplikace na plochu i vlastní service worker (`studio/sw.js`; hlavní
 `sw.js` adresy pod `/studio/` neobsluhuje a mezipaměti `studio-…` nemaže). Michal: „potřeboval bych toho asistenta ale dát
 i někomu jinému .. aby měl přístup jen jakoby k tomuhle“ – proto do ní vede vlastní klíč, který v motoru nic jiného neumí.
+Od 2. 1. 2027 je **všechno kolem Instagramu na jednom místě ve Studiu** (Michal: „chtěl bych to mít vše ve studiu“): v pásu i menu
+Asistenta je místo Reelů jen odkaz na Studio; stránka Reely (plán, dráhy, zápasy) zůstává na `?otevri=reely` a vede na ni odkaz dole ve Studiu.
+- **Chystá se** = první stránka, jen nevydané věci (`studio/js/chysta.js`, třídění čistě v `chysta_data.js`): Čeká na tebe · Nejbližší zápasy ·
+  Vyjde samo · Hotové, čeká na termín · Ještě se vyrábí. Klepnutí otevře **okno vydání** (`vydani.js`): popisek s návrhy, kam (příspěvek,
+  příspěvek + příběh, jen příběh), účty k označení (`ig.js` – skupiny a jména z Asistenta), kdy. Vyšlé věci jsou až pod „Co už vyšlo ze Studia“.
+- **Zápasy připravené rovnou:** nejbližší zápas každého týmu (`nejblizsiZapasy`) má na Chystá se hotové náhledy (pozvánka, živě, sestava, pak podle
+  průběhu), na Vytvořit se týmy přepínají jedním klepnutím. Pozvánka na pozdější zápas se sama nabídne na den zápasu (`vhodnyCas`).
+- **Zápasy mimo rozpis** (příprava, turnaj, mládež) se zadají jednou a vidí je všichni (`studioZapas`, nejvýš 40, po 60 dnech od odehrání zmizí).
+- **Co nás čeká** (šablona `prehled`): kartičky zápasů na týden, měsíc nebo přípravu, všechny týmy nebo jeden; přípravky a žáci z `MLADEZ` plakátu.
+- **Oprava odeslaného:** s obrázkem jde do motoru i rozdělaná práce (`prace.json` ve složce položky) → **Upravit** ho kdykoli otevře, nová verze
+  nahradí starou (`nahrazuje`). Položka s jiným skóre, než jaké platí teď, má štítek **Starý výsledek**. Co už na Instagramu vyšlo, tam nahradit nejde –
+  oprava jde ven jako nový příspěvek.
+- **Panter** se chytne v obrázku z kterékoli části editoru a přesune kamkoli, dvěma prsty se zvětší. **Kdo jak slaví** (`#/hraci`, `oslavy.js`): u hráče
+  oblíbený fotbalista a oslava, u gólu se pak nabídne sama. Po prohře, po inkasovaném gólu ani u zranění panter není.
 - **Přístupy** (Nastavení → **Studio**): jméno a co smí – **Smí zveřejnit** (výchozí, Michal 29. 12.) nebo **Jen připraví, já schválím**. Po
   přidání se jednou ukáže odkaz `studio/#pristup=…` (adresa motoru a klíč `st_…`, jen za `#` – na server se neposílá);
   kdo ho má, je ve Studiu. Ztracený odkaz = přístup zrušit a přidat znovu. Zrušený přestane platit hned; co už
   z něj bylo naplánované, vyjde, dokud to Michal ve Studiu nezruší. Nejvýš 10 přístupů.
 - **Motor:** klíč `st_…` jde jen do tabulky `STUDIO_AKCE` (samostatná, ne výběr z `AKCE`): `studioData`, `studioHraci`,
-  `studioYoutube`, `studioSada` (vzhled zápasu), `studioFotkaTymu` / `studioFotkaTymuUlozit` (společná fotka týmu), `studioSestava` (text ze snímku sestavy), `studioUlozit`, `studioObrazky`, `studioZrusit`, `studioKrok`.
+  `studioYoutube`, `studioSada` (vzhled zápasu), `studioFotkaTymu` / `studioFotkaTymuUlozit` (společná fotka týmu), `studioSestava` (text ze snímku sestavy), `studioUlozit`, `studioObrazky`, `studioZrusit`, `studioKrok`,
+  od 2. 1. 2027 `studioPlan`, `studioDilUlozit`, `studioReel`, `studioReelZrusit`, `studioReelKrok`, `studioSnimky`, `studioReelVideo` (co se chystá a vydání dílů z plánu), `studioPrace`, `studioZapas`.
+  Co motor umí navíc, posílá v `studioData.umi` (`STUDIO_UMI`) – Studio podle toho ovládání ukáže, se starším motorem jede dál bez něj.
   Cokoli jiného odmítne. Ve vlastnosti `STUDIO_PRISTUPY` je jen otisk klíče. Přístup vidí jen svoje položky. Akce
   `studioPristup…` a `studioSchvalit` umí jen hlavní klíč.
 - **Data:** `CLAUDE_SCHRANKA/REELY/studio/` – `studio.json` (položky, nejvýš 30), `<id>/01.jpg…`, `hraci.json`, `nastaveni.json`
-  (YouTube, sady zápasů), `tymy/<tým>.jpg` (společná fotka do sestavy – `A`, `B`, `dorost`, `starsi-zaci`…; smí ji tam dát i Claude); plán ve
+  (YouTube, sady zápasů, zápasy mimo rozpis), `tymy/<tým>.jpg` (společná fotka do sestavy – `A`, `B`, `dorost`, `starsi-zaci`…; smí ji tam dát i Claude); plán ve
   vlastnosti `STUDIO_PLAN`. Ostatní píše jen motor.
 - **Šablony:** `studio/sablony.json`; `stranou: true` = Michal ji nevybral, nenabízí se (rozdělaná práce s ní funguje dál, stačí
   příznak smazat). `fotkaTymu: true` = místo fotky se samo vyplní společnou fotkou týmu.

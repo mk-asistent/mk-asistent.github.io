@@ -4,13 +4,16 @@
 //
 // VERZE = otisk obsahu souborů: po každé změně `node testy/sw_verze.js --zapsat`.
 
-const VERZE = 'studio-e4cb04d23c35';
+const VERZE = 'studio-94b82c0562d2';
 const SOUBORY = [
   './', 'index.html', 'studio.css', 'manifest.webmanifest', 'sablony.json',
   'js/start.js', 'js/jadro.js', 'js/udaje.js', 'js/pamet.js', 'js/kresli.js', 'js/prehled.js', 'js/editor.js', 'js/sestava.js', 'js/hotovo.js',
-  '../js/api.js', '../js/pomocne.js', '../js/ucet.js', '../js/plakat.js', '../js/plakat_data.js', '../js/ikony.js',
+  'js/chysta.js', 'js/chysta_data.js', 'js/vydani.js', 'js/ig.js', 'js/oslavy.js',
+  '../js/api.js', '../js/pomocne.js', '../js/ucet.js', '../js/plakat.js', '../js/plakat_data.js', '../js/ikony.js', '../js/pribeh_obrazek.js',
   'obr/dres.webp', 'obr/znak.webp', 'obr/ukazka.webp', 'pantery/pantery.json',
   'pantery/mava.webp', 'pantery/gol.webp', 'pantery/opira_se.webp', 'pantery/vykukuje_nad.webp', 'pantery/vykukuje_oci.webp', 'pantery/vykukuje_bok.webp',
+  'pantery/ronaldo.webp', 'pantery/mbappe.webp', 'pantery/haaland.webp', 'pantery/bellingham.webp', 'pantery/palmer.webp', 'pantery/skluz.webp', 'pantery/letadlo.webp',
+  'pantery/salto.webp', 'pantery/tanec.webp', 'pantery/derby.webp', 'pantery/poskakuje.webp', 'pantery/znak.webp', 'pantery/rev.webp',
   'ikony/ikona-192.png', 'ikony/apple-touch-icon.png'
 ];
 const ZNAKY = 'studio-znaky-2', PISMO = 'studio-pismo';

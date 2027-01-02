@@ -2,15 +2,22 @@
 // šablony, které se zrovna hodí, a všechny šablony po oddílech.
 
 import { IKONY } from '../../js/ikony.js';
-import { S, $, $$, esc, hooky, zapas, zapasy, prubeh, zmenPrubeh, smazPrubeh, sestava, vyberZapas, ulozVlastni, smazVlastni, youtube, sadaTed, vyberSadu, motor, prevezmi, znakPro, pripravZnaky, sablona,
-  novaStrana, kresliNahled, nahledy, toast, okno, kopiruj, prejdi, jeMichal, jePripojeno, mojeFronta, hraci, chybaHtml } from './jadro.js';
+import { S, $, $$, esc, hooky, zapas, zapasy, prubeh, zmenPrubeh, smazPrubeh, oficialniSkore, sestava, vyberZapas, ulozVlastni, smazVlastni, youtube, sadaTed, vyberSadu, motor, prevezmi, znakPro, pripravZnaky, sablona,
+  novaStrana, kresliNahled, nahledy, toast, okno, kopiruj, prejdi, jeMichal, jePripojeno, mojeFronta, hraci, umi, chybaHtml } from './jadro.js';
 import * as U from './udaje.js';
 
 // ---------------------------------------------------------------- karta zápasu
 
+const souper = (z) => U.nazevSoupere(z.doma ? z.hoste : z.domaci), tymZapasu = (z) => U.TYMY[z.tym] || z.nazevTymu || z.tym;
+/** Nejbližší zápas každého týmu na jedno klepnutí – soupeř se nikde nevybírá. */
+function tymyHtml() {
+  const l = U.nejblizsiZapasy(zapasy(), Date.now());
+  return l.length < 2 ? '' : '<nav class="cipy cipy--tymy" aria-label="Nejbližší zápasy">' + l.map((z) => '<button class="cip' + (z.id === S.zapasId ? ' je' : '') + '" data-a="zvol-zapas" data-id="' + esc(z.id) + '">' + esc(tymZapasu(z)) + ' <i>' + esc(souper(z)) + '</i></button>').join('') + '</nav>';
+}
+
 const skoreText = (z) => { const s = U.skoreZapasu(z, prubeh(z.id)); return s ? s.join(':') : ''; };
 
-function kartaZapasu(z, plna) {
+export function kartaZapasu(z, plna) {
   if (!z) {
     return '<section class="zapas-karta zapas-karta--prazdna"><p>' + (S.nacitam ? 'Načítám zápasy…' : 'Žádný zápas není načtený.') + '</p>' +
       '<button class="tl tl--svetle" data-a="vlastni">' + IKONY.plus + 'Přidat vlastní zápas</button></section>';
@@ -21,7 +28,7 @@ function kartaZapasu(z, plna) {
   return '<section class="zapas-karta"><header><span class="pilulka' + (f === 'hraje' ? ' pilulka--zive' : '') + '">' + esc(stitek) + '</span>' +
     '<button class="zk__vyber" data-a="vyber-zapas">' + esc([h.tym, h.kolo ? h.kolo + '. kolo' : h.soutez].filter(Boolean).join(' · ')) + IKONY.vpravo + '</button></header>' +
     '<div class="zk__tymy">' + tym(h.domaci) + '<strong class="zk__skore">' + (sk || '–:–') + '</strong>' + tym(h.hoste) + '</div>' +
-    '<p class="zk__misto">' + esc([h.den, h.datum, h.cas].filter(Boolean).join(' ') + (h.misto ? ' · ' + h.misto : '')) + '</p>' +
+    '<p class="zk__misto">' + esc([h.den, h.datum, h.cas].filter(Boolean).join(' ') + (h.misto ? ' · ' + h.misto : '')) + '</p>' + (z.vlastni ? '<button class="zk__vyber zk__uprav" data-a="vlastni" data-id="' + esc(z.id) + '">Upravit zápas</button>' : '') +
     (hra || plna ? '<div class="zk__akce"><button class="tl tl--gol" data-a="gol">GÓL!</button><button class="tl tl--tmave" data-a="inkasovali">Inkasovali</button>' +
       '<button class="tl tl--tmave" data-a="polocas">Poločas</button><button class="tl tl--tmave" data-a="konec">Konec</button></div>' : '') + '</section>';
 }
@@ -47,13 +54,13 @@ export function vykresliPrehled(el) {
   const hodi = U.hodiSe(f, v, sadaTed()).map(sablona).filter((s) => s && !s.stranou); // `stranou` = Michal nevybral, nenabízí se
   const oddil = S.oddil || U.ODDILY[0];
   const seznam = U.sadaPrvni(S.sablony.filter((s) => !s.stranou && U.oddilSkupiny(s.skupina) === oddil && U.hodiSeVysledku(s, v)), sadaTed());
-  const ceka = jeMichal() ? ((S.data && S.data.polozky) || []).filter((p) => p.plan && p.plan.stav === 'navrh').length : 0;
+  const ceka = jeMichal() && !umi('plan') ? ((S.data && S.data.polozky) || []).filter((p) => p.plan && p.plan.stav === 'navrh').length : 0;
   el.innerHTML = '<div class="prehled"><div class="prehled__bok">' +
     chybaHtml() +
     (!jePripojeno() ? '<p class="hlaska"><span>Studio jede bez připojení. Obrázky jdou dělat a sdílet, zápasy a hráči se nenačtou.</span><button class="tl tl--male" data-a="pripojit">Připojit</button></p>' : '') +
-    kartaZapasu(z) +
+    tymyHtml() + kartaZapasu(z) +
     (ceka ? '<button class="radek radek--dulezity" data-kam="odeslane"><b>' + (ceka === 1 ? '1 návrh čeká' : ceka + (ceka < 5 ? ' návrhy čekají' : ' návrhů čeká')) + ' na schválení</b>' + IKONY.vpravo + '</button>' : '') +
-    (mojeFronta().length ? '<button class="radek radek--dulezity" data-kam="odeslane"><b>Čeká na signál: ' + mojeFronta().length + '</b>' + IKONY.vpravo + '</button>' : '') +
+    (mojeFronta().length ? '<button class="radek radek--dulezity" data-kam="' + (umi('plan') ? 'chysta' : 'odeslane') + '"><b>Čeká na signál: ' + mojeFronta().length + '</b>' + IKONY.vpravo + '</button>' : '') +
     (S.prace ? '<button class="radek" data-kam="editor"><canvas data-prace></canvas><span><small>Rozdělané</small><b>' + esc((sablona(S.prace.strany[S.prace.aktivni].sablona) || {}).nazev || 'Obrázek') + '</b></span>' + IKONY.vpravo + '</button>' : '') +
     '</div><div class="prehled__hlavni"><div class="hodi-hlava"><h2>Teď se hodí</h2>' + sadaHtml() + '</div><div class="pas">' + hodi.map(dlazdice).join('') + '</div>' +
     '<nav class="cipy" aria-label="Oddíly šablon">' + U.ODDILY.map((o) => '<button class="cip' + (o === oddil ? ' je' : '') + '" data-a="oddil" data-id="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</nav>' +
@@ -73,7 +80,8 @@ export function skoreHtml(z) {
   return '<div class="skore">' + strana(z.doma ? 'nase' : 'jejich', sk[0], h.domaci) + strana(z.doma ? 'jejich' : 'nase', sk[1], h.hoste) + '</div>' +
     '<div class="goly">' + goly.map((g, i) => '<div class="gol-radek"><input class="uzke" inputmode="numeric" placeholder="min" aria-label="Minuta" data-gol="' + i + '" data-co="min" value="' + esc(g.min || '') + '">' +
       '<input list="dl-hraci" placeholder="Střelec" aria-label="Střelec" autocomplete="off" data-gol="' + i + '" data-co="jmeno" value="' + esc(g.jmeno) + '"><button class="kulate" data-a="gol-pryc" data-i="' + i + '" aria-label="Odebrat střelce">×</button></div>').join('') +
-    '<button class="tl tl--male" data-a="gol-pridat">' + IKONY.plus + 'Přidat střelce</button></div>' + dlHraci();
+    '<button class="tl tl--male" data-a="gol-pridat">' + IKONY.plus + 'Přidat střelce</button></div>' +
+    (oficialniSkore(z) ? '<button class="tl tl--male" data-a="skore-fotbal">Vzít výsledek z fotbal.cz (' + oficialniSkore(z).join(':') + ')</button>' : '') + dlHraci();
 }
 export const dlHraci = () => '<datalist id="dl-hraci">' + hraci().map((x) => '<option value="' + esc(x.jmeno) + '">').join('') + '</datalist>';
 
@@ -81,6 +89,7 @@ export const dlHraci = () => '<datalist id="dl-hraci">' + hraci().map((x) => '<o
 export function klikSkore(el) {
   const a = el.dataset.a;
   if (a === 'skore') zmenPrubeh((p) => { p[el.dataset.kdo] += +el.dataset.o; });
+  else if (a === 'skore-fotbal') { const z = zapas(), o = oficialniSkore(z); zmenPrubeh((p) => { p.nase = z.doma ? o[0] : o[1]; p.jejich = z.doma ? o[1] : o[0]; }); } // střelci zůstanou
   else if (a === 'gol-pridat') zmenPrubeh((p) => { p.goly.push({ min: U.minutaGolu(zapas(), Date.now()), jmeno: '' }); });
   else if (a === 'gol-pryc') zmenPrubeh((p) => { p.goly.splice(+el.dataset.i, 1); });
   else return false;
@@ -122,7 +131,8 @@ export async function klikPrehled(el) {
   if (a === 'yt-kopie') return kopiruj(youtube(), 'Odkaz');
   if (a === 'yt-ulozit') return ulozYoutube(el);
   if (a === 'vyber-zapas') return vyberOkno();
-  if (a === 'vlastni') return vlastniOkno();
+  if (a === 'zvol-zapas') return zvolZapas(id);
+  if (a === 'vlastni') return vlastniOkno(id);
   return hooky.akce(el);
 }
 
@@ -134,25 +144,34 @@ async function ulozYoutube(el) {
   el.disabled = false;
 }
 
+async function zvolZapas(id) { vyberZapas(id); hooky.prekresli(); await pripravZnaky(); hooky.prekresli(); }
+
+/** Nahoře nejbližší zápas každého týmu, zbytek sbalený po týmech. */
 function vyberOkno() {
-  const ted = Date.now(), l = zapasy().slice().sort((a, b) => U.cas(a) - U.cas(b)), i = Math.max(0, l.findIndex((z) => U.cas(z) > ted - 7 * 864e5));
-  const radek = (z) => '<button class="radek' + (z.id === S.zapasId ? ' je' : '') + '" data-a="zvol" data-id="' + esc(z.id) + '"><span><b>' + esc(U.nazevSoupere(z.doma ? z.hoste : z.domaci)) + '</b><small>' + esc(U.TYMY[z.tym] || z.tym) + ' · ' + (z.doma ? 'doma' : 'venku') + ' · ' + esc(U.kdyKratce(U.cas(z), ted)) + '</small></span><i>' + esc(skoreText(z)) + '</i></button>';
-  const d = okno('<h2>Který zápas?</h2><button class="tl" data-a="vlastni">' + IKONY.plus + 'Vlastní zápas (příprava, turnaj)</button><div class="seznam">' + l.slice(i).map(radek).join('') + '</div>' + (i ? '<details><summary>Starší zápasy</summary><div class="seznam">' + l.slice(0, i).reverse().map(radek).join('') + '</div></details>' : ''), async (el) => {
+  const ted = Date.now(), l = zapasy().slice().sort((a, b) => U.cas(a) - U.cas(b)), brzy = U.nejblizsiZapasy(l, ted), dalsi = l.filter((z) => U.cas(z) > ted && brzy.indexOf(z) < 0), drive = l.filter((z) => U.cas(z) <= ted && brzy.indexOf(z) < 0).reverse();
+  const radek = (z) => '<button class="radek' + (z.id === S.zapasId ? ' je' : '') + '" data-a="zvol" data-id="' + esc(z.id) + '"><span><b>' + esc(souper(z)) + '</b><small>' + esc(tymZapasu(z)) + ' · ' + (z.doma ? 'doma' : 'venku') + ' · ' + esc(U.kdyKratce(U.cas(z), ted)) + '</small></span><i>' + esc(skoreText(z)) + '</i></button>';
+  const sbalene = (nazev, x) => (x.length ? '<details><summary>' + esc(nazev) + ' <i>' + x.length + '</i></summary><div class="seznam">' + x.map(radek).join('') + '</div></details>' : '');
+  const d = okno('<h2>Který zápas?</h2><div class="seznam">' + brzy.map(radek).join('') + '</div>' + [...new Set(dalsi.map(tymZapasu))].map((t) => sbalene(t + ': další', dalsi.filter((z) => tymZapasu(z) === t))).join('') + sbalene('Odehrané', drive) +
+    '<button class="tl" data-a="vlastni">' + IKONY.plus + 'Zápas mimo rozpis (příprava, turnaj)</button>', (el) => {
     d.close();
-    if (el.dataset.a === 'vlastni') return vlastniOkno();
-    vyberZapas(el.dataset.id); hooky.prekresli(); await pripravZnaky(); hooky.prekresli();
-  });
+    return el.dataset.a === 'vlastni' ? vlastniOkno() : zvolZapas(el.dataset.id);
+  }, 'okno--zapasy');
 }
 
-function vlastniOkno() {
-  const stary = S.vlastni.find((z) => z.id === S.zapasId), z = stary || { tym: 'A', doma: true };
-  const d = okno('<h2>' + (stary ? 'Upravit zápas' : 'Vlastní zápas') + '</h2><p>Pro přípravu, turnaj nebo mládež, která v rozlosování není. Zůstává v tomhle zařízení.</p><form class="formular">' +
+/** Zápas mimo rozlosování: nový, nebo úprava už zadaného (`id`). */
+function vlastniOkno(id) {
+  const stary = id && zapasy().find((z) => z.id === id && z.vlastni), z = stary || { tym: 'A', doma: true };
+  const d = okno('<h2>' + (stary ? 'Upravit zápas' : 'Zápas mimo rozpis') + '</h2><p>Příprava, turnaj nebo mládež. ' + (umi('zapasy') ? 'Uvidí ho každý, kdo Studio používá.' : 'Zůstane v tomhle zařízení.') + '</p><form class="formular">' +
     '<label>Soupeř<input name="souper" required autocomplete="off" value="' + esc(stary ? (z.doma ? z.hoste : z.domaci) : '') + '"></label>' +
     '<label>Tým<select name="tym">' + Object.keys(U.TYMY).concat(U.MLADEZ).map((t) => '<option value="' + t + '"' + (z.tym === t ? ' selected' : '') + '>' + (U.TYMY[t] || t) + '</option>').join('') + '</select></label>' +
     '<label>Kdy<input name="kdy" type="datetime-local" required value="' + esc((z.zacatek || '').slice(0, 16)) + '"></label>' +
     '<label>Kde<select name="doma"><option value="1">Doma</option><option value=""' + (z.doma ? '' : ' selected') + '>Venku</option></select></label>' +
     '<label>Místo<input name="misto" autocomplete="off" placeholder="nepovinné" value="' + esc(z.misto || '') + '"></label><label>Soutěž<input name="soutez" autocomplete="off" placeholder="třeba Přípravný zápas" value="' + esc(z.soutez || '') + '"></label>' +
-    '<div class="tlacitka">' + (stary ? '<button type="button" class="tl tl--male" data-a="smazat">Smazat</button>' : '') + '<button class="tl tl--hlavni">Uložit zápas</button></div></form>', () => { smazVlastni(S.zapasId); vyberZapas(); d.close(); hooky.prekresli(); });
+    '<div class="tlacitka">' + (stary ? '<button type="button" class="tl tl--male" data-a="smazat">Smazat</button>' : '') + '<button class="tl tl--hlavni">Uložit zápas</button></div></form>', async (el) => {
+    if (!el.dataset.jiste) { el.dataset.jiste = '1'; el.textContent = umi('zapasy') ? 'Opravdu smazat všem?' : 'Opravdu smazat?'; return; }
+    el.disabled = true;
+    try { await smazVlastni(stary.id); if (S.zapasId === stary.id) vyberZapas(); d.close(); hooky.prekresli(); } catch (e) { toast(e.message, true); el.disabled = false; }
+  });
   $('form', d).addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target)), doma = !!f.doma, nas = 'FK Agro Vnorovy';

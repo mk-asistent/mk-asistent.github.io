@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Studio">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'self'; form-action 'none'; object-src 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikony/ikona-192.png" type="image/png">
 <link rel="apple-touch-icon" href="ikony/apple-touch-icon.png">
@@ -22,8 +22,9 @@
 </head>
 <body>
 <header id="hlava">
-  <a class="znacka" href="#/sablony"><img src="obr/znak.webp" alt="" width="34" height="42"><span><b>Studio</b><small id="kdo"></small></span></a>
+  <a class="znacka" href="#/"><img src="obr/znak.webp" alt="" width="34" height="42"><span><b>Studio</b><small id="kdo"></small></span></a>
   <nav id="lista" aria-label="Hlavní">
+    <a href="#/chysta" data-str="chysta" hidden></a>
     <a href="#/sablony" data-str="sablony"></a>
     <a href="#/zapas" data-str="zapas"></a>
     <a href="#/sestava" data-str="sestava"></a>

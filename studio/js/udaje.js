@@ -1,8 +1,8 @@
 // Studio – čisté funkce bez prohlížeče (test testy/test_studio.mjs): zápas → hodnoty do šablon, co se zrovna hodí,
 // minuta gólu, sestava z textu snímku, popisky k příspěvku a hotové karusely.
 
-import { DNY, DNY_KR, MESICE, dm, hhmm, klub, pulnoc, terminDatum, pridejDny } from '../../js/pomocne.js';
-import { nazevNaPlakat, vikendZapasu } from '../../js/plakat.js';
+import { DNY, DNY_KR, MESICE, MESICE_1, dm, hhmm, klub, pulnoc, terminDatum, isoDatum, pridejDny } from '../../js/pomocne.js';
+import { nazevNaPlakat, vikendZapasu, casZTextu } from '../../js/plakat.js';
 
 export const TYMY = { A: 'A tým', B: 'B tým', dorost: 'Dorost' };
 /** Týmy, které v rozlosování nejsou – jdou vybrat u vlastního zápasu. */
@@ -96,6 +96,13 @@ export function vychoziZapas(zapasy, ted) {
   return l.filter((z) => cas(z) <= ted && ted - cas(z) < 20 * HODINA).pop() || l.find((z) => cas(z) > ted) || l[l.length - 1] || null;
 }
 
+/** Nejbližší zápas každého týmu (dnešní, právě skončený, jinak další) – áčko, béčko, dorost, pak ostatní podle času. */
+export function nejblizsiZapasy(zapasy, ted) {
+  const poradi = Object.keys(TYMY), kde = (z) => { const i = poradi.indexOf(z.tym); return i < 0 ? poradi.length : i; };
+  return [...new Set(zapasy.map((z) => z.tym))].map((t) => vychoziZapas(zapasy.filter((z) => z.tym === t), ted)).filter((z) => z && ted - cas(z) < 30 * HODINA)
+    .sort((a, b) => kde(a) - kde(b) || cas(a) - cas(b));
+}
+
 /** Kde zápas zrovna je: klid · zitra · dnes · pred (do 90 min) · hraje · po (do dalšího večera). */
 export function faze(z, ted) {
   if (!z || !Number.isFinite(cas(z))) return 'klid';
@@ -131,13 +138,21 @@ export const sablonyKonce = (vysledek, idSady) => (vysledek === 'remiza' || vysl
 /** Celý zápas v jedné sadě, jak jde za sebou. */
 export const celaSada = (idSady, vysledek) => { const s = sada(idSady); return [].concat(s.dnes, s.stream, s.sestava, s.gol, s.polocas, sablonyKonce(vysledek || 'vyhra', idSady), 'hrac_zapasu'); };
 
-const HODI_SE = { klid: ['program', 'vysledky', 'narozeniny'], zitra: ['#dnes', '#stream', 'program'], dnes: ['#dnes', '#stream', '#sestava'], pred: ['#sestava', '#stream', '#dnes'],
+const HODI_SE = { klid: ['prehled', 'program', 'vysledky', 'narozeniny'], zitra: ['#dnes', '#stream', 'program', 'prehled'], dnes: ['#dnes', '#stream', '#sestava'], pred: ['#sestava', '#stream', '#dnes'],
   hraje: ['#gol', '#polocas', '#moment'], po: ['KONEC', 'hrac_zapasu', '#moment', 'vysledky'] };
 export const hodiSe = (f, vysledek, idSady) => (HODI_SE[f] || HODI_SE.klid).flatMap((id) => (id === 'KONEC' ? sablonyKonce(vysledek, idSady) : id[0] === '#' ? sada(idSady)[id.slice(1)] : [id]));
 /** Závěrečné šablony jen podle výsledku – po prohře se nenabízí radost. */
 export const hodiSeVysledku = (s, vysledek) => s.skupina !== 'konec' || !vysledek || s.id.indexOf('konec_' + vysledek) === 0;
 /** Šablony ze sady zápasu první, zbytek v původním pořadí. */
 export const sadaPrvni = (l, idSady) => { const v = celaSada(idSady).concat(sada(idSady).moment); return l.filter((s) => v.indexOf(s.id) >= 0).concat(l.filter((s) => v.indexOf(s.id) < 0)); };
+
+/** Obrázek připravený dopředu má vyjít až v den zápasu: pozvánka a přenos v 9:00 (brzký výkop o 3 hodiny dřív), sestava hodinu před
+ *  výkopem. 0 = nemá doporučený čas, zápas je dnes nebo dál, než jde plánovat (motor: 60 dní). */
+export function vhodnyCas(skupina, z, ted) {
+  const t = z ? cas(z) : NaN;
+  if (!(t > ted) || pulnoc(t) === pulnoc(ted) || t - ted > 59 * 864e5) return 0;
+  return skupina === 'sestava' ? t - HODINA : skupina === 'dnes' || skupina === 'stream' ? Math.min(new Date(t).setHours(9, 0, 0, 0), t - 3 * HODINA) : 0;
+}
 
 /** Minuta právě padlého gólu (přestávka 15 min); po skončení a dlouho předem prázdná. */
 export function minutaGolu(z, ted) {
@@ -163,6 +178,62 @@ export function datumVikendu(z) {
   if (!z || !Number.isFinite(cas(z))) return '';
   const a = new Date(terminDatum(vikendZapasu(cas(z)))), b = new Date(pridejDny(a.getTime(), 1));
   return a.getMonth() === b.getMonth() ? a.getDate() + '.–' + b.getDate() + '. ' + MESICE[b.getMonth()] : a.getDate() + '. ' + MESICE[a.getMonth()] + ' – ' + b.getDate() + '. ' + MESICE[b.getMonth()];
+}
+
+// ---------------------------------------------------------------- přehled zápasů v kartičkách (týden, měsíc, příprava)
+
+const MLADEZ_PLAKAT = { 'ST. ŽÁCI': 'Starší žáci', 'ML. ŽÁCI': 'Mladší žáci', 'ST. PŘÍPRAVKA': 'Starší přípravka', 'ML. PŘÍPRAVKA': 'Mladší přípravka' };
+/** „VESELÍ NAD MORAVOU“ → „Veselí nad Moravou“, „HR. LHOTA/LIPOV“ → „Hr. Lhota/Lipov“ */
+const zVerzalek = (s) => String(s || '').toLocaleLowerCase('cs').replace(/(^|[\s/-])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('cs')).replace(/(\S\s)(Nad|Pod|U|N\.)(?=\s)/g, (m, a, b) => a + b.toLowerCase());
+/** Mládež z rozlosování na plakát (js/plakat_data.js MLADEZ: sobota → doma, venku, tyden) jako zápasy. */
+export function mladezZapasy(mladez) {
+  return Object.keys(mladez || {}).flatMap((so) => {
+    const m = mladez[so], rok = +so.slice(0, 4), sobota = terminDatum(so);
+    const zapas = (r, doma, t) => { const s = zVerzalek(r), nas = 'FK Agro Vnorovy'; return { souper: s, doma, domaci: doma ? nas : s, hoste: doma ? s : nas, zacatek: new Date(t).toISOString() }; };
+    const vikend = (den, cs) => { const c = /(\d{1,2}):(\d{2})/.exec(cs) || [0, 0, 0], d = new Date(pridejDny(sobota, /^ne/i.test(den) ? 1 : /^p[aá]/i.test(den) ? -1 : 0)); d.setHours(+c[1], +c[2]); return d.getTime(); };
+    return (m.doma || []).map((r) => Object.assign({ tym: r[0] }, zapas(r[1], true, vikend(r[3], r[4])))).concat((m.venku || []).map((r) => Object.assign({ tym: r[0] }, zapas(r[1], false, vikend(r[3], r[3])))),
+      (m.tyden || []).map((r) => Object.assign({ tym: r[0] }, zapas(r[2], !!r[1], casZTextu(r[3], r[4], rok)))));
+  }).filter((z) => Number.isFinite(cas(z))).map((z) => Object.assign(z, { id: 'ml:' + z.tym + z.zacatek, tym: MLADEZ_PLAKAT[z.tym] || zVerzalek(z.tym), mladez: true }));
+}
+
+const pondeli = (t) => pridejDny(pulnoc(t), -((new Date(t).getDay() + 6) % 7));
+const klicObdobi = (typ, t) => (typ === 'mesic' ? isoDatum(t).slice(0, 7) : isoDatum(pondeli(t)));
+const rozsah = (a, b) => { const x = new Date(a), y = new Date(b), m = (d) => MESICE[d.getMonth()]; return pulnoc(a) === pulnoc(b) ? x.getDate() + '. ' + m(x) : x.getDate() + '.' + (x.getMonth() === y.getMonth() ? '–' : ' ' + m(x) + ' – ') + y.getDate() + '. ' + m(y); };
+/** Zápasy mimo rozlosování, které nejsou turnaj = příprava. */
+const priprava = (z) => !!z.vlastni && !/turnaj|poh[aá]r/i.test(z.soutez || '');
+const vTymu = (z, tym) => !tym || (tym === 'mladez' ? !TYMY[z.tym] : z.tym === tym);
+/** Období, která mají od dneška nějaký zápas: [{ klic, nazev, pocet }] – týdny „23.–29. března“, nebo měsíce „březen 2027“. */
+export function obdobiSeZapasy(zapasy, typ, tym, ted) {
+  const od = klicObdobi(typ, ted), pocty = {};
+  zapasy.filter((z) => vTymu(z, tym)).forEach((z) => { const k = klicObdobi(typ, cas(z)); if (k >= od) pocty[k] = (pocty[k] || 0) + 1; });
+  return Object.keys(pocty).sort().map((k) => ({ klic: k, pocet: pocty[k], nazev: typ === 'mesic' ? MESICE_1[+k.slice(5) - 1] + ' ' + k.slice(0, 4) : rozsah(terminDatum(k), pridejDny(terminDatum(k), 6)) }));
+}
+/**
+ * Přehled: volba { typ: 'tyden' | 'mesic' | 'priprava', od?: klíč období, tym?: '' | 'A' | 'B' | 'dorost' | 'mladez' | jiný tým }.
+ * → { nadpis, datum, od, zapasy: [{ tym, stitek, souper, doma, den, cas }] }. Bez `od` nejbližší období, ve kterém se hraje.
+ * Odehraný zápas má místo času výsledek.
+ */
+export function prehledZapasu(zapasy, volba, ted, prubehy) {
+  const o = volba || {}, typ = o.typ || 'tyden', l = zapasy.filter((z) => Number.isFinite(cas(z)) && vTymu(z, o.tym)).sort((a, b) => cas(a) - cas(b));
+  let vyber, od = '', nadpis = 'CO NÁS ČEKÁ', datum = '';
+  if (typ === 'priprava') {
+    vyber = l.filter((z) => priprava(z) && cas(z) >= pulnoc(ted)); nadpis = 'PŘÍPRAVA';
+    if (vyber.length) datum = rozsah(cas(vyber[0]), cas(vyber[vyber.length - 1]));
+  } else {
+    const obdobi = obdobiSeZapasy(l, typ, '', ted);
+    od = (obdobi.find((x) => x.klic === o.od) || obdobi[0] || { klic: klicObdobi(typ, ted) }).klic;
+    // po víkendu se rovnou nabídne další týden, v neděli večer už nemá smysl ten končící
+    if (typ === 'tyden' && !o.od && obdobi[1] && !l.some((z) => klicObdobi(typ, cas(z)) === od && cas(z) > ted)) od = obdobi[1].klic;
+    vyber = l.filter((z) => klicObdobi(typ, cas(z)) === od);
+    if (typ === 'mesic') { nadpis = MESICE_1[+od.slice(5) - 1].toLocaleUpperCase('cs'); datum = od.slice(0, 4); } else datum = rozsah(terminDatum(od), pridejDny(terminDatum(od), 6));
+  }
+  const jeden = new Set(vyber.map((z) => z.tym)).size === 1, jmeno = (z) => TYMY[z.tym] || z.nazevTymu || z.tym || '';
+  if (jeden) datum = [jmeno(vyber[0]), datum].filter(Boolean).join(' · ');
+  return { nadpis, datum, od, zapasy: vyber.map((z) => {
+    const t = cas(z), sk = t < ted && skoreZapasu(z, prubehy && prubehy[z.id]), d = new Date(t);
+    return { tym: jmeno(z), stitek: jeden ? (z.kolo ? z.kolo + '. kolo' : priprava(z) ? 'Příprava' : kratkaSoutez(z.soutez) || jmeno(z)) : jmeno(z), souper: nazevSoupere(z.doma ? z.hoste : z.domaci), doma: !!z.doma,
+      den: DNY_KR[d.getDay()] + ' ' + dm(t), cas: sk ? sk.join(':') : d.getHours() || d.getMinutes() ? hhmm(t) : '' };
+  }) };
 }
 
 export function kdyKratce(t, ted) {
@@ -296,6 +367,10 @@ export function popisky(s, h, z) {
     d.konec = { vyhra: ['Výhra!\n\n' + vys + '\n\nDěkujeme za podporu.', (doma ? 'Body zůstávají doma.' : 'Body jedou s námi domů.') + '\n\n' + vys + '\n\nKterý moment byl nejlepší?'],
       remiza: ['Remíza.\n\n' + vys + '\n\nDěkujeme za podporu.', 'Dělíme se o body.\n\n' + vys + '\n\nDíky všem u hřiště.'],
       prohra: ['Konec zápasu.\n\n' + zapas + ' ' + h.skore + '\n\nDěkujeme za podporu.', zapas + ' ' + h.skore + '\n\nDíky všem, kdo byli s námi. Uvidíme se u dalšího zápasu.'] }[v];
+  }
+  if (s.id === 'prehled') {
+    const l = (h.zapasy || []).map((x) => '🗓️ ' + [velke(x.den), x.cas].filter(Boolean).join(' ') + ' · ' + (x.tym || x.stitek || 'FK Agro') + ' – ' + x.souper + (x.doma ? ' (doma)' : ' (venku)')).join('\n');
+    d.vikend = [velke(String(h.nadpis || '').toLocaleLowerCase('cs')) + (h.datum ? ' · ' + h.datum : '') + '\n\n' + l + '\n\nPřijďte nás podpořit.', 'Kam na Agro? Máme to hezky pohromadě. 👇\n\n' + l + '\n\nNa který zápas se chystáte?'];
   }
   const x = d[s.skupina === 'zitra' ? 'dnes' : s.skupina] || [h.nadpis || '', h.text || ''];
   return x.map((t) => (t ? t + ZNACKY : ZNACKY.trim()));

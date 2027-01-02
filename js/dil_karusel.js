@@ -47,7 +47,7 @@ export function sKaruselem(d) {
 function prijmi(polozky) {
   const znam = new Set(s.dily.map((d) => otisk(d.id))), n = {};
   // motor řadí od nejnovější – platí první
-  (polozky || []).forEach((x) => { if (x.druh === 'karusel' && x.moje && znam.has(x.otisk) && !n[x.otisk]) n[x.otisk] = { id: x.id, popisek: x.popisek, vytvoreno: x.vytvoreno, plan: x.plan || {} }; });
+  (polozky || []).forEach((x) => { const o = x.dil ? otisk(x.dil) : x.otisk; if (x.druh === 'karusel' && x.moje && znam.has(o) && !n[o]) n[o] = { id: x.id, popisek: x.popisek, vytvoreno: x.vytvoreno, plan: x.plan || {} }; });
   s.polozky = n;
   s.cteno = Date.now();
   if (!jeDemo()) uloziste.pis(ULOZISTE, n);
@@ -171,7 +171,7 @@ export function odesli(d, hned, o) {
     let id = x && x.id;
     // co už motor beze změny má, se znovu neposílá, jen se zveřejní
     if (!(hned && x && (P.rozpracovana(x.plan) || (P.ceka(x.plan) && !zmenenoOdPlanu(d, popisek))))) {
-      const r = await volej('studioUlozit', { druh: 'karusel', nazev: d.nazev, obrazky: o.snimky, nahled: await nahled(o.snimky[0]), otisk: otisk(d.id), popisek, kdy });
+      const r = await volej('studioUlozit', { druh: 'karusel', nazev: d.nazev, obrazky: o.snimky, nahled: await nahled(o.snimky[0]), otisk: otisk(d.id), popisek, kdy, dil: d.id });
       id = r.id;
       prijmi(r.polozky);
     }

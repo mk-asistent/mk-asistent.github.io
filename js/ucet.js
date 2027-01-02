@@ -58,7 +58,8 @@ const KOPIE_ZAPISU = {
   igSkupinaUlozit: ['reely', 'plakaty'], igSkupinaSmazat: ['reely', 'plakaty'], igJmenaUlozit: ['reely', 'plakaty'], igBezUctuUlozit: ['reely', 'plakaty'], igClovekSmazat: ['reely', 'plakaty'], igClovekObnovit: ['reely', 'plakaty'],
   // Studio (studio/): kopii na serveru nemá; ve značkách změn je počet návrhů ke schválení (řádek na Přehledu)
   studioUlozit: ['zmeny'], studioZrusit: ['zmeny'], studioSchvalit: ['zmeny'],
-  studioKrok: [], studioHraci: [], studioYoutube: [], studioSada: [], studioSestava: [], studioFotkaTymuUlozit: [], studioPristupNovy: [], studioPristupUpravit: [], studioPristupZrusit: [],
+  studioReel: ['reely', 'zmeny'], studioReelZrusit: ['reely', 'zmeny'], studioDilUlozit: ['reely'], studioReelKrok: [],
+  studioKrok: [], studioHraci: [], studioZapas: [], studioYoutube: [], studioSada: [], studioSestava: [], studioFotkaTymuUlozit: [], studioPristupNovy: [], studioPristupUpravit: [], studioPristupZrusit: [],
   // krok zveřejnění na Instagram: aplikace ho posílá každých ~15 s – kopie zneplatní až změna stavu (js/ig.js zmenaOblasti)
   igKrok: [],
   // Knihovna: kopii na serveru nemá (čte se z motoru na své stránce) – zápis zneplatní jen značky změn, server je hned obnoví
@@ -91,7 +92,7 @@ export const CTENI = ['info', 'schranka', 'posta', 'kalendar', 'kalendare', 'poc
   'reelKlipy', 'reelKlip', 'dilObrazky', // editor drah v aplikaci (klipy dílu, náhled klipu), snímky karuselu v okně dílu
   'kontakty', 'hledat', 'postaStitek', 'postaKategorie', 'auto', 'upozorneni', 'autoUctenkaFoto', 'zmeny', 'plakaty',
   'igStav', // čtení bez kopie nic nezneplatní (igStav = průběh zveřejňování na Instagram, js/ig.js)
-  'studioPristupy', 'studioData', 'studioObrazky', 'studioFotkaTymu', // Studio (jen z motoru)
+  'studioPristupy', 'studioData', 'studioObrazky', 'studioFotkaTymu', 'studioPlan', 'studioSnimky', 'studioReelVideo', 'studioPrace', // Studio (jen z motoru)
   'igSkupiny', // skupiny k označení (js/ig_skupiny.js) – jen když je kopie reelů ani plakátů nemá
   'knihovna', 'knihovnaReserse']; // Knihovna (js/knihovna.js) – jen z motoru, kopii na serveru nemá
 

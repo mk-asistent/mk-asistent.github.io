@@ -1,23 +1,29 @@
-// Studio – start, adresy stránek (#/sablony, #/zapas, #/sestava, #/odeslane, #/editor), klepnutí a nabídka.
+// Studio – start, adresy stránek (#/chysta, #/sablony, #/zapas, #/sestava, #/hraci, #/odeslane, #/editor), klepnutí a nabídka.
 
 import { IKONY } from '../../js/ikony.js';
-import { S, $, $$, esc, hooky, VERZE_STUDIA, nactiZdroje, nactiPismo, nactiData, obnovFotky, pripravZnaky, vyberZapas, zapas, jePripojeno, mojeFronta, jeDemo, jeHost, maAsistenta, jeMichal, pripoj, odpoj, toast, okno, prejdi } from './jadro.js';
+import { S, $, $$, esc, hooky, VERZE_STUDIA, nactiZdroje, nactiPismo, nactiData, obnovFotky, pripravZnaky, vyberZapas, zapas, jePripojeno, mojeFronta, jeDemo, jeHost, maAsistenta, jeMichal, pripoj, odpoj, toast, okno, prejdi, umi } from './jadro.js';
 import { pristupZOdkazu } from './udaje.js';
+import { vykresliChysta, klikChysta } from './chysta.js';
+import { vykresliHrace, klikHraci } from './oslavy.js';
 import { vykresliPrehled, vykresliZapas, klikPrehled, piseSkore } from './prehled.js';
-import { vykresliEditor, klikEditor, pisEditor, otevri, otevriKarusel, kresliHned } from './editor.js';
+import { vykresliEditor, klikEditor, pisEditor, otevri, otevriKarusel, pokracuj, kresliHned } from './editor.js';
 import { vykresliSestavu, klikSestava, pisSestava } from './sestava.js';
 import { otevriHotovo, vykresliOdeslane, klikOdeslane } from './hotovo.js';
 
 const STRANKY = {
-  sablony: ['Šablony', IKONY.obrazek, vykresliPrehled, klikPrehled],
+  chysta: ['Chystá se', IKONY.kalendar, vykresliChysta, klikChysta],
+  sablony: ['Vytvořit', IKONY.plus, vykresliPrehled, klikPrehled],
   zapas: ['Zápas', IKONY.zapas, vykresliZapas, klikPrehled, piseSkore],
   sestava: ['Sestava', IKONY.lide, vykresliSestavu, klikSestava, pisSestava],
   odeslane: ['Odeslané', IKONY.instagram, vykresliOdeslane, klikOdeslane],
+  hraci: ['Hráči', '', vykresliHrace, klikHraci],
   editor: ['Editor', '', vykresliEditor, klikEditor, pisEditor]
 };
 const obsah = $('#obsah');
 let posledni = '', odlozeno = false, pripraveno = false;
-const stranka = () => { const s = location.hash.replace(/^#\//, ''); return STRANKY[s] ? s : 'sablony'; };
+/** První stránka je Chystá se; bez připojení, po chybě a se starším motorem (neumí plán) rovnou šablony. */
+const prvni = () => (!jePripojeno() || (S.data ? !umi('plan') : S.chyba) ? 'sablony' : 'chysta');
+const stranka = () => { const s = location.hash.replace(/^#\//, ''); return STRANKY[s] && !(s === 'chysta' && prvni() !== 'chysta') ? s : prvni(); };
 
 function prekresli() {
   if (!pripraveno) return;
@@ -28,11 +34,12 @@ function prekresli() {
   document.body.dataset.stranka = s;
   STRANKY[s][2](obsah);
   if (s !== posledni) { scrollTo(0, 0); posledni = s; }
-  $$('#lista a').forEach((x) => { const je = x.dataset.str === s; x.classList.toggle('je', je); if (je) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+  $$('#lista a').forEach((x) => { const je = x.dataset.str === (s === 'hraci' ? 'sestava' : s); x.classList.toggle('je', je); if (je) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+  $$('#lista [data-str="chysta"]')[0].hidden = prvni() !== 'chysta'; $$('#lista [data-str="odeslane"]')[0].hidden = prvni() === 'chysta';
   const k = S.data && S.data.kdo;
   $('#kdo').textContent = jeDemo() ? 'Ukázka' : k ? k.jmeno : 'FK Agro Vnorovy';
 }
-Object.assign(hooky, { prekresli, prejdi, otevri, otevriKarusel, hotovo: otevriHotovo, akce });
+Object.assign(hooky, { prekresli, prejdi, otevri, otevriKarusel, pokracuj, hotovo: otevriHotovo, akce });
 
 function akce(el) { if (el.dataset.a === 'pripojit') pripojitOkno(); }
 
@@ -51,13 +58,13 @@ obsah.addEventListener('focusout', () => setTimeout(() => {
 }, 150));
 addEventListener('hashchange', () => { if (!vezmiPristup()) prekresli(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && pripraveno) nactiData(); });
-addEventListener('online', async () => { await nactiData(); if (mojeFronta().length) { toast('Signál je zpátky. Co čeká, najdeš v Odeslaných.'); prekresli(); } });
+addEventListener('online', async () => { await nactiData(); if (mojeFronta().length) { toast('Signál je zpátky. Co čeká, můžeš poslat.'); prekresli(); } });
 
 // ---------------------------------------------------------------- přístup a nabídka
 
 function vezmiPristup() {
   const p = pristupZOdkazu(location.hash);
-  if (/^#pristup=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#/sablony'); // klíč nezůstane v adrese
+  if (/^#pristup=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#/'); // klíč nezůstane v adrese
   if (!p) return false;
   pripoj(p); toast('Přístup do Studia uložený'); nactiData(); prekresli();
   return true;
@@ -72,10 +79,11 @@ function pripojitOkno() {
 $('#menu').addEventListener('click', () => {
   const k = S.data && S.data.kdo, r = (a, i, t) => '<button class="radek" data-a="' + a + '">' + i + '<span><b>' + t + '</b></span></button>';
   const d = okno('<h2>Studio</h2><p>' + (jeDemo() ? 'Ukázka s vymyšlenými daty.' : k ? 'Přihlášení: ' + esc(k.jmeno) + (jeMichal() ? '' : k.prava === 'zverejnit' ? ', smí zveřejňovat' : ', posílá ke schválení') : 'Bez připojení.') + '</p><div class="seznam">' +
-    (jePripojeno() ? r('znovu', IKONY.obnovit, 'Načíst znovu zápasy a hráče') : '') + (jeMichal() ? r('pristupy', IKONY.lide, 'Přístup pro někoho dalšího') : '') + (!jePripojeno() || jeHost() ? r('pripojit', IKONY.odkaz, jeHost() ? 'Vložit jiný odkaz' : 'Připojit odkazem') : '') +
+    (jePripojeno() ? r('znovu', IKONY.obnovit, 'Načíst všechno znovu') : '') + r('hraci', IKONY.lide, 'Kdo jak slaví') + (umi('plan') ? r('odeslane', IKONY.instagram, 'Co už vyšlo ze Studia') : '') + (jeMichal() ? r('pristupy', IKONY.lide, 'Přístup pro někoho dalšího') : '') + (!jePripojeno() || jeHost() ? r('pripojit', IKONY.odkaz, jeHost() ? 'Vložit jiný odkaz' : 'Připojit odkazem') : '') +
     (jeHost() ? r('odpojit', IKONY.zavrit, maAsistenta() ? 'Zpět na moje připojení' : 'Odpojit tohle zařízení') : '') + (maAsistenta() ? r('asistent', IKONY.zpet, 'Do Asistenta') : '') + '</div><p class="drobne">Verze ' + VERZE_STUDIA + '. Zadané skóre, sestavy a rozdělaný obrázek zůstávají v tomhle zařízení.</p>', async (el) => {
     const a = el.dataset.a; d.close();
     if (a === 'znovu') { await nactiData(); toast(S.chyba || 'Načteno', !!S.chyba); }
+    if (a === 'hraci' || a === 'odeslane') prejdi(a);
     if (a === 'pripojit') pripojitOkno();
     if (a === 'pristupy') location.href = '../?otevri=studio';
     if (a === 'asistent') location.href = '../';
