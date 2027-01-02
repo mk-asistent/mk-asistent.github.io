@@ -2639,6 +2639,8 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 .toast.videt { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast.s-akci { pointer-events: auto; padding-right: 8px; }
 .toast__akce { margin-left: 4px; border: 0; border-radius: 999px; padding: 6px 13px; background: var(--limetka); color: var(--na-limetce); font-weight: 700; font-size: 13px; }
+.toast__zavrit { width: 32px; height: 32px; margin: -4px -2px -4px -6px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+@media (pointer: coarse) { .toast__akce { min-height: 44px; } .toast__zavrit { width: 44px; height: 44px; } }
 .s-panelem .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
 
 /* ================================================================ okno uprostřed (vzor CaseDraft): potvrzení, „Co je nového“ */

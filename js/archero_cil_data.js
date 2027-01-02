@@ -2,12 +2,28 @@
 // Píše Claude po každém videu; zobrazení js/archero_cil.js. Podklad SKILLY/osobni-archero/zdroje/plan_….md a ucet.md.
 //   slot    { o, n, ted, cil: { o, n } | null, krok, chybi?, nech? } = hlavička stránky kusu (karta se `slot`); podrobnosti patří do karty v archero_data.js
 //   systém  { id, o, n, ted, krok, chybi?, nech?, krmivo?, z: 'ted' | 'cekat' | 'ok', karta (id stránky, tam jsou podrobnosti) }
-//   setri   { o, n, mam, az, proc, pojistka?, dnes? (text = ukáže se i v záložce Dnes) }
+//   setri   { o, n, mam, az, proc, pojistka?, dnes? (text = ukáže se i v Úkolech) }
 
 export const CIL = {
+  // Přehled nahoře: kusy = [kus z js/archero_vyroba.js, slot, kvalita, popisek, stránka, mám?]; ted = co teď, nejvýš 6: { o, n, k (k čemu to vede), kam, do?, od?, u? (úkol nebo [úkoly]: jeden hotový nebo všechny Nebudu = zmizí), potom? { n, k } (po splnění se místo zmizení přepíše) }; nech = co teď nespotřebovat
+  // Co dělat se systémy je v `systemy` (Co vylepšit dál), sem jen to, co posouvá cíl nebo brzy končí.
+  prehled: {
+    cil: 'Athena se čtyřmi SS kusy', stav: 'hotové 2 ze 4',
+    kusy: [['trident', 'w', 'M', 'máš', 'trident', true], ['warplate', 'a', 'M', 'máš', 'warplate', true], ['warbracer', 'n', 'M', 'další', 'warbracer', false], ['warsignet', 'p', 'M', 'až dlouho potom', 'warsignet', false]],
+    chybi: 'Na Warbracer chybí 5 obyčejných Epic náramků, z toho 3 stejné, a 2 322 rudy. Přebytky z batohu jí dají nejvýš 1 637.',
+    ted: [
+      { o: 'k_split', n: 'Dát do Wish Split Bracelet', k: 'Tři stejné náramky na Warbracer padnou skoro dvakrát rychleji.', kam: 'warbracer/chybi', u: 'vyb-wish-naramek' },
+      { o: 'm_energie', n: 'Dvakrát dohrát Normal 101, potom z ní denně Quick Raid', k: 'Padá v ní náramek na Warbracer i zbraň na Trident a přebytky dají rudu.', kam: 'farmeni', u: 'kap-n101x2',
+        potom: { n: 'Každý den Quick Raid Normal 101', k: 'Padá v ní náramek na Warbracer i zbraň na Trident a přebytky dají rudu.' } },
+      { o: 'x_g11', n: 'Level 111: vyzvednout 11 000 gemů', k: 'Odemkne se i další talent. Do 6. 1. by se gemy mohly počítat i do úkolu v Mystariu (?).', kam: 'nakupy', do: '2027-01-06', u: 'kap-lv111' },
+      { o: 'e_scepter', n: 'Clan Shop: 5 úlomků Stardust Scepter', k: 'Tři z nich dorovnají Scepter na ★1.', kam: 'empyrium', od: '2027-01-03T16:00Z', u: 'emp-scepter1' },
+      { o: 'k_spearS', n: 'Mystarium: podívat se do krabice S výbavy', k: 'Je v ní Demon King Spearshield? Kup ji na Trident Mythic +1. Když není, vezmi Wukonga ×15 pro Crit Chance. Obojí až 6. 1. po posledním tahu.', kam: 'eventy/mystarium-249-gold-a-3-047-silver', do: '2027-01-07', u: ['ev-myst-spearshield', 'ev-myst-wukong15'] }
+    ],
+    nech: 'Prismastone a Dragon klíče neotvírej. Přebytečnou výbavu rozeber až v den, kdy budeš kovat Warbracer.'
+  },
   uvod: 'Athena se čtyřmi SS kusy: Trident a Warplate už má, další je náramek Warbracer. Brzdí ho 5 obyčejných Epic náramků a ruda (Soulsmith Essence). Prsten Warsignet přijde až dost později.',
   postava: {
-    stred: 'postava_athena', popis: 'Athena ★2, Lv.110',
+    stred: 'postava_athena', kam: 'athena', popis: 'Athena ★2, Lv.110',
     hrdina: { n: 'Athena', ted: '★2, Lv.110, Assist 9', cil: '★3, potom ★4', krok: 'sbírat úlomky z krabic na výběr', chybi: '48 úlomků na ★3 a dalších 80 na ★4', nech: 'všechny její úlomky na hvězdy, na Hero Assist je nedávej' },
     sloty: {
       zbran: { o: 'x_ss_trident', n: 'Trident', ted: 'Mythic Lv.105', cil: { o: 'x_ss_trident', n: 'Mythic +1' }, krok: 'sbírat zbraně na Mythic +1, rudu to nestojí',
@@ -45,13 +61,13 @@ export const CIL = {
     { id: 'mazlicci', o: 'p_penguin', n: 'Mazlíčci', karta: 'mazlicci', z: 'cekat', ted: 'Capy, Unicorn a Penguin', krok: 'modrá hvězda Penguina a hned Lv.80', chybi: '1 Pet Awakening Core za 500 Pet Coin (máš 352)', nech: '9 Core, 334 Pet Magic Essence, Pet Snack a 26 Pet klíčů na Pet Chest Carnival' },
     { id: 'outfity', o: 'm_modstone', n: 'Outfity a skiny', karta: 'kupony', z: 'ted', ted: 'Athena má základní outfit, Auristone 27 z 30', krok: 'tři skiny zbraní, potom barva Cerulean na Trident', chybi: 'nic: tři nejlevnější stojí 1 600 z tvých 3 090 Weapon Modstone', nech: 'zlaté kupony na Taiga – Asura, fialové na Phoren – Brawler, červené na Golden Eyes' },
   ],
-  setri: [ // `dnes` = ukáže se v záložce Dnes pod „Zatím nech být“
+  setri: [ // `dnes` = ukáže se v Úkolech pod „Zatím nech být“
     { o: 'k_spearS', n: 'Zbraně, prsteny a náramky', mam: 'v batohu', az: 'krmivo na SS výbavu', dnes: 'Slabé kusy slučuj po třech na Epic. Přebytky rozeber až v den, kdy budeš kovat Warbracer.', proc: 'Warbracer chce 5 obyčejných Epic náramků a Trident Mythic +1 šest Epic zbraní. Prsteny počkají na Warsignet.' },
-    { o: 'x_key_dragon', n: 'Dragon klíče', mam: '261', az: 'jen v akci se zvýšenou šancí na SS draka, a jen do prvního', proc: 'Počítadlo k jistému SS drakovi se přenáší, nic ti neuteče. Akce do 2. 1. 17:00 je poslední na dlouho, další čekej asi na jaře (odhad). Mimo ni klíče nech ležet.' },
+    { o: 'x_key_dragon', n: 'Dragon klíče', mam: '261', az: 'jen v akci se zvýšenou šancí na SS draka, a jen do prvního', proc: 'Poslední akce skončila 2. 1. v 17:00, další čekej asi na jaře (odhad). Do té doby je nech ležet. Počítadlo k jistému SS drakovi se přenáší, nic ti neuteče.' },
     { o: 'x_key_prisma', n: 'Prismastone klíče', mam: '290', az: 'Prismastone Rebate, odhad 20. 1. až 8. 3.', dnes: 'Neotvírej je ani v okně Demon King od 6. 1. Ruda ti bez náramků k ničemu není.',
       proc: 'Rebate vrací asi pětinu klíčů a za 100 a 300 otevření bývá S kus navíc. Slabé kusy z truhel dorovnají rudu na Warbracer.', pojistka: 'Když bude chybět už jen ruda a Rebate nezačne do konce ledna, otevři jen tolik, kolik je potřeba, v dalším okně Demon King. Vychází na 2. až 5. 2. (odhad).' },
-    { o: 'm_realm_silver', n: 'Realm Silver a Gold', mam: '3 047 a 249', az: '6. 1. po posledním tahu, nejpozději 7. 1. 17:00', dnes: 'Kup jen gemy za 1 Silver a podívej se, co se dá vybrat v krabicích S výbavy.', proc: 'Je v krabici Demon King Spearshield? Vezmi ho za 2 400 Silver na Trident Mythic +1. Není? Kup Wukonga ×15 za 2 500. Gold dej za Radiant relikvii a zlaté kupony. Po 7. 1. 17:00 mince propadnou.' },
-    { o: 'x_box_klice', n: 'Chest Key Choice', mam: '60 krabic', az: 'na dorovnání Prismastone Rebate', dnes: 'Nech je zavřené. Výjimka jsou dvě na Celestite do soboty 17:00, ty se ti vrátí.', pak: { od: '2027-01-02', dnes: '' }, proc: 'Vybereš z nich klíče podle toho, co bude zrovna chybět. Nejspíš Prismastone na dorovnání 100 nebo 300 otevření.' },
+    { o: 'm_realm_silver', n: 'Realm Silver a Gold', do: '2027-01-07', mam: '3 047 a 249', az: '6. 1. po posledním tahu, nejpozději 7. 1. 17:00', dnes: 'Kup jen gemy za 1 Silver a podívej se, co se dá vybrat v krabicích S výbavy.', proc: 'Je v krabici Demon King Spearshield? Vezmi ho za 2 400 Silver na Trident Mythic +1. Když dojdeš na 400 Gold, zaplať krabici jím a Silver ti zbude na Wukonga ×15 za 2 500. Není v ní? Kup Wukonga. Zbylé Gold dej za Radiant relikvii a zlaté kupony. Po 7. 1. 17:00 mince propadnou.' },
+    { o: 'x_box_klice', n: 'Chest Key Choice', mam: '60 krabic', az: 'na dorovnání Prismastone Rebate', proc: 'Vybereš z nich klíče podle toho, co bude zrovna chybět. Nejspíš Prismastone na dorovnání 100 nebo 300 otevření.' },
     { o: 'c_sigil', n: 'Sigil klíče', mam: '16', az: 'další Sigil Chest Carnival', proc: 'Do stupně 120 ti chybí 19 truhel. Bez tří klíčů z Magic Tile to nevyjde a klíče nepropadají.' },
     { o: 'c_pet', n: 'Pet klíče', mam: '26', az: 'Pet Chest Carnival, odhad únor až březen', proc: 'Vrátí pár klíčů. Zvýšená šance je u Pet truhly pořád, čekáním nic neztratíš.', pojistka: 'Nejpozději konec května.' },
     { o: 'k_lion', n: 'Bulletproof Locket', mam: '2 Legendary', az: 'až k nim budou další dva Legendary medailony', proc: 'Je to základ buildu na 100 % proti střelám. Nedávej je do Refine Advance. Ve Fuse z nich dělej jen vlastní Mythic.' },
@@ -69,7 +85,7 @@ export const CIL = {
   ],
   etapy: [
     { o: 'x_tri_drak', kdy: 'teď', n: 'Jen to, co nic nebere cíli', t: 'Přeskládat drahokamy, tři skiny a barva Cerulean na Trident, Shadow Avatar 8, Dragonfury Quadrant +4. Všechno ostatní šetřit.' },
-    { o: 'k_split', kdy: 'leden', n: 'Náramky na Warbracer', t: '5 obyčejných Epic, z toho 3 stejné. Split Bracelet do Wish hned, od 2. 1. 17:00 každý den Quick Raid Normal 101, a když nejde, Normal 94 nebo 87.' },
+    { o: 'k_split', kdy: 'leden', n: 'Náramky na Warbracer', t: '5 obyčejných Epic, z toho 3 stejné. Split Bracelet do Wish hned, každý den Quick Raid Normal 101, a když nejde, Normal 94 nebo 87.' },
     { o: 'x_ss_warbracer', kdy: 'konec ledna až únor (odhad)', n: 'Ukovat Warbracer', t: 'Chybějící rudu dají přebytky z raidů a Prismastone truhly v Rebate. Potom zkusit Celestial Bracer v kovárně v Mythic +2, jinak Quality Down na Mythic (cenu si přečti v okně, čekáme 500 až 1 000 gemů), a kovat.' },
     { o: 'x_ss_trident', kdy: 'souběžně', n: 'Trident Mythic +1', t: 'Zbraně padají ve stejných raidech. Chybí 2 Demon King Spearshield, jeden může být v Mystariu (?). K tomu Wukong Assist 30 a hvězdy pro Scepter a Die of Destiny.' },
     { o: 'i_warplate', kdy: 'do konce roku 2027', n: 'Warplate +2, Warsignet, Athena ★4', t: 'Prsten až z dalších 2 500 rudy. Judgment Wings a šestý totem jdou cestou.' }

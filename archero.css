@@ -1,5 +1,5 @@
 /* ================================================================ Archero (js/archero.js, od 2. 1. 2027 stránky témat):
-   čtyři záložky Dnes · Postava · Farmení · Zásoby jako rozcestník, každé téma má vlastní stránku (.ar-tm). Barva --o-archero.
+   čtyři záložky Přehled · Farmení · Zásoby · Úkoly jako rozcestník, každé téma má vlastní stránku (.ar-tm). Barva --o-archero.
    PC mřížky dlaždic a oddíly stránky ve sloupcích, telefon jeden sloupec a tlačítka na prst. Okno jen pro zvětšený snímek. */
 
 :root { --o-archero: #b4531c; }
@@ -19,18 +19,11 @@
 .ar-h small { font-weight: 500; font-size: 12.5px; color: var(--muted); }
 .ar-stranka p { margin: 0 0 8px; line-height: 1.5; }
 
-/* hrdina a hlavní čísla */
-.ar-hrdina { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px; border-radius: 22px;
-    background: var(--tmava); color: var(--tmava-text); }
-.ar-hrdina img { width: 150px; height: auto; border-radius: 16px; }
-.ar-hrdina h2 { margin: 6px 0 6px; font-size: 24px; line-height: 1.15; letter-spacing: -.02em; }
-.ar-hrdina p { color: rgba(255, 255, 255, .88); font-size: 14px; }
-.ar-stitek { display: inline-block; padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-size: 12.5px; font-weight: 600; }
-@media (max-width: 520px) { .ar-hrdina { grid-template-columns: 96px minmax(0, 1fr); align-items: start; } .ar-hrdina img { width: 96px; } .ar-hrdina h2 { font-size: 19px; }
-  .ar-hrdina__t { display: contents; } .ar-hrdina .ar-stitek, .ar-hrdina h2 { grid-column: 2; } .ar-hrdina img { grid-row: 1 / span 2; } .ar-hrdina .ar-stitek { justify-self: start; } .ar-hrdina__c { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } }
-.ar-hrdina__c, .ar-cisla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px 14px; }
-.ar-hrdina__c small, .ar-hrdina__c span { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .8); }
-.ar-hrdina__c b { font-size: 18px; }
+/* hlavní čísla */
+.ar-kdo__c, .ar-cisla { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ar-kdo__c { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 16px; }
+.ar-kdo__c li { padding: 9px 12px; border-radius: 14px; background: var(--bg-soft); min-width: 0; }
+.ar-kdo__c small, .ar-kdo__c span { display: block; font-size: 12.5px; line-height: 1.35; color: var(--muted); } .ar-kdo__c b { font-size: 18px; }
 .ar-cisla { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .ar-cisla li { padding: 10px 12px; border-radius: 14px; background: var(--bg-soft); }
 .ar-cisla small, .ar-cisla span { display: block; font-size: 12.5px; color: var(--muted); }
@@ -121,17 +114,8 @@
 .ar-stranka .ar-uk-pata { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
 .ar-uk-pata .ar-uk__vic { font-size: 13px; }
 
-.ar-rum { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.ar-ru { position: relative; display: flex; flex-direction: column; gap: 4px; align-items: center; min-width: 0; min-height: 112px; padding: 10px 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: inherit; font: inherit; text-align: center; cursor: pointer; touch-action: manipulation; }
-.ar-ru:hover { border-color: var(--o); }
-.ar-ru img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
-.ar-ru b { font-size: 13.5px; line-height: 1.25; } .ar-ru small { font-size: 12.5px; color: var(--muted); }
-.ar-ru i { position: absolute; top: 8px; right: 8px; display: none; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #2f7a4f; color: #fff; } .ar-ru i svg { width: 14px; height: 14px; }
-.ar-ru[aria-pressed="true"] { border-color: #2f7a4f; background: var(--ok-tint); } .ar-ru[aria-pressed="true"] i { display: grid; }
-@media (max-width: 520px) { .ar-rum { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ar-ru { min-height: 104px; padding: 8px 5px; } .ar-ru img { width: 44px; height: 44px; } }
-.ar-ruj, .ar-ne { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.ar-ruj li, .ar-ne li { display: flex; gap: 12px; align-items: center; font-size: 14px; line-height: 1.45; }
-.ar-ruj img { flex: none; width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+.ar-ne { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ar-ne li { display: flex; gap: 12px; align-items: center; font-size: 14px; line-height: 1.45; }
 .ar-ne { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
 .ar-ne img { flex: none; width: 44px; height: 44px; border-radius: 11px; object-fit: cover; }
 .ar-ne b { display: block; font-size: 14.5px; } .ar-ne small { display: block; font-size: 13px; line-height: 1.35; color: var(--muted); }
@@ -151,11 +135,6 @@
 .ar-fr__ne ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; line-height: 1.4; }
 
 /* Farmení: dnešní eventy jako obrázky */
-.ar-dne { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-.ar-dne button { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 0 0 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: inherit; font: inherit; text-align: left; overflow: hidden; cursor: pointer; }
-.ar-dne button:hover { border-color: var(--o); }
-.ar-dne img { display: block; width: 100%; height: auto; aspect-ratio: 640 / 370; object-fit: cover; margin-bottom: 5px; }
-.ar-dne b, .ar-dne small { padding: 0 9px; } .ar-dne b { font-size: 14px; line-height: 1.25; } .ar-dne small { font-size: 12.5px; color: var(--muted); }
 .ar-tab { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .ar-tab th, .ar-tab td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .ar-tab td.cisla { white-space: nowrap; }
@@ -164,6 +143,7 @@
 .ar-nazor cite { font-size: 12px; font-style: normal; color: var(--muted); }
 .ar-nazory { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); margin: 10px 0 14px; }
 .ar-nazory .ar-nazor { margin: 0; }
+.ar-kapm { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; } .ar-kapm > .ar-kap { margin: 0; min-width: 0; } .ar-kapm > .ar-kap[open] { grid-column: 1 / -1; }
 .ar-kap summary { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
 .ar-kap summary small { color: var(--muted); }
 .ar-kap[open] summary { margin-bottom: 10px; }
@@ -371,7 +351,6 @@
   .ar-po__sl .ar-po__s div span { display: none; }
   .ar-po__sl .ar-po__s b { font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; }
   .ar-po__sl .ar-po__s small { font-size: 11px; }
-  .ar-po__pod { grid-template-columns: minmax(0, 1fr); }
 }
 
 button.ar-po__s { width: 100%; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -379,6 +358,7 @@ button.ar-po__s--l { text-align: right; }
 button.ar-po__s:hover { border-color: var(--o); background: var(--bg-soft); }
 .ar-po__o { position: relative; flex: none; display: block; }
 .ar-po__s .ar-po__o img + img { position: absolute; right: -7px; bottom: -7px; width: 30px; height: 30px; border: 2px solid var(--surface); border-radius: 9px; }
+@container (max-width: 520px) { .ar-po__pod { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 2px; } .ar-po__pod .ar-po__s { flex-direction: column; justify-content: flex-start; gap: 4px; padding: 5px 0; text-align: center; } .ar-po__pod .ar-po__s img { width: 54px; height: 54px; } .ar-po__pod .ar-po__s div span { display: none; } .ar-po__pod .ar-po__s b { font-size: clamp(10.5px, 3.35cqw, 12px); line-height: 1.2; } .ar-po__pod .ar-po__s small { font-size: 11px; } .ar-po__pod button.ar-po__s .ar-po__o img + img { width: 26px; height: 26px; } }
 @container (max-width: 700px) { button.ar-po__s, button.ar-po__s--l { text-align: left; } .ar-po__sl button.ar-po__s { justify-content: flex-start; text-align: center; min-height: 96px; } .ar-po__sl .ar-po__s .ar-po__o img + img { width: 26px; height: 26px; } }
 
 .ar-et { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
@@ -468,7 +448,7 @@ button.ar-karta { width: 100%; background: none; font: inherit; color: inherit; 
 /* výsledky hledání: celé stránky jako větší dlaždice nahoře */
 .ar-nal .ar-h img { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
 .ar-nal--str li button { min-height: 72px; border-color: var(--line); } .ar-nal--str li img { width: 52px; height: 52px; border-radius: 12px; } .ar-nal--str li b { font-size: 16px; }
-@media (min-width: 1180px) { /* hlavička: vlevo kdo a krátce, vpravo stav z Postavy */
+@media (min-width: 1180px) { /* hlavička: vlevo kdo a krátce, vpravo stav z Přehledu */
   .ar-tm__hlava:has(> .ar-pary) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
   .ar-tm__hlava:has(> .ar-pary) > * { grid-column: 1; } .ar-tm__hlava > .ar-pary { grid-column: 2; grid-row: 1 / span 2; }
 }
@@ -512,3 +492,64 @@ button.ar-karta { width: 100%; background: none; font: inherit; color: inherit; 
   .ar-tab--skladat-tel th[data-h]::before { content: attr(data-h) " "; color: var(--muted); font-weight: 500; }
 }
 @media (max-width: 760px) { .ar-st__f button, .ar-tm .segment button { min-height: 44px; } }
+
+/* výroba kusu obrázkem (2. 1. 2027, js/archero_vyroba.js): stupeň, výsledek, šipka, z čeho. Barva rámečku = kvalita jako ve hře */
+.ar-vy { container-type: inline-size; margin: 4px 0 14px; }
+.ar-vy__r { list-style: none; margin: 0; padding: 0; }
+.ar-vy__r > li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; padding: 7px 10px; border-top: 1px solid var(--line); }
+.ar-vy__r > li:first-child { border-top: 0; }
+.ar-vy__r > .je-mam, .ar-vy__r > .je-dal { border-radius: 12px; border-top-color: transparent; background: color-mix(in srgb, var(--o-archero) 14%, transparent); }
+.ar-vy__r > .je-mam + li { border-top-color: transparent; }
+.ar-vy__n { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 8px; min-width: 0; line-height: 1.35; } .ar-vy__n b { font-size: 15px; } .ar-vy__n small { flex-basis: 100%; color: var(--muted); font-size: 12.5px; }
+.ar-vy__n em { font-style: normal; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; color: #fff; background: #2b6b3e; } .je-mam .ar-vy__n em { background: #3b5f8a; }
+.ar-vy__k { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; font-size: 13px; font-style: normal; background: color-mix(in srgb, var(--o-archero) 26%, transparent); }
+.ar-vy__o { display: flex; align-items: center; gap: 7px; width: 336px; } .ar-vy__o > small { color: var(--muted); font-size: 12.5px; }
+.ar-vy__z { display: flex; align-items: center; gap: 3px; } .ar-vy__plus { font-style: normal; font-weight: 700; color: var(--muted); width: 11px; text-align: center; }
+.ar-vy__sip { flex: none; color: #2f7fd6; }
+.ar-vy__p { grid-column: 1 / -1; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.ar-stranka .ar-vy__leg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 16px 0 8px; font-size: 13px; color: var(--muted); } .ar-vy__leg span { display: inline-flex; align-items: center; gap: 6px; } .ar-vy__leg .ar-vk { width: 20px; height: 20px; border-width: 2px; border-radius: 5px; }
+.ar-vy__vys { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.ar-vk { --a: #b06bf2; --b: #6b2fc4; --r: #8b4be0; position: relative; flex: none; display: inline-block; width: 50px; height: 50px; border: 2px solid var(--r); border-radius: 8px; overflow: hidden; background: radial-gradient(circle at 50% 38%, var(--a), var(--b)) padding-box; }
+.ar-vk img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ar-vk--pe::before, .ar-vk--ale::before { content: ""; position: absolute; top: 0; right: 0; width: 34%; height: 34%; clip-path: polygon(0 0, 100% 0, 100% 100%); background: #f0bf3c; }
+.ar-vk--pe { --r: #e2ae2c; }
+.ar-vk--le, .ar-vk--ale { --a: #f2cf5c; --b: #b9861a; --r: #f6dd86; } .ar-vk--ale { --r: #d3222c; } .ar-vk--ale::before { background: #d3222c; }
+.ar-vk--m, .ar-vk--tt { --a: #ee5a5e; --b: #9a141f; --r: #ff8b80; }
+.ar-vk--ch { --a: #b9e4ff; --b: #7a7df0; }
+.ar-vk--tt, .ar-vk--ch { border-color: transparent; background: radial-gradient(circle at 50% 38%, var(--a), var(--b)) padding-box, conic-gradient(from 210deg, #ffe066, #ff8ad4, #8ab4ff, #7df0d0, #ffe066) border-box; }
+.ar-vk--sur { border-color: #8a6a4a; background: #5d4330; } .ar-vk--sur b { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 12px; line-height: 15px; color: #fff; background: rgba(20, 12, 6, .78); }
+.ar-vk__q { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 5px; font: 800 24px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; }
+.ar-vk__p { position: absolute; top: 0; left: 50%; transform: translateX(-50%); min-width: 15px; padding: 0 4px; border-radius: 0 0 6px 6px; font: 800 12px/14px system-ui, sans-serif; text-align: center; color: #fff; background: #6d0c15; }
+.ar-vk__s { position: absolute; left: 0; bottom: 0; min-width: 15px; padding: 0 3px; border-radius: 0 6px 0 0; font: italic 900 13px/16px system-ui, sans-serif; text-align: center; color: #fff; background: linear-gradient(160deg, #b0278f, #6a2bc9); }
+@container (max-width: 453px) { .ar-vy__r > li { grid-template-columns: minmax(0, 1fr); padding: 9px 8px; gap: 6px; } .ar-vy__n small { flex-basis: auto; } .ar-vy__o { width: auto; } }
+.ar-vy--cesta .ar-vy__r > li { grid-template-columns: minmax(0, 1fr); padding: 10px 8px; gap: 6px; } .ar-vy--cesta .ar-vy__n small { flex-basis: auto; } .ar-vy--cesta .ar-vy__o { width: auto; }
+@container (max-width: 350px) { .ar-vy__r .ar-vk { width: 46px; height: 46px; } .ar-vy__o { gap: 5px; } .ar-vy__z { gap: 2px; } .ar-vy__plus { width: 9px; } .ar-vy__sip { width: 21px; } }
+@container (max-width: 316px) { .ar-vy__r .ar-vk { width: 43px; height: 43px; } }
+
+/* Přehled (2. 1. 2027, Michal: „primárně přehled … takže postava, nebudu tam zaklikávat“): hrdina s cílem, vedle Co teď */
+.ar-uvod, .ar-uvod__b { display: grid; gap: 16px; min-width: 0; }
+.ar-uvod__b { grid-template-rows: auto 1fr; }
+.ar-kdo { display: flex; flex-direction: column; } .ar-kdo .ar-po { width: 100%; margin-block: auto; }
+@media (min-width: 1180px) { .ar-uvod { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
+.ar-po__h button { display: block; width: 100%; padding: 0; border: 0; border-radius: 20px; background: none; cursor: pointer; }
+.ar-cil { padding: 16px; border-radius: 22px; background: var(--tmava); color: var(--tmava-text); }
+.ar-cil h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 10px; font-size: 16px; } .ar-cil h3 small { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, .8); }
+.ar-cil ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ar-cil button { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; height: 100%; min-width: 0; padding: 10px 4px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px; background: rgba(255, 255, 255, .06); color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.ar-cil button:hover { background: rgba(255, 255, 255, .13); }
+.ar-cil button.je-mam { background: rgba(120, 214, 150, .2); border-color: rgba(120, 214, 150, .5); }
+.ar-cil button:not(.je-mam) .ar-vk img { filter: saturate(.55) brightness(.9); }
+.ar-cil .ar-vk { width: 58px; height: 58px; margin-bottom: 4px; } .ar-cil b { font-size: 14px; line-height: 1.25; } .ar-cil button small { font-size: 12.5px; color: rgba(255, 255, 255, .84); }
+.ar-stranka .ar-cil p { margin: 10px 0 0; font-size: 14px; }
+.ar-konci { margin: 14px 8px 2px; font-size: 14px; } .ar-stranka .ar-nech { margin: 12px 8px 12px; font-size: 14px; line-height: 1.5; color: var(--muted); } .ar-nech b { color: var(--text); }
+.ar-tedm, .ar-denm { list-style: none; margin: 0; padding: 0; }
+.ar-tedm { display: grid; gap: 2px; } .ar-tedm button, .ar-denm li > * { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 9px 8px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; }
+.ar-tedm button, .ar-denm button { cursor: pointer; } .ar-tedm button:hover, .ar-denm button:hover { background: var(--bg-soft); }
+.ar-tedm img { flex: none; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; } .ar-tedm button > span { display: grid; gap: 3px; min-width: 0; }
+.ar-tedm b, .ar-denm b { font-size: 15px; line-height: 1.3; } .ar-tedm small, .ar-denm small { font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.ar-denm { counter-reset: den; columns: 2 420px; column-gap: 22px; } .ar-denm li { break-inside: avoid; counter-increment: den; }
+.ar-denm img { flex: none; width: 48px; height: 48px; border-radius: 11px; object-fit: cover; } .ar-denm li > * > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; } .ar-denm small { flex-basis: 100%; }
+.ar-denm b::before { content: counter(den) ". "; color: var(--muted); font-weight: 600; }
+.ar-denm em { font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.ar-stranka .ar-denm__n { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); }
+@media (max-width: 520px) { .ar-cil .ar-vk { width: 50px; height: 50px; } .ar-cil ul { gap: 6px; } .ar-cil b { font-size: 12.5px; } .ar-cil button small { font-size: 12px; } .ar-cil button { padding: 8px 2px; } }

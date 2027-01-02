@@ -47,8 +47,9 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     var mel = !!navigator.serviceWorker.controller; // první instalace = bez přenačtení
     var znovu = false;
-    var otevreno = Date.now();
-    var cekaNaVerzi = false;
+    var sahl = false; // sáhl Michal na stránku od otevření (návratu z pozadí)?
+    var posledni = Date.now(); // kdy na ni sáhl naposledy
+    var KLID = 3 * 60e3;
     // otevřený panel (Nastavení, psaní, detail e-mailu…) – přenačtení by ho zavřelo a hodilo zpátky na stránku
     var panel = function () { return !!document.querySelector('#panely [data-panel]'); };
     // nová verze: snímek staré verze zahodit (a stará aplikace ho při odchodu už neuloží) – nová se vykreslí sama
@@ -57,12 +58,14 @@
       znovu = true;
       window.asistentBezSnimku = true;
       try { localStorage.removeItem('asistent.data.snimek'); } catch (e) { /* nic */ }
+      // kde Michal je (stránka, téma Archera, posun) → js/app.js ho tam po načtení vrátí
+      try { if (window.asistentMisto) sessionStorage.setItem('asistent.misto', JSON.stringify(window.asistentMisto())); } catch (e) { /* začne nahoře */ }
       location.reload();
     };
-    // rozepsaný text (pole s obsahem ve viditelné části) se přenačtením nesmaže
+    // rozepsaný text (pole s obsahem ve viditelné části) se přenačtením nesmaže; hledání rozepsaný text není
     var pise = function () {
-      var pole = document.querySelectorAll('textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([readonly])');
-      for (var i = 0; i < pole.length; i++) if (pole[i].value && pole[i].getClientRects().length) return true;
+      var pole = document.querySelectorAll('textarea, [contenteditable="true"], input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=search]):not([readonly])');
+      for (var i = 0; i < pole.length; i++) if ((pole[i].value || pole[i].isContentEditable && pole[i].textContent) && pole[i].getClientRects().length) return true;
       return false;
     };
     // rozdělaná práce, kterou přenačtení nesmí přerušit – moduly přidávají funkce do window.asistentPrace (js/auto.js: otevřený
@@ -73,17 +76,34 @@
       for (var i = 0; i < p.length; i++) { try { if (p[i]()) return true; } catch (e) { /* další */ } }
       return false;
     };
-    // nový service worker má celou novou verzi → načíst ji: hned jen když aplikaci nikdo nevidí, nebo pár vteřin po
-    // otevření (nic rozdělaného); jinak až půjde do pozadí – ne uprostřed Nastavení nebo psaní (Michal 5. 10.)
+    // Nová verze se načte sama, když tím nic nezmizí (žádný panel, rozepsaný text ani nahrávání) a Michal ji nevidí, ještě na
+    // stránku nesáhl, nebo na ni tři minuty nesáhl. Jinak počká a svítí „Načíst teď“, dokud ji nenačte. (2. 1. 2027: měl starou
+    // verzi, protože oznámení po 7 s zmizelo a slovo v hledání se bralo jako rozepsaný text.) Dvakrát do minuty sama nikdy.
+    var zkus = function () {
+      if (!window.asistentCekaVerze || znovu || prace() || pise() || panel()) return;
+      if (document.visibilityState !== 'hidden' && sahl && Date.now() - posledni < KLID) return;
+      try { if (Date.now() - Number(sessionStorage.getItem('asistent.verzeKdy') || 0) < 60e3) return; sessionStorage.setItem('asistent.verzeKdy', String(Date.now())); } catch (e) { /* bez pojistky */ }
+      nacti();
+    };
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (u) {
+      window.addEventListener(u, function () { sahl = true; posledni = Date.now(); }, { passive: true, capture: true });
+    });
+    // tlačítko „Načíst teď“: '' = načítá se; 'prace' = nahrává se soubor, počkat; 'text' = zavřelo by okno nebo rozepsaný text (`iTak` = Michal to potvrdil)
+    window.asistentNactiVerzi = function (iTak) { if (prace()) return 'prace'; if (!iTak && (pise() || panel())) return 'text'; nacti(); return ''; };
+    var hlidac = 0;
+    // nový service worker má celou novou verzi
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!mel || znovu) return;
-      if (!prace() && (document.visibilityState === 'hidden' || (Date.now() - otevreno < 8000 && !pise() && !panel()))) { nacti(); return; }
-      cekaNaVerzi = true;
-      if (window.asistentNovaVerze) window.asistentNovaVerze();
+      if (!mel) { mel = true; return; } // první instalace; další verze už se hlásí
+      if (znovu) return;
+      window.asistentCekaVerze = true;
+      zkus();
+      if (znovu) return;
+      if (window.asistentNovaVerze) window.asistentNovaVerze(); // když aplikace ještě nestartovala, ukáže ho sama při startu
+      if (!hlidac) hlidac = setInterval(zkus, 15e3);
     });
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden' && cekaNaVerzi && !pise() && !prace()) nacti();
-      if (document.visibilityState === 'visible') otevreno = Date.now(); // návrat z pozadí = jako nové otevření
+      if (document.visibilityState === 'visible') sahl = false; // návrat z pozadí = jako nové otevření
+      zkus();
     });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) {

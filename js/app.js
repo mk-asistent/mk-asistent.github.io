@@ -55,11 +55,13 @@ function start() {
   if (performance.mark) performance.mark('asistent-start');
   const otevreno = Date.now(); // co přišlo dřív, oznámení ve Windows neohlásí (ukáže to Co je nového)
   window.asistentBezi = true; // js/start.js: aplikace nastartovala (žádná záchrana) a rozepsaný text hlídá při nové verzi
-  window.asistentNovaVerze = () => toastAkce('Nová verze aplikace – načte se, až ji zavřeš', 'Načíst teď', () => {
-    window.asistentBezSnimku = true; // snímek staré verze nová neukáže
-    uloziste.smaz(SNIMEK);
-    location.reload();
-  });
+  window.asistentNovaVerze = (text, popisek, iTak) => toastAkce(text || 'Nová verze aplikace', popisek || 'Načíst teď', () => {
+    const proc = window.asistentNactiVerzi(iTak);
+    if (proc === 'prace') window.asistentNovaVerze('Nejdřív se musí dokončit nahrávání');
+    else if (proc) window.asistentNovaVerze('Zavřelo by to otevřené okno nebo rozepsaný text', 'Načíst i tak', true);
+  }, true);
+  if (window.asistentCekaVerze) window.asistentNovaVerze(); // přišla dřív, než aplikace nastartovala
+  window.asistentMisto = () => ({ kdy: Date.now(), pohled: stav.pohled, posun: Math.round(window.scrollY), archero: stav.pohled === 'archero' && !!archeroModul && archeroModul.zapamatujMisto() });
   $('uvod').hidden = true;
   $('aplikace').hidden = false;
   if (MINI_OKNO) prepniMini(true, true); // okno otevřené rovnou jako mini (zástupce na ikoně, Otevřít mini okno)
@@ -94,6 +96,7 @@ function start() {
   zrusSnimek(); // snímek z js/start.js pryč – ve stejném kroku se vykreslí aplikace (nic neblikne)
   vykresli();
   if (performance.mark) performance.mark('asistent-vykresleno');
+  vratMisto();
   obnovVse(false);
   // přednačtení na pozadí po startu a obnova, dokud aplikace běží (js/pripravenost.js) – start na nic z toho nečeká
   pripravenost.spust(oblastiPripravenosti(), { naProbuzeni: () => obnovVse(false), obnovRychle, moduly: () => (umiMotor('knihovna') ? knihovna() : null) });
@@ -108,6 +111,13 @@ function start() {
     }
     hlidejVelikostOkna();
   }
+}
+
+/** Po načtení nové verze zpátky na místo, kde Michal byl (js/start.js). Archero si místo pamatuje samo (js/archero.js). */
+function vratMisto() {
+  let m = null;
+  try { m = JSON.parse(sessionStorage.getItem('asistent.misto')); sessionStorage.removeItem('asistent.misto'); } catch (e) { /* začne nahoře */ }
+  if (m && !m.archero && m.posun && m.pohled === stav.pohled && Date.now() - m.kdy < 60e3) requestAnimationFrame(() => window.scrollTo(0, m.posun));
 }
 
 // ---------------------------------------------------------------- rychlé akce z ikony, oznámení, mini okno (Asistent na PC)

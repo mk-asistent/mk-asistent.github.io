@@ -41,7 +41,7 @@ function zaznamy() {
   Object.entries(DATA.skilly).forEach(([id, s]) => pridej('Skilly', s[0], [s[2], s[3]], { stranka: 'skill-' + id }, 'sk_' + id));
   CIL.setri.forEach((k) => pridej('Klíče a krabice', k.n, [k.mam, k.az, k.proc, k.pojistka], { zalozka: 'zasoby' }, k.o));
   FRONTY.forEach((f) => {
-    f.ukoly.forEach((u) => pridej('Úkoly', u.co, [u.kratce, u.jak, u.kde, u.cena, u.zisk, u.az], { zalozka: 'dnes', fronta: f.id, ukol: u.id }, u.o));
+    f.ukoly.forEach((u) => pridej('Úkoly', u.co, [u.kratce, u.jak, u.kde, u.cena, u.zisk, u.az], { zalozka: u.opak === 'den' ? 'farma' : 'dnes', fronta: f.id, ukol: u.id }, u.o));
     f.nedelat.forEach((t) => pridej('Úkoly', f.nazev + ': nedělat', [t], { zalozka: 'dnes', fronta: f.id }, f.o));
   });
   DATA.stav.cisla.forEach((x) => pridej('Čísla účtu', x[0], [x[1], x[2]], { zalozka: 'postava' }));

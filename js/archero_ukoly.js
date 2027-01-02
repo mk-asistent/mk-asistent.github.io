@@ -1,4 +1,5 @@
-// Archero → Dnes (21. 12. 2026, přehledněji 31. 12.): úkoly k zaškrtávání – Hotovo / Nebudu / Později. Data js/archero_ukoly_data.js.
+// Archero → Úkoly (21. 12. 2026): jednorázové a týdenní úkoly – Hotovo / Nebudu / Později. Data js/archero_ukoly_data.js. Denní věci se od 2. 1. 2027
+// neodškrtávají (Michal: „nebudu tam zaklikávat, co jsem za den udělal“), jsou jako obyčejný seznam na záložce Farmení (denniHtml).
 // Stav se uloží hned do zařízení a přes motor (archeroUkoly, archeroUkolyUlozit) do ARCHERO/ukoly.json, ať je stejný na mobilu i na PC;
 // starší motor akce nezná → stav zůstane jen v zařízení a stránka to řekne. Novější klepnutí vyhrává (kdy).
 
@@ -39,6 +40,7 @@ const herniDen = (ted) => new Date(zacatekDne(ted) + DEN).getUTCDay();
 export function stavUkolu(u, stavy, ted) {
   const s = stavy[u.id];
   if (!s || s.stav === 'zbyva') return '';
+  if (u.opak === 'den') return ''; // denní věci se neodškrtávají, staré zaškrtnutí neplatí
   return u.opak && s.stav !== 'nebudu' && s.kdy < zacatekObdobi(u, ted) ? '' : s.stav;
 }
 /** hotovo | nebudu | pozdeji | skoncilo | nebezi (dnes není) | potom (na něco čeká) | ted */
@@ -133,6 +135,20 @@ function krokyTed(ted) {
   return vysl;
 }
 
+/** Stav kroku na Přehledu podle jeho úkolů: 'hotovo' (stačí jeden), 'nebudu' (všechny odmítnuté), '' = pořád na řadě. */
+export function vyrizeno(u) { dotahni(); const st = [].concat(u).map((id) => (s.stavy[id] || {}).stav); return st.includes('hotovo') ? 'hotovo' : st.every((x) => x === 'nebudu') ? 'nebudu' : ''; }
+/** Co skončí nejpozději v nejbližších dvou 17:00 a na Přehledu ještě není (`mimo` = úkoly z Co teď). */
+export function konciHtml(mimo) {
+  const ted = Date.now(), pole = FRONTY.flatMap((f) => f.ukoly.map((u) => ({ f, u }))).filter(({ u }) => u.do && u.opak !== 'den' && !mimo.includes(u.id) && konec(u) <= zacatekDne(ted) + 2 * DEN && ['ted', 'potom'].includes(skupina(u, s.stavy, ted))).sort((a, b) => konec(a.u) - konec(b.u) || (b.u.priorita ?? 1) - (a.u.priorita ?? 1));
+  return pole.length ? '<h4 class="ar-konci">Brzy končí</h4><ul class="ar-tedm">' + pole.map(({ f, u }) => '<li><button type="button" data-ar-stranka="' + esc([].concat(u.stranka || u.otazka || f.otazka)[0]) + '"><img src="' + obr(u.o) + '" alt="" loading="lazy" width="52" height="52"><span><b>' + esc(u.co) + '</b><span class="ar-uk__stitky">' + termin(u, ted) + '</span></span></button></li>').join('') + '</ul>' : '';
+}
+/** Filtr a rozbalené řádky Úkolů pro návrat na místo (js/archero.js): bez parametru je vrátí, s ním nastaví. */
+export function vyberUkolu(n) { if (n) { v.filtr = n.filtr; v.otevrene = new Set(n.otevrene); } return { filtr: v.filtr, otevrene: [...v.otevrene] }; }
+/** Štítek s termínem kroku na Přehledu: „od …“, dokud nezačne, potom „do …“. */
+export function terminKroku(x, ted) {
+  const od = x.od ? Date.parse(x.od) : 0; if (od > ted) { const d = new Date(od); return '<span class="ar-uk__st">od ' + DNY[d.getDay()] + ' ' + d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getHours() + ':00</span>'; }
+  return x.do ? termin(x, ted) : '';
+}
 function termin(u, ted) {
   const d = new Date(konec(u));
   return '<span class="ar-uk__st' + (konec(u) - ted < DEN ? ' ar-uk__st--spech' : ' ar-uk__st--do') + '">do ' + DNY[d.getDay()] + ' ' + d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getHours() + ':00</span>';
@@ -167,19 +183,18 @@ function frontaHtml(f, ted, kroky) {
     '<button type="button" class="ar-uk__vic" data-ar-stranka="' + f.otazka + '">Otevřít stránku</button></div></details>';
 }
 
-/** Denní rutina: klepnutí na dlaždici = hotovo, druhé klepnutí to vrátí. V 17:00 se dlaždice samy vrátí. */
-function rutinaHtml(ted) {
-  const vse = FRONTY.flatMap((f) => f.ukoly).filter((u) => u.opak === 'den' && !['nebezi', 'skoncilo', 'potom', 'nebudu'].includes(skupina(u, s.stavy, ted)));
-  if (!vse.length) return '';
-  const hotovo = vse.filter((u) => stavUkolu(u, s.stavy, ted) === 'hotovo').length;
-  return '<section class="card ar-ruc"><h3 class="ar-h" data-ar-klic="rutina">Každý den <small>' + hotovo + ' z ' + vse.length + ' hotovo, nuluje se v 17:00</small></h3><div class="ar-rum">' + vse.map((u) => {
-    const st = stavUkolu(u, s.stavy, ted);
-    return '<button type="button" class="ar-ru" data-ar-klic="r:' + u.id + '" data-ar-ukol="' + u.id + '" data-ar-stav="hotovo" aria-pressed="' + (st === 'hotovo') + '"><img src="' + obr(u.o) + '" alt="" width="52" height="52"><b>' + esc(u.co) + '</b>' +
-      (u.cena ? '<small>' + esc(u.cena) + '</small>' : '') + '<i aria-hidden="true">' + IKONY.fajfka + '</i></button>';
-  }).join('') + '</div><details class="ar-vic" data-ar-otevri="r"' + (v.otevrene.has('r') ? ' open' : '') + '><summary>Jak na to</summary><ul class="ar-ruj">' + vse.map((u) => '<li><img src="' + obr(u.o) + '" alt="" loading="lazy" width="32" height="32"><span><b>' + esc(u.co) + '</b> ' + esc(u.jak) + '</span></li>').join('') + '</ul></details></section>';
+/** Každý den v pořadí, jak to hrát: jen co dnes opravdu běží. Nic se neodškrtává. Klan je první, ať se počítají Clan Quests. */
+export function denniHtml(eventy) {
+  const ted = Date.now(), fronty = FRONTY.filter((f) => f.id === 'den').concat(FRONTY.filter((f) => f.id !== 'den'));
+  const vse = fronty.flatMap((f) => f.ukoly).filter((u) => u.opak === 'den' && !['nebezi', 'skoncilo', 'potom'].includes(skupina(u, s.stavy, ted)));
+  const navic = eventy.filter((e) => !vse.some((u) => u.co.startsWith(e.n)));
+  const radek = (u) => { const kam = [].concat(u.stranka || u.otazka || (u.dny ? 'denni' : ''))[0], t = img(u.o) + '<span><b>' + esc(u.co) + '</b>' + (u.cena ? '<em>' + esc(u.cena) + '</em>' : '') + '<small>' + esc(u.jak || u.kde) + '</small></span>';
+    return '<li data-ar-klic="r:' + u.id + '">' + (kam ? '<button type="button" data-ar-stranka="' + esc(kam) + '">' + t + '</button>' : '<div>' + t + '</div>') + '</li>'; };
+  const img = (o) => '<img src="' + obr(o) + '" alt="" loading="lazy" width="48" height="48">';
+  return '<ol class="ar-denm">' + vse.map(radek).join('') + '</ol>' + (navic.length ? '<p class="ar-denm__n">Dnes běží i ' + navic.map((e) => esc(e.n) + ': ' + esc(e.v.charAt(0).toLowerCase() + e.v.slice(1))).join(', ') + '.</p>' : '');
 }
 
-/** Úkoly na stránce tématu: stejné řádky, stav i termín jako na záložce Dnes. Nejdřív co jde teď, pak co na něco čeká, hotové dole. */
+/** Úkoly na stránce tématu: stejné řádky, stav i termín jako na záložce Úkoly. Nejdřív co jde teď, pak co na něco čeká, hotové dole. */
 export function ukolyTematuHtml(id) {
   dotahni();
   const ted = Date.now(), POR = { ted: 0, nebezi: 1, potom: 2, pozdeji: 3, hotovo: 4, nebudu: 5 };
@@ -187,7 +202,7 @@ export function ukolyTematuHtml(id) {
   return pole.length ? '<ul class="ar-uky">' + pole.map((x) => ukolHtml(x.u, ted)).join('') + '</ul>' : '<p>Teď tu není nic k udělání.</p>';
 }
 
-/** Záložka Dnes. `nedelej` = krátký pás věcí, které teď nesmí padnout: [{ o, n, t }]. */
+/** Záložka Úkoly. `nedelej` = krátký pás věcí, které teď nesmí padnout: [{ o, n, t }]. */
 export function dnesHtml(nedelej) {
   dotahni();
   const ted = Date.now(), kroky = krokyTed(ted);
@@ -196,9 +211,9 @@ export function dnesHtml(nedelej) {
   const fronty = FRONTY.map((f) => frontaHtml(f, ted, kroky)).join('');
   const umi = umiMotor('archeroUkolyUlozit');
   const ulozeno = !umi ? 'Zaškrtnutí drží zatím jen v tomhle zařízení.' : chyba ? 'Neuložilo se, zkusím to znovu.' : 'Zaškrtnutí je stejné na mobilu i na PC.';
-  return '<div class="ar-ukoly" data-ar-vyber="' + v.filtr + '"><div class="ar-dnes"><section class="card ar-ted"><h2 class="ar-h">Teď udělej</h2>' +
+  return '<div class="ar-ukoly" data-ar-vyber="' + v.filtr + '"><div class="ar-dnes"><section class="card ar-ted"><h2 class="ar-h">Na řadě <small>odškrtnout nic nemusíš</small></h2>' +
       (kroky.length ? '<ol class="ar-uky">' + kroky.map((x) => ukolHtml(x.u, ted, x.f.otazka, true)).join('') + '</ol>' : '<p>Všechno důležité máš hotové.</p>') + '</section>' +
-    '<div class="ar-dnes__b">' + rutinaHtml(ted) +
+    '<div class="ar-dnes__b">' +
     (nedelej && nedelej.length ? '<section class="card"><h3 class="ar-h">Zatím nech být</h3><ul class="ar-ne">' + nedelej.map((x) => '<li><img src="' + obr(x.o) + '" alt="" loading="lazy" width="52" height="52"><span><b>' + esc(x.n) + '</b><small>' + esc(x.t) + '</small></span></li>').join('') + '</ul></section>' : '') + '</div></div>' +
     '<section class="card ar-dalsi"><h3 class="ar-h">Další úkoly <small>klepni na téma</small></h3>' +
       segment([['zbyva', 'Zbývá', Math.max(0, n('ted') - kroky.filter((x) => skupina(x.u, s.stavy, ted) === 'ted').length + n('potom'))], ['hotovo', 'Hotovo', n('hotovo')], ['pozdeji', 'Později', n('pozdeji')], ['nebudu', 'Nebudu', n('nebudu')]], v.filtr, 'data-ar-filtr', 'Co ukázat') +
@@ -262,7 +277,7 @@ export function klikUkoly(d) {
 export function najdiUkol(fronta, id) {
   uklidUkoly();
   const u = FRONTY.flatMap((f) => f.ukoly).find((x) => x.id === id), ted = Date.now();
-  if (u && u.opak === 'den') { v.filtr = 'zbyva'; return 'r:' + id; }
+  if (u && u.opak === 'den') return 'r:' + id; // denní věci jsou na záložce Farmení
   if (u && vyberTed(s.stavy, ted).some((x) => x.u === u)) { v.filtr = 'zbyva'; v.otevrene.add('k:' + id); return 'k:' + id; }
   const g = u ? skupina(u, s.stavy, ted) : 'ted';
   v.filtr = ['hotovo', 'pozdeji', 'nebudu'].includes(g) ? g : 'zbyva';

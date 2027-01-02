@@ -4,6 +4,7 @@ import { esc } from './pomocne.js';
 import { IKONY } from './ikony.js';
 
 let casovac;
+let trvale = null; // oznámení, které svítí, dokud se nevyřídí (nová verze) – po každém jiném se ukáže znovu
 /** Krátké oznámení dole (tmavě zelené s fajfkou; chyba korálová s vykřičníkem a déle). */
 export function toast(text, chyba) {
   const el = document.getElementById('toast');
@@ -12,23 +13,35 @@ export function toast(text, chyba) {
   el.classList.remove('s-akci');
   el.classList.add('videt');
   clearTimeout(casovac);
-  casovac = setTimeout(() => el.classList.remove('videt'), chyba ? 4800 : 2400);
+  casovac = setTimeout(skryj, chyba ? 4800 : 2400);
 }
 
-/** Oznámení s tlačítkem (např. „Hotovo · Vrátit“) – drží se déle a dá se na něj klepnout. */
-export function toastAkce(text, popisek, fn) {
+function skryj() {
+  if (trvale) { toastAkce(...trvale, true); return; }
+  document.getElementById('toast').classList.remove('videt', 's-akci');
+}
+
+/** Oznámení s tlačítkem (např. „Hotovo · Vrátit“) – drží se déle a dá se na něj klepnout. `zustane` = svítí, dokud ho Michal nevyřídí nebo nezavře. */
+export function toastAkce(text, popisek, fn, zustane) {
+  if (zustane) trvale = [text, popisek, fn];
   const el = document.getElementById('toast');
   el.textContent = String(text || '');
   const tlacitko = document.createElement('button');
   tlacitko.type = 'button';
   tlacitko.className = 'toast__akce';
   tlacitko.textContent = popisek;
-  tlacitko.addEventListener('click', (e) => { e.stopPropagation(); el.classList.remove('videt', 's-akci'); fn(); });
+  tlacitko.addEventListener('click', (e) => { e.stopPropagation(); if (zustane) trvale = null; skryj(); fn(); });
   el.appendChild(tlacitko);
+  if (zustane) {
+    const pryc = document.createElement('button');
+    pryc.type = 'button'; pryc.className = 'toast__zavrit'; pryc.setAttribute('aria-label', 'Zavřít oznámení'); pryc.textContent = '×';
+    pryc.addEventListener('click', (e) => { e.stopPropagation(); trvale = null; skryj(); });
+    el.appendChild(pryc);
+  }
   el.classList.remove('chyba');
   el.classList.add('videt', 's-akci');
   clearTimeout(casovac);
-  casovac = setTimeout(() => el.classList.remove('videt', 's-akci'), 7000);
+  if (!zustane) casovac = setTimeout(skryj, 7000);
 }
 
 /** Text do schránky (na https Clipboard API, jinak – starší Safari, http – označením v <textarea>) → true / false. */

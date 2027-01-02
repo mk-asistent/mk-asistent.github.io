@@ -4,6 +4,7 @@
 //   karta   { id, skupina, ikona, nazev, co, kratce, bloky, obrazky?, zdroj?, slot? (klíč v CIL.postava.sloty), cilStranka? (id) }
 //   bloky   { kapitola } začne skupinu oddílů · { nadpis, id?, podrobne? } začne oddíl · { vic, id?, s?, bloky } = podrobný oddíl
 //           { vloz: [id stránky, id oddílu], nadpis? } = oddíl odjinud · { ukoly: true } = úkoly k tématu · { odkaz } = souvisí (dole)
+//           { vyroba: … } = výroba kusu výbavy obrázkem (js/archero_vyroba.js)
 //           { kroky: […] } = číslovaný postup · { utoky: [[název, jak ho poznáš, co udělat]] } = útoky bosse
 //           ostatní bloky patří do posledního oddílu, před prvním oddílem do úvodu pod krátkou odpověď
 
@@ -11,6 +12,7 @@ import { DATA } from './archero_data.js';
 import { CIL } from './archero_cil_data.js';
 import { BOSSOVE } from './archero_boss_data.js';
 import { FRONTY } from './archero_ukoly_data.js';
+import { textyVyroby } from './archero_vyroba.js';
 
 export const ZALOZKA = { 'Postava': 'postava', 'Výbava': 'postava', 'Jak hrát': 'postava', 'Bossové': 'postava', 'Skilly': 'postava', 'Farmení': 'farma', 'Nákupy': 'zasoby', 'Slovníky': 'zasoby' };
 /** Stará id, která můžou být v oblíbených nebo v uložených odkazech. */
@@ -106,6 +108,7 @@ export function texty(b) {
   if (b == null || typeof b === 'boolean') return [];
   if (typeof b !== 'object') return [DATA.skilly[b] ? DATA.skilly[b][0] : String(b)];
   if (Array.isArray(b)) return b.flatMap(texty);
+  if (b.vyroba) return textyVyroby(b.vyroba);
   return Object.entries(b).flatMap(([k, v]) => VYNECH.has(k) ? [] : texty(v));
 }
 
