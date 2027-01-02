@@ -5353,7 +5353,7 @@ function studioPolozky_(kdo) {
     else Object.assign(p, { stav: 'chyba', kdy: x.vytvoreno, chyba: 'Uložení se nedokončilo – ulož ji ve Studiu znovu.' });
     return Object.assign({ id: id, druh: x.druh, nazev: x.nazev, nahled: x.nahled || '', popisek: x.popisek || '', kdo: (x.kdo || {}).jmeno || '', moje: (x.kdo || {}).id === kdo.id,
       pocet: Number(x.pocet) || 1, vytvoreno: Number(x.vytvoreno) || 0, otisk: x.otisk || '', plan: p, kam: studioKam_(x), oznacit: x.oznacit || [] },
-    x.spoluautori ? { spoluautori: x.spoluautori } : null,
+    x.spoluautori ? { spoluautori: x.spoluautori } : null, x.zasilka && (x.kdo || {}).id === kdo.id ? { zasilka: x.zasilka } : null,
     x.video ? { video: true } : null, x.druh !== 'pribeh' && (x.pribeh || x.video) ? { maPribeh: true } : null, x.snimky ? { snimky: x.snimky } : null, x.pribehZnovu ? { pribehZnovu: x.pribehZnovu } : null, x.reel ? { reel: x.reel } : null, x.dil ? { dil: x.dil } : null, x.prace ? { upravit: true } : null, x.zapas ? { zapas: x.zapas } : null, x.skore ? { skore: x.skore } : null);
   }).sort(function (a, b) { return b.vytvoreno - a.vytvoreno; });
 }
@@ -5628,7 +5628,8 @@ function studioNaDisk_(slozka, nazev, base64, typ) {
  * „zverejnit“ rovnou plánují (stav ceka), přístup „navrh“ jen navrhuje (stav navrh, Michal dostane upozornění).
  * oznacit = účty (u příspěvku na obrázku, s příběhem jen jako zmínky v něm – Michal 30. 11. u reelů), pribeh = obrázek 9:16, který
  * vyjde jako příběh hned po příspěvku, dil = díl plánu, který se po vyjití označí jako hotový, spoluautori = nejvýš 3 účty pozvané ke
- * společnému příspěvku (Michal 2. 1. 2027; příběh je nemá).
+ * společnému příspěvku (Michal 2. 1. 2027; příběh je nemá), zasilka = náhodné číslo odeslání (24 hex), které se vrací jen majiteli: Studio
+ * podle něj pozná, že motor věc přijal, i když se ztratila odpověď.
  * Karusel podle dílu: { druh: 'karusel', dil, zDilu: true, snimky: [čísla v pořadí], zmena } místo obrazky – jdou ven originály z REELY/karusely/<dil>,
  * telefon posílá jen obrázek příběhu. video = MP4 k příběhu nebo příspěvku (obrazky[0] je jeho obálka 9:16): příběh, nebo reel s popiskem;
  * pribeh: true = totéž video i do příběhu.
@@ -5653,7 +5654,7 @@ function studioUlozit_(d, kdo) {
   const nahled = NAHLED_PRIBEHU.test(String(d.nahled || '')) && String(d.nahled).length <= MAX_NAHLED_PRIBEHU ? String(d.nahled) : '';
   const otisk = /^[0-9a-f]{16,64}$/.test(String(d.otisk || '')) ? String(d.otisk) : '';
   const oznacit = igOznacit_(d.oznacit), spoluautori = druh === 'pribeh' ? [] : igSpoluautori_(d.spoluautori);
-  const nahrazuje = STUDIO_ID.test(String(d.nahrazuje || '')) ? String(d.nahrazuje) : '', prace = String(d.prace || '');
+  const nahrazuje = STUDIO_ID.test(String(d.nahrazuje || '')) ? String(d.nahrazuje) : '', prace = String(d.prace || ''), zasilka = /^[0-9a-f]{24}$/.test(String(d.zasilka || '')) ? String(d.zasilka) : '';
   if (prace && (prace.length > MAX_PRACE || prace.charAt(0) !== '{')) throw new Error('Rozdělaný obrázek je moc velký – zkus menší fotky.');
   const videoIPribeh = !!video && druh !== 'pribeh' && !!d.pribeh, doPribehu = druh !== 'pribeh' && d.pribeh && !video ? studioJpeg_(d.pribeh, MAX_FOTKA_PRIBEHU, 'Obrázek do příběhu') : '';
   const kdy = studioKdy_(d.kdy);
@@ -5710,6 +5711,7 @@ function studioUlozit_(d, kdo) {
       if (videoId) Object.assign(x[id], { video: videoId }, videoIPribeh ? { kam: 'oboje' } : null);
       if (dil) x[id].dil = dil;
       if (praceId) x[id].prace = praceId;
+      if (zasilka) x[id].zasilka = zasilka;
       if (STUDIO_ZAPAS.test(String(d.zapas || ''))) x[id].zapas = String(d.zapas);
       if (/^\d{1,2}:\d{1,2}$/.test(String(d.skore || ''))) x[id].skore = String(d.skore);
       const nadLimit = Object.keys(x).length - stare.length - MAX_STUDIO;

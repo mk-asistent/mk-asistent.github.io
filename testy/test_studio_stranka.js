@@ -315,7 +315,8 @@ test('bez signálu: obrázek počká v zařízení, sám neodejde a po návratu 
   }));
 });
 
-test('ztracená odpověď: motor obrázek přijal, po návratu zmizí z fronty a nepošle se podruhé; jiný člověk frontu nevidí', () => {
+// i když člověk text při druhém odeslání změní a hodiny v telefonu nesedí; starší motor číslo zásilky nevrací, pozná se to podle obsahu
+for (const [motor, cisla] of [['motor s číslem zásilky', true], ['starší motor', false]]) test('ztracená odpověď: motor obrázek přijal, po návratu zmizí z fronty a nepošle se podruhé; jiný člověk frontu nevidí – ' + motor, () => {
   let ztrati = true, kdo = 'Kája Zkušební'; const ulozene = [];
   return studio(TELEFON, { 'studio.pripojeni': { url: 'https://script.google.com/macros/s/ZKOUSKA/exec', klic: 'st_' + 'd'.repeat(64) } }, async (p) => {
     await p.waitForSelector('.cipy--tymy');
@@ -327,7 +328,10 @@ test('ztracená odpověď: motor obrázek přijal, po návratu zmizí z fronty a
     await poslat.click();
     await p.waitForSelector('[data-a="fronta-ukaz"]', { timeout: 40000 });
     assert.ok(ulozene.length >= 1, 'motor ho dostal');
-    const pocet = ulozene.length;
+    await klik(p, 'fronta-ukaz'); await p.locator('.okno [data-popisek]').fill('Úplně nový text');
+    const znovu = p.locator('.okno [data-a="poslat"]:not([disabled])'); await znovu.click(); await znovu.click();
+    await p.waitForFunction(() => /Pořád bez signálu/.test(document.querySelector('#toast').textContent), null, { timeout: 40000 });
+    const pocet = ulozene.length; assert.strictEqual(ulozene[pocet - 1].popisek, 'Úplně nový text'); assert.ok(/^[0-9a-f]{24}$/.test(ulozene[0].zasilka) && ulozene.every((x) => x.zasilka === ulozene[0].zasilka), 'pořád tatáž zásilka');
     kdo = 'Jiný Člověk'; await p.reload(); await p.waitForFunction(() => window.studioPripraveno);
     await p.waitForFunction(() => /Jiný Člověk/.test(document.body.textContent));
     assert.strictEqual(await p.locator('[data-a="fronta-ukaz"]').count(), 0, 'cizí zásilka není vidět');
@@ -338,7 +342,7 @@ test('ztracená odpověď: motor obrázek přijal, po návratu zmizí z fronty a
     const d = JSON.parse(r.request().postData());
     if (d.akce === 'studioUlozit') { ulozene.push(d); if (ztrati) return r.abort(); }
     const z = { id: 'z1', tym: 'A', zacatek: new Date(Date.now() + 864e5).toISOString(), domaci: 'FK Agro Vnorovy', hoste: 'FK Mutěnice', doma: true, misto: '', vysledek: '' };
-    const u = ulozene[0], polozky = u && !ztrati ? [{ id: 'studio_1', druh: u.druh, nazev: u.nazev, nahled: u.nahled, otisk: u.otisk, popisek: '', kdo, moje: true, pocet: 1, vytvoreno: Date.now(), plan: { stav: 'hotovo', zverejneno: Date.now() } }] : [];
+    const u = ulozene[ulozene.length - 1], polozky = u && !ztrati ? [{ id: 'studio_1', druh: u.druh, nazev: u.nazev, nahled: u.nahled, otisk: u.otisk, popisek: u.popisek, oznacit: u.oznacit, ...(cisla ? { zasilka: u.zasilka } : {}), kdo, moje: true, pocet: 1, vytvoreno: Date.now() - 36e5, plan: { stav: 'hotovo', zverejneno: Date.now() } }] : [];
     const data = d.akce === 'studioData' ? { verze: 'test', kdo: { jmeno: kdo, prava: 'zverejnit', michal: false }, ted: Date.now(), zapasy: [z], hraci: {}, youtube: {}, tymy: {}, polozky } : { id: 'studio_1', polozky };
     r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
   }));
@@ -602,7 +606,7 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC]]) {
     assert.ok(/Uložit změny/.test(await p.locator('.okno [data-a="poslat"]').innerText().then((t) => t.split('\n')[0])));
     await snimek(p, jmeno + '_oprava');
     await odesli(); await p.waitForFunction(() => document.body.dataset.stranka === 'chysta'); await p.waitForSelector('.chy');
-    assert.strictEqual(await p.locator('.chy', { hasText: 'Starý výsledek' }).count(), 0);
+    await p.waitForFunction(() => !/Starý výsledek/.test(document.querySelector('#obsah').textContent)); // ukládá se na pozadí
     assert.strictEqual(await p.locator('.chy', { hasText: 'Výsledek' }).count(), 1, 'oprava nahradila původní, není tam dvakrát');
   }));
 
@@ -733,6 +737,11 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC], ['ipad', { viewp
     await naPlno(u.locator('.clovek[aria-disabled]').first()); assert.strictEqual(await u.locator('[data-pocet]').innerText(), '20 z 20');
     await u.locator('[data-u="skupina"]', { hasText: 'Všichni hráči' }).click(); assert.ok(await u.locator('[data-plno]').isHidden(), 'po uvolnění upozornění zmizí');
     assert.deepStrictEqual(await u.locator('.cip--vybrany').evaluateAll((l) => l.map((x) => x.dataset.id)), ['hrac_velky13'], 'další klepnutí vypne i skupinu, která se nevešla celá; ručně vybraný zůstane');
+    // koho po přidání skupiny odeberu a vyberu znovu sám, toho už skupina nevezme
+    await u.locator('[data-u="skupina"]', { hasText: 'Všichni hráči' }).click(); const sam = await u.locator('.clovek[aria-pressed="true"]:not([data-id="hrac_velky13"])').first().getAttribute('data-id');
+    for (let i = 0; i < 2; i++) await u.locator('.clovek[data-id="' + sam + '"]').click();
+    await u.locator('[data-u="skupina"]', { hasText: 'Všichni hráči' }).click();
+    assert.deepStrictEqual((await u.locator('.cip--vybrany').evaluateAll((l) => l.map((x) => x.dataset.id))).sort(), ['hrac_velky13', sam].sort(), 'znovu vybraný člověk zůstane'); await u.locator('.cip--vybrany[data-id="' + sam + '"]').click();
     // spolupráce: nejvýš 3, jen u příspěvku
     await s.locator('[data-u="seznam"]').click();
     for (const x of ['hrac_ukazka1', 'trener_ukazka', 'hrac_velky5']) await s.locator('.clovek[data-id="' + x + '"]').click();

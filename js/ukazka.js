@@ -1305,7 +1305,7 @@ const akce = {
     if (stary) studioUkazka.splice(studioUkazka.indexOf(stary), 1);
     if (!studioUkazka.some((x) => x.id === id)) studioUkazka.push({ id, kdo: STUDIO_JA, vytvoreno: Date.now() });
     Object.assign(studioNajdi(id), { druh: d.druh, nazev: String(d.nazev || ''), nahled: String(d.nahled || ''), popisek: d.druh === 'pribeh' ? '' : String(d.popisek || ''), obrazky: d.obrazky, otisk: String(d.otisk || ''),
-      oznacit: d.oznacit || [], spoluautori: d.spoluautori || [], pribeh: d.pribeh || '', kam: d.druh === 'pribeh' ? 'pribeh' : d.pribeh ? 'oboje' : 'prispevek', plan: { stav: 'ceka', kdy: Number(d.kdy) } }, d.dil ? { dil: d.dil } : null, d.prace ? { prace: String(d.prace) } : null, d.zapas ? { zapas: d.zapas } : null, d.skore ? { skore: d.skore } : null, zDilu ? { snimky: d.snimky, snimkyOtisk: d.snimkyOtisk || '' } : null, d.pribehSnimek ? { pribehSnimek: d.pribehSnimek } : null, d.video ? { video: String(d.video), pribeh: '' } : null);
+      oznacit: d.oznacit || [], spoluautori: d.spoluautori || [], pribeh: d.pribeh || '', kam: d.druh === 'pribeh' ? 'pribeh' : d.pribeh ? 'oboje' : 'prispevek', zasilka: d.zasilka, plan: { stav: 'ceka', kdy: Number(d.kdy) } }, d.dil ? { dil: d.dil } : null, d.prace ? { prace: String(d.prace) } : null, d.zapas ? { zapas: d.zapas } : null, d.skore ? { skore: d.skore } : null, zDilu ? { snimky: d.snimky, snimkyOtisk: d.snimkyOtisk || '' } : null, d.pribehSnimek ? { pribehSnimek: d.pribehSnimek } : null, d.video ? { video: String(d.video), pribeh: '' } : null);
     return { id, polozky: studioPolozky() };
   },
   studioZmenit: (d) => {

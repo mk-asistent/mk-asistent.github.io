@@ -7047,6 +7047,17 @@ test('Studio – spolupráce: pozvání nese příspěvek, celý karusel i reel,
   assert.deepStrictEqual(p.planReelu().reel_a.spoluautori, spolu);
 });
 
+test('Studio – číslo zásilky: motor ho vrátí jen tomu, kdo věc poslal; špatné číslo nebere', () => {
+  const p = planStudia(), klic = p.pristup('Ukázka', 'zverejnit').pristup, cislo = 'ab12'.repeat(6);
+  const posli = (znacka, zasilka) => { const r = p.volej('studioUlozit', zadostStudia('prispevek', znacka, { kdy: STUDIO_T + 36e5, zasilka }), klic); assert.strictEqual(r.ok, true, r.chyba); return r.data.polozky.find((x) => x.id === r.data.id); };
+  const x = posli('ZA', cislo);
+  assert.strictEqual(x.zasilka, cislo);
+  assert.strictEqual(posli('ZB', '<b>nic</b>').zasilka, undefined);
+  assert.strictEqual(p.volej('studioData', {}).data.polozky.find((y) => y.id === x.id).zasilka, undefined, 'Michal cizí číslo nevidí');
+  // totéž znovu = pořád jedna položka
+  assert.strictEqual(posli('ZA', cislo).id, x.id);
+});
+
 test('Studio – co v posledních dnech vyšlo: reel, plakát i to, co Instagram odmítl; starší a nevydané ne, vlastní obrázky jen jednou', () => {
   const p = planStudia(), klic = p.pristup('Ukázka', 'zverejnit').pristup, h = 36e5;
   assert.deepStrictEqual(json(p.volej('studioPlan', {}, klic).data.vyslo), []);

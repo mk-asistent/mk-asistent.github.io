@@ -83,6 +83,7 @@ export function poleUctu(el, vybrane, popis, zmena, volby) {
       const s = skupiny().find((x) => x.id === id), jine = skupiny().filter((x) => x !== s && cela(x)).flatMap((x) => x.ucty);
       if (castecne[id] || cela(s)) { const pryc = castecne[id] || s.ucty; ucty = ucty.filter((u) => pryc.indexOf(u) < 0 || jine.indexOf(u) >= 0); delete castecne[id]; } else { const pridani = pridej(s.ucty); if (zbyli.length && pridani.length) castecne[id] = pridani; }
     }
+    if (a === 'pryc' || a === 'clovek') Object.keys(castecne).forEach((k) => { castecne[k] = castecne[k].filter((u) => u !== id); }); // od teď ho drží člověk, ne skupina
     if (a === 'pryc' || (a === 'clovek' && je(id))) ucty = ucty.filter((u) => u !== id);
     else if (a === 'clovek') { pridej([id]); if (!seznam && !zbyli.length) { hledam = ''; $('input', el).value = ''; kresliLidi(); } }
     obnov(); zmena(ucty.slice());

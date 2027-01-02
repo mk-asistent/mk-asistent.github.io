@@ -75,6 +75,7 @@ const kdoJsem = () => { const k = (S.data && S.data.kdo) || {}; return k.id || k
 export const mojeFronta = () => S.fronta.filter((x) => x.kdo === kdoJsem());
 export async function doFronty(x) {
   x.kdo = kdoJsem(); x.id = [x.data.druh, x.data.otisk, x.kdo].join('|');
+  if (!x.data.zasilka) x.data.zasilka = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''); // podle něj motor pozná totéž i po ztracené odpovědi
   if (!(await ulozZasilku(x))) return false;
   S.fronta = S.fronta.filter((y) => y.id !== x.id).concat(x);
   return true;

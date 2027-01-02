@@ -338,9 +338,11 @@ test('fronta pozná, co už v motoru opravdu je', () => {
   assert.equal(je({}), true); assert.equal(je({ popisek: 'Nový text\n' }), true);
   // starší položka se stejným obrázkem, ale jiným zněním: zásilka čeká dál
   for (const jine of [{ popisek: 'Starý text' }, { oznacit: [] }, { spoluautori: ['hrac_ukazka2'] }, { plan: { stav: 'ceka', kdy: ted + 300 * min } }, { moje: false }, { otisk: 'o2' }]) assert.equal(je(jine), false, JSON.stringify(jine));
-  // vznikla až po zařazení = je to ona, jen se ztratila odpověď (člověk mohl při odeslání text ještě upravit)
-  assert.equal(je({ popisek: 'Upravený text', vytvoreno: ted + min }), true);
-  x.data.nahrazuje = 's1'; assert.equal(je({ vytvoreno: ted + min }), false);
+  // rozhoduje obsah a číslo zásilky, nikdy hodiny: čerstvá položka s jiným zněním je pořád jiná věc
+  assert.equal(je({ popisek: 'Jiný text', vytvoreno: ted + min }), false); assert.equal(je({ kam: 'oboje' }), false); assert.equal(je({ kam: 'prispevek' }), true);
+  x.data.zasilka = 'a'.repeat(24);
+  assert.equal(je({ zasilka: 'a'.repeat(24), popisek: 'Upravený text', vytvoreno: ted - 99 * min }), true); assert.equal(je({ zasilka: 'b'.repeat(24), popisek: 'Jiný text' }), false);
+  x.data.nahrazuje = 's1'; assert.equal(je({ zasilka: 'a'.repeat(24) }), false);
 });
 
 console.log((process.exitCode ? 'NEPROŠLO, v pořádku ' : 'Studio: v pořádku ') + ok + ' testů');

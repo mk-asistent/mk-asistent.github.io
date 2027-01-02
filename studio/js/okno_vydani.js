@@ -104,7 +104,7 @@ export function oknoVydani(x) {
     i.value = x.nazev; i.maxLength = 80; i.setAttribute('aria-label', 'Název');
     h.replaceChildren(i); i.focus(); i.select();
     i.addEventListener('keydown', (e) => { if (e.key === 'Enter') i.blur(); });
-    i.addEventListener('blur', () => { const t = i.value.trim(); if (t && t !== x.nazev) { x.nazev = t; x.prejmenovat(t); } const s = document.createElement('span'); s.textContent = x.nazev; h.replaceChildren(s); });
+    i.addEventListener('blur', () => { const t = i.value.trim(); const stary = x.nazev, s = document.createElement('span'), ukaz = (n) => { x.nazev = n; s.textContent = n; }; ukaz(t || stary); h.replaceChildren(s); if (x.nazev !== stary) Promise.resolve(x.prejmenovat(t)).then((ulozeno) => { if (ulozeno === false) ukaz(stary); }); });
   }
   function oznacNavrh() { o.querySelectorAll('[data-a="navrh"]').forEach((b) => b.classList.toggle('je', navrhy[+b.dataset.i] === v.popisek)); }
   async function klik(el) {

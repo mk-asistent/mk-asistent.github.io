@@ -167,7 +167,7 @@ export function otevriVydani(id, w) {
   }
   function prejmenuj(nazev) {
     const stary = d.nazev; d.nazev = nazev || d.puvodniNazev || stary; hooky.prekresli();
-    motor('studioDilUlozit', { dil: d.id, nazev }).then((r) => { prijmiPlan(r.plan); toast('Název uložený'); }, (e) => { d.nazev = stary; toast(e.message, true); }).then(() => hooky.prekresli());
+    return motor('studioDilUlozit', { dil: d.id, nazev }).then((r) => { prijmiPlan(r.plan); toast('Název uložený'); return true; }, (e) => { d.nazev = stary; toast(e.message, true); return false; }).then((ulozeno) => { hooky.prekresli(); return ulozeno; });
   }
 }
 

@@ -9,7 +9,7 @@ import { oknoVydani, naPozadi, volbaZKam } from './okno_vydani.js';
 import { obrazkyPolozky, videoPolozky, hned } from './media.js';
 import { prohlizec, nahledyHtml } from './prohlizec.js';
 import { DRUHY, kontrolaVydani } from './chysta_data.js';
-import { S, $, esc, hooky, rozbalPraci, jineSkore, umi, motor, prevezmi, zFronty, mojeFronta, nactiPlan, jeMichal, smiZverejnit, toast, chybaHtml } from './jadro.js';
+import { S, $, esc, hooky, rozbalPraci, jineSkore, umi, motor, prevezmi, doFronty, zFronty, mojeFronta, nactiPlan, jeMichal, smiZverejnit, toast, chybaHtml } from './jadro.js';
 import * as U from './udaje.js';
 
 const BEZI = /^(ceka|nahrava|zverejnuji)$/;
@@ -197,6 +197,7 @@ function posliZFronty(x, v) {
       if (smiZverejnit() !== smel) throw new Error('Mezitím se změnilo tvoje oprávnění. Zkontroluj to a pošli znovu.');
       const data = Object.assign({}, d, { kdy: v.kdy, popisek: d.druh === 'pribeh' ? '' : v.popisek, oznacit: v.ucty }, spoluProMotor(v));
       if (data.nahrazuje && !opravovany(data) && !v.jakoDalsi) throw new Error(PUVODNI_VYSLO); // o dalším příspěvku rozhodne člověk, ne výpadek
+      x.data = data; await doFronty(x); // fronta si pamatuje přesně to, co odešlo – kdyby se ztratila odpověď
       const r = await motor('studioUlozit', data);
       await zFronty(x.id); prevezmi({ polozky: r.polozky });
       if (smel && v.hned) sleduj(r.id);
