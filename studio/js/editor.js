@@ -1,10 +1,14 @@
-// Studio – editor: plátno (tažením se posouvá fotka, dvěma prsty nebo kolečkem přibližuje), jiný vzhled se stejnými daty,
-// texty, skóre se střelci, sestava, zápasy (víkend, týden, měsíc, příprava), panter (chytne se a přesune kamkoli) a strany karuselu.
-// Ukládá se samo do zařízení.
+// Studio – editor: nahoře kam to půjde (Příběh, Příspěvek), pod tím vzhled Dres / Fotka / Panter, plátno (tažením se posouvá fotka, dvěma
+// prsty nebo kolečkem přibližuje) a panely: skóre, sestava, zápasy, tabulka, fotka, panter, texty, strany karuselu. Ukládá se samo.
 
 import { IKONY } from '../../js/ikony.js';
-import { S, $, $$, esc, hooky, zapasNeboPrazdny, zapas, zapasyVsech, prubeh, zmenPrubeh, sestava, hraci, sablona, format, novaStrana, hodnotyStrany, prehledStrany, pozaStrany, nactiPozu, kresliStranu, kresliNahled, nahledy, pridejFotku, sFotkouTymu, ulozTymovou, ulozPraci, pripravZnaky, toast, okno, prejdi, vyberZapas, sadaTed } from './jadro.js';
-import { ROZMERY, MAX_KARET, mistaFotek, posunFotku, prijmeni, vrstvaPantera, drziHranu, polohaPantera } from './kresli.js';
+import { kamHtml } from './ig.js';
+import { kamJde, volbaPrace } from './hotovo.js';
+import { kamZVolby } from './okno_vydani.js';
+import { S, $, $$, esc, hooky, proFormat, pohybStrany, jeAnimace, jeTabulka, tabulkaStrany, maTabulky, jePripojeno, zapasNeboPrazdny, zapas, zapasyVsech, prubeh, zmenPrubeh, sestava, hraci, sablona, format, novaStrana, hodnotyStrany, prehledStrany, pozaStrany, nactiPozu, kresliStranu, kresliNahled, nahledy, pridejFotku, sFotkouTymu, ulozTymovou, ulozPraci, pripravZnaky, toast, okno, prejdi, vyberZapas, sadaTed } from './jadro.js';
+import { ROZMERY, MAX_KARET, mistaFotek, posunFotku, prijmeni, vrstvaPantera, drziHranu, polohaPantera, hranyPanelu } from './kresli.js';
+import { maPohyb, nactiPohyb, hotovyPohyb, prehravej, casKlidu } from './pohyb.js';
+import { umiVideo } from './video.js';
 import { oslavaText } from './oslavy.js';
 import { skoreHtml, klikSkore, piseSkore, dlHraci, vlastniOkno } from './prehled.js';
 import * as U from './udaje.js';
@@ -16,15 +20,18 @@ const sab = () => sablona(strana().sablona);
 
 // ---------------------------------------------------------------- otevření
 
-function zacni(druh, ids) {
-  S.prace = { druh, zapas: S.zapasId, aktivni: 0, strany: ids.map((x) => novaStrana(x)), popisek: '' };
+/** `navic` = { strana?: úprava první strany, gol?: gól už je ve skóre započítaný }. */
+function zacni(druh, ids, navic) {
+  const n = navic || {};
+  S.prace = { druh, kam: druh === 'karusel' ? 'prispevek' : U.vychoziKam(sablona(ids[0])), zapas: S.zapasId, aktivni: 0, strany: ids.map((x) => Object.assign(novaStrana(x), { format: format(druh) })), popisek: '', gol: !!n.gol };
+  Object.assign(S.prace.strany[0], n.strana);
   // po prohře se panter sám schová (jde znovu zapnout)
   const z = zapas();
   if (z && U.vysledekProNas(z, prubeh(z.id)) === 'prohra') S.prace.strany.forEach((s) => { s.panter.skryt = true; });
   cast = ''; ktera = 1;
   ulozPraci(); prejdi('editor');
 }
-export function otevri(id) { const s = sablona(id); if (s) zacni(s.pribeh ? 'pribeh' : s.skupina === 'karusel' ? 'karusel' : 'prispevek', [id]); }
+export function otevri(id, navic) { const s = sablona(id); if (s) zacni(s.pribeh ? 'pribeh' : s.skupina === 'karusel' ? 'karusel' : 'prispevek', [id], navic); }
 /** Otevře rozdělaný obrázek, který už v S.prace je (oprava odeslaného). */
 export function pokracuj() { cast = ''; ktera = 1; prejdi('editor'); }
 export function otevriKarusel(id) {
@@ -35,17 +42,19 @@ export function otevriKarusel(id) {
 
 // ---------------------------------------------------------------- části panelu
 
-const bezPantera = (s) => s.skupina === 'inkasovali' || s.id === 'konec_prohra'; // panter je jen u radosti
+const bezPantera = (s) => { const z = zapasNeboPrazdny(prace().zapas); return !U.smiPanter(s, z, prubeh(z.id), Date.now()); };
 const vrstvy = () => sab()[format(prace().druh)] || [];
+/** Panely v pořadí, v jakém je člověk potřebuje: nejdřív to, kvůli čemu obrázek je (skóre, sestava, zápasy, tabulka), pak fotka a panter. */
 function casti() {
-  const s = sab(), p = (n) => U.maPole(s, n), ven = [];
-  if (vrstvy().some((v) => v.t === 'foto')) ven.push(['fotka', 'Fotka']);
-  if (U.maSkore(s)) ven.push(['skore', p('strelec') ? 'Střelec a skóre' : 'Skóre']);
+  const s = sab(), p = (n) => U.maPole(s, n), ven = [], foto = vrstvy().some((v) => v.t === 'foto') ? [['fotka', 'Fotka']] : [], chybi = (s.pole || []).indexOf('foto') >= 0 && !strana().fotky[0];
+  if (U.maSkore(s)) ven.push(['skore', p('strelec') ? 'Skóre a střelci' : 'Skóre']);
   if (p('zaklad') || p('nahradnici')) ven.push(['sestava', 'Sestava']);
   if (p('zapasy')) ven.push(['zapasy', 'Zápasy']);
-  if (poleTextu().length) ven.push(['texty', 'Texty']);
-  ven.push(['vzhled', 'Jiný vzhled']);
+  if (jeTabulka(s)) ven.push(['tabulka', 'Tabulka']);
+  if (chybi) ven.unshift(...foto); else ven.push(...foto); // bez povinné fotky se nedá začít ničím jiným
   if (!bezPantera(s)) ven.push(['panter', 'Panter']);
+  if (poleTextu().length) ven.push(['texty', 'Texty']);
+  if (jine().length > 1) ven.push(['vzhled', 'Varianty']);
   return ven;
 }
 
@@ -85,6 +94,13 @@ function sestavaHtml() {
     '<button class="tl tl--hlavni" data-kam="sestava">' + IKONY.lide + (s ? 'Upravit sestavu' : 'Zadat sestavu') + '</button>';
 }
 
+/** Která soutěž je na obrázku; tým se bere podle zápasu, dokud ho člověk nepřepne. */
+function tabulkaHtml() {
+  const ma = maTabulky(), t = tabulkaStrany(strana(), prace().zapas);
+  if (!t) return '<p>' + (jePripojeno() ? 'Tabulky se ještě nenačetly.' : 'Tabulky se načtou po připojení Studia.') + '</p>';
+  return '<div class="jmena">' + ma.map((k) => '<button class="cip' + (k === t.tym ? ' je' : '') + '" data-a="tabulka-tym" data-id="' + esc(k) + '">' + esc(U.TYMY[k] || k) + '</button>').join('') + '</div><p class="drobne">' + esc(t.soutez) + (S.data.tabulkyKdy ? ', z fotbal.cz ' + esc(U.kdyKratce(Date.parse(S.data.tabulkyKdy), Date.now())) : '') + '. Hodnoty se vyplňují samy.</p>';
+}
+
 const jePrehled = () => sab().id === 'prehled';
 /** Co nás čeká: týden, měsíc nebo příprava, které období a které týmy. */
 function obdobiHtml() {
@@ -110,11 +126,13 @@ function skoreCast() {
   if (!z) return '<p>Nejdřív vyber zápas.</p>';
   const s = sestava(z.id), jmena = s ? s.zaklad.concat(s.nahradnici).filter((p) => p.jmeno) : [], p = prubeh(z.id);
   const posledni = p && p.goly.length ? p.goly[p.goly.length - 1].jmeno : '';
-  return (U.maPole(sab(), 'strelec') && jmena.length ? '<p class="drobne">Kdo dal gól?</p><div class="jmena">' + jmena.map((x) => '<button class="cip' + (x.jmeno === posledni ? ' je' : '') + '" data-a="strelec" data-id="' + esc(x.jmeno) + '">' + esc(prijmeni(x.jmeno)) + '</button>').join('') + '</div>' : '') +
+  const pricist = sab().skupina === 'gol' && !prace().gol; // gól otevřený ze šablon ještě ve skóre není
+  return (pricist ? '<button class="tl tl--hlavni" data-a="gol-pricist">' + IKONY.plus + 'Přičíst náš gól do skóre</button>' : '') + (U.maPole(sab(), 'strelec') && jmena.length ? '<p class="drobne">Kdo dal gól?</p><div class="jmena">' + jmena.map((x) => '<button class="cip' + (x.jmeno === posledni ? ' je' : '') + '" data-a="strelec" data-id="' + esc(x.jmeno) + '">' + esc(prijmeni(x.jmeno)) + '</button>').join('') + '</div>' : '') +
     '<div data-slavi>' + slaviHtml() + '</div>' + skoreHtml(z);
 }
 
-const vrstvaP = () => vrstvaPantera(sab(), format(prace().druh), strana().panter);
+const vrstvaP = () => vrstvaPantera(sab(), format(prace().druh), strana().panter, hodnotyStrany(strana(), prace().zapas));
+let videoJde = false; umiVideo().then((ano) => { videoJde = ano; }, () => null);
 /** Kdo na straně slaví a jak to má nastavené (střelec, hráč zápasu) – jen když oslavu má. */
 function slavi() {
   const s = sab(), h = hodnotyStrany(strana(), prace().zapas), kdo = s.skupina === 'gol' ? h.strelec : s.skupina === 'hrac' ? h.jmeno : '', x = kdo && hraci(zapasNeboPrazdny(prace().zapas).tym).find((y) => y.jmeno === kdo);
@@ -130,32 +148,46 @@ function obnovSlavi() {
   if (tl) tl.innerHTML = slaviHtml();
   if (c) c.innerHTML = '<h2>Panter</h2>' + panterHtml();
 }
+const ODKUD = [['nahore', 'Shora'], ['vlevo', 'Zleva'], ['vpravo', 'Zprava']];
+/** Panter: obrázek nebo animace, pak pózy po skupinách – zpoza dlaždice, celý a oslavy hráčů – a nakonec velikost. */
 function panterHtml() {
-  const u = strana().panter, v = vrstvaP(), kdo = slavi(), pozy = S.zdroje.pantery;
+  const u = strana().panter, v = vrstvaP(), kdo = slavi(), pozy = S.zdroje.pantery, p = prace(), vse = hodnotyStrany(strana(), p.zapas), ted = pozaStrany(strana(), p.druh, p.zapas);
   if (!v || u.skryt) return '<p>' + (kdo ? esc(prijmeni(kdo.jmeno)) + ' slaví jako ' + esc(oslavaText(kdo.oslava, kdo.vzor)) + '.' : 'Panter patří k radosti: ke gólu, výhře nebo pozvánce.') + '</p><button class="tl tl--hlavni" data-a="panter-pridat">' + IKONY.plus + 'Přidat pantera</button>';
-  const ted = u.poza || '', dlazdice = (id, obr, nazev, jak) => '<button class="sab poza' + (id === ted ? ' je' : '') + '" data-a="poza" data-id="' + id + '"><img src="pantery/' + obr + '.webp" alt="" loading="lazy"><span>' + esc(nazev) + (jak ? '<small>' + esc(jak) + '</small>' : '') + '</span></button>';
-  const cislo = (pozy[pozaStrany(strana(), prace().druh, prace().zapas)] || {}).cislo && (hodnotyStrany(strana(), prace().zapas).panter.cislo || u.bezCisla);
-  return '<div class="pas pas--male pas--pozy">' + (kdo ? dlazdice('', kdo.oslava, prijmeni(kdo.jmeno), 'podle střelce') : v.paty ? '' : dlazdice('', v.poza, 'Ze šablony')) +
-    Object.keys(pozy).filter((p) => pozy[p].jak && !(v.paty && !kdo && p === v.poza && !ted)).map((p) => dlazdice(p, p, pozy[p].vzor ? prijmeni(pozy[p].vzor) : pozy[p].jak, pozy[p].vzor ? pozy[p].jak : '')).join('') + '</div>' +
-    '<p class="drobne">Chytni ho v obrázku a přesuň, kam chceš.</p><label class="posuvnik">Velikost<input type="range" min="0.5" max="2" step="0.01" data-panter="vel" value="' + (u.vel || 1) + '"></label>' +
+  const hybe = !!u.pohyb && p.druh !== 'karusel' && videoJde, panel = hranyPanelu(sab(), vse, format(p.druh)), strany = (panel && panel.strany) || [], odkud = u.za && strany.indexOf(u.za) >= 0 ? u.za : strany.indexOf(panterOdkud) >= 0 ? panterOdkud : strany[0];
+  const dl = (id, obr, nazev, jak, za) => { const je = (u.za || '') === (za || '') && (id ? id === ted && !!u.poza : !u.poza); return '<button class="sab poza' + (je ? ' je' : '') + '" data-a="poza" data-id="' + id + '" data-za="' + (za || '') + '" aria-pressed="' + je + '"><img src="pantery/male/' + obr + '.webp" alt="" loading="lazy">' + (hybe && maPohyb(obr) ? '<i class="poza__hybe">' + IKONY.prehrat + '</i>' : '') + '<span>' + esc(nazev) + (jak ? '<small>' + esc(jak) + '</small>' : '') + '</span></button>'; };
+  const velka = (t) => t.charAt(0).toUpperCase() + t.slice(1), jde = (id) => !hybe || maPohyb(id), ids = Object.keys(pozy).filter(jde), svoji = (id) => pozy[id].hrana_x !== undefined || pozy[id].hrana_y !== undefined;
+  // póza, která má na tuhle stranu vlastní vykukující podobu, se celá nenabízí podruhé
+  const zHrany = ids.filter((id) => pozy[id].jak && pozy[id][odkud === 'nahore' ? 'hrana_y' : 'hrana_x'] !== undefined), zpoza = zHrany.concat(ids.filter((id) => pozy[id].jak && !pozy[id].oslava && !svoji(id) && (id === ted || !zHrany.some((x) => pozy[x].jak.startsWith(pozy[id].jak))))), cele = ids.filter((id) => pozy[id].jak && !pozy[id].oslava && !svoji(id)), oslavy = ids.filter((id) => pozy[id].oslava && pozy[id].jak);
+  const sekce = (nadpis, l, navic) => (l.length ? '<div class="pozy"><div class="popisek-hlava"><h3>' + nadpis + '</h3>' + (navic || '') + '</div><div class="pas pas--male pas--pozy">' + l.join('') + '</div></div>' : ''), prepinac = (l, a, je, popis) => '<div class="prepinac" role="group" aria-label="' + popis + '">' + l.map((x) => '<button data-a="' + a + '" data-id="' + x[0] + '" aria-pressed="' + (x[0] === je) + '" class="' + (x[0] === je ? 'je' : '') + '">' + x[1] + '</button>').join('') + '</div>';
+  const vychozi = kdo && jde(kdo.oslava) ? dl('', kdo.oslava, prijmeni(kdo.jmeno), 'podle střelce') : !v.paty && !u.za && jde(v.poza) ? dl('', v.poza, 'Původní', 'podle šablony') : u.za && (sab()[format(p.druh)] || []).some((x) => x.t === 'panter') ? dl('', sab()[format(p.druh)].find((x) => x.t === 'panter').poza, 'Původní', 'podle šablony') : '';
+  const cislo = (pozy[ted] || {}).cislo && (vse.panter.cislo || u.bezCisla);
+  return (videoJde && p.druh !== 'karusel' && sab().pribeh ? prepinac([['', 'Obrázek'], ['pohyb', 'Animace']], 'panter-pohyb', hybe ? 'pohyb' : '', 'Obrázek nebo animace') + (hybe ? '<p class="drobne">Vyjde jako krátké video na výšku, do příběhu i jako reel.</p>' : '') : '') +
+    '<label class="posuvnik">Velikost<input type="range" min="0.5" max="2" step="0.01" data-panter="vel" value="' + (u.vel || 1) + '"></label>' +
+    sekce('Ze šablony', [vychozi].filter(Boolean).concat(strany.length ? zpoza.map((id) => dl(id, id, velka(pozy[id].jak), 'za dlaždicí', odkud)) : []), strany.length > 1 ? prepinac(ODKUD.filter((x) => strany.indexOf(x[0]) >= 0), 'panter-odkud', odkud, 'Odkud vykoukne') : '') +
+    sekce('Celý panter', cele.map((id) => dl(id, id, velka(pozy[id].jak)))) + sekce('Oslavy hráčů', oslavy.map((id) => dl(id, id, pozy[id].vzor ? prijmeni(pozy[id].vzor) : velka(pozy[id].jak), pozy[id].vzor ? pozy[id].jak : ''))) +
+    '<p class="drobne">Chytni ho v obrázku a přesuň, kam chceš. Dvěma prsty nebo kolečkem ho zvětšíš.</p>' +
     // jen vykukující: ostatní mají na prsou znak a číslo, zrcadlově by byly obráceně
-    (drziHranu(v, hodnotyStrany(strana(), prace().zapas).panter) ? '<label class="volba"><input type="checkbox" data-panter="zrcadlit"' + (u.zrcadlit ? ' checked' : '') + '>Otočit na druhou stranu</label>' : '') +
+    (drziHranu(v, vse.panter) ? '<label class="volba"><input type="checkbox" data-panter="zrcadlit"' + (u.zrcadlit ? ' checked' : '') + '>Otočit na druhou stranu</label>' : '') +
     (cislo ? '<label class="volba"><input type="checkbox" data-panter="bezCisla"' + (u.bezCisla ? '' : ' checked') + '>Číslo hráče na dresu</label>' : '') +
     '<div class="tlacitka"><button class="tl tl--male" data-a="panter-zpet"' + (posunuty() ? '' : ' disabled') + '>' + IKONY.obnovit + 'Na původní místo</button><button class="tl tl--male" data-a="panter-pryc">' + IKONY.smazat + 'Bez pantera</button><button class="tl tl--male" data-kam="hraci">' + IKONY.lide + 'Kdo jak slaví</button></div>';
 }
+let panterOdkud = '';
 
 const posunuty = () => { const u = strana().panter; return !!(u.dx || u.dy || (u.vel && u.vel !== 1)); };
 const obnovZpet = () => { const b = $('[data-a="panter-zpet"]', koren); if (b) b.disabled = !posunuty(); };
 
-/** Šablony, na které jde přepnout beze ztráty dat: stejná skupina a formát; u karuselu všechny, co mají příspěvek. */
+/** Co je totéž v jiném kabátě: gól a gól, tabulka a tabulka, program a co nás čeká. */
+const rod = (s) => (jeTabulka(s) ? 'tabulka' : /^(prehled|program)$/.test(s.id) ? 'prehled' : /^(vikend|klub)$/.test(s.skupina) ? s.id : s.skupina);
+/** Přepínač Dres / Fotka / Panter pro stejnou věc. Je vidět pořád, ať se od fotky dá kdykoli vrátit. */
+const vzhledy = () => U.vzhledy(sab(), sadaTed()).filter((x) => sablona(x.sablona)[format(prace().druh)]);
+/** Šablony, na které jde přepnout beze ztráty dat a v přepínači vzhledu nejsou; aktuální je mezi nimi. */
 function jine() {
-  const f = format(prace().druh), z = zapas(), v = z ? U.vysledekProNas(z, prubeh(z.id)) : '';
-  return U.sadaPrvni(S.sablony, sadaTed()).filter((s) => s[f] && (!s.stranou || s.id === sab().id) && (prace().druh === 'karusel' ? s.skupina === 'karusel' || s.skupina === sab().skupina : U.oddilSkupiny(s.skupina) === U.oddilSkupiny(sab().skupina) && (s.skupina === sab().skupina || sab().skupina !== 'sestava')) && U.hodiSeVysledku(s, v))
-    .sort((a, b) => (b.skupina === sab().skupina) - (a.skupina === sab().skupina));
+  const f = format(prace().druh), z = zapas(), v = z ? U.vysledekProNas(z, prubeh(z.id)) : '', s0 = sab(), vP = vzhledy().filter((x) => !x.je).map((x) => x.sablona);
+  return U.sadaPrvni(S.sablony, sadaTed()).filter((s) => s[f] && (!s.stranou || s.id === s0.id) && vP.indexOf(s.id) < 0 && rod(s) === rod(s0) && U.hodiSeVysledku(s, v));
 }
 const vzhledHtml = () => '<div class="pas pas--male">' + jine().map((s) => '<button class="sab' + (s.id === sab().id ? ' je' : '') + '" data-a="vzhled" data-id="' + s.id + '"><canvas data-nahled="' + s.id + '"></canvas><span>' + esc(s.nazev.replace(/^\d+ — /, '')) + '</span></button>').join('') + '</div>';
 
-const OBSAH = { fotka: fotkaHtml, skore: skoreCast, sestava: sestavaHtml, zapasy: zapasyHtml, texty: textyHtml, vzhled: vzhledHtml, panter: panterHtml };
+const OBSAH = { fotka: fotkaHtml, skore: skoreCast, sestava: sestavaHtml, zapasy: zapasyHtml, tabulka: tabulkaHtml, texty: textyHtml, vzhled: vzhledHtml, panter: panterHtml };
 
 // ---------------------------------------------------------------- vykreslení
 
@@ -163,20 +195,27 @@ export function vykresliEditor(el) {
   koren = el;
   if (!prace() || !prace().strany.every((s) => sablona(s.sablona))) { S.prace = null; prejdi('sablony'); return; }
   if (prace().zapas && prace().zapas !== S.zapasId) vyberZapas(prace().zapas);
-  const d = prace().druh, s = sab(), seg = (k, n, jde) => '<button data-a="druh" data-id="' + k + '" class="' + (d === k ? 'je' : '') + '"' + (jde ? '' : ' disabled') + '>' + n + '</button>';
-  el.innerHTML = '<div class="editor editor--' + format(d) + '"><header class="ed-hlava"><button class="kulate" data-kam="sablony" aria-label="Zpět na šablony">' + IKONY.zpet + '</button>' +
-    '<div class="prepinac">' + seg('pribeh', 'Příběh', !!s.pribeh) + seg('prispevek', 'Příspěvek', !!s.prispevek) + seg('karusel', 'Karusel', !!s.prispevek) + '</div>' +
-    '<button class="tl tl--hlavni" data-a="hotovo">Hotovo</button></header>' +
-    '<div class="ed-scena"><canvas id="platno" aria-label="Náhled obrázku"></canvas></div>' + (d === 'karusel' ? '<div class="ed-strany"></div>' : '') + '<div class="ed-panel"></div></div>';
+  const p = prace(), v = volbaPrace(p), jde = kamJde(p), hybe = jeAnimace(p), seg = (k, n) => '<button data-a="druh" data-id="' + k + '" class="' + (p.druh === k ? 'je' : '') + '">' + n + '</button>';
+  if (hybe) { if (p.druh !== 'pribeh') return prepniFormat('pribeh'); } else if (p.druh !== 'karusel' && !v[p.druh]) return prepniFormat(v.pribeh ? 'pribeh' : 'prispevek');
+  p.strany.forEach((s) => { if (!s.format) s.format = format(p.druh); });
+  el.innerHTML = '<div class="editor editor--' + format(p.druh) + '"><header class="ed-hlava"><button class="kulate" data-a="zpet" aria-label="Zpět">' + IKONY.zpet + '</button>' +
+    kamHtml(v, jde, p.druh === 'karusel' ? 'prispevek' : '') + '<button class="tl tl--hlavni" data-a="hotovo">Hotovo</button></header>' +
+    '<div class="ed-scena">' + (p.druh !== 'karusel' && !hybe && v.pribeh && v.prispevek ? '<div class="prepinac ed-format" role="group" aria-label="Který formát ladíš">' + seg('pribeh', '9 : 16') + seg('prispevek', '4 : 5') + '</div>' : '') + '<canvas id="platno" width="' + ROZMERY[format(p.druh)][0] + '" height="' + ROZMERY[format(p.druh)][1] + '" aria-label="Náhled obrázku"></canvas></div>' +
+    (p.druh !== 'pribeh' ? '<div class="ed-strany"></div>' : '') + '<div class="ed-panel"></div></div>';
   gesta($('#platno', el));
   panel(); strany(); kresliHned();
+  if (p.strany.some((s) => jeTabulka(sablona(s.sablona)))) pripravZnaky().then(kresliHned); // znaky celé soutěže, jinde potřeba nejsou
 }
 
+/** Druhý formát má vlastní místo fotky a pantera; vše ostatní je společné. */
+function prepniFormat(druh) {
+  const p = prace(); p.druh = druh; p.strany = p.strany.map((s) => proFormat(s, druh)); ulozPraci(); vykresliEditor(koren);
+}
 function panel() {
-  const c = casti();
+  const c = casti(), vz = vzhledy();
   if (!c.some((x) => x[0] === cast)) cast = c[0][0];
   const el = $('.ed-panel', koren);
-  el.innerHTML = '<nav class="ed-zalozky">' + c.map((x) => '<button data-a="cast" data-id="' + x[0] + '" class="' + (x[0] === cast ? 'je' : '') + '">' + x[1] + '</button>').join('') + '</nav>' +
+  el.innerHTML = (vz.length > 1 ? '<div class="prepinac ed-vzhled" role="group" aria-label="Vzhled">' + vz.map((x) => '<button data-a="vzhled" data-id="' + x.sablona + '" aria-pressed="' + x.je + '" class="' + (x.je ? 'je' : '') + '">' + x.nazev + '</button>').join('') + '</div>' : '') + '<nav class="ed-zalozky">' + c.map((x) => '<button data-a="cast" data-id="' + x[0] + '" class="' + (x[0] === cast ? 'je' : '') + '">' + x[1] + '</button>').join('') + '</nav>' +
     c.map((x) => '<section class="karta ed-cast' + (x[0] === cast ? ' je' : '') + '" data-cast="' + x[0] + '"><h2>' + x[1] + '</h2>' + OBSAH[x[0]]() + '</section>').join('');
   nahledy(el, (c1) => kresliNahled(c1, Object.assign({}, strana(), { sablona: c1.dataset.nahled }), prace().druh, prace().zapas, true));
 }
@@ -185,6 +224,7 @@ function strany() {
   const el = $('.ed-strany', koren);
   if (!el) return;
   const n = prace().strany.length, a = prace().aktivni;
+  if (prace().druh !== 'karusel') { el.innerHTML = '<button class="odkazove" data-a="str-pridat">' + IKONY.plus + 'Přidat další stranu, bude z toho karusel</button>'; return; }
   el.innerHTML = '<div class="pas pas--strany">' + prace().strany.map((s, i) => '<button data-a="strana" data-i="' + i + '" class="' + (i === a ? 'je' : '') + '" aria-label="Strana ' + (i + 1) + '"><canvas data-str="' + i + '"></canvas><i>' + (i + 1) + '</i></button>').join('') +
     (n < 10 ? '<button class="pridat" data-a="str-pridat" aria-label="Přidat stranu">' + IKONY.plus + '</button>' : '') + '</div>' +
     '<div class="tlacitka"><button class="kulate" data-a="str-vlevo" aria-label="Posunout stranu dopředu"' + (a ? '' : ' disabled') + '>' + IKONY.vlevo + '</button><button class="kulate" data-a="str-vpravo" aria-label="Posunout stranu dozadu"' + (a < n - 1 ? '' : ' disabled') + '>' + IKONY.vpravo + '</button>' +
@@ -192,15 +232,25 @@ function strany() {
   $$('canvas[data-str]', el).forEach((c) => kresliNahled(c, prace().strany[+c.dataset.str], 'karusel', prace().zapas));
 }
 
-let snimek = 0, casStran = 0;
+let snimek = 0, casStran = 0, hraje = null, vrstvyPohybu = null;
+function zastav() { if (hraje) hraje.p.stop(); hraje = null; if (vrstvyPohybu) vrstvyPohybu.zahod(); vrstvyPohybu = null; }
 /** Překreslí plátno nejvýš jednou za snímek; malý náhled strany karuselu až po chvíli klidu. */
 export function kresliHned() {
   if (!snimek) snimek = requestAnimationFrame(() => {
     snimek = 0;
     const c = $('#platno', koren);
     if (!c || !prace()) return;
-    kresliStranu(c, strana(), prace().druh, { nahled: true }, prace().zapas);
-    nactiPozu(pozaStrany(strana(), prace().druh, prace().zapas)).then((nova) => nova && kresliHned());
+    const poza = pozaStrany(strana(), prace().druh, prace().zapas), hybe = jeAnimace(prace()), pohyb = hybe && hotovyPohyb(poza);
+    nactiPozu(poza).then((nova) => nova && kresliHned());
+    if (!pohyb) { zastav(); kresliStranu(c, strana(), prace().druh, { nahled: true }, prace().zapas); if (hybe) nactiPohyb(poza).then((m) => m && kresliHned()); return; }
+    // animace: vrstvy pod panterem a nad ním se nakreslí jen po změně, pak běží jen snímky
+    const nove = pohybStrany(strana(), prace().druh, { nahled: true }, prace().zapas), ctx = c.getContext('2d');
+    if (vrstvyPohybu) vrstvyPohybu.zahod();
+    vrstvyPohybu = nove;
+    if (hraje && hraje.c === c && hraje.poza === poza) { if (!hraje.p.bezi()) vrstvyPohybu.kresli(ctx, casKlidu(pohyb)); return; }
+    if (hraje) hraje.p.stop();
+    [c.width, c.height] = ROZMERY[format(prace().druh)]; vrstvyPohybu.kresli(ctx, casKlidu(pohyb));
+    hraje = { c, poza, p: prehravej(c, (t) => vrstvyPohybu && vrstvyPohybu.kresli(ctx, t), casKlidu(pohyb)) };
   });
   clearTimeout(casStran);
   casStran = setTimeout(() => { const c = prace() && $('canvas[data-str="' + prace().aktivni + '"]', koren); if (c) kresliNahled(c, strana(), 'karusel', prace().zapas); }, 350);
@@ -214,11 +264,25 @@ export function klikEditor(el) {
   if (klikSkore(el)) return zmena(true);
   if (a === 'cast') { cast = id; panel(); return; }
   if (a === 'hotovo') return hooky.hotovo();
-  if (a === 'druh') {
-    if (p.druh === 'karusel' && p.strany.length > 1 && id !== 'karusel') return toast('Karusel má víc stran. Nejdřív je odeber, nebo začni nový obrázek.', true);
-    p.druh = id; ulozPraci(); return vykresliEditor(koren);
+  if (a === 'zpet') return hooky.zpet();
+  if (a === 'druh') return prepniFormat(id);
+  if (a === 'kam-vyjde') {
+    const v = volbaPrace(p), druhy = id === 'pribeh' ? 'prispevek' : 'pribeh';
+    if (el.getAttribute('aria-disabled')) return toast(p.druh === 'karusel' ? 'Karusel je vždycky příspěvek.' : v.pribeh ? 'Tenhle vzhled je jen na výšku, do příspěvku vyber jiný.' : 'Tenhle vzhled je jen do příspěvku.');
+    if (v[id] && !v[druhy]) return toast('Aspoň jedno musí zůstat.');
+    v[id] = !v[id]; p.kam = kamZVolby(v);
+    if (p.druh === 'karusel') { ulozPraci(); return vykresliEditor(koren); }
+    if (jeAnimace(p)) { ulozPraci(); return vykresliEditor(koren); }
+    return prepniFormat(v[id] ? id : druhy); // zapnutý formát rovnou ukáže
   }
-  if (a === 'vzhled') { st.sablona = id; sFotkouTymu(st); ktera = 1; const y = $('.pas--male', koren).scrollLeft; zmena(true); $('.pas--male', koren).scrollLeft = y; return; }
+  if (a === 'tabulka-tym') { st.tym = id; zmena(true); pripravZnaky().then(kresliHned); return; }
+  if (a === 'gol-pricist') { p.gol = true; zmenPrubeh((x) => { x.nase++; x.goly.push({ min: U.minutaGolu(zapas(), Date.now()), jmeno: '' }); }); return zmena(true); }
+  if (a === 'vzhled') { // texty, skóre, fotka i zápasy zůstávají
+    const x = (sel) => ($(sel, koren) || {}).scrollLeft || 0, y = x('.pas--male'), umel = kamJde(p).prispevek;
+    st.sablona = id; sFotkouTymu(st); ktera = 1; ulozPraci();
+    if (p.druh !== 'karusel' && umel !== kamJde(p).prispevek) return vykresliEditor(koren);
+    zmena(true); const pas = $('.pas--male', koren); if (pas) pas.scrollLeft = y; return;
+  }
   if (a === 'texty-zpet') { st.texty = {}; return zmena(true); }
   if (a === 'ktera') { ktera = +el.dataset.n; return panel(); }
   if (a === 'foto') return vyberFotku(false);
@@ -227,20 +291,46 @@ export function klikEditor(el) {
     return ulozTymovou(st.fotky[0]).then((vsem) => toast(kdo + ': fotka uložená' + (vsem ? ' pro všechny' : ' v tomhle zařízení')), (e) => toast(e.message, true)).then(() => { el.disabled = false; });
   }
   if (a === 'foto-pryc') { if (ktera === 1) st.bezFotky = true; st.fotky[ktera - 1] = null; return zmena(true); }
-  if (a === 'panter-pridat') { Object.assign(st.panter, { skryt: false, pridany: true }); cast = 'panter'; return zmena(true); }
+  if (a === 'panter-pridat') {
+    Object.assign(st.panter, { skryt: false, pridany: true }); cast = 'panter';
+    // přes karty zápasů a tabulku by zakryl údaje: rovnou se schová za dlaždici
+    const panel = (U.maPole(sab(), 'zapasy') || U.maPole(sab(), 'tabulka')) && hranyPanelu(sab(), hodnotyStrany(st, p.zapas), format(p.druh));
+    if (panel && panel.strany.indexOf('nahore') >= 0 && !st.panter.poza) Object.assign(st.panter, { za: 'nahore', poza: 'mava' });
+    return zmena(true);
+  }
   if (a === 'panter-pryc') { Object.assign(st.panter, { skryt: true, pridany: false }); return zmena(true); }
   if (a === 'panter-zpet') { ['dx', 'dy', 'vel'].forEach((k) => delete st.panter[k]); return zmena(true); }
   if (a === 'obdobi') return zmenObdobi({ typ: id, od: '' });
   if (a === 'zap-zpet') { delete st.zapasy; return zmena(true); }
   if (a === 'vlastni') return vlastniOkno();
-  if (a === 'poza') { st.panter.poza = id; const x = $('.pas--pozy', koren).scrollLeft; zmena(true); $('.pas--pozy', koren).scrollLeft = x; return; }
+  if (a === 'poza') {
+    const za = el.dataset.za || '', jinam = (st.panter.za || '') !== za;
+    Object.assign(st.panter, { poza: id, za }, jinam ? { dx: 0, dy: 0 } : null); // jiné místo = posun od začátku
+    return drzPasy(() => zmena(true));
+  }
+  if (a === 'panter-odkud') {
+    panterOdkud = id;
+    if (!st.panter.za) return panel();
+    const pozy = S.zdroje.pantery, m = pozy[st.panter.poza] || {}, sedi = id === 'nahore' ? m.hrana_x === undefined : m.hrana_y === undefined;
+    Object.assign(st.panter, { za: id, dx: 0, dy: 0 }, sedi ? null : { poza: Object.keys(pozy).find((x) => pozy[x].jak && pozy[x][id === 'nahore' ? 'hrana_y' : 'hrana_x'] !== undefined) || 'mava' });
+    return zmena(true);
+  }
+  if (a === 'panter-pohyb') {
+    st.panter.pohyb = !!id;
+    const ma = Object.keys(S.zdroje.pantery).find((x) => maPohyb(x));
+    if (id && !maPohyb(pozaStrany(st, 'pribeh', p.zapas)) && ma) Object.assign(st.panter, { poza: maPohyb('gol') ? 'gol' : ma, za: '' }); // póza bez pohybu
+    ulozPraci(); return vykresliEditor(koren);
+  }
   if (a === 'strelec') { zmenPrubeh((x) => { if (!x.goly.length) x.goly.push({ min: U.minutaGolu(zapas(), Date.now()), jmeno: '' }); x.goly[x.goly.length - 1].jmeno = id; }); return zmena(true); }
   if (a === 'zap-pridat' || a === 'zap-pryc') { const l = seznamZapasu(); if (a === 'zap-pryc') l.splice(+el.dataset.i, 1); else l.push({ tym: '', souper: '', doma: true, den: '', cas: '', skore: '' }); return zmena(true); }
   if (a === 'strana') { p.aktivni = +el.dataset.i; ktera = 1; ulozPraci(); strany(); panel(); return kresliHned(); }
   if (a === 'str-pridat') return pridatStranu();
   if (/^str-/.test(a)) {
     const i = p.aktivni;
-    if (a === 'str-pryc') { p.strany.splice(i, 1); p.aktivni = Math.min(i, p.strany.length - 1); }
+    if (a === 'str-pryc') {
+      p.strany.splice(i, 1); p.aktivni = Math.min(i, p.strany.length - 1);
+      if (p.strany.length === 1 && sablona(p.strany[0].sablona).skupina !== 'karusel') return prepniFormat('prispevek'); // jedna strana je zase obyčejný příspěvek
+    }
     if (a === 'str-kopie') { p.strany.splice(i + 1, 0, JSON.parse(JSON.stringify(st))); p.aktivni++; }
     if (a === 'str-vlevo' || a === 'str-vpravo') { const j = i + (a === 'str-vlevo' ? -1 : 1); p.strany.splice(j, 0, p.strany.splice(i, 1)[0]); p.aktivni = j; }
     strany(); return zmena(true);
@@ -248,6 +338,8 @@ export function klikEditor(el) {
   return hooky.akce(el);
 }
 
+/** Překreslí panel a nechá řady s obrázky odrolované, kde byly. */
+function drzPasy(fn) { const x = $$('.pas--pozy', koren).map((e) => e.scrollLeft), y = scrollY; fn(); $$('.pas--pozy', koren).forEach((e, i) => { e.scrollLeft = x[i] || 0; }); scrollTo(0, y); }
 /** Jiné období nebo tým: seznam, nadpis a datum se vyplní znovu. */
 function zmenObdobi(co) {
   const st = strana();
@@ -275,12 +367,14 @@ export function pisEditor(el) {
 }
 function znaky(jmena) { clearTimeout(casZnaku); casZnaku = setTimeout(() => pripravZnaky(jmena).then(kresliHned), 500); }
 
+/** Z příspěvku karusel: první strana zůstane, jak je. */
+function naKarusel() { const p = prace(); if (p.druh === 'karusel') return; p.strany = p.strany.map((s) => proFormat(s, 'karusel')); p.druh = 'karusel'; }
 function pridatStranu() {
   const l = S.sablony.filter((s) => s.prispevek && !s.stranou).sort((a, b) => (b.skupina === 'karusel') - (a.skupina === 'karusel'));
   const d = okno('<h2>Přidat stranu</h2><button class="tl" data-a="vic-fotek">' + IKONY.foto + 'Vybrat víc fotek naráz</button><div class="mrizka mrizka--male">' + l.map((s) => '<button class="sab" data-a="nova" data-id="' + s.id + '"><canvas data-nahled="' + s.id + '"></canvas><span>' + esc(s.nazev.replace(/^\d+ — /, '')) + '</span></button>').join('') + '</div>', (el) => {
     d.close();
     if (el.dataset.a === 'vic-fotek') return vyberFotku(true);
-    const p = prace(); p.strany.splice(p.aktivni + 1, 0, novaStrana(el.dataset.id)); p.aktivni++; cast = ''; strany(); zmena(true);
+    naKarusel(); const p = prace(); p.strany.splice(p.aktivni + 1, 0, Object.assign(novaStrana(el.dataset.id), { format: 'prispevek' })); p.aktivni++; cast = ''; ulozPraci(); vykresliEditor(koren);
   }, 'okno--siroke');
   nahledy(d, (c) => kresliNahled(c, novaStrana(c.dataset.nahled), 'prispevek', prace().zapas, true));
 }
@@ -295,11 +389,12 @@ vstup.addEventListener('change', async () => {
   toast('Načítám fotku…');
   try {
     if (vstup.multiple) {
+      naKarusel();
       const vejdeSe = soubory.slice(0, 10 - p.strany.length);
-      for (const s of vejdeSe) { const f = await pridejFotku(s); p.strany.splice(++p.aktivni, 0, Object.assign(novaStrana('k_foto_cela'), { fotky: [f] })); }
+      for (const s of vejdeSe) { const f = await pridejFotku(s); p.strany.splice(++p.aktivni, 0, Object.assign(novaStrana('k_foto_cela'), { fotky: [f], format: 'prispevek' })); }
       if (vejdeSe.length < soubory.length) toast('Karusel unese 10 stran, přidal jsem prvních ' + vejdeSe.length + ' fotek.'); else toast('Fotky přidané');
-      strany();
-    } else { strana().fotky[ktera - 1] = await pridejFotku(soubory[0]); if (ktera === 2 && !strana().fotky[0]) strana().fotky[0] = null; toast('Fotka přidaná'); }
+      ulozPraci(); return vykresliEditor(koren);
+    } else { strana().fotky[ktera - 1] = await pridejFotku(soubory[0]); if (ktera === 2 && !strana().fotky[0]) strana().fotky[0] = null; cast = 'fotka'; toast('Fotka přidaná'); }
   } catch (e) { toast(e.message, true); }
   zmena(true);
 });

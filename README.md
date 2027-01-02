@@ -619,17 +619,24 @@ Samostatná stránka `studio/` ve stejném repu, vlastní aplikace na plochu i v
 i někomu jinému .. aby měl přístup jen jakoby k tomuhle“ – proto do ní vede vlastní klíč, který v motoru nic jiného neumí.
 Od 2. 1. 2027 je **všechno kolem Instagramu na jednom místě ve Studiu** (Michal: „chtěl bych to mít vše ve studiu“): v pásu i menu
 Asistenta je místo Reelů jen odkaz na Studio; stránka Reely (plán, dráhy, zápasy) zůstává na `?otevri=reely` a vede na ni odkaz dole ve Studiu.
+- **Lišta** má čtyři stránky: Chystá se · Vytvořit · Zápas · Co nás čeká. Sestava je uvnitř Zápasu. Zpět z editoru vrátí tam, odkud člověk přišel.
 - **Chystá se** = první stránka, jen nevydané věci (`studio/js/chysta.js`, třídění čistě v `chysta_data.js`): Čeká na tebe · Nejbližší zápasy ·
-  Vyjde samo · Hotové, čeká na termín · Ještě se vyrábí. Klepnutí otevře **okno vydání** (`vydani.js`): popisek s návrhy, kam (příspěvek,
-  příspěvek + příběh, jen příběh), účty k označení (`ig.js` – skupiny a jména z Asistenta), kdy. Vyšlé věci jsou až pod „Co už vyšlo ze Studia“.
+  Vyjde samo · Hotové, čeká na termín · Ještě se vyrábí. Díl bez náhledu má nakreslenou obálku (`obalky.js`), nebo záběr z klipu, který připraví domácí PC
+  (`REELY/nahledy_dilu.json`). Prošlé termíny jde jedním klepnutím dát na nejbližší volné dny. U dílu, který se vyrábí, jde upravit název, popisek a termín
+  a napsat Claudovi, co předělat (`studioVzkaz` → poznámka `…_stu.md`, odpověď z `REELY/vzkazy_claude.json`). Vyšlé věci jsou až pod „Co už vyšlo ze Studia“.
+- **Jedno okno vydání** pro všechno (`okno_vydani.js`; obrázek, karusel, reel i už naplánovaná věc): náhled · Kam (Příběh, Příspěvek, nebo obojí) · Popisek ·
+  Koho označit · Kdy. Obojí je jedna položka motoru, příběh jde hned po příspěvku. Snímky a videa se zvětší klepnutím (`prohlizec.js`), média zůstávají
+  v zařízení (`media.js`, IndexedDB).
 - **Zápasy připravené rovnou:** nejbližší zápas každého týmu (`nejblizsiZapasy`) má na Chystá se hotové náhledy (pozvánka, živě, sestava, pak podle
   průběhu), na Vytvořit se týmy přepínají jedním klepnutím. Pozvánka na pozdější zápas se sama nabídne na den zápasu (`vhodnyCas`).
 - **Zápasy mimo rozpis** (příprava, turnaj, mládež) se zadají jednou a vidí je všichni (`studioZapas`, nejvýš 40, po 60 dnech od odehrání zmizí).
-- **Co nás čeká** (šablona `prehled`): kartičky zápasů na týden, měsíc nebo přípravu, všechny týmy nebo jeden; přípravky a žáci z `MLADEZ` plakátu.
+- **Co nás čeká** (stránka `co_nas_ceka.js`): kartičky zápasů na týden, měsíc nebo přípravu (šablona `prehled`), všechny týmy nebo jeden; přípravky a žáci z
+  `MLADEZ` plakátu · tabulka soutěže ve třech podobách (`tabulka.js`, šablony `tabulka_*`: celá soutěž, kolem nás, naše místo; data z FOTBAL.json) · víkend klubu.
 - **Oprava odeslaného:** s obrázkem jde do motoru i rozdělaná práce (`prace.json` ve složce položky) → **Upravit** ho kdykoli otevře, nová verze
   nahradí starou (`nahrazuje`). Položka s jiným skóre, než jaké platí teď, má štítek **Starý výsledek**. Co už na Instagramu vyšlo, tam nahradit nejde –
   oprava jde ven jako nový příspěvek.
-- **Panter** se chytne v obrázku z kterékoli části editoru a přesune kamkoli, dvěma prsty se zvětší. **Kdo jak slaví** (`#/hraci`, `oslavy.js`): u hráče
+- **Panter** jako obrázek, nebo animace (`pohyb.js`, snímky v `studio/pantery/pohyb/`; `video.js` z ní v zařízení vyrobí H.264 1080 × 1920 do příběhu). Umí stát
+  i za dlaždicí shora, zleva a zprava, velikost jde měnit posuvníkem. V obrázku se chytne z kterékoli části editoru a přesune kamkoli, dvěma prsty se zvětší. **Kdo jak slaví** (`#/hraci`, `oslavy.js`): u hráče
   oblíbený fotbalista a oslava, u gólu se pak nabídne sama. Po prohře, po inkasovaném gólu ani u zranění panter není.
 - **Přístupy** (Nastavení → **Studio**): jméno a co smí – **Smí zveřejnit** (výchozí, Michal 29. 12.) nebo **Jen připraví, já schválím**. Po
   přidání se jednou ukáže odkaz `studio/#pristup=…` (adresa motoru a klíč `st_…`, jen za `#` – na server se neposílá);
@@ -637,7 +644,8 @@ Asistenta je místo Reelů jen odkaz na Studio; stránka Reely (plán, dráhy, z
   z něj bylo naplánované, vyjde, dokud to Michal ve Studiu nezruší. Nejvýš 10 přístupů.
 - **Motor:** klíč `st_…` jde jen do tabulky `STUDIO_AKCE` (samostatná, ne výběr z `AKCE`): `studioData`, `studioHraci`,
   `studioYoutube`, `studioSada` (vzhled zápasu), `studioFotkaTymu` / `studioFotkaTymuUlozit` (společná fotka týmu), `studioSestava` (text ze snímku sestavy), `studioUlozit`, `studioObrazky`, `studioZrusit`, `studioKrok`,
-  od 2. 1. 2027 `studioPlan`, `studioDilUlozit`, `studioReel`, `studioReelZrusit`, `studioReelKrok`, `studioSnimky`, `studioReelVideo` (co se chystá a vydání dílů z plánu), `studioPrace`, `studioZapas`.
+  od 2. 1. 2027 `studioPlan`, `studioDilUlozit`, `studioReel`, `studioReelZrusit`, `studioReelKrok`, `studioSnimky`, `studioReelVideo` (co se chystá a vydání dílů z plánu), `studioPrace`, `studioZapas`,
+  `studioZmenit` (úprava naplánované položky bez nového nahrání), `studioPribehZnovu` (příspěvek vyšel, příběh ne), `studioVzkaz`.
   Co motor umí navíc, posílá v `studioData.umi` (`STUDIO_UMI`) – Studio podle toho ovládání ukáže, se starším motorem jede dál bez něj.
   Cokoli jiného odmítne. Ve vlastnosti `STUDIO_PRISTUPY` je jen otisk klíče. Přístup vidí jen svoje položky. Akce
   `studioPristup…` a `studioSchvalit` umí jen hlavní klíč.
@@ -650,6 +658,12 @@ Asistenta je místo Reelů jen odkaz na Studio; stránka Reely (plán, dráhy, z
   (Michal 29. 12.: „ať to jednou není tak a pak zase jinak“) – z ní berou šablonu tlačítka GÓL, Poločas, Konec, Příběh s pozvánkou i „Teď se
   hodí“. Bez výběru pokračuje sada posledního dřívějšího zápasu týmu. Celý panter jen u prvního gólu a u výhry. Remíza, prohra a hráč
   zápasu jsou společné. Nová šablona do sady: stejná poloha skóre jako u ostatních v sadě (hlídá `testy/test_studio.mjs`).
+- **Rychlost a data** (2. 1. 2027, první otevření na telefonu 4,5 MB → 0,8 MB, nová verze 2,3 MB → jen změněné soubory): dlaždice a výběr kreslí malé
+  obrázky pózy `pantery/male/`, velká se stáhne až v editoru (v den zápasu dopředu); znaky soupeřů `studio/znaky/` – obojí vyrobí `python testy/male_obrazky.py`
+  z `pantery/*.webp` a `plakat/znaky/` (**po nové póze nebo znaku spustit**, pak `node testy/sw_verze.js --zapsat`). `OTISKY` v `studio/sw.js` = otisk každého
+  souboru, podle něj si nová verze vezme nezměněné z předchozí. Moduly startu jsou v `index.html` jako `modulepreload` (hlídá test). Reel a snímky karuselu se
+  na mobilních datech stahují až po klepnutí, na Wi-Fi a PC dopředu. Test `node testy/test_studio_offline.js`.
+- **Snímky karuselu:** ve vydání jde vybrat, které půjdou ven, a který z nich bude v příběhu (**Do příběhu**). Šablony sestavy jsou jen u zápasu (karta Sestava).
 - **Bez signálu:** zásilka se uloží do zařízení dřív, než odejde (IndexedDB, `fronta:<otisk>`), a zmizí, až ji motor potvrdí nebo až je
   v odeslaných její otisk. V Odeslaných se nabídne k odeslání, sama neodejde.
 - **Zveřejnění** jde stejnou cestou jako reely a plakáty (`igKroky_`, spouštěč `instagramKazdych10Min`): příběh, příspěvek

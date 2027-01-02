@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as U from '../studio/js/udaje.js';
-import { rozestav, plati, doplnText, vyrezFotky, posunFotku, vrstvaPantera, polohaPantera, drziHranu, panterNavrch, mrizkaKaret, MAX_KARET } from '../studio/js/kresli.js';
+import { rozestav, plati, doplnText, vyrezFotky, posunFotku, vrstvaPantera, polohaPantera, drziHranu, panterNavrch, mrizkaKaret, rozmistiKarty, SKLO, MAX_KARET, ROZMERY } from '../studio/js/kresli.js';
+import * as T from '../studio/js/tabulka.js';
 import * as C from '../studio/js/chysta_data.js';
 
 let ok = 0;
@@ -119,16 +120,29 @@ test('sady: jeden vzhled drží celý zápas', () => {
   assert.deepEqual(U.sadaPrvni([{ id: 'gol_foto' }, { id: 'gol_pismo' }, { id: 'gol_panter' }], 'dres').map((s) => s.id), ['gol_pismo', 'gol_foto', 'gol_panter']);
 });
 
+test('index.html: modulepreload = moduly, které se načítají při startu, a všechny jsou v sw.js', () => {
+  const cti = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), moduly = new Set();
+  const jdi = (f) => { if (moduly.has(f)) return; moduly.add(f); for (const m of cti(f).matchAll(/^(?:import|export)\s[^;]*?from\s*'([^']+)'|^import\s*'([^']+)'/gm)) jdi(new URL(m[1] || m[2], 'http://x/' + f).pathname.slice(1)); };
+  jdi('studio/js/start.js');
+  const ceka = [...moduly].map((f) => (f.startsWith('studio/') ? f.slice(7) : '../' + f)).filter((f) => f !== 'js/start.js').sort(), sw = cti('studio/sw.js').split('const OTISKY')[0];
+  assert.deepEqual([...cti('studio/index.html').matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]).sort(), ceka);
+  ceka.forEach((f) => assert.ok(sw.includes("'" + f + "'"), f + ' chybí v SOUBORY'));
+});
+
 test('šablony: metadata, formáty, pole', () => {
   const l = JSON.parse(fs.readFileSync(new URL('../studio/sablony.json', import.meta.url), 'utf8')), ids = l.map((s) => s.id);
   const pantery = JSON.parse(fs.readFileSync(new URL('../studio/pantery/pantery.json', import.meta.url), 'utf8')), pozy = Object.keys(pantery), sw = fs.readFileSync(new URL('../studio/sw.js', import.meta.url), 'utf8');
-  pozy.forEach((x) => { assert.ok(fs.existsSync(new URL('../studio/pantery/' + x + '.webp', import.meta.url)) && sw.includes('pantery/' + x + '.webp'), 'obrázek pózy ' + x); assert.ok(!pantery[x].oslava || pantery[x].jak, x + ': popis oslavy'); });
+  pozy.forEach((x) => { ['', 'male/'].forEach((s) => assert.ok(fs.existsSync(new URL('../studio/pantery/' + s + x + '.webp', import.meta.url)) && sw.includes("'pantery/" + s + x + ".webp': '"), 'obrázek pózy ' + s + x + ' (malý vyrobí testy/male_obrazky.py)')); assert.ok(!pantery[x].oslava || pantery[x].jak, x + ': popis oslavy'); });
+  fs.readdirSync(new URL('../plakat/znaky/', import.meta.url)).filter((f) => /\.(png|jpg)$/.test(f)).forEach((f) => assert.ok(sw.includes("'znaky/" + f.replace(/\.\w+$/, '.webp') + "': '"), 'malý znak ' + f + ' (vyrobí testy/male_obrazky.py)'));
   assert.equal(new Set(ids).size, ids.length);
   const skupiny = new Set(U.SKUPINY.map((s) => s[0]));
-  const zname = new Set(Object.keys(U.POLE).concat('foto', 'foto2', 'zaklad', 'nahradnici', 'rozestaveni', 'strelci', 'zapasy'));
+  const zname = new Set(Object.keys(U.POLE).concat('foto', 'foto2', 'zaklad', 'nahradnici', 'rozestaveni', 'strelci', 'zapasy', 'tabulka'));
   l.forEach((s) => {
     assert.ok(skupiny.has(s.skupina), s.id + ': skupina ' + s.skupina); assert.ok(s.pribeh || s.prispevek, s.id);
     s.pole.forEach((p) => assert.ok(zname.has(U.nazevPole(p)), s.id + ': pole ' + p));
+    // u každého obrázku jde zaškrtnout Příběh i Příspěvek; texty a tabule leží celé v obrázku
+    if (!s.stranou && s.skupina !== 'karusel') assert.ok(s.pribeh && s.prispevek, s.id + ': chybí ' + (s.pribeh ? 'příspěvek' : 'příběh'));
+    Object.keys(ROZMERY).forEach((f) => (s[f] || []).filter((v) => /^(text|tabule|hlavicka|pata|znak)$/.test(v.t)).forEach((v) => assert.ok(v.x >= 0 && v.y >= 0 && v.x + v.w <= 1080 && v.y + (v.h || v.vel || { pata: 28 }[v.t] || 94) <= ROZMERY[f][1], s.id + ' ' + f + ': ' + v.t + ' mimo obrázek')));
     ['pribeh', 'prispevek'].forEach((f) => (s[f] || []).filter((v) => v.t === 'panter').forEach((v) => assert.ok(pozy.includes(v.poza), s.id + ': póza ' + v.poza)));
   });
   ['klid', 'zitra', 'dnes', 'pred', 'hraje', 'po'].forEach((f) => ['', 'vyhra', 'remiza', 'prohra'].forEach((v) => U.SADY.forEach((sada) => U.hodiSe(f, v, sada.id).concat(U.celaSada(sada.id, v), sada.moment).forEach((id) => assert.ok(ids.includes(id), f + ': ' + id)))));
@@ -146,6 +160,8 @@ test('šablony: metadata, formáty, pole', () => {
 test('popisky: dvě varianty, prohra bez hodnocení', () => {
   const z = zapas({ vysledek: '0:2' }), h = U.hodnotyZapasu(z), p = U.popisky({ id: 'konec_prohra', skupina: 'konec' }, h, z);
   assert.equal(p.length, 2); assert.ok(p.every((x) => x.includes('0:2') && x.includes('#fkagrovnorovy'))); assert.ok(!/špatn|slab|chyb|nevyš/i.test(p.join()));
+  const t = U.popisky({ id: 'tabulka_cela', skupina: 'vikend' }, { tabulka: { nazevTymu: 'B tým', soutez: 'III. třída', radky: [{ klub: 'Jiní' }, { my: true, klub: 'Vnorovy B', poradi: 2, body: 22, skore: '30:12' }] } }, z);
+  assert.ok(t.length === 2 && t[0] !== t[1] && t.every((x) => /2\. místo, 22 bodů, skóre 30:12\./.test(x) && /B tým · III\. třída/.test(x)), 'tabulka: dva popisky s naším místem');
   U.SKUPINY.forEach(([sk]) => assert.ok(U.popisky({ id: sk, skupina: sk }, h, z).every((x) => typeof x === 'string' && !/undefined|null/.test(x)), sk));
 });
 
@@ -175,17 +191,17 @@ test('chystá se: co čeká, co vyjde samo, co je hotové', () => {
   const polozky = [pol, { id: 's2', druh: 'karusel', nazev: 'karusel', plan: { stav: 'ceka', kdy: ted + 2 * h } }, { id: 's3', druh: 'pribeh', nazev: 'venku', plan: { stav: 'hotovo', kdy: ted - h } }];
   const klice = (v) => Object.keys(v).map((k) => v[k].map((r) => r.klic));
   const m = C.chystaSe(plan, polozky, [{ id: 'f1', data: { nazev: 'Gól', druh: 'pribeh', kdy: ted - h } }], true, ted);
-  assert.deepEqual(klice(m), [['fronta:f1', 'polozka:s1', 'dil:spadl'], ['dil:karusel', 'dil:ig', 'plakat:2027-01-16'], ['dil:driv', 'dil:hotovy', 'dil:bez'], ['dil:jednosnimek', 'dil:vyroba']]);
+  assert.deepEqual(klice(m), [['fronta:f1', 'polozka:s1', 'dil:spadl'], ['dil:karusel', 'dil:ig', 'plakat:2027-01-16'], [], ['dil:driv', 'dil:hotovy', 'dil:bez'], ['dil:jednosnimek', 'dil:vyroba']]);
   assert.equal(m.cekaNaTebe[1].ucty, 2); assert.equal(m.cekaNaTebe[2].chyba, 'Instagram odmítl'); assert.equal(m.cekaNaTebe[0].kdy, 0);
   // kolega návrh neschvaluje, jen vidí, že čeká
   const k = C.chystaSe(plan, polozky, [], false, ted);
-  assert.deepEqual(k.cekaNaTebe.map((r) => r.klic), ['dil:spadl']); assert.ok(k.vyjde.some((r) => r.klic === 'polozka:s1' && r.stav === 'navrh'));
-  assert.deepEqual(klice(C.chystaSe(null, [], [], true, ted)), [[], [], [], []]);
+  assert.deepEqual(k.cekaNaTebe.map((r) => r.klic), ['dil:spadl']); assert.ok(k.keSchvaleni.some((r) => r.klic === 'polozka:s1' && r.stav === 'navrh'));
+  assert.deepEqual(klice(C.chystaSe(null, [], [], true, ted)), [[], [], [], [], []]);
   // dva příspěvky v jeden den hlásí, samotný příběh ne
   assert.equal(C.kolizeDne(m, 'dil:hotovy', ted + 8 * h), 'karusel'); assert.equal(C.kolizeDne(m, 'dil:karusel', ted + 90 * h), '');
   assert.equal(C.kolizeDne({ vyjde: [{ klic: 'x', kdy: ted, kam: 'pribeh', nazev: 'P' }] }, 'y', ted), '');
   assert.equal(C.vychoziCas(plan.dily[1], ted), t('2027-01-12T17:00:00')); assert.equal(C.vychoziCas(plan.dily[2], ted), t('2027-01-11T17:00:00'));
-  assert.equal(C.pribehReelu({ reel: 'r', delka: 59 }), ''); assert.ok(/ukázka \(0:15\)/.test(C.pribehReelu({ reel: 'r', delka: 94, pribehDelka: 15 }))); assert.ok(/jen příspěvek/.test(C.pribehReelu({ reel: 'r', delka: 94 })));
+  assert.equal(C.pribehReelu({ reel: 'r', delka: 59 }), ''); assert.ok(/ukázka \(0:15\)/.test(C.pribehReelu({ reel: 'r', delka: 94, pribehDelka: 15 }))); assert.ok(/jen jako příspěvek/.test(C.pribehReelu({ reel: 'r', delka: 94 })));
 });
 
 test('panter: zvolená oslava stojí tam, kde panter šablony, a jde zvětšit od pat', () => {
@@ -225,6 +241,65 @@ test('co nás čeká: týden, měsíc, příprava, jeden tým', () => {
   // v neděli večer po posledním zápase se nabídne rovnou další týden
   assert.equal(U.prehledZapasu(l, {}, t('2027-03-28T20:00:00')).od, '2027-03-29'); assert.deepEqual(U.prehledZapasu([], {}, ted).zapasy, []);
   for (let n = 1; n <= MAX_KARET; n++) { const k = mrizkaKaret(n, 900, 1200); assert.ok(k.sloupcu * k.radku >= n && k.sloupcu * k.kw + (k.sloupcu - 1) * k.mezera <= 901 && k.radku * k.kh + (k.radku - 1) * k.mezera <= 1201, n + ' karet se vejde'); }
+});
+
+test('karty: každý řádek přes celou šířku, nic se nepřekrývá, tři zápasy s hlavním nahoře', () => {
+  [[972, 1000], [972, 868]].forEach(([w, h]) => {
+    for (let n = 1; n <= MAX_KARET; n++) {
+      const l = rozmistiKarty(n, w, h), rady = new Map(); assert.equal(l.length, n);
+      l.forEach((k) => { assert.ok(k.x >= 0 && k.y >= -0.01 && k.x + k.w <= w + 0.01 && k.y + k.h <= h + 0.01, n + ' v ploše'); const r = Math.round(k.y); rady.set(r, (rady.get(r) || []).concat(k)); });
+      rady.forEach((r) => { assert.ok(Math.abs(r[0].x) < 0.01 && Math.abs(r[r.length - 1].x + r[r.length - 1].w - w) < 0.01, n + ': řádek od kraje ke kraji'); r.slice(1).forEach((k, i) => assert.ok(k.x - r[i].x - r[i].w > 15, n + ': mezera')); });
+      const y = [...rady.keys()].sort((a, b) => a - b); y.slice(1).forEach((b, i) => assert.ok(b - y[i] - l[0].h > 15, n + ': mezera mezi řádky'));
+    }
+  });
+  const tri = rozmistiKarty(3, 972, 1000); assert.ok(tri[0].w === 972 && tri[1].w < 500 && tri[1].y === tri[2].y);
+});
+
+test('sklo: text je čitelný i nad černým a bílým pozadím', () => {
+  const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)), jas = (b) => b.map((x) => (x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0);
+  const pod = (b, p) => b.slice(0, 3).map((x) => x * b[3] + p * (1 - b[3])), kontrast = (a, b) => { const [x, y] = [jas(a), jas(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  [0, 255].forEach((p) => {
+    [SKLO.nahore, SKLO.dole].forEach((v) => [SKLO.text, SKLO.den, SKLO.cas].forEach((t) => assert.ok(kontrast(hex(t), pod(v, p)) >= 4.5, t + ' nad ' + p)));
+    [SKLO.doma, SKLO.venku].forEach((v) => assert.ok(kontrast([255, 255, 255], pod(v, p)) >= 4.5, 'záhlaví nad ' + p));
+  });
+});
+
+// vymyšlené kluby; body od prvního, `my` = index našeho řádku
+const tab = (body, my, tym, o) => T.pripravTabulku(body.map((b, i) => Object.assign({ poradi: i + 1, klub: i === my ? 'FK Agro Vnorovy' + (tym === 'B' ? ' "B"' : '') : 'TJ Soupeř ' + 'KLMNOPRSTUVXYZAB'[i], z: 9, skore: '20:10', body: b }, o)), tym || 'A', { soutez: '6. liga dospělí JmKFS (B)', kdy: '2026-12-11' });
+
+test('tabulka: názvy, náš řádek, chybějící hodnoty', () => {
+  ['TJ Sokol Horní Ves|Horní Ves', 'FK Dolní Lhota "B"|Dolní Lhota B', 'FK Agro Vnorovy|Vnorovy', 'Vnorovy B|Vnorovy B', 'Horní Ves/Dolní Lhota|Horní Ves/Dolní Lhota', '|'].forEach((x) => { const [a, b] = x.split('|'); assert.equal(T.kratkyKlub(a), b); });
+  const obe = [{ klub: 'FK Agro Vnorovy', body: 9 }, { klub: 'FK Agro Vnorovy "B"', body: 3 }];
+  assert.deepEqual(['A', 'B', 'dorost'].map((k) => T.pripravTabulku(obe, k).radky.findIndex((r) => r.my)), [0, 1, 0]);
+  const t = T.pripravTabulku([{ poradi: '1', klub: 'FK Horní Ves', z: '9', skore: '20 : 4', body: '27' }, { klub: 'Vnorovy' }, null], 'A');
+  assert.deepEqual(t.radky, [{ poradi: 1, klub: 'Horní Ves', z: 9, skore: '20:4', body: 27 }, { poradi: 2, klub: 'Vnorovy', z: null, skore: '', body: null, my: true }]);
+  assert.equal(T.vetaTabulky(t), ''); assert.deepEqual(T.pripravTabulku(undefined, 'A').radky, []); assert.equal(T.hodnotyTabulky(T.pripravTabulku([], 'A')).text, '');
+});
+
+test('tabulka: výřez kolem nás', () => {
+  const body = [30, 27, 24, 21, 18, 15, 12, 9], kolem = (my, n) => T.radkyKolem(tab(body, my), n).map((r) => r.poradi);
+  assert.deepEqual(kolem(3, 5), [2, 3, 4, 5, 6]); assert.deepEqual(kolem(0, 5), [1, 2, 3, 4, 5]); assert.deepEqual(kolem(7, 5), [4, 5, 6, 7, 8]); assert.deepEqual(kolem(7, 3), [6, 7, 8]); assert.deepEqual(kolem(0, 3), [1, 2, 3]);
+  assert.equal(T.radkyKolem(tab([9, 6, 3], 1), 5).length, 3, 'málo týmů');
+});
+
+test('tabulka: věta je pravdivá a nikdy nehodnotí', () => {
+  const v = (body, my, o) => T.vetaTabulky(tab(body, my, 'A', o));
+  assert.equal(v([25, 20, 18, 9, 5], 0), 'Vedeme tabulku o 5 bodů.'); assert.equal(v([21, 20, 18, 9, 5], 0), 'Vedeme tabulku o bod.'); assert.equal(v([20, 20, 18, 9, 5], 0), 'Vedeme tabulku, stejně bodů má i druhý tým.');
+  assert.equal(v([22, 20, 18, 9, 5, 4], 1), 'Na první místo ztrácíme 2 body.'); assert.equal(v([22, 20, 15, 9, 5, 4], 2), 'Na druhé místo ztrácíme 5 bodů.');
+  assert.equal(v([22, 20, 20, 9, 5, 4], 2), 'Stejně bodů jako druhé místo, na první ztrácíme 2 body.'); assert.equal(v([20, 20, 12, 9, 5, 4], 1), 'Stejně bodů jako první místo.'); assert.equal(v([40, 20, 20, 9, 5, 4], 2), 'Stejně bodů jako druhé místo.');
+  assert.equal(v([30, 20, 16, 9, 5, 4], 1), 'Před třetím místem máme 4 body k dobru.'); assert.equal(v([30, 20, 20, 9, 5, 4], 1), '20 bodů, skóre 20:10.');
+  assert.equal(v([30, 20, 16, 9, 5, 1], 5), '1 bod, skóre 20:10.'); assert.equal(v([30, 20, 16, 9, 2, 0], 4), '2 body, skóre 20:10.'); assert.equal(v([30, 20, 16, 9, 2, 0], 5, { skore: '' }), '0 bodů.');
+  assert.equal(T.vetaTabulky(tab([9, 6, 3], -1)), '', 'bez našeho řádku nic');
+  for (let n = 2; n <= 16; n++) for (let i = 0; i < n; i++) { const s = v(Array.from({ length: n }, (_, j) => 48 - 3 * j), i); assert.ok(s.endsWith('.') && !/undefined|null|NaN|posledn|  /.test(s), s); }
+});
+
+test('tabulka: hodnoty do šablon a ukázka', () => {
+  const h = T.hodnotyTabulky(tab([22, 20, 18, 9, 5, 4], 2, 'B'));
+  assert.equal(h.nadpis, 'TABULKA'); assert.equal(h.datum, 'B tým · 6. liga · po 9 zápasech'); assert.equal(h.text, 'Na druhé místo ztrácíme 2 body.'); assert.equal(h.tabulka.kdy, '2026-12-11');
+  const nestejne = tab([9, 6, 3], 1); nestejne.radky[0].z = 8; assert.equal(T.hodnotyTabulky(nestejne).datum, 'A tým · 6. liga', 'různý počet zápasů se nepíše');
+  const u = T.hodnotyTabulky(T.ukazkovaTabulka()); assert.ok(u.text && u.tabulka.radky.filter((r) => r.my).length === 1);
+  const l = JSON.parse(fs.readFileSync(new URL('../studio/sablony.json', import.meta.url), 'utf8'));
+  ['cela', 'kolem', 'misto'].forEach((jak) => ['pribeh', 'prispevek'].forEach((f) => assert.equal(l.find((s) => s.id === 'tabulka_' + jak)[f].filter((v) => v.t === 'tabulka' && v.jak === jak).length, 1, jak + ' ' + f)));
 });
 
 test('panter jde dát kamkoli, střed zůstane v obrázku', () => {

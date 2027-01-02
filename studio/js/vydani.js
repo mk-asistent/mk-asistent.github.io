@@ -1,137 +1,195 @@
-// Studio – okno vydání dílu z plánu (reel nebo karusel): co vyjde, kam, s jakým popiskem, koho označit a kdy. Kdo smí zveřejňovat,
+// Studio – díl z plánu (reel nebo karusel) v okně vydání: co vyjde, kam, s jakým popiskem, koho označit a kdy. Kdo smí zveřejňovat,
 // naplánuje nebo pošle hned; ostatní pošlou návrh, který schválí Michal. Vydává motor Asistenta, stránka může být zavřená.
 
 import { tvar } from '../../js/pomocne.js';
 import { IKONY } from '../../js/ikony.js';
 import { nactiObrazek } from './kresli.js';
-import { S, $, esc, hooky, uloziste, motor, prevezmi, prijmiPlan, nactiPlan, smiZverejnit, jeMichal, toast, okno } from './jadro.js';
-import { kamHtml, prepni, poleUctu, otiskObrazku, obrazekDoPribehu, zmensi } from './ig.js';
-import { sleduj } from './hotovo.js';
+import { S, $, esc, hooky, uloziste, motor, prevezmi, prijmiPlan, nactiPlan, umi, smiZverejnit, jeMichal, toast } from './jadro.js';
+import { otiskObrazku, obrazekDoPribehu, zmensi } from './ig.js';
+import { oknoVydani, naPozadi, volbaZKam, kamZVolby } from './okno_vydani.js';
+import { chystaTed } from './chysta_ted.js';
+import { snimkyDilu, snimkyHned, snimekVelky, videoReelu, videoDopredu } from './media.js';
+import { prohlizec, obrazekTl, doPribehuTl } from './prohlizec.js';
+import { kresliObalku } from './obalky.js';
+import { sleduj } from './polozky.js';
 import * as C from './chysta_data.js';
 import * as U from './udaje.js';
 
-const POSLEDNI_KAM = 'studio.kam';
+const POSLEDNI_KAM = 'studio.kam', MAX_SNIMKU = 10;
 const dilPodle = (id) => ((S.plan && S.plan.dily) || []).find((d) => d.id === id);
-export const chystaTed = () => C.chystaSe(S.plan, (S.data && S.data.polozky) || [], [], jeMichal(), Date.now());
 
-/** Jak je díl nastavený teď: z plánu, z návrhu (když ho smím vidět), jinak předvyplněné. */
+/** Jak je díl nastavený teď: z plánu, z návrhu (když ho smím vidět), z konceptu, jinak předvyplněné. */
 function vychozi(d) {
-  const p = C.vydaniDilu(d), vidim = p && p.oznacit, ted = Date.now(), karusel = C.jeKarusel(d);
-  const kam = p ? p.kam : (uloziste.cti(POSLEDNI_KAM) || 'oboje');
-  return {
-    kam: karusel && kam === 'pribeh' ? 'prispevek' : kam, ucty: vidim ? p.oznacit.slice() : [],
-    popisek: (vidim && p.popisek) || d.popisek || d.navrhy[0] || '', rezim: 'cas', cas: p && p.kdy > ted ? p.kdy : C.vychoziCas(d, ted)
-  };
+  const p = C.vydaniDilu(d), vidim = p && p.oznacit, ted = Date.now(), k = d.koncept || {}, karusel = C.jeKarusel(d);
+  const kam = (p && p.kam) || k.kam || uloziste.cti(POSLEDNI_KAM) || 'oboje', v = volbaZKam(kam);
+  if (karusel) v.prispevek = true;
+  if (!C.jdeDoPribehu(d)) Object.assign(v, { pribeh: false, prispevek: true });
+  const s = snimkyHned(d), cisla = s ? s.cisla : Array.from({ length: d.snimku || 0 }, (x, i) => i + 1), vybrane = (p && p.snimky) || k.snimky;
+  return Object.assign(v, {
+    ucty: vidim ? p.oznacit.slice() : (k.oznacit || []).slice(), popisek: (vidim && p.popisek) || d.popisek || (d.navrhy || [])[0] || '', rezim: 'cas',
+    cas: p && p.kdy > ted ? p.kdy : C.vychoziCas(d, ted),
+    snimky: vybrane ? vybrane.filter((c) => !s || cisla.indexOf(c) >= 0) : cisla.slice(0, MAX_SNIMKU), pribehSnimek: (p && p.pribehSnimek) || (!p && k.pribehSnimek) || 0
+  });
 }
 
-export function otevriVydani(id) {
+/** `w` = hodnoty, se kterými se to minule nepodařilo uložit (okno se otevře s nimi). */
+export function otevriVydani(id, w) {
   const d = dilPodle(id);
   if (!d) return toast('Tohle už v plánu není.', true);
-  const p = C.vydaniDilu(d), v = vychozi(d), karusel = C.jeKarusel(d), smi = smiZverejnit(), ted = Date.now(), media = C.maMedia(d);
-  const naplanovano = !!p && /^(ceka|chyba)$/.test(p.stav), bezi = !!p && /^(nahrava|zverejnuji)$/.test(p.stav), navrh = !!p && p.stav === 'navrh';
-  const cist = bezi || (naplanovano && !smi), snimky = { l: null, slib: null };
-  const hlaska = bezi ? ['', 'Právě se zveřejňuje.'] : p && p.stav === 'chyba' ? ['pozor', 'Nevyšlo: ' + (p.chyba || 'Instagram to nepřijal.')] : naplanovano ? ['', 'Vyjde ' + U.kdyKratce(p.kdy, ted) + (cist ? '. Změnu domluv s Michalem.' : '.')] :
-    navrh ? ['', jeMichal() ? 'Navrhuje ' + (p.kdo || 'kolega') + ' na ' + U.kdyKratce(p.kdy, ted) + '.' : p.moje ? 'Čeká na schválení. Můžeš to ještě upravit.' : 'Ke schválení už to poslal někdo jiný: ' + p.kdo + '.'] :
-      d.pribehVysel ? ['', 'Do příběhu už vyšel ' + U.kdyKratce(d.pribehVysel, ted) + '.'] : !media ? ['', 'Ještě se vyrábí. Popisek a termín jdou nachystat už teď.'] : null;
-  const html = '<h2>' + esc(d.nazev) + '</h2><p class="drobne">' + esc([C.DRUHY[karusel ? 'karusel' : 'reel'], karusel ? (d.snimku ? d.snimku + ' ' + tvar(d.snimku, 'snímek', 'snímky', 'snímků') : '') : d.delka ? C.delka(d.delka) : '', U.TYMY[d.tym] || d.tym].filter(Boolean).join(' · ')) + '</p>' +
-    (hlaska ? '<p class="hlaska' + (hlaska[0] ? ' hlaska--' + hlaska[0] : '') + '">' + IKONY[hlaska[0] || 'info'] + '<span>' + esc(hlaska[1]) + '</span></p>' : '') +
-    '<div class="vyd"><div class="vyd__vlevo' + (karusel ? ' pas pas--snimky' : '') + '" data-nahled>' + nahledHtml(d, karusel) + '</div><div class="vyd__vpravo formular">' +
-    (cist ? '<p class="popisek">' + esc(v.popisek) + '</p>' : (media ? '<div>' + kamHtml(v.kam, karusel ? ['prispevek', 'oboje'] : ['prispevek', 'oboje', 'pribeh']) + '<p class="drobne" data-pribeh-info></p></div>' : '') +
-      '<div data-popisek-cast><div class="popisek-hlava"><b>Popisek</b>' + (d.navrhy.length ? '<span>' + d.navrhy.map((n, i) => '<button type="button" class="cip" data-a="navrh" data-i="' + i + '">Návrh ' + (i + 1) + '</button>').join('') + '</span>' : '') + '</div><textarea rows="7" maxlength="2200" aria-label="Popisek" data-popisek>\n' + esc(v.popisek) + '</textarea></div>' +
-      (media ? '<div data-ucty></div>' : '') +
-      '<div><div class="popisek-hlava"><b>Kdy</b></div>' + (media && smi ? '<div class="prepinac" data-kdy><button type="button" data-a="kdy" data-id="cas" class="je">V zadaný čas</button><button type="button" data-a="kdy" data-id="ted">Hned</button></div>' : '') +
-        '<input type="datetime-local" aria-label="Kdy má vyjít" data-cas value="' + C.doPole(v.cas) + '"><p class="drobne" data-kolize></p></div>') +
-    '</div></div>' + (cist ? '' : '<div class="vyd__pata">' + (media ? '<button class="tl tl--hlavni" data-a="poslat"></button>' : '') +
-      (smi && !naplanovano && !navrh ? '<button class="tl" data-a="ulozit">' + (media ? 'Jen uložit' : 'Uložit') + '</button>' : '') +
-      (naplanovano || (navrh && (jeMichal() || p.moje)) ? '<button class="tl" data-a="zrusit">' + (navrh ? 'Zahodit návrh' : 'Zrušit plán') + '</button>' : '') + '</div>');
-  const o = okno(html, (el) => klik(el), 'okno--vydani'), hlavni = $('[data-a="poslat"]', o);
-  let url = '';
-  o.addEventListener('close', () => { if (url) URL.revokeObjectURL(url); });
-  if (karusel && d.snimku) nactiSnimky();
-  if (cist) return;
-  if (media) poleUctu($('[data-ucty]', o), v.ucty, 'Koho označit', (u) => { v.ucty = u; });
-  o.addEventListener('input', (e) => {
-    if (e.target.dataset.popisek !== undefined) { v.popisek = e.target.value; oznacNavrh(); }
-    if (e.target.dataset.cas !== undefined) { v.cas = new Date(e.target.value).getTime() || 0; v.casZmenen = true; obnov(); }
+  const p = C.vydaniDilu(d), karusel = C.jeKarusel(d), smi = smiZverejnit(), michal = jeMichal(), ted = Date.now(), media = C.maMedia(d), vych = vychozi(d);
+  const bezi = !!p && /^(nahrava|zverejnuji)$/.test(p.stav), navrh = !!p && p.stav === 'navrh', naplanovano = !!p && /^(ceka|chyba)$/.test(p.stav);
+  const stav = !media ? 'vyroba' : bezi ? 'bezi' : navrh ? 'navrh' : p && p.stav === 'chyba' ? 'chyba' : naplanovano ? 'plan' : 'novy', zamceno = bezi || (!media && !smi) || (naplanovano && !smi) || (navrh && !smi && !p.moje);
+  // co je vybrané v motoru (k porovnání, jestli stačí změna, nebo jdou snímky znovu) a jestli výběr někdo udělal, nebo je to zatím „všechny“
+  let puvodni = String(vych.snimky), vybrano = !!(w || (p && p.snimky) || (d.koncept || {}).snimky);
+  const doPribehu = (v) => (v.snimky.indexOf(v.pribehSnimek) >= 0 ? v.pribehSnimek : v.snimky[0]), puvodniPribeh = doPribehu(vych);
+  /** Výběr podle snímků, které na Disku opravdu jsou (číslo může chybět). */
+  const srovnej = (v, s) => { v.snimky = vybrano ? v.snimky.filter((c) => s.cisla.indexOf(c) >= 0) : s.cisla.slice(0, MAX_SNIMKU); if (!vybrano) puvodni = String(v.snimky); };
+  const hlaska = bezi ? ['', 'Právě se zveřejňuje.'] : stav === 'chyba' ? ['pozor', 'Nevyšlo: ' + (p.chyba || 'Instagram to nepřijal.')] : stav === 'plan' ? ['', 'Vyjde ' + U.kdyKratce(p.kdy, ted) + (zamceno ? '. Změnu domluv s Michalem.' : '.')] :
+    navrh ? ['', michal ? 'Navrhuje ' + (p.kdo || 'kolega') + ' na ' + U.kdyKratce(p.kdy, ted) + '.' : p.moje ? 'Čeká na schválení. Můžeš to ještě upravit.' : 'Ke schválení už to poslal někdo jiný: ' + p.kdo + '.'] :
+      d.pribehVysel ? ['', 'Do příběhu už vyšel ' + U.kdyKratce(d.pribehVysel, ted) + '.'] : !media ? ['', 'Ještě se vyrábí' + (C.ETAPY[d.stav] ? ': ' + C.ETAPY[d.stav] : '') + '.' + (smi ? ' Název, popisek a termín jdou nachystat už teď.' : '')] : null;
+  let url = '', video = null, snimky = karusel ? snimkyHned(d) : null;
+  const o = oknoVydani({
+    klic: 'dil:' + d.id, nazev: d.nazev, stav, zamceno, hlaska, v: Object.assign(vych, w || {}), navrhy: d.navrhy || [], sUcty: media,
+    meta: [C.DRUHY[karusel ? 'karusel' : 'reel'], karusel ? (d.snimku ? d.snimku + ' ' + tvar(d.snimku, 'snímek', 'snímky', 'snímků') : '') : d.delka ? C.delka(d.delka) : '', U.TYMY[d.tym] || d.tym].filter(Boolean).join(' · '),
+    jde: { pribeh: C.jdeDoPribehu(d), prispevek: true }, pevne: karusel ? 'prispevek' : '',
+    popisKam: (v) => (karusel ? (v.pribeh ? 'Karusel jde do příspěvků, do příběhu snímek, který označíš.' : 'Karusel jde do příspěvků.') : !C.jdeDoPribehu(d) || v.pribeh ? C.pribehReelu(d) : ''),
+    nahled, klik, poslat, prejmenovat: smi && umi('nazev') && !d.mimo ? prejmenuj : null,
+    brani: (v) => (karusel && v.snimky.length < 2 ? 'Karusel potřebuje aspoň dva snímky.' : ''),
+    navic: vzkazHtml(d),
+    vedlejsi: [
+      smi && !naplanovano && !navrh ? { id: 'ulozit', text: !media ? 'Uložit změny' : umi('koncept') ? 'Uložit koncept' : 'Uložit popisek a termín', hlavni: !media } : null,
+      naplanovano && smi ? { id: 'zrusit', text: 'Zrušit plán', nebezpecne: true } : null,
+      navrh && (michal || p.moje) ? { id: 'zrusit', text: 'Zahodit návrh', nebezpecne: true } : null
+    ].filter(Boolean)
   });
-  obnov(); oznacNavrh();
+  o.addEventListener('close', () => { if (url) URL.revokeObjectURL(url); });
+  if (karusel && d.snimku && !snimky) snimkyDilu(d).then((s) => { snimky = s; srovnej(o.vydani.v, s); if (o.isConnected) o.vydani.nahled(); }, (e) => toast(e.message, true));
+  // na počítači a Wi-Fi se video začne stahovat hned s oknem, ať po klepnutí rovnou hraje; jinde až po klepnutí
+  if (d.reel && videoDopredu()) pripravVideo().catch(() => null);
 
-  function obnov() {
-    const cas = $('[data-cas]', o), info = $('[data-pribeh-info]', o), kdo = C.kolizeDne(chystaTed(), 'dil:' + d.id, v.cas);
-    cas.hidden = v.rezim === 'ted';
-    $('[data-popisek-cast]', o).hidden = v.kam === 'pribeh' && media;
-    if (info) { const t = v.kam !== 'prispevek' ? (karusel ? 'Do příběhu půjde první snímek.' : C.pribehReelu(d)) : ''; info.textContent = t; info.hidden = !t; }
-    const k = $('[data-kolize]', o); k.textContent = v.rezim === 'cas' && kdo ? 'Ten den už vychází „' + kdo + '“.' : ''; k.hidden = !k.textContent;
-    if (hlavni) { hlavni.dataset.jiste = ''; hlavni.textContent = !smi ? 'Poslat ke schválení' : v.rezim === 'ted' ? 'Zveřejnit hned' : navrh ? 'Schválit a naplánovat' : naplanovano ? 'Uložit změny' : 'Naplánovat'; }
+  function pripravVideo() {
+    return videoReelu(d).then((b) => {
+      video = b;
+      const tl = o.isConnected && $('.vyd__hraj', o);
+      if (tl && tl.classList.contains('nacita')) hraj();
+    });
   }
-  function oznacNavrh() { o.querySelectorAll('[data-a="navrh"]').forEach((b) => b.classList.toggle('je', d.navrhy[+b.dataset.i] === v.popisek)); }
-
-  function nactiSnimky() {
-    if (!snimky.slib) {
-      snimky.slib = motor('studioSnimky', { dil: d.id }).then((r) => { snimky.l = r.obrazky; if (o.isConnected) $('[data-nahled]', o).innerHTML = r.obrazky.map((x, i) => '<img src="' + esc(x) + '" alt="Snímek ' + (i + 1) + '">').join(''); return r.obrazky; });
-      snimky.slib.catch((e) => { snimky.slib = null; toast(e.message, true); });
-    }
-    return snimky.slib;
-  }
-
-  async function klik(el) {
-    const a = el.dataset.a;
-    if (a === 'kam-vyjde') { prepni(el); v.kam = el.dataset.id; uloziste.pis(POSLEDNI_KAM, v.kam); return obnov(); }
-    if (a === 'kdy') { prepni(el); v.rezim = el.dataset.id; return obnov(); }
-    if (a === 'navrh') { v.popisek = d.navrhy[+el.dataset.i]; $('[data-popisek]', o).value = v.popisek; return oznacNavrh(); }
-    if (a === 'prehrat') return prehraj(el);
-    if (a === 'poslat' && v.rezim === 'ted' && !el.dataset.jiste) { // zveřejnění hned až druhým klepnutím
-      el.dataset.jiste = '1'; el.textContent = 'Opravdu zveřejnit na klubový účet?';
-      return setTimeout(() => { if (el.isConnected && !el.disabled) obnov(); }, 5000);
-    }
-    if (v.rezim === 'cas' && a === 'poslat' && !(v.cas > Date.now())) return toast('Vyber čas v budoucnu.', true);
-    if (a === 'poslat' && v.kam !== 'pribeh' && !v.popisek.trim()) return toast('Napiš ještě popisek.', true);
-    const text = el.textContent;
-    el.disabled = true; el.textContent = 'Posílám…';
-    try { await ({ poslat, ulozit, zrusit })[a](); o.close(); hooky.prekresli(); } catch (e) { toast(e.message, true); el.disabled = false; el.textContent = text; }
+  function hraj() {
+    url = url || URL.createObjectURL(video);
+    const v = document.createElement('video');
+    Object.assign(v, { controls: true, playsInline: true, src: url, poster: d.nahled || '' });
+    $('[data-hraje]', o).replaceChildren(v);
+    v.play().catch(() => null); // když prohlížeč nepustí zvuk sám, zůstane tlačítko přehrávače
   }
 
-  async function prehraj(el) {
-    el.disabled = true; el.classList.add('nacita');
-    try {
-      const r = await motor('studioReelVideo', { reel: d.reel }), b = atob(r.data), u8 = new Uint8Array(b.length);
-      for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
-      if (!o.isConnected) return;
-      url = URL.createObjectURL(new Blob([u8], { type: r.typ }));
-      $('[data-nahled]', o).innerHTML = '<video controls playsinline autoplay src="' + url + '"></video>';
-    } catch (e) { toast(e.message, true); el.disabled = false; el.classList.remove('nacita'); }
-  }
-
-  async function poslat() {
-    const hned = v.rezim === 'ted', kdy = hned ? Date.now() : v.cas, popisek = v.kam === 'pribeh' ? '' : v.popisek.trim();
+  function nahled(kde, v) {
     if (!karusel) {
-      const r = await motor('studioReel', { reel: d.reel, kdy, kam: v.kam, popisek, oznacit: v.ucty });
-      prevezmi({ polozky: r.polozky }); prijmiPlan(r.plan);
-      if (hned) sledujReel(d);
+      if (kde.firstElementChild) return; // video se změnou Kam nemění
+      kde.innerHTML = '<div class="vyd__video" data-hraje>' + (d.nahled ? '<img src="' + esc(d.nahled) + '" alt="">' : '<canvas data-obalka></canvas>') + (d.reel ? '<button type="button" class="vyd__hraj" data-a="prehrat" aria-label="Přehrát reel">' + IKONY.prehrat + '</button>' : '') + '</div>';
+    } else if (!snimky) {
+      kde.innerHTML = d.snimku ? '<div class="snimky">' + Array.from({ length: Math.min(d.snimku, 10) }, (x, i) => '<div class="snimek">' + (!i && d.nahled ? '<img src="' + esc(d.nahled) + '" alt="">' : '<div class="kostra"></div>') + '</div>').join('') + '</div>' : '<div class="vyd__video"><canvas data-obalka></canvas></div>';
     } else {
-      const obrazky = (await nactiSnimky()).slice(0, 10), prvni = await nactiObrazek(obrazky[0]);
-      const r = await motor('studioUlozit', Object.assign({ druh: 'karusel', nazev: d.nazev, obrazky, nahled: zmensi(prvni, 270), otisk: await otiskObrazku(obrazky), popisek, kdy, oznacit: v.ucty, dil: d.id }, v.kam === 'oboje' ? { pribeh: obrazekDoPribehu(prvni) } : null));
-      prevezmi({ polozky: r.polozky });
-      if (hned) sleduj(r.id); else await nactiPlan();
+      const poradi = (c) => v.snimky.indexOf(c) + 1, prvni = doPribehu(v);
+      kde.innerHTML = '<h3>Vybráno ' + v.snimky.length + ' z ' + snimky.cisla.length + '</h3><div class="snimky">' + snimky.cisla.map((c, i) => '<div class="snimek' + (poradi(c) ? '' : ' snimek--bez') + '">' + obrazekTl(snimky.obrazky[i], i, 'snímek ' + c) +
+        (zamceno ? (poradi(c) ? '<i>' + poradi(c) + '</i>' : '') : '<button type="button" class="snimek__cislo" data-a="snimek" data-id="' + c + '" aria-pressed="' + !!poradi(c) + '" aria-label="Snímek ' + c + (poradi(c) ? ' vynechat' : ' přidat') + '">' + (poradi(c) || '+') + '</button>') + (!v.pribeh || !poradi(c) ? '' : !zamceno ? doPribehuTl(c, c === prvni) : c === prvni ? '<small>i do příběhu</small>' : '') + '</div>').join('') + '</div>' +
+        '<p class="drobne">Klepnutím na snímek ho zvětšíš' + (zamceno ? '.' : ', klepnutím na číslo vynecháš.') + (snimky.cisla.length > MAX_SNIMKU ? ' Instagram vezme nejvýš ' + MAX_SNIMKU + '.' : '') + '</p>';
     }
-    toast(!smi ? 'Posláno ke schválení' : hned ? 'Zveřejňuji…' : 'Naplánováno na ' + U.kdyKratce(kdy, Date.now()));
+    const c = $('[data-obalka]', kde); if (c) kresliObalku(c, d);
   }
-  async function ulozit() {
+
+  async function klik(a, el, okno, v) {
+    if (a === 'zvetsit') return prohlizec(snimky.obrazky, +el.dataset.i, snimky.male ? (i) => snimekVelky(d, snimky.cisla[i]) : null);
+    if (a === 'snimek') {
+      const c = +el.dataset.id, i = v.snimky.indexOf(c); vybrano = true;
+      if (i >= 0) v.snimky.splice(i, 1); else if (v.snimky.length >= MAX_SNIMKU) return toast('Instagram vezme nejvýš ' + MAX_SNIMKU + ' snímků. Nejdřív jiný vynech.', true); else { v.snimky.push(c); v.snimky.sort((x, y) => x - y); }
+      return okno.vydani.nahled();
+    }
+    if (a === 'do-pribehu') { v.pribehSnimek = +el.dataset.id; return okno.vydani.nahled(); }
+    if (a === 'prehrat') {
+      if (video) return hraj();
+      el.classList.add('nacita'); el.setAttribute('aria-label', 'Načítám video');
+      return pripravVideo().catch((e) => { toast(e.message, true); el.classList.remove('nacita'); });
+    }
+    if (a === 'ulozit') { okno.close(); return uloz(v); }
+    if (a === 'zrusit') { okno.close(); return zrus(); }
+    if (a === 'vzkaz') return posliVzkaz(el, okno);
+  }
+
+  const radek = (kdy, kam, ucty) => ({ klic: 'dil:' + d.id, nazev: d.nazev, nahled: d.nahled || '', druh: karusel ? 'karusel' : 'reel', tym: d.tym, kdy, kam, ucty });
+  function poslat(v) {
+    uloziste.pis(POSLEDNI_KAM, v.kam);
+    naPozadi(radek(v.kdy, v.kam, v.ucty.length), async () => {
+      const popisek = v.kam === 'pribeh' ? '' : v.popisek.trim();
+      if (!karusel) {
+        const r = await motor('studioReel', { reel: d.reel, kdy: v.kdy, kam: v.kam, popisek, oznacit: v.ucty });
+        prevezmi({ polozky: r.polozky }); prijmiPlan(r.plan);
+        if (v.hned) sledujReel(d);
+      } else {
+        const r = await posliKarusel(v, popisek);
+        prevezmi({ polozky: r.polozky });
+        const x = (r.polozky || []).find((y) => y.id === r.id), cil = dilPodle(d.id);
+        if (x && cil) cil.studio = Object.assign({}, x.plan, { id: x.id, druh: x.druh, kdo: x.kdo, moje: x.moje, kam: x.kam || v.kam, popisek: x.popisek, oznacit: x.oznacit || [], snimky: v.snimky, pribehSnimek: v.pribehSnimek }, x.plan ? null : { stav: 'navrh' }); // v seznamu hned, plán z motoru to za chvíli potvrdí
+        if (v.hned) sleduj(r.id); else nactiPlan();
+      }
+      return !smi ? 'Posláno ke schválení' : v.hned ? 'Zveřejňuji…' : 'Naplánováno na ' + U.kdyKratce(v.kdy, Date.now());
+    }, () => otevriVydani(d.id, v));
+  }
+  async function posliKarusel(v, popisek) {
+    const cely = async (c) => { const s = snimky || (snimky = await snimkyDilu(d)); return s.male ? snimekVelky(d, c) : s.obrazky[s.cisla.indexOf(c)]; };
+    if (!vybrano) { snimky = snimky || await snimkyDilu(d); srovnej(v, snimky); } // odesláno dřív, než se snímky načetly
+    const pribeh = async () => (v.kam === 'oboje' ? { pribeh: obrazekDoPribehu(await nactiObrazek(await cely(doPribehu(v)))), pribehSnimek: doPribehu(v) } : null);
+    const stejne = p && p.id && (navrh || naplanovano) && umi('zmenit') && String(v.snimky) === puvodni;
+    if (stejne) return motor('studioZmenit', Object.assign({ id: p.id, kdy: v.kdy, popisek, oznacit: v.ucty, kam: v.kam }, navrh && michal ? { schvalit: true } : null, p.kam === v.kam && doPribehu(v) === puvodniPribeh ? null : await pribeh()));
+    const data = Object.assign({ druh: 'karusel', nazev: d.nazev, popisek, kdy: v.kdy, oznacit: v.ucty, dil: d.id }, await pribeh(), p && p.id && (navrh || naplanovano) ? { nahrazuje: p.id } : null);
+    // motor si snímky vezme sám z Disku; starší je potřebuje poslat celé
+    if (umi('karusel')) return motor('studioUlozit', Object.assign(data, { zDilu: true, snimky: v.snimky, zmena: (snimky && snimky.zmena) || d.snimkyZmena, snimkyOtisk: (snimky && snimky.otisk) || d.snimkyOtisk }));
+    const obrazky = []; for (const c of v.snimky) obrazky.push(await cely(c));
+    return motor('studioUlozit', Object.assign(data, { obrazky, nahled: zmensi(await nactiObrazek(obrazky[0]), 270), otisk: await otiskObrazku(obrazky) }));
+  }
+  function uloz(v) {
     const [termin, cas] = C.doPole(v.cas).split('T'), zmeny = { dil: d.id };
     if (v.popisek !== d.popisek) zmeny.popisek = v.popisek;
     if (v.casZmenen && v.cas && !d.mimo) Object.assign(zmeny, { termin, cas });
-    prijmiPlan((await motor('studioDilUlozit', zmeny)).plan);
-    toast('Uloženo');
+    if (umi('koncept') && media) Object.assign(zmeny, { kam: kamZVolby(v), oznacit: v.ucty }, karusel && (vybrano || v.pribehSnimek) ? { snimky: v.snimky, pribehSnimek: v.pribehSnimek } : null);
+    // v seznamu platí hned, motor to potvrdí za chvíli
+    if (zmeny.popisek !== undefined) d.popisek = v.popisek;
+    if (zmeny.termin) Object.assign(d, { termin, cas });
+    if (zmeny.kam) d.koncept = { kam: zmeny.kam, oznacit: v.ucty, snimky: zmeny.snimky, pribehSnimek: v.pribehSnimek };
+    naPozadi(Object.assign(radek(v.cas), { tise: 'Ukládám…' }), async () => { prijmiPlan((await motor('studioDilUlozit', zmeny)).plan); return 'Uloženo'; }, () => otevriVydani(d.id, v));
   }
-  async function zrusit() {
-    if (d.ig) prijmiPlan((await motor('studioReelZrusit', { reel: d.reel })).plan);
-    else { prevezmi({ polozky: (await motor('studioZrusit', { id: p.id })).polozky }); await nactiPlan(); }
-    toast(navrh ? 'Návrh zahozený' : 'Plán zrušený');
+  function zrus() {
+    naPozadi(Object.assign(radek(p.kdy, p.kam), { tise: 'Ruším…' }), async () => {
+      if (d.ig) prijmiPlan((await motor('studioReelZrusit', { reel: d.reel })).plan);
+      else { prevezmi({ polozky: (await motor('studioZrusit', { id: p.id })).polozky }); const cil = dilPodle(d.id); if (cil) delete cil.studio; nactiPlan(); }
+      return navrh ? 'Návrh zahozený' : 'Plán zrušený';
+    }, () => otevriVydani(d.id));
+  }
+  function prejmenuj(nazev) {
+    const stary = d.nazev; d.nazev = nazev || d.puvodniNazev || stary; hooky.prekresli();
+    motor('studioDilUlozit', { dil: d.id, nazev }).then((r) => { prijmiPlan(r.plan); toast('Název uložený'); }, (e) => { d.nazev = stary; toast(e.message, true); }).then(() => hooky.prekresli());
   }
 }
 
-const nahledHtml = (d, karusel) => (karusel ? (d.nahled ? '<img src="' + esc(d.nahled) + '" alt="">' : '') + (d.snimku ? '<div class="kostra"></div>' : '') :
-  (d.nahled ? '<img src="' + esc(d.nahled) + '" alt="">' : '<div class="kostra kostra--pribeh"></div>') + (d.reel ? '<button class="vyd__hraj" data-a="prehrat" aria-label="Přehrát reel">' + IKONY.prehrat + '</button>' : ''));
+// ---------------------------------------------------------------- vzkaz Claudovi
+
+const umiVzkaz = () => jeMichal() && umi('vzkaz');
+const vzkazStav = (z) => (z && z.text ? '<p class="vzkaz"><b>Ty:</b> ' + esc(z.text) + '</p>' + (z.odpoved ? '<p class="vzkaz vzkaz--claude"><b>Claude:</b> ' + esc(z.odpoved) + '</p>' : '<p class="drobne">Čeká na Clauda' + (z.kdy ? ', posláno ' + esc(U.kdyKratce(z.kdy, Date.now())) : '') + '.</p>') : '');
+/** „Něco nesedí?“ – co má Claude na dílu předělat. Jen Michal; pole je u každého dílu na stejném místě. */
+const vzkazHtml = (d) => (umiVzkaz() ? '<section data-vzkaz><h3>Co má Claude upravit</h3>' + vzkazStav(d.vzkaz) + '<textarea rows="3" maxlength="1000" aria-label="Vzkaz Claudovi" placeholder="Třeba: druhý gól zkrátit, v titulku má být Kyjov…" data-vzkaz-text></textarea><button type="button" class="tl tl--male" data-a="vzkaz" data-id="' + esc(d.id) + '">' + IKONY.odeslat + 'Poslat Claudovi</button></section>' : '');
+async function posliVzkaz(el, o) {
+  const pole = $('[data-vzkaz-text]', o), text = pole.value.trim(), id = el.dataset.id;
+  if (!text) return pole.focus();
+  el.disabled = true; el.textContent = 'Posílám…';
+  try { prijmiPlan((await motor('studioVzkaz', { dil: id, text })).plan); toast('Poslané Claudovi'); hooky.prekresli(); if (o.isConnected) $('[data-vzkaz]', o).outerHTML = vzkazHtml(dilPodle(id) || { id, vzkaz: { text } }); } catch (e) { toast(e.message, true); el.disabled = false; el.textContent = 'Zkusit znovu'; }
+}
+
+/** Díly s prošlým termínem rozloží na volné dny (jeden příspěvek denně); v seznamu hned, do motoru postupně. */
+export async function presunProsle() {
+  const l = C.posunProsle(chystaTed(), Date.now());
+  for (const x of l) { const d = dilPodle(x.id), t = C.doPole(x.kdy).split('T'); Object.assign(d, { termin: t[0], cas: t[1] }); }
+  hooky.prekresli(); toast(l.length === 1 ? 'Termín posunutý' : 'Termíny posunuté na volné dny');
+  try { for (const x of l) { const [termin, cas] = C.doPole(x.kdy).split('T'), r = await motor('studioDilUlozit', { dil: x.id, termin, cas }); if (x === l[l.length - 1]) prijmiPlan(r.plan); } } catch (e) { toast(e.message, true); nactiPlan(); }
+}
 
 const sleduje = new Set();
 /** Posouvá zveřejnění reelu, dokud nevyjde (nejvýš 4 min); potom ho dodělá spouštěč Asistenta. */

@@ -17,7 +17,8 @@ export const SKUPINY = [
   ['vikend', 'Víkend a klub'], ['klub', 'Víkend a klub'],
   ['karusel', 'Karusel']
 ];
-export const ODDILY = [...new Set(SKUPINY.map((s) => s[1]))];
+/** Oddíly na stránce Vytvořit. Sestava patří k zápasu, je jen na stránce Zápas (Michal: „ať se to neplete“). */
+export const ODDILY = [...new Set(SKUPINY.map((s) => s[1]))].filter((o) => o !== 'Sestava');
 export const oddilSkupiny = (sk) => (SKUPINY.find((s) => s[0] === sk) || [])[1] || 'Víkend a klub';
 
 /** Pole, která jdou v editoru přepsat: popisek a jestli patří k zápasu (ta jsou předvyplněná). */
@@ -58,6 +59,16 @@ export function vysledekProNas(z, prubeh) {
   if (!s) return '';
   const r = z.doma ? s[0] - s[1] : s[1] - s[0];
   return r > 0 ? 'vyhra' : r < 0 ? 'prohra' : 'remiza';
+}
+
+/**
+ * Smí na obrázku být panter? Jen k radosti: ne u inkasovaného gólu a ne k prohranému zápasu. Průběžně nepříznivé skóre prohra není –
+ * náš gól na 1:2 pořád těší; výsledek a hráč zápasu ale znamenají konec.
+ */
+export function smiPanter(s, z, prubeh, ted) {
+  if (s.skupina === 'inkasovali' || s.id === 'konec_prohra') return false;
+  if (!z || !(maSkore(s) || s.skupina === 'moment') || vysledekProNas(z, prubeh) !== 'prohra') return true;
+  return s.skupina !== 'konec' && s.skupina !== 'hrac' && !z.vysledek && ['zitra', 'dnes', 'pred', 'hraje'].indexOf(faze(z, ted)) >= 0;
 }
 
 /** Výsledek slovy z našeho pohledu – na tlačítko před zveřejněním („Vyhráli jsme 3:1, soupeř Dubňany“). */
@@ -125,6 +136,18 @@ export const SADY = [
     gol: ['gol_panter', 'gol_za_skore'], polocas: ['polocas_tabule'], vyhra: ['konec_vyhra_panter'], moment: ['moment_pohlednice'] }
 ];
 export const sada = (id) => SADY.find((s) => s.id === id) || SADY[0];
+const DIL_SADY = { dnes: 'dnes', stream: 'stream', sestava: 'sestava', gol: 'gol', polocas: 'polocas', konec: 'vyhra', moment: 'moment' };
+/** Stejná věc ve všech třech vzhledech: [{ id sady, nazev, sablona, je }]. Prázdné = vzhledy nemá (remíza, přehledy, klub). */
+export function vzhledy(s, idSady) {
+  const k = DIL_SADY[s.skupina];
+  if (!k || (k === 'vyhra' && s.id.indexOf('konec_vyhra') !== 0)) return [];
+  const ma = SADY.filter((x) => x[k].indexOf(s.id) >= 0), ted = ma.find((x) => x.id === idSady) || ma[0];
+  return SADY.map((x) => ({ id: x.id, nazev: x.nazev, sablona: x === ted ? s.id : x[k][0], je: x === ted }));
+}
+/** K čemu obrázek je, ne jak se jmenuje vzhled: „Pozvánka“, „Gól“, „Tabulka“. */
+export const kCemu = (s) => ({ dnes: 'Pozvánka', stream: 'Přenos', sestava: 'Sestava', gol: 'Gól', inkasovali: 'Inkasovali', polocas: 'Poločas', konec: 'Výsledek', hrac: 'Hráč zápasu', moment: 'Ze hřiště' })[s.skupina] || (/^tabulka_/.test(s.id) ? 'Tabulka' : s.nazev.split(/ – |: /)[0]);
+/** Co jde i do příspěvků, když se začíná: přehledy, výsledky a klubové věci obojí, průběh zápasu jen do příběhu. */
+export const vychoziKam = (s) => (!s.prispevek ? 'pribeh' : !s.pribeh ? 'prispevek' : /^(vikend|konec|hrac|klub)$/.test(s.skupina) ? 'oboje' : 'pribeh');
 /** Sada zápasu: vybraná, jinak ta, kterou měl tým v posledním dřívějším zápase. `sady` = {idZapasu: idSady}. */
 export function sadaZapasu(z, sady, zapasy) {
   const zna = (id) => SADY.some((s) => s.id === sady[id]);
@@ -230,7 +253,7 @@ export function prehledZapasu(zapasy, volba, ted, prubehy) {
   const jeden = new Set(vyber.map((z) => z.tym)).size === 1, jmeno = (z) => TYMY[z.tym] || z.nazevTymu || z.tym || '';
   if (jeden) datum = [jmeno(vyber[0]), datum].filter(Boolean).join(' · ');
   return { nadpis, datum, od, zapasy: vyber.map((z) => {
-    const t = cas(z), sk = t < ted && skoreZapasu(z, prubehy && prubehy[z.id]), d = new Date(t);
+    const t = cas(z), sk = t + 72e5 < ted && skoreZapasu(z, prubehy && prubehy[z.id]), d = new Date(t);
     return { tym: jmeno(z), stitek: jeden ? (z.kolo ? z.kolo + '. kolo' : priprava(z) ? 'Příprava' : kratkaSoutez(z.soutez) || jmeno(z)) : jmeno(z), souper: nazevSoupere(z.doma ? z.hoste : z.domaci), doma: !!z.doma,
       den: DNY_KR[d.getDay()] + ' ' + dm(t), cas: sk ? sk.join(':') : d.getHours() || d.getMinutes() ? hhmm(t) : '' };
   }) };
@@ -371,6 +394,11 @@ export function popisky(s, h, z) {
   if (s.id === 'prehled') {
     const l = (h.zapasy || []).map((x) => '🗓️ ' + [velke(x.den), x.cas].filter(Boolean).join(' ') + ' · ' + (x.tym || x.stitek || 'FK Agro') + ' – ' + x.souper + (x.doma ? ' (doma)' : ' (venku)')).join('\n');
     d.vikend = [velke(String(h.nadpis || '').toLocaleLowerCase('cs')) + (h.datum ? ' · ' + h.datum : '') + '\n\n' + l + '\n\nPřijďte nás podpořit.', 'Kam na Agro? Máme to hezky pohromadě. 👇\n\n' + l + '\n\nNa který zápas se chystáte?'];
+  }
+  if (h.tabulka) {
+    const my = h.tabulka.radky.find((r) => r.my), body = (n) => n + (n === 1 ? ' bod' : n > 1 && n < 5 ? ' body' : ' bodů'), kde = [h.tabulka.nazevTymu, h.tabulka.soutez].filter(Boolean).join(' · ');
+    const vety = my ? my.poradi + '. místo, ' + body(my.body) + (my.skore ? ', skóre ' + my.skore : '') + '.' : '';
+    d.vikend = ['Tabulka: ' + kde + '\n\n' + vety + '\n\nDíky, že jste s námi.', 'Jak si stojíme? 👀\n\n' + kde + '\n' + vety + '\n\nKolikátí budeme na konci sezony? Tipněte si do komentářů.'];
   }
   const x = d[s.skupina === 'zitra' ? 'dnes' : s.skupina] || [h.nadpis || '', h.text || ''];
   return x.map((t) => (t ? t + ZNACKY : ZNACKY.trim()));

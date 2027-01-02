@@ -6,9 +6,11 @@ import { IKONY } from '../../js/ikony.js';
 import { volej, ChybaApi } from '../../js/api.js';
 import { znakSoupere } from '../../js/plakat.js';
 import { MLADEZ } from '../../js/plakat_data.js';
-import { kresli, nactiObrazek, ocistiZnak, vrstvaPantera, ROZMERY } from './kresli.js';
+import { kresli, nactiObrazek, ocistiZnak, vrstvaPantera, ROZMERY, pripravPohyb } from './kresli.js';
+import { maPohyb, nactiSeznam } from './pohyb.js';
 import * as U from './udaje.js';
-import { ulozFotku, nactiFotku, uklidFotky, ulozZasilku, smazZasilku, nactiZasilky } from './pamet.js';
+import { pripravTabulku, hodnotyTabulky, ukazkovaTabulka } from './tabulka.js';
+import { ulozFotku, nactiFotku, uklidFotky, uklidMedia, ulozZasilku, smazZasilku, nactiZasilky } from './pamet.js';
 
 export { esc, uloziste };
 export const VERZE_STUDIA = '1.0';
@@ -25,6 +27,7 @@ export const S = {
   plan: uloziste.cti(K.plan),             // co se chystá (studioPlan): {ted, dily, jine, skupiny, jmena}
   prace: uloziste.cti(K.prace),           // rozdělaná věc: {druh, zapas, aktivni, strany: [{sablona, texty, fotky, panter, zapasy}], popisek}
   fronta: [],                             // co motor ještě nepotvrdil: [{kdo, vzniklo, otazka, data: žádost studioUlozit}]
+  odesila: [],                            // co se právě ukládá na pozadí nebo se neuložilo (okno_vydani.js naPozadi)
   zapasId: '', fotky: new Map(), nacitam: false, chyba: '', chybaPlanu: '', oddil: ''
 };
 export const hooky = {};
@@ -45,7 +48,7 @@ export const umi = (co) => ((S.data && S.data.umi) || []).indexOf(co) >= 0;
 export const smiZverejnit = () => jeMichal() || !!(S.data && S.data.kdo && S.data.kdo.prava === 'zverejnit');
 
 export function pripoj(p) { zapomenData(); uloziste.pis(K.pripojeni, p); }
-export function odpoj() { uloziste.smaz(K.pripojeni); zapomenData(); }
+export function odpoj() { uloziste.smaz(K.pripojeni); zapomenData(); uklidMedia(); }
 function zapomenData() { S.data = S.plan = null; uloziste.smaz(K.data); uloziste.smaz(K.plan); }
 
 export async function motor(akce, data) {
@@ -57,7 +60,9 @@ export async function motor(akce, data) {
 }
 
 /** Změněná část dat od motoru (položky, hráči, YouTube) – hned do stavu i do zařízení. */
+let zapisu = 0; // kolikrát se mezitím něco zapsalo: čtení, které začalo dřív, nesmí vrátit starý stav
 export function prevezmi(zmeny) {
+  if (zmeny.polozky && !zmeny.kdo) zapisu++;
   S.data = Object.assign({}, S.data, zmeny);
   uloziste.pis(K.data, S.data);
   if (zmeny.polozky) srovnejFrontu();
@@ -85,25 +90,40 @@ function srovnejFrontu() {
 }
 
 /** Proč se nenačetla data (bez signálu, neplatný přístup) – nahoře na stránkách, které z nich žijí. */
-export const chybaHtml = () => (S.chyba ? '<p class="hlaska hlaska--pozor">' + IKONY.pozor + '<span>' + esc(S.chyba) + (S.data ? ' Ukazuju poslední načtená data.' : '') + '</span></p>' : '');
-export async function nactiData() {
-  if (!jePripojeno() || S.nacitam) return;
+export const chybaHtml = () => (!jePripojeno() ? '<p class="hlaska"><span>Studio jede bez připojení. Obrázky jdou dělat a sdílet, zápasy a hráči se nenačtou.</span><button class="tl tl--male" data-a="pripojit">Připojit</button></p>' : '') + (S.chyba ? '<p class="hlaska hlaska--pozor">' + IKONY.pozor + '<span>' + esc(S.chyba) + (S.data ? ' Ukazuju poslední načtená data.' : '') + '</span></p>' : '');
+let nacteno = 0;
+/** Data z motoru; `jenStara` = jen když jsou starší než půl minuty (návrat do okna). Plán přijde rovnou s nimi z mezipaměti motoru a na pozadí se ověří. */
+export async function nactiData(jenStara) {
+  if (!jePripojeno() || S.nacitam || (jenStara && Date.now() - nacteno < 3e4)) return;
   S.nacitam = true;
-  try { prevezmi(await motor('studioData')); S.chyba = ''; } catch (e) { S.chyba = e.message; }
+  const od = zapisu; let plan;
+  try {
+    const r = await motor('studioData', { plan: true });
+    plan = r.plan; delete r.plan;
+    if (od !== zapisu) { plan = null; r.polozky = S.data.polozky; }
+    prevezmi(r); S.chyba = ''; nacteno = Date.now();
+  } catch (e) { S.chyba = e.message; }
   S.nacitam = false;
   if (!S.chyba) { posliSady(); posliOslavy(); posliVlastni(); }
+  if (plan) ulozPlan(plan);
   if (!S.chyba) nactiPlan();
   if (!S.zapasId || !zapas()) vyberZapas();
   await pripravZnaky();
   if (hooky.prekresli) hooky.prekresli();
 }
 
-export function prijmiPlan(plan) { S.plan = plan; S.chybaPlanu = ''; uloziste.pis(K.plan, plan); }
+/** Plán z odpovědi na zápis. */
+export function prijmiPlan(plan) { zapisu++; ulozPlan(plan); }
+function ulozPlan(plan) { S.plan = plan; S.chybaPlanu = ''; uloziste.pis(K.plan, plan); if (hooky.poPlanu) hooky.poPlanu(); }
 let ctuPlan = null;
-/** Co se chystá (díly, plakáty, skupiny účtů). Starší motor to neumí – stránka se pak ani nenabízí. */
+/** Co se chystá (díly, plakáty, skupiny účtů). Starší motor to neumí – stránka se pak ani nenabízí. Beze změny motor pošle jen „platí dál“. */
 export function nactiPlan() {
   if (!umi('plan')) return Promise.resolve();
-  if (!ctuPlan) ctuPlan = motor('studioPlan').then(prijmiPlan, (e) => { S.chybaPlanu = e.message; }).then(() => { ctuPlan = null; if (hooky.prekresli) hooky.prekresli(); });
+  if (!ctuPlan) {
+    const od = zapisu;
+    ctuPlan = motor('studioPlan', S.plan && S.plan.otisk ? { znam: S.plan.otisk } : {}).then((r) => { if (od !== zapisu) return true; if (r.beze_zmeny) S.chybaPlanu = ''; else ulozPlan(r); }, (e) => { S.chybaPlanu = e.message; })
+      .then((znovu) => { ctuPlan = null; if (znovu) return nactiPlan(); if (hooky.prekresli) hooky.prekresli(); });
+  }
   return ctuPlan;
 }
 
@@ -219,7 +239,8 @@ async function nactiZnak(nazev) {
   if (!nazev || /vnorov/i.test(nazev)) return;
   const f = znakSoupere(nazev);
   if (!f || znaky.has(f)) return;
-  try { znaky.set(f, ocistiZnak(await nactiObrazek('../plakat/znaky/' + f))); } catch (e) { /* bez znaku se nakreslí kroužek se zkratkou */ }
+  const maly = 'znaky/' + f.replace(/\.\w+$/, '.webp'); // pětkrát menší soubor, na obrázek bohatě stačí; původní jen když malý ještě není
+  try { znaky.set(f, ocistiZnak(await nactiObrazek(maly).catch(() => nactiObrazek('../plakat/znaky/' + f)))); } catch (e) { /* bez znaku se nakreslí kroužek se zkratkou */ }
 }
 /** Znaky vybraného zápasu, celého jeho víkendu, nejbližších zápasů, přehledů a jmen, která obsluha přepsala. */
 export async function pripravZnaky(jmena) {
@@ -227,24 +248,41 @@ export async function pripravZnaky(jmena) {
   if (z) { vse.push(z.domaci, z.hoste); U.zapasyVikendu(zapasy(), z).forEach((x) => vse.push(x.souper)); }
   U.nejblizsiZapasy(zapasy(), Date.now()).forEach((x) => vse.push(x.domaci, x.hoste));
   [{ obdobi: null }].concat((S.prace && S.prace.strany.filter((s) => s.sablona === 'prehled')) || []).forEach((s) => (s.zapasy || prehledStrany(s).zapasy).forEach((x) => vse.push(x.souper)));
+  ((S.prace && S.prace.strany) || []).filter((s) => jeTabulka(sablona(s.sablona))).forEach((s) => { const t = tabulkaStrany(s, S.prace.zapas); if (t) S.data.tabulky[t.tym].forEach((r) => vse.push(r.klub)); });
   await Promise.all([...new Set(vse)].map(nactiZnak).concat(tymovaZeZarizeni()));
   srovnejTymovou();
 }
 
+/** Šablony a seznam pantera stačí k vykreslení stránky; obrázky a písmo se donačtou (`zdrojeHotove`) a náhledy se kreslí až s nimi. */
+export let zdrojeHotove = Promise.resolve();
 export async function nactiZdroje() {
   const json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error('Nenačetlo se ' + u); return r.json(); });
-  const [sablony, pozy, dres, nas, ukazka] = await Promise.all([json('sablony.json'), json('pantery/pantery.json'), nactiObrazek('obr/dres.webp'), nactiObrazek('obr/znak.webp'), nactiObrazek('obr/ukazka.webp')]);
-  await Promise.all(Object.keys(pozy).filter((p) => !pozy[p].oslava).map(async (p) => { pozy[p].img = await nactiObrazek('pantery/' + p + '.webp'); })); // oslavy až když jsou potřeba
-  Object.assign(S, { sablony, zdroje: { dres, pantery: pozy }, nas, ukazka });
+  const [sablony, pozy] = await Promise.all([json('sablony.json'), json('pantery/pantery.json')]);
+  Object.assign(S, { sablony, zdroje: { dres: null, pantery: pozy } });
+  nactiSeznam(); // které pózy se umí hýbat
+  zdrojeHotove = Promise.all([nactiObrazek('obr/dres.webp'), nactiObrazek('obr/znak.webp'), nactiObrazek('obr/ukazka.webp'), nactiPismo()].concat(
+    Object.keys(pozy).filter((p) => !pozy[p].oslava && !pozy[p].pozdeji).map(async (p) => { pozy[p].img = await nactiObrazek('pantery/male/' + p + '.webp'); pozy[p].maly = true; }))) // do dlaždic stačí malý panter, velkého si vezme až editor; oslavy a pózy zpoza dlaždice až když jsou potřeba
+    .then(([dres, nas, ukazka]) => { S.zdroje.dres = dres; Object.assign(S, { nas, ukazka }); hotove = true; });
 }
+let hotove = false; // obrázky i písmo jsou v paměti, může se kreslit
 
-/** Oslavu načte až při prvním použití. → true, když se právě teď načetla (je co překreslit). */
+/** Velkou pózu načte až při prvním použití. → true, když se právě teď načetla (je co překreslit). */
 export async function nactiPozu(id) {
   const m = id && S.zdroje.pantery[id];
-  if (!m || m.img) return false;
-  if (!m.nacita) m.nacita = nactiObrazek('pantery/' + id + '.webp').then((img) => { m.img = img; }, () => { m.nacita = null; });
+  if (!m || velkaPoza(id)) return false;
+  if (!m.nacita) m.nacita = nactiObrazek('pantery/' + id + '.webp').then((img) => { m.img = img; m.maly = false; }, () => { m.nacita = null; });
   await m.nacita;
-  return !!m.img;
+  return velkaPoza(id);
+}
+
+export const velkaPoza = (id) => { const m = S.zdroje.pantery[id]; return !!(m && m.img && !m.maly); };
+
+/** V den zápasu velké pózy šablon a oslavy jeho hráčů do zařízení, ať jde gól složit i na hřišti bez signálu. Jednou stažené už zůstanou. */
+export async function oslavyDopredu() {
+  const ted = Date.now(), dnes = zapasyVsech().filter((z) => U.cas(z) > ted - 3 * 36e5 && U.cas(z) < ted + 24 * 36e5).map((z) => z.tym);
+  if (!dnes.length) return;
+  const pozy = S.zdroje.pantery, zaklad = Object.keys(pozy).filter((p) => !pozy[p].oslava && !pozy[p].pozdeji);
+  for (const id of new Set(zaklad.concat(dnes.flatMap((t) => hraci(t)).map((h) => h.oslava)))) if (id && pozy[id]) await fetch('pantery/' + id + '.webp').catch(() => null);
 }
 
 const REZY = ['600 40px', '700 40px', '800 40px', 'italic 700 40px', 'italic 800 40px'].map((f) => f + ' "Barlow Condensed"'), ZNAKY = 'ĚŠČŘŽÝÁÍÉÚŮĎŤŇabc0123';
@@ -392,6 +430,31 @@ export function ulozPraci() { clearTimeout(casovac); casovac = setTimeout(() => 
 /** Co ukazuje šablona Co nás čeká: `obdobi` strany = { typ, od, tym }, bez něj nejbližší týden s nějakým zápasem. */
 export const prehledStrany = (st) => U.prehledZapasu(zapasyVsech(), st.obdobi, Date.now(), S.prubeh);
 
+const mistoPantera = (u) => ({ dx: (u || {}).dx || 0, dy: (u || {}).dy || 0, vel: (u || {}).vel || 1 });
+/**
+ * Strana v daném formátu: kde je fotka a panter, se u příběhu a příspěvku ladí zvlášť (`jinde`). Co ještě laděné není, má výchozí místo.
+ * `st.format` = formát, pro který platí `fotky` a `panter` strany.
+ */
+export function proFormat(st, druh) {
+  const f = format(druh);
+  if (!st.format) return Object.assign(st, { format: f });
+  if (st.format === f) return st;
+  const j = (st.jinde || {})[f] || {}, fotky = (st.fotky || []).map((x, i) => { const s = (j.fotky || [])[i]; return x && Object.assign({}, x, s && s.id === x.id ? s : { x: 0, y: 0, zoom: 1 }); });
+  return Object.assign({}, st, { format: f, fotky, panter: Object.assign({}, st.panter, j.panter || { dx: 0, dy: 0 }),
+    jinde: Object.assign({}, st.jinde, { [st.format]: { fotky: (st.fotky || []).map((x) => x && { id: x.id, x: x.x, y: x.y, zoom: x.zoom, cela: x.cela }), panter: mistoPantera(st.panter) } }) });
+}
+
+/** Tabulka soutěže na straně: vybraný tým, jinak tým zápasu, jinak áčko. null = tabulku tohohle týmu Studio nemá. */
+export const maTabulky = () => Object.keys((S.data && S.data.tabulky) || {}).filter((t) => S.data.tabulky[t] && S.data.tabulky[t].length);
+export function tabulkaStrany(st, zapasId) {
+  const ma = maTabulky(), t = [st.tym, zapasNeboPrazdny(zapasId).tym, 'A'].concat(ma).find((x) => ma.indexOf(x) >= 0);
+  if (!t) return null;
+  const z = zapasy().find((x) => x.tym === t && x.soutez && !x.vlastni), r = pripravTabulku(S.data.tabulky[t], t, { nazevTymu: U.TYMY[t] || t, soutez: z && z.soutez, kdy: S.data.tabulkyKdy });
+  r.radky.forEach((x) => { x.znak = x.my ? S.nas : znakPro(x.klub); });
+  return r;
+}
+export const jeTabulka = (s) => /^tabulka_/.test((s || {}).id || '');
+
 /** Všechny hodnoty jedné strany: zápas, skóre, sestava, přepsané texty, fotky a znaky. */
 export function hodnotyStrany(st, zapasId) {
   const z = zapasNeboPrazdny(zapasId), h = U.hodnotyZapasu(z, S.prubeh[z.id], S.sestavy[z.id]), s = sablona(st.sablona) || {};
@@ -400,6 +463,7 @@ export function hodnotyStrany(st, zapasId) {
   const pr = s.id === 'prehled' && prehledStrany(st);
   if (s.skupina === 'vikend') h.datum = pr ? pr.datum : U.datumVikendu(z);
   if (pr) h.nadpis = pr.nadpis;
+  if (jeTabulka(s)) { const t = tabulkaStrany(st, zapasId); if (t) Object.assign(h, hodnotyTabulky(t)); }
   // prázdný vlastní text šablony (nadpis, místo pozvánky) nechá platit výchozí; údaje zápasu mají přednost jen když jsou
   if (s.vychozi && s.vychozi.misto && s.skupina === 'klub') { delete h.misto; h.datum = h.cas = h.den = ''; }
   if (U.maPole(s, 'jmeno') && s.skupina !== 'hrac') h.cislo = '';
@@ -407,7 +471,7 @@ export function hodnotyStrany(st, zapasId) {
   h.zapasy = (st.zapasy || (pr ? pr.zapasy : U.zapasyVikendu(zapasy(), z, S.prubeh))).map((x) => Object.assign({ znak: znakPro(x.souper) }, x));
   h.fotky = [0, 1].map((i) => { const f = (st.fotky || [])[i], img = f && S.fotky.get(f.id); return img ? Object.assign({}, f, { img }) : null; });
   const u = st.panter || {}, kdo = panterPro(s, h), hrac = kdo && hraci(z.tym).find((x) => x.jmeno === kdo), vS = kdo && h.zaklad.concat(h.nahradnici).find((x) => x.jmeno === kdo);
-  h.panter = Object.assign({}, u, { poza: u.poza || (hrac && hrac.oslava) || '', cislo: u.bezCisla ? '' : (vS && vS.cislo) || (hrac && hrac.cislo) || '' });
+  h.panter = Object.assign({}, u, { poza: u.poza || (hrac && hrac.oslava) || '', cislo: u.bezCisla ? '' : (vS && vS.cislo) || (hrac && hrac.cislo) || '' }, U.smiPanter(s, z, S.prubeh[z.id], Date.now()) ? null : { skryt: true });
   h.znaky = { nas: S.nas, souper: znakPro(h.souper), domaci: znakPro(h.domaci), hoste: znakPro(h.hoste) };
   return h;
 }
@@ -415,10 +479,15 @@ export function hodnotyStrany(st, zapasId) {
 const panterPro = (s, h) => (s.skupina === 'gol' ? h.strelec : s.skupina === 'hrac' ? h.jmeno : '') || '';
 /** Póza, která se na straně opravdu kreslí ('' = panter na ní není). */
 export function pozaStrany(st, druh, zapasId) {
-  const h = hodnotyStrany(st, zapasId).panter, v = vrstvaPantera(sablona(st.sablona) || {}, format(druh), h);
+  const vse = hodnotyStrany(st, zapasId), h = vse.panter, v = vrstvaPantera(sablona(st.sablona) || {}, format(druh), h, vse);
   return !v || h.skryt ? '' : (S.zdroje.pantery[h.poza] && h.poza) || v.poza;
 }
-export const kresliStranu = (platno, st, druh, volby, zapasId) => kresli(platno, sablona(st.sablona), format(druh), hodnotyStrany(st, zapasId), S.zdroje, volby);
+export const kresliStranu = (platno, st, druh, volby, zapasId) => kresli(platno, sablona(st.sablona), format(druh), hodnotyStrany(proFormat(st, druh), zapasId), S.zdroje, volby);
+
+/** Strana připravená na pohyb pantera: { kresli(ctx, cas), zahod() }. */
+export const pohybStrany = (st, druh, volby, zapasId) => pripravPohyb(sablona(st.sablona), format(druh), hodnotyStrany(proFormat(st, druh), zapasId), S.zdroje, volby);
+/** Má se strana hýbat? Jde jen jeden obrázek na výšku s pózou, která pohyb má. */
+export const jeAnimace = (p) => { const s = p.strany[0], t = sablona(s.sablona) || {}; return p.strany.length === 1 && p.druh !== 'karusel' && !!(s.panter || {}).pohyb && !!t.pribeh && maPohyb(pozaStrany(s, 'pribeh', p.zapas)); };
 
 const UKAZKA_SKORE = { konec: [2, 1], konec_remiza: [1, 1], konec_prohra: [1, 2], gol: [1, 0], inkasovali: [0, 1] }; // naše góly první
 const velke = document.createElement('canvas');
@@ -426,8 +495,9 @@ const velke = document.createElement('canvas');
 export function kresliNahled(cil, st, druh, zapasId, sUkazkou) {
   const s = sablona(st.sablona), f = format(druh);
   if (!s || !s[f]) return;
-  const h = hodnotyStrany(st, zapasId);
+  const h = hodnotyStrany(st.format ? proFormat(st, druh) : st, zapasId);
   if (sUkazkou) {
+    if (jeTabulka(s) && !h.tabulka) Object.assign(h, hodnotyTabulky(ukazkovaTabulka()));
     h.fotky = h.fotky.map((x) => x || { img: S.ukazka });
     if (!h.zaklad.length) h.zaklad = UKAZKA_HRACU.slice(0, 11);
     if (!h.nahradnici.length) h.nahradnici = UKAZKA_HRACU.slice(11);
@@ -437,11 +507,20 @@ export function kresliNahled(cil, st, druh, zapasId, sUkazkou) {
     const z = zapasNeboPrazdny(zapasId), vz = !U.skoreZapasu(z, S.prubeh[z.id]) && (UKAZKA_SKORE[s.id] || UKAZKA_SKORE[s.skupina]);
     if (vz) { [h.goly_domaci, h.goly_hoste] = z.doma ? vz : [vz[1], vz[0]]; h.skore = h.goly_domaci + ':' + h.goly_hoste; }
   }
-  kresli(velke, s, f, h, S.zdroje, {});
-  const [W, H] = ROZMERY[f];
-  cil.width = 300; cil.height = Math.round(300 * H / W);
-  const x = cil.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(velke, 0, 0, cil.width, cil.height);
+  const poza = (S.zdroje.pantery[h.panter.poza] || {}).img ? 1 : 0, klic = f + poza + s.id + JSON.stringify(h, (k, x) => (x instanceof Element ? x.src || x.width + 'x' + x.height : x)), mam = kreslene.get(klic);
+  if (!mam && jenPamet) return;
+  const [W, H] = ROZMERY[f], c = mam || document.createElement('canvas');
+  if (!mam) {
+    kresli(velke, s, f, h, S.zdroje, {});
+    c.width = 300; c.height = Math.round(300 * H / W);
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(velke, 0, 0, c.width, c.height);
+  }
+  kreslene.delete(klic); kreslene.set(klic, c); // naposledy použité na konec
+  if (kreslene.size > MAX_KRESLENYCH) kreslene.delete(kreslene.keys().next().value);
+  cil.width = c.width; cil.height = c.height; cil.getContext('2d').drawImage(c, 0, 0); cil.dataset.hotovo = '1';
 }
+const kreslene = new Map(), MAX_KRESLENYCH = 60; // hotové malé náhledy: po novém vykreslení stránky jsou vidět hned, nekreslí se znovu
+let jenPamet = false;
 const UKAZKA_HRACU = Array.from({ length: 16 }, (_, i) => ({ jmeno: 'Hráč ' + (i + 1), cislo: i + 1, brankar: i === 0 }));
 
 /** Náhledy se kreslí postupně, jak se objevují na obrazovce, ať stránka reaguje hned. */
@@ -452,9 +531,15 @@ function dalsi() {
   const c = fronta.shift();
   if (!c) return;
   bezi = true;
-  setTimeout(() => { if (c.isConnected && c._kresli) { try { c._kresli(); c.dataset.hotovo = '1'; } catch (e) { console.error(e); } } bezi = false; dalsi(); }, 0);
+  setTimeout(() => { if (c.isConnected && c._kresli) { try { c._kresli(); } catch (e) { console.error(e); } } bezi = false; dalsi(); }, 0);
 }
-export function nahledy(kde, fn) { $$('canvas[data-nahled]', kde).forEach((c) => { c._kresli = () => fn(c); pozorovatel.observe(c); }); }
+export function nahledy(kde, fn) {
+  $$('canvas[data-nahled]', kde).forEach((c) => {
+    if (hotove) { jenPamet = true; try { fn(c); } finally { jenPamet = false; } if (c.dataset.hotovo) return; }
+    c._kresli = () => fn(c);
+    zdrojeHotove.then(() => pozorovatel.observe(c), () => null);
+  });
+}
 
 // ---------------------------------------------------------------- drobnosti stránky
 
