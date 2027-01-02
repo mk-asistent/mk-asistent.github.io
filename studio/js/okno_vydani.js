@@ -66,6 +66,11 @@ export function oknoVydani(x) {
     if (x.stav === 'plan') return ted ? 'Zveřejnit nyní' : 'Uložit změny';
     return ted ? 'Zveřejnit' : 'Naplánovat';
   }
+  /** Kdy a kam, přímo na tlačítku: čas je v okně výš a na telefonu není vidět. */
+  function souhrn() {
+    const kam = v.pribeh && v.prispevek ? 'obojí' : v.pribeh ? 'jen příběh' : 'jen příspěvek';
+    return '<small>' + (v.rezim === 'ted' && smi ? 'hned' : v.cas ? esc(U.kdyKratce(v.cas, Date.now())) : 'vyber termín') + ' · ' + kam + '</small>';
+  }
   function obnov() {
     const kam = $('[data-kam]', o), info = $('[data-kam-info]', o), ted = v.rezim === 'ted' && smi;
     if (kam) kam.innerHTML = kamHtml(v, x.jde, lze && meni.kam ? x.pevne || '' : 'vse');
@@ -84,7 +89,7 @@ export function oknoVydani(x) {
   }
   function pata() {
     const nebezpecne = (x.vedlejsi || []).filter((t) => t.nebezpecne), klidne = (x.vedlejsi || []).filter((t) => !t.nebezpecne), tl = (t) => '<button class="tl' + (t.nebezpecne ? ' tl--pryc' : t.hlavni ? ' tl--hlavni' : '') + '" data-a="' + t.id + '"' + (t.ceka ? ' disabled' : '') + '>' + (t.ikona || '') + t.text + '</button>';
-    $('[data-pata]', o).innerHTML = (lze && media && x.poslat ? '<button class="tl tl--hlavni" data-a="poslat">' + hlavniText() + '</button>' : '') + klidne.map(tl).join('') + nebezpecne.map(tl).join('');
+    $('[data-pata]', o).innerHTML = (lze && media && x.poslat ? '<button class="tl tl--hlavni" data-a="poslat"><span>' + hlavniText() + souhrn() + '</span></button>' : '') + klidne.map(tl).join('') + nebezpecne.map(tl).join('');
   }
   function prejmenuj() {
     const h = $('[data-nazev]', o), i = document.createElement('input');

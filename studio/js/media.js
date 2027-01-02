@@ -64,11 +64,12 @@ export const videoReelu = (d, predem) => nacti('video:' + d.reel, d.reelZmena ||
 export const obrazkyPolozky = (p) => nacti('polozka:' + p.id, p.otisk, async () => { const r = await motor('studioObrazky', { id: p.id }); return { obrazky: r.obrazky, pribeh: r.pribeh || '', video: !!r.video }; });
 export const videoPolozky = (p) => nacti('video-polozky:' + p.id, p.otisk, async () => { const r = await motor('studioObrazky', { id: p.id, video: true }); return naBlob(String(r.video).replace(/^data:[^,]*,/, ''), 'video/mp4'); });
 
-/** Smí se stahovat dopředu? 'nic' = mobilní data nebo šetření dat; 'male' = zařízení síť neřekne (iPhone, iPad), tam jen nejbližší
- *  karusel (zmenšený do 1 MB) a videa až po klepnutí; 'vse' = počítač a Wi-Fi. */
+/** Smí se stahovat dopředu? 'nic' = mobilní data nebo šetření dat; 'male' = telefon a tablet, které síť neřeknou (iPhone, iPad), tam jen
+ *  nejbližší karusel (zmenšený do 1 MB) a videa až po klepnutí; 'vse' = Wi-Fi a počítač (ten síť taky neřekne, pozná se podle myši). */
 function sit() {
-  const c = navigator.connection;
-  return !c ? 'male' : c.saveData || /2g/.test(c.effectiveType || '') || c.type === 'cellular' ? 'nic' : 'vse';
+  const c = navigator.connection || {};
+  if (c.saveData || /2g/.test(c.effectiveType || '') || c.type === 'cellular') return 'nic';
+  return /^(wifi|ethernet)$/.test(c.type || '') || (!c.type && matchMedia('(hover: hover) and (pointer: fine)').matches) ? 'vse' : 'male';
 }
 /** Video reelu (1,5–3 MB) se začne stahovat už s otevřením okna jen tam, kde to nic nestojí. */
 export const videoDopredu = () => sit() === 'vse';

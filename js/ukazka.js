@@ -401,7 +401,7 @@ const studioDilyUkazka = [
 const studioPlanBezOtisku = () => kopie({ ted: Date.now(), skupiny: skupinyUkazka, jmena: jmenaUkazka, jine: [{ typ: 'plakat', id: 'ukazka', stav: 'ceka', kdy: den(3, 18), kam: 'oboje', nazev: 'Plakát na víkend' }],
   dily: studioDilyUkazka.filter((d) => !(d.ig && d.ig.stav === 'hotovo')).map((d) => {
     const x = studioUkazka.find((y) => y.dil === d.id && y.plan.stav !== 'hotovo');
-    return Object.assign({}, d, x ? { studio: Object.assign({ id: x.id, druh: x.druh, kdo: x.kdo, moje: x.kdo === STUDIO_JA, kam: x.kam, popisek: x.popisek, oznacit: x.oznacit || [] }, x.snimky ? { snimky: x.snimky } : null, x.pribehSnimek ? { pribehSnimek: x.pribehSnimek } : null, x.plan) } : null);
+    return Object.assign({}, d, x ? { studio: Object.assign({ id: x.id, druh: x.druh, kdo: x.kdo, moje: x.kdo === STUDIO_JA, kam: x.kam, popisek: x.popisek, oznacit: x.oznacit || [] }, x.snimky ? { snimky: x.snimky, snimkyOtisk: x.snimkyOtisk || '' } : null, x.pribehSnimek ? { pribehSnimek: x.pribehSnimek } : null, x.plan) } : null);
   }).filter((d) => !studioUkazka.some((x) => x.dil === d.id && x.plan.stav === 'hotovo')) });
 // otisk plánu jako v motoru (beze změny → stránka ho nedostane znovu)
 const studioPlanUkazka = () => { const p = studioPlanBezOtisku(); let a = 5381; for (const z of JSON.stringify([p.dily, p.jine, p.skupiny, p.jmena])) a = (Math.imul(a, 33) ^ z.charCodeAt(0)) >>> 0; return Object.assign(p, { otisk: a.toString(16).padStart(32, '0') }); };
@@ -1302,7 +1302,7 @@ const akce = {
     if (stary) studioUkazka.splice(studioUkazka.indexOf(stary), 1);
     if (!studioUkazka.some((x) => x.id === id)) studioUkazka.push({ id, kdo: STUDIO_JA, vytvoreno: Date.now() });
     Object.assign(studioNajdi(id), { druh: d.druh, nazev: String(d.nazev || ''), nahled: String(d.nahled || ''), popisek: d.druh === 'pribeh' ? '' : String(d.popisek || ''), obrazky: d.obrazky, otisk: String(d.otisk || ''),
-      oznacit: d.oznacit || [], pribeh: d.pribeh || '', kam: d.druh === 'pribeh' ? 'pribeh' : d.pribeh ? 'oboje' : 'prispevek', plan: { stav: 'ceka', kdy: Number(d.kdy) } }, d.dil ? { dil: d.dil } : null, d.prace ? { prace: String(d.prace) } : null, d.zapas ? { zapas: d.zapas } : null, d.skore ? { skore: d.skore } : null, zDilu ? { snimky: d.snimky } : null, d.pribehSnimek ? { pribehSnimek: d.pribehSnimek } : null, d.video ? { video: String(d.video), pribeh: '' } : null);
+      oznacit: d.oznacit || [], pribeh: d.pribeh || '', kam: d.druh === 'pribeh' ? 'pribeh' : d.pribeh ? 'oboje' : 'prispevek', plan: { stav: 'ceka', kdy: Number(d.kdy) } }, d.dil ? { dil: d.dil } : null, d.prace ? { prace: String(d.prace) } : null, d.zapas ? { zapas: d.zapas } : null, d.skore ? { skore: d.skore } : null, zDilu ? { snimky: d.snimky, snimkyOtisk: d.snimkyOtisk || '' } : null, d.pribehSnimek ? { pribehSnimek: d.pribehSnimek } : null, d.video ? { video: String(d.video), pribeh: '' } : null);
     return { id, polozky: studioPolozky() };
   },
   studioZmenit: (d) => {

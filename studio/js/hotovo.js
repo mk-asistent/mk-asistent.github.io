@@ -29,16 +29,17 @@ export function volbaPrace(p) {
   return v;
 }
 
+/** Bez velké pózy by panter na obrázku i ve videu chyběl nebo byl rozmazaný. */
+async function pozaVen(poza) {
+  await nactiPozu(poza);
+  if (poza && !velkaPoza(poza)) throw new Error('Nenačetl se panter. Zkontroluj signál a zkus to znovu.');
+}
 /** Strany práce v jednom formátu jako soubory. Kreslí se dopředu: iPhone sdílení pustí jen přímo v klepnutí, bez čekání. */
 async function priprav(p, kde) {
   if (!(await nactiPismo())) throw new Error('Nenačetlo se klubové písmo a obrázek by vypadal jinak. Zkontroluj signál a otevři Studio znovu.');
   const druh = kde === 'pribeh' ? 'pribeh' : p.druh === 'karusel' ? 'karusel' : 'prispevek', c = document.createElement('canvas'), soubory = [], zaklad = 'vnorovy-' + sablona(p.strany[0].sablona).id.replace(/_/g, '-');
   const strany = kde === 'pribeh' ? [p.strany[p.pribehStrana || 0] || p.strany[0]] : p.strany;
-  for (const s of strany) {
-    const jak = kde === 'pribeh' && !sablona(s.sablona).pribeh ? 'prispevek' : druh, poza = pozaStrany(s, jak, p.zapas);
-    await nactiPozu(poza);
-    if (poza && !velkaPoza(poza)) throw new Error('Nenačetl se panter. Zkontroluj signál a zkus to znovu.');
-  }
+  for (const s of strany) await pozaVen(pozaStrany(s, kde === 'pribeh' && !sablona(s.sablona).pribeh ? 'prispevek' : druh, p.zapas));
   for (let i = 0; i < strany.length; i++) {
     const naVysku = kde !== 'pribeh' || !!sablona(strany[i].sablona).pribeh; // vzhled bez rozvržení na výšku půjde celý na rozmazaném pozadí
     kresliStranu(c, strany[i], naVysku ? druh : 'prispevek', {}, p.zapas);
@@ -50,7 +51,7 @@ async function priprav(p, kde) {
 /** Animovaný panter: krátké video na výšku a jeho úvodní snímek. Stejné video jde do příběhu i mezi příspěvky (jako reel). */
 async function pripravVideo(p, naPostup, signal) {
   if (!(await nactiPismo())) throw new Error('Nenačetlo se klubové písmo a video by vypadalo jinak. Zkontroluj signál a otevři Studio znovu.');
-  const st = p.strany[0], poza = pozaStrany(st, 'pribeh', p.zapas); await nactiPozu(poza);
+  const st = p.strany[0], poza = pozaStrany(st, 'pribeh', p.zapas); await pozaVen(poza);
   const pohyb = await nactiPohyb(poza);
   if (!pohyb) throw new Error('Pohyb pantera se nenačetl. Zkontroluj signál a zkus to znovu.');
   const vrstvy = pohybStrany(st, 'pribeh', {}, p.zapas), c = document.createElement('canvas'), [W, H] = ROZMERY.pribeh, nazev = 'vnorovy-' + sablona(st.sablona).id.replace(/_/g, '-');
@@ -166,7 +167,7 @@ export async function otevriHotovo(w) {
       const k = el.dataset.id;
       if (a === 'zvetsit') return prohlizec(skupiny.find((x) => x.id === el.dataset.skupina).obrazky, +el.dataset.i);
       if (a === 'video-znovu') { delete ven.video; return d.vydani.nahled(); }
-      if (a === 'do-pribehu') { p.pribehStrana = +k; ulozPraci(); delete ven.pribeh; return d.vydani.nahled(); }
+      if (a === 'do-pribehu') { p.pribehStrana = +k; ulozPraci(); ((ven.pribeh || {}).urls || []).forEach((u) => URL.revokeObjectURL(u)); delete ven.pribeh; return d.vydani.nahled(); }
       if (a === 'sdilet') { // bez jediného await před share()
         return navigator.share({ files: ven[k].soubory }).then(() => toast('Předáno')).catch((e) => { if (e.name !== 'AbortError') toast('Sdílení neprošlo. Podrž prst na obrázku a ulož ho do Fotek.', true); });
       }

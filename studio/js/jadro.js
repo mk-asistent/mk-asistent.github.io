@@ -261,7 +261,7 @@ export async function nactiZdroje() {
   Object.assign(S, { sablony, zdroje: { dres: null, pantery: pozy } });
   nactiSeznam(); // které pózy se umí hýbat
   zdrojeHotove = Promise.all([nactiObrazek('obr/dres.webp'), nactiObrazek('obr/znak.webp'), nactiObrazek('obr/ukazka.webp'), nactiPismo()].concat(
-    Object.keys(pozy).filter((p) => !pozy[p].oslava && !pozy[p].pozdeji).map(async (p) => { pozy[p].img = await nactiObrazek('pantery/male/' + p + '.webp'); pozy[p].maly = true; }))) // do dlaždic stačí malý panter, velkého si vezme až editor; oslavy a pózy zpoza dlaždice až když jsou potřeba
+    Object.keys(pozy).filter((p) => !pozy[p].oslava && !pozy[p].pozdeji).map((p) => nactiObrazek('pantery/male/' + p + '.webp').then((img) => { if (!velkaPoza(p)) Object.assign(pozy[p], { img, maly: true }); }, () => nactiPozu(p))))) // do dlaždic stačí malý panter, velkého si vezme až editor; oslavy a pózy zpoza dlaždice až když jsou potřeba
     .then(([dres, nas, ukazka]) => { S.zdroje.dres = dres; Object.assign(S, { nas, ukazka }); hotove = true; });
 }
 let hotove = false; // obrázky i písmo jsou v paměti, může se kreslit
@@ -280,7 +280,7 @@ export const velkaPoza = (id) => { const m = S.zdroje.pantery[id]; return !!(m &
 /** V den zápasu velké pózy šablon a oslavy jeho hráčů do zařízení, ať jde gól složit i na hřišti bez signálu. Jednou stažené už zůstanou. */
 export async function oslavyDopredu() {
   const ted = Date.now(), dnes = zapasyVsech().filter((z) => U.cas(z) > ted - 3 * 36e5 && U.cas(z) < ted + 24 * 36e5).map((z) => z.tym);
-  if (!dnes.length) return;
+  if (!dnes.length || (navigator.connection || {}).saveData) return;
   const pozy = S.zdroje.pantery, zaklad = Object.keys(pozy).filter((p) => !pozy[p].oslava && !pozy[p].pozdeji);
   for (const id of new Set(zaklad.concat(dnes.flatMap((t) => hraci(t)).map((h) => h.oslava)))) if (id && pozy[id]) await fetch('pantery/' + id + '.webp').catch(() => null);
 }

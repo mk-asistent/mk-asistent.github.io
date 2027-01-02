@@ -328,11 +328,11 @@ export function klikEditor(el) {
   if (/^str-/.test(a)) {
     const i = p.aktivni;
     if (a === 'str-pryc') {
-      p.strany.splice(i, 1); p.aktivni = Math.min(i, p.strany.length - 1);
+      vPoradi((l) => l.splice(i, 1)); p.aktivni = Math.min(i, p.strany.length - 1);
       if (p.strany.length === 1 && sablona(p.strany[0].sablona).skupina !== 'karusel') return prepniFormat('prispevek'); // jedna strana je zase obyčejný příspěvek
     }
-    if (a === 'str-kopie') { p.strany.splice(i + 1, 0, JSON.parse(JSON.stringify(st))); p.aktivni++; }
-    if (a === 'str-vlevo' || a === 'str-vpravo') { const j = i + (a === 'str-vlevo' ? -1 : 1); p.strany.splice(j, 0, p.strany.splice(i, 1)[0]); p.aktivni = j; }
+    if (a === 'str-kopie') { vPoradi((l) => l.splice(i + 1, 0, JSON.parse(JSON.stringify(st)))); p.aktivni++; }
+    if (a === 'str-vlevo' || a === 'str-vpravo') { const j = i + (a === 'str-vlevo' ? -1 : 1); vPoradi((l) => l.splice(j, 0, l.splice(i, 1)[0])); p.aktivni = j; }
     strany(); return zmena(true);
   }
   return hooky.akce(el);
@@ -367,6 +367,8 @@ export function pisEditor(el) {
 }
 function znaky(jmena) { clearTimeout(casZnaku); casZnaku = setTimeout(() => pripravZnaky(jmena).then(kresliHned), 500); }
 
+/** Změna počtu nebo pořadí stran; strana vybraná do příběhu zůstane vybraná, i když se posune (smazanou nahradí první). */
+function vPoradi(fn) { const p = prace(), vybrana = p.strany[p.pribehStrana]; fn(p.strany); const i = p.strany.indexOf(vybrana); if (i >= 0) p.pribehStrana = i; else delete p.pribehStrana; }
 /** Z příspěvku karusel: první strana zůstane, jak je. */
 function naKarusel() { const p = prace(); if (p.druh === 'karusel') return; p.strany = p.strany.map((s) => proFormat(s, 'karusel')); p.druh = 'karusel'; }
 function pridatStranu() {
@@ -374,7 +376,7 @@ function pridatStranu() {
   const d = okno('<h2>Přidat stranu</h2><button class="tl" data-a="vic-fotek">' + IKONY.foto + 'Vybrat víc fotek naráz</button><div class="mrizka mrizka--male">' + l.map((s) => '<button class="sab" data-a="nova" data-id="' + s.id + '"><canvas data-nahled="' + s.id + '"></canvas><span>' + esc(s.nazev.replace(/^\d+ — /, '')) + '</span></button>').join('') + '</div>', (el) => {
     d.close();
     if (el.dataset.a === 'vic-fotek') return vyberFotku(true);
-    naKarusel(); const p = prace(); p.strany.splice(p.aktivni + 1, 0, Object.assign(novaStrana(el.dataset.id), { format: 'prispevek' })); p.aktivni++; cast = ''; ulozPraci(); vykresliEditor(koren);
+    naKarusel(); const p = prace(); vPoradi((l) => l.splice(p.aktivni + 1, 0, Object.assign(novaStrana(el.dataset.id), { format: 'prispevek' }))); p.aktivni++; cast = ''; ulozPraci(); vykresliEditor(koren);
   }, 'okno--siroke');
   nahledy(d, (c) => kresliNahled(c, novaStrana(c.dataset.nahled), 'prispevek', prace().zapas, true));
 }
@@ -391,7 +393,7 @@ vstup.addEventListener('change', async () => {
     if (vstup.multiple) {
       naKarusel();
       const vejdeSe = soubory.slice(0, 10 - p.strany.length);
-      for (const s of vejdeSe) { const f = await pridejFotku(s); p.strany.splice(++p.aktivni, 0, Object.assign(novaStrana('k_foto_cela'), { fotky: [f], format: 'prispevek' })); }
+      for (const s of vejdeSe) { const f = await pridejFotku(s); vPoradi((l) => l.splice(++p.aktivni, 0, Object.assign(novaStrana('k_foto_cela'), { fotky: [f], format: 'prispevek' }))); }
       if (vejdeSe.length < soubory.length) toast('Karusel unese 10 stran, přidal jsem prvních ' + vejdeSe.length + ' fotek.'); else toast('Fotky přidané');
       ulozPraci(); return vykresliEditor(koren);
     } else { strana().fotky[ktera - 1] = await pridejFotku(soubory[0]); if (ktera === 2 && !strana().fotky[0]) strana().fotky[0] = null; cast = 'fotka'; toast('Fotka přidaná'); }

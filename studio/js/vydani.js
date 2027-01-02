@@ -128,7 +128,7 @@ export function otevriVydani(id, w) {
         const r = await posliKarusel(v, popisek);
         prevezmi({ polozky: r.polozky });
         const x = (r.polozky || []).find((y) => y.id === r.id), cil = dilPodle(d.id);
-        if (x && cil) cil.studio = Object.assign({}, x.plan, { id: x.id, druh: x.druh, kdo: x.kdo, moje: x.moje, kam: x.kam || v.kam, popisek: x.popisek, oznacit: x.oznacit || [], snimky: v.snimky, pribehSnimek: v.pribehSnimek }, x.plan ? null : { stav: 'navrh' }); // v seznamu hned, plán z motoru to za chvíli potvrdí
+        if (x && cil) cil.studio = Object.assign({}, x.plan, { id: x.id, druh: x.druh, kdo: x.kdo, moje: x.moje, kam: x.kam || v.kam, popisek: x.popisek, oznacit: x.oznacit || [], snimky: v.snimky, snimkyOtisk: (snimky && snimky.otisk) || d.snimkyOtisk, pribehSnimek: v.pribehSnimek }, x.plan ? null : { stav: 'navrh' }); // v seznamu hned, plán z motoru to za chvíli potvrdí
         if (v.hned) sleduj(r.id); else nactiPlan();
       }
       return !smi ? 'Posláno ke schválení' : v.hned ? 'Zveřejňuji…' : 'Naplánováno na ' + U.kdyKratce(v.kdy, Date.now());
@@ -138,7 +138,7 @@ export function otevriVydani(id, w) {
     const cely = async (c) => { const s = snimky || (snimky = await snimkyDilu(d)); return s.male ? snimekVelky(d, c) : s.obrazky[s.cisla.indexOf(c)]; };
     if (!vybrano) { snimky = snimky || await snimkyDilu(d); srovnej(v, snimky); } // odesláno dřív, než se snímky načetly
     const pribeh = async () => (v.kam === 'oboje' ? { pribeh: obrazekDoPribehu(await nactiObrazek(await cely(doPribehu(v)))), pribehSnimek: doPribehu(v) } : null);
-    const stejne = p && p.id && (navrh || naplanovano) && umi('zmenit') && String(v.snimky) === puvodni;
+    const stejne = p && p.id && (navrh || naplanovano) && umi('zmenit') && String(v.snimky) === puvodni && (!d.snimkyOtisk || p.snimkyOtisk === d.snimkyOtisk); // překreslené snímky jdou znovu celé
     if (stejne) return motor('studioZmenit', Object.assign({ id: p.id, kdy: v.kdy, popisek, oznacit: v.ucty, kam: v.kam }, navrh && michal ? { schvalit: true } : null, p.kam === v.kam && doPribehu(v) === puvodniPribeh ? null : await pribeh()));
     const data = Object.assign({ druh: 'karusel', nazev: d.nazev, popisek, kdy: v.kdy, oznacit: v.ucty, dil: d.id }, await pribeh(), p && p.id && (navrh || naplanovano) ? { nahrazuje: p.id } : null);
     // motor si snímky vezme sám z Disku; starší je potřebuje poslat celé
@@ -150,7 +150,7 @@ export function otevriVydani(id, w) {
     const [termin, cas] = C.doPole(v.cas).split('T'), zmeny = { dil: d.id };
     if (v.popisek !== d.popisek) zmeny.popisek = v.popisek;
     if (v.casZmenen && v.cas && !d.mimo) Object.assign(zmeny, { termin, cas });
-    if (umi('koncept') && media) Object.assign(zmeny, { kam: kamZVolby(v), oznacit: v.ucty }, karusel && (vybrano || v.pribehSnimek) ? { snimky: v.snimky, pribehSnimek: v.pribehSnimek } : null);
+    if (umi('koncept') && media) Object.assign(zmeny, { kam: kamZVolby(v), oznacit: v.ucty }, karusel && (vybrano || v.pribehSnimek) ? { snimky: v.snimky, snimkyOtisk: d.snimkyOtisk, pribehSnimek: v.pribehSnimek } : null);
     // v seznamu platí hned, motor to potvrdí za chvíli
     if (zmeny.popisek !== undefined) d.popisek = v.popisek;
     if (zmeny.termin) Object.assign(d, { termin, cas });

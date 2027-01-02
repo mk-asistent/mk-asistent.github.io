@@ -7359,17 +7359,21 @@ test('Studio – koncept dílu: kam a účty zůstanou rozmyšlené bez vydání
   assert.deepStrictEqual(json(p.dil('a').koncept), { kam: 'prispevek', oznacit: [] });
 });
 
-test('Studio – koncept karuselu: vybrané snímky a snímek do příběhu zůstanou, dokud jich díl má stejně; nesmysly se zahodí', () => {
+test('Studio – koncept karuselu: vybrané snímky a snímek do příběhu zůstanou, dokud jsou snímky dílu stejné; nesmysly se zahodí', () => {
   const p = planStudia(), klic = p.pristup('Ukázka', 'zverejnit').pristup, ka = p.schranka.deti.REELY.deti.karusely.deti.cisla;
   ka.createFile('03.jpg', 'JPEG3');
-  p.volej('studioDilUlozit', { dil: 'cisla', kam: 'oboje', oznacit: [], snimky: [1, 3, 3, 0, 'x', 99], pribehSnimek: 3 }, klic);
+  const vyber = () => p.volej('studioDilUlozit', { dil: 'cisla', kam: 'oboje', oznacit: [], snimky: [1, 3, 3, 0, 'x', 99], snimkyOtisk: p.dil('cisla').snimkyOtisk, pribehSnimek: 3 }, klic);
+  vyber();
   assert.deepStrictEqual(json(p.dil('cisla').koncept), { kam: 'oboje', oznacit: [], snimky: [1, 3], pribehSnimek: 3 });
   p.volej('studioDilUlozit', { dil: 'cisla', kam: 'prispevek' }, klic);
   assert.deepStrictEqual(json(p.dil('cisla').koncept.snimky), [1, 3], 'jiná úprava výběr nechá');
   ka.createFile('04.jpg', 'JPEG4');
   assert.deepStrictEqual(json(p.dil('cisla').koncept), { kam: 'prispevek', oznacit: [] }, 'přibyl snímek – vybírá se znovu');
+  vyber(); assert.deepStrictEqual(json(p.dil('cisla').koncept.snimky), [1, 3]);
+  ka.soubory.find((f) => f.getName() === '04.jpg').setTrashed(true); ka.createFile('04.jpg', 'JPEG4 jinak');
+  assert.ok(!p.dil('cisla').koncept.snimky, 'stejný počet, ale jiné snímky – vybírá se taky znovu');
   const id = p.volej('studioUlozit', { druh: 'karusel', dil: 'cisla', zDilu: true, snimky: [1, 3], snimkyOtisk: p.dil('cisla').snimkyOtisk, popisek: 'K', kdy: STUDIO_T + 36e5, pribeh: jpegStudia('pribeh'), pribehSnimek: 3 }, klic).data.id;
-  assert.strictEqual(p.dil('cisla').studio.pribehSnimek, 3);
+  assert.deepStrictEqual([p.dil('cisla').studio.pribehSnimek, p.dil('cisla').studio.snimkyOtisk], [3, p.dil('cisla').snimkyOtisk], 'stránka pozná, z které verze snímků karusel je');
   p.volej('studioZmenit', { id, pribeh: jpegStudia('pribeh jedna'), pribehSnimek: 1 }, klic);
   assert.strictEqual(p.dil('cisla').studio.pribehSnimek, 1);
 });

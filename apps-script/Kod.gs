@@ -5603,7 +5603,7 @@ function studioZeSnimku_(dil, cisla, zmena, otisk) {
   const k = studioSnimkyDilu_(dil, true), podle = {};
   k.snimky.forEach(function (s) { podle[s.cislo] = s.id; });
   if (!k.zmena || (otisk ? String(otisk) !== k.otisk : Number(zmena) !== k.zmena) || snimky.some(function (c) { return !podle[c]; })) throw new Error(STUDIO_SNIMKY_JINE);
-  return { soubory: snimky.map(function (c) { return podle[c]; }), snimky: snimky };
+  return { soubory: snimky.map(function (c) { return podle[c]; }), snimky: snimky, otisk: k.otisk };
 }
 
 /** Číslo snímku, ze kterého je obrázek do příběhu (0 = nevybraný, první). */
@@ -5695,7 +5695,7 @@ function studioUlozit_(d, kdo) {
       if (oznacit.length) x[id].oznacit = oznacit;
       if (pribehId) x[id].pribeh = pribehId;
       if (pribehId && studioPribehSnimek_(d.pribehSnimek)) x[id].pribehSnimek = studioPribehSnimek_(d.pribehSnimek);
-      if (originaly) x[id].snimky = originaly.snimky;
+      if (originaly) Object.assign(x[id], { snimky: originaly.snimky, snimkyOtisk: originaly.otisk });
       if (videoId) Object.assign(x[id], { video: videoId }, videoIPribeh ? { kam: 'oboje' } : null);
       if (dil) x[id].dil = dil;
       if (praceId) x[id].prace = praceId;
@@ -6304,8 +6304,8 @@ function studioPlanZ_(z, kdo) {
     const koncept = studioZDilu_(nastaveni.koncepty, d.id);
     if (koncept && !(ven.pribehVysel >= koncept.kdy)) {
       ven.koncept = { kam: koncept.kam || '', oznacit: koncept.oznacit || [] };
-      // vybrané snímky platí, dokud jich díl má pořád stejně
-      if (koncept.snimky && koncept.zeSnimku === d.snimku) Object.assign(ven.koncept, { snimky: koncept.snimky, pribehSnimek: koncept.pribehSnimek || 0 });
+      // vybrané snímky platí, dokud je díl má pořád stejné
+      if (koncept.snimky && koncept.zeSnimku === ven.snimkyOtisk) Object.assign(ven.koncept, { snimky: koncept.snimky, pribehSnimek: koncept.pribehSnimek || 0 });
     }
     const vzkaz = kdo.michal ? studioZDilu_(nastaveni.vzkazy, d.id) : null;
     if (vzkaz) {
@@ -6321,7 +6321,7 @@ function studioPlanZ_(z, kdo) {
     moje.forEach(function (id) { kDilu[id] = true; });
     if (moje[0]) {
       const x = studio[moje[0]];
-      ven.studio = Object.assign(studioPrubeh_(planS[moje[0]]), { id: moje[0], druh: x.druh, kdo: (x.kdo || {}).jmeno || '', moje: vidi(moje[0]), kam: studioKam_(x) }, x.snimky ? { snimky: x.snimky } : null, x.pribehSnimek ? { pribehSnimek: x.pribehSnimek } : null);
+      ven.studio = Object.assign(studioPrubeh_(planS[moje[0]]), { id: moje[0], druh: x.druh, kdo: (x.kdo || {}).jmeno || '', moje: vidi(moje[0]), kam: studioKam_(x) }, x.snimky ? { snimky: x.snimky, snimkyOtisk: x.snimkyOtisk || '' } : null, x.pribehSnimek ? { pribehSnimek: x.pribehSnimek } : null);
       if (vidi(moje[0])) Object.assign(ven.studio, { popisek: x.popisek || '', oznacit: x.oznacit || [] });
     }
     return ven;
@@ -6373,7 +6373,7 @@ function studioPopisek_(text) {
 
 const MAX_KONCEPTU = 60;
 
-/** Akce studioDilUlozit { dil, popisek?, termin?, cas?, nazev?, kam?, oznacit?, snimky?, pribehSnimek? } (přístup „zverejnit“ a Michal): úprava dílu bez vydání –
+/** Akce studioDilUlozit { dil, popisek?, termin?, cas?, nazev?, kam?, oznacit?, snimky?, snimkyOtisk?, pribehSnimek? } (přístup „zverejnit“ a Michal): úprava dílu bez vydání –
  *  popisek má jednu pravdu s Asistentem, termín, čas a název (prázdný = původní) jdou do Michalova plánu, kam a účty zůstanou
  *  u dílu rozmyšlené do vydání (koncept), u karuselu i vybrané snímky. Vrací { plan }. */
 function studioDilUlozit_(d, kdo) {
@@ -6396,7 +6396,7 @@ function studioDilUlozit_(d, kdo) {
     upravStudio_('nastaveni.json', function (s) {
       const k = s.koncepty && typeof s.koncepty === 'object' ? s.koncepty : {};
       k[dil.id] = Object.assign({}, studioZDilu_(k, dil.id), kam ? { kam: kam } : null, oznacit ? { oznacit: oznacit } : null,
-        snimky ? { snimky: snimky, pribehSnimek: studioPribehSnimek_(d.pribehSnimek), zeSnimku: dil.snimku || 0 } : null, { kdy: Date.now() });
+        snimky ? { snimky: snimky, pribehSnimek: studioPribehSnimek_(d.pribehSnimek), zeSnimku: String(d.snimkyOtisk || '').slice(0, 64) } : null, { kdy: Date.now() });
       s.koncepty = studioNejnovejsi_(k, MAX_KONCEPTU);
     });
   }
