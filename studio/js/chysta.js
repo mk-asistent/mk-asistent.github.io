@@ -42,15 +42,15 @@ function zapasyHtml(l, ted) {
 export function vykresliChysta(el) {
   const ted = Date.now(), v = C.chystaSe(S.plan, (S.data && S.data.polozky) || [], mojeFronta(), jeMichal(), ted), z = zapas(), f = U.faze(z, ted);
   const nic = !v.cekaNaTebe.length && !v.vyjde.length && !v.pripravene.length, hraje = /^(dnes|pred|hraje|po)$/.test(f);
-  // v sezóně jsou zápasy nahoře, v zimě až dole
+  // v sezóně jsou zápasy první (na PC vlevo), v zimě až za vydáváním (na PC vpravo)
   const nejblizsi = U.nejblizsiZapasy(zapasy(), ted).filter((x) => !(hraje && x.id === z.id)), brzy = nejblizsi.some((x) => U.cas(x) - ted < TYDEN);
   el.innerHTML = '<div class="hlava-str"><h1>Chystá se</h1><button class="tl tl--hlavni" data-kam="sablony">' + IKONY.plus + 'Vytvořit</button></div>' + chybaHtml() +
     '<div class="chysta"><div>' + (hraje ? kartaZapasu(z) + '<div class="nz">' + hotoveObrazky(z, ted) + '</div>' : '') +
     (!S.plan ? zapasyHtml(nejblizsi, ted) + '<p class="prazdno">' + (S.chybaPlanu ? esc(S.chybaPlanu) + '<br><button class="tl" data-a="znovu">Zkusit znovu</button>' : 'Načítám, co se chystá…') + '</p></div></div>' :
       (S.chybaPlanu ? '<p class="hlaska hlaska--pozor">' + IKONY.pozor + '<span>Ukazuju naposledy načtený plán. ' + esc(S.chybaPlanu) + '</span></p>' : '') +
-      oddil(jeMichal() || smiZverejnit() ? 'Čeká na tebe' : 'K vyřízení', v.cekaNaTebe, ted) + (brzy ? zapasyHtml(nejblizsi, ted) + '</div><div>' : '') + oddil('Vyjde samo', v.vyjde, ted) + (v.vyjde.length || nic ? '' : '<section class="chy-oddil"><h2>Vyjde samo</h2><p class="drobne">Nic není naplánované.</p></section>') + (brzy ? '' : '</div><div>') +
+      oddil(jeMichal() || smiZverejnit() ? 'Čeká na tebe' : 'K vyřízení', v.cekaNaTebe, ted) + (brzy ? zapasyHtml(nejblizsi, ted) + '</div><div>' : '') + oddil('Vyjde samo', v.vyjde, ted) + (v.vyjde.length || nic ? '' : '<section class="chy-oddil"><h2>Vyjde samo</h2><p class="drobne">Nic není naplánované.</p></section>') +
       oddil('Hotové, čeká na termín', v.pripravene, ted, smiZverejnit() ? 'Klepni, zkontroluj popisek a naplánuj.' : 'Klepni, zkontroluj popisek a pošli ke schválení.') +
-      (v.vyroba.length ? '<details class="chy-oddil"><summary>Ještě se vyrábí <i>' + v.vyroba.length + '</i></summary>' + v.vyroba.map((r) => radek(r, ted)).join('') + '</details>' : '') + (brzy ? '' : zapasyHtml(nejblizsi, ted)) + '</div></div>' +
+      (v.vyroba.length ? '<details class="chy-oddil"><summary>Ještě se vyrábí <i>' + v.vyroba.length + '</i></summary>' + v.vyroba.map((r) => radek(r, ted)).join('') + '</details>' : '') + (brzy ? '' : '</div><div>' + zapasyHtml(nejblizsi, ted)) + '</div></div>' +
       (nic ? '<p class="prazdno">Nic se nechystá. Vytvoř příběh nebo příspěvek ze šablony.</p>' : '')) +
     '<p class="chy-pata"><button class="odkazove" data-kam="odeslane">Co už vyšlo ze Studia</button>' + (jeMichal() && maAsistenta() ? '<a class="odkazove" href="../?otevri=reely">Plán a dráhy v Asistentovi</a>' : '') + '</p>';
   kresliZnaky(el);
