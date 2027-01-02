@@ -435,6 +435,16 @@ test('kolega: co se chystá a reel ke schválení', () => {
   }));
 });
 
+test('víc snímků do příběhu: starší motor umí jen jeden, klepnutí ho přepne', () => studio(Object.assign({ hash: '#/' }, TELEFON), DEMO, async (p) => {
+  await p.locator('#obsah button', { hasText: 'Podzim v číslech' }).first().waitFor();
+  await p.evaluate(async () => { const { S } = await import('./js/jadro.js'); S.data.umi = S.data.umi.filter((x) => x !== 'pribehy'); });
+  await p.locator('#obsah button', { hasText: 'Podzim v číslech' }).first().click(); await p.waitForSelector('.okno .snimek__cislo');
+  if (await p.locator('.okno [data-a="kam-vyjde"][data-id="pribeh"].je').count() === 0) await p.locator('.okno [data-a="kam-vyjde"][data-id="pribeh"]').click();
+  const oznacene = () => p.locator('.okno .snimek__pribeh[aria-pressed="true"]').evaluateAll((l) => l.map((x) => x.dataset.id).join());
+  await p.locator('.okno [data-a="do-pribehu"][data-id="4"]').click(); assert.strictEqual(await oznacene(), '4'); await p.locator('.okno [data-a="do-pribehu"][data-id="2"]').click(); assert.strictEqual(await oznacene(), '2');
+  assert.ok(/snímek, který označíš/.test(await p.locator('.okno [data-kam-info]').innerText()) && /obojí/.test(await p.locator('.okno [data-a="poslat"]').innerText()), 'víc příběhů neslibuje');
+}));
+
 test('šířky PC', () => studio({ viewport: { width: 1280, height: 800 } }, DEMO, async (p) => {
   for (const w of [1280, 1920]) {
     await p.setViewportSize({ width: w, height: w === 1280 ? 800 : 1080 });
