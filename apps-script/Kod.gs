@@ -5666,7 +5666,7 @@ function studioUlozit_(d, kdo) {
   // položku pod tímhle id mezitím změnil studioZmenit → tohle není opakování téže žádosti, ale nové znění
   if (s[id] && s[id].zmeneno) id = 'studio_' + otiskKlice_(obsah.concat(s[id].zmeneno).join('\n')).slice(0, 32);
   const planTed = nactiPlan_('STUDIO_PLAN');
-  const tataz = function (x, k) { return !!zasilka && k !== id && x[k].zasilka === zasilka && (x[k].kdo || {}).id === kdo.id; }; // stejné odeslání s upraveným textem
+  const tataz = function (x, k) { return !!zasilka && x[k].zasilka === zasilka && (x[k].kdo || {}).id === kdo.id; }; // stejné odeslání, třeba s upraveným textem
   const vysla = Object.keys(s).filter(function (k) { return tataz(s, k) && studioVyslo_(s[k], planTed[k]); })[0];
   if (vysla) return { id: vysla, polozky: studioPolozky_(kdo) };
   const z0 = planTed[id];
@@ -5705,7 +5705,7 @@ function studioUlozit_(d, kdo) {
     const praceId = prace ? slozka.createFile('prace.json', prace).getId() : '';
     const zbytecna = upravStudio_('studio.json', function (x) {
       if (x[id]) return true; // totéž mezitím uložila souběžná žádost
-      if (Object.keys(x).some(function (k) { return tataz(x, k) && stare.indexOf(k) < 0; })) return 'jina'; // jiné znění téže zásilky
+      if (Object.keys(x).some(function (k) { return k !== id && tataz(x, k) && stare.indexOf(k) < 0; })) return 'jina'; // jiné znění téže zásilky
       x[id] = { druh: druh, nazev: nazev, nahled: nahled, popisek: popisek, kdo: { id: kdo.id, jmeno: kdo.jmeno }, vytvoreno: Date.now(), pocet: soubory.length,
         otisk: otisk, soubory: soubory };
       if (oznacit.length) x[id].oznacit = oznacit;
@@ -5726,16 +5726,22 @@ function studioUlozit_(d, kdo) {
     if (zbytecna && slozka) slozka.setTrashed(true);
     if (zbytecna === 'jina') throw new Error('Tohle se právě ukládá z minulého pokusu. Podívej se za chvíli, jestli je to hotové.');
   } else if (zasilka && s[id].zasilka !== zasilka) upravStudio_('studio.json', function (x) { if (x[id]) x[id].zasilka = zasilka; }); // totéž poslané znovu: potvrdit nové číslo
-  let novyNavrh = false;
+  let novyNavrh = false, mezitim = false;
   upravPlan_(function (p) {
     const z = p[id];
     igLzeMenit_(z, nazevDruhu);
     stare.forEach(function (k) { igLzeMenit_(p[k], nazevDruhu); });
+    mezitim = stare.some(function (k) { return studioVyslo_(s[k], p[k]); }); // nahrávání trvá, spouštěč mohl starší znění zatím vydat
+    if (mezitim) return;
     stare.concat(pryc).forEach(function (k) { if (stare.indexOf(k) >= 0 || !igRozpracovana_(p[k])) delete p[k]; });
     if (!smi && z && z.stav === 'ceka') return; // Michal ji už schválil – beze změny
     novyNavrh = !smi && !(z && z.stav === 'navrh');
     p[id] = igNovaPolozka_(z, Object.assign({ kdy: kdy, stav: smi ? 'ceka' : 'navrh' }, druh === 'pribeh' ? { jenPribeh: true } : doPribehu || videoIPribeh ? { pribeh: true } : null, video ? { video: true } : null));
   }, 'STUDIO_PLAN');
+  if (mezitim) {
+    if (!s[id]) { upravStudio_('studio.json', function (x) { delete x[id]; }); try { studioDoKose_(id); } catch (chyba) { /* zůstane soukromé na Disku */ } }
+    throw new Error('Původní obrázek mezitím vyšel na Instagramu. Opravený pošli jako nový.');
+  }
   if (stare.length) upravStudio_('studio.json', function (x) { stare.forEach(function (k) { delete x[k]; }); });
   stare.concat(pryc).forEach(function (k) { try { studioDoKose_(k); } catch (chyba) { /* zůstanou soukromé na Disku */ } });
   // ntfy jde přes cizí server – jméno toho, kdo návrh poslal, ukáže až aplikace (pravidlo u upozorni_)

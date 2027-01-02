@@ -7064,6 +7064,16 @@ test('Studio – číslo zásilky: motor ho vrátí jen tomu, kdo věc poslal; �
   const id = o.data.id; assert.strictEqual(p.volej('studioKrok', { id, ted: true }, klic).data.polozky.find((q) => q.id === id).plan.stav, 'hotovo');
   const pocet = p.kontejnery().length; o = uprav('Ještě jinak');
   assert.deepStrictEqual([o.ok, o.data.id, p.kontejnery().length, o.data.polozky.filter((q) => q.zasilka === druhe).length], [true, id, pocet, 1]);
+  // totéž odeslání beze změny nevyjde podruhé ani po hodinách (příběh se smí opakovat jen s novým číslem)
+  let cas = STUDIO_T; const pribeh = (zasilka) => { const r = p.volej('studioUlozit', zadostStudia('pribeh', 'ZP', { kdy: cas, zasilka }), klic); assert.strictEqual(r.ok, true, r.chyba); return r.data; }, treti = 'ef56'.repeat(6), pid = pribeh(treti).id;
+  p.volej('studioKrok', { id: pid, ted: true }, klic); cas = STUDIO_T + 3 * 36e5; p.nastavCas(cas);
+  assert.strictEqual(pribeh(treti).polozky.find((q) => q.id === pid).plan.stav, 'hotovo'); assert.strictEqual(pribeh('0a'.repeat(12)).polozky.find((q) => q.id === pid).plan.stav, 'ceka');
+  // spouštěč vydá původní znění, zatímco se oprava nahrává: oprava se nenaplánuje a nezůstane po ní nedodělek
+  const puvodni = p.volej('studioUlozit', zadostStudia('prispevek', 'ZM', { kdy: cas + 36e5 }), klic).data.id, naDisk = p.ctx.studioNaDisk_;
+  p.ctx.studioNaDisk_ = (...a) => { p.ctx.studioNaDisk_ = naDisk; p.ctx.upravPlan_((plan) => { Object.assign(plan[puvodni], { stav: 'hotovo', zverejneno: STUDIO_T }); }, 'STUDIO_PLAN'); return naDisk(...a); };
+  const pred = p.volej('studioData', {}, klic).data.polozky.length; o = p.volej('studioUlozit', zadostStudia('prispevek', 'ZM', { popisek: 'Oprava', kdy: STUDIO_T + 9 * 36e5 }), klic);
+  const po = p.volej('studioData', {}, klic).data.polozky;
+  assert.ok(/mezitím vyšel/.test(o.chyba), o.chyba); assert.deepStrictEqual([po.length, po.find((q) => q.id === puvodni).plan.stav], [pred, 'hotovo']);
 });
 
 test('Studio – co v posledních dnech vyšlo: reel, plakát i to, co Instagram odmítl; starší a nevydané ne, vlastní obrázky jen jednou', () => {

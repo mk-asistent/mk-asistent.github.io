@@ -191,18 +191,19 @@ const PUVODNI_VYSLO = 'Původní obrázek mezitím vyšel nebo ve Studiu není. 
 function posliZFronty(x, v) {
   const smel = smiZverejnit(), d = x.data;
   naPozadi({ klic: 'fronta:' + x.id, nazev: d.nazev, nahled: d.nahled, druh: d.druh, kdy: v.kdy, kam: v.kam, ucty: v.ucty.length }, async () => {
+    let zapsano = true;
     try {
       prevezmi(await motor('studioData'));
       if (!mojeFronta().some((y) => y.id === x.id)) return 'Tohle už odeslané je.';
       if (smiZverejnit() !== smel) throw new Error('Mezitím se změnilo tvoje oprávnění. Zkontroluj to a pošli znovu.');
       const data = Object.assign({}, d, { kdy: v.kdy, popisek: d.druh === 'pribeh' ? '' : v.popisek, oznacit: v.ucty }, spoluProMotor(v));
       if (data.nahrazuje && !opravovany(data) && !v.jakoDalsi) throw new Error(PUVODNI_VYSLO); // o dalším příspěvku rozhodne člověk, ne výpadek
-      x.data = data; await doFronty(x); // fronta si pamatuje přesně to, co odešlo – kdyby se ztratila odpověď
+      x.data = data; zapsano = await doFronty(x); // fronta si pamatuje přesně to, co odešlo – kdyby se ztratila odpověď
       const r = await motor('studioUlozit', data);
       await zFronty(x.id); prevezmi({ polozky: r.polozky });
       if (smel && v.hned) sleduj(r.id);
       return !smel ? 'Posláno ke schválení' : v.hned ? 'Zveřejňuji…' : 'Naplánováno na ' + U.kdyKratce(v.kdy, Date.now());
-    } catch (e) { if (!/^(sit|format)$/.test(e.kod)) throw e; toast('Pořád bez signálu. Čeká to dál.', true); return ''; }
+    } catch (e) { if (!/^(sit|format)$/.test(e.kod)) throw e; toast(zapsano ? 'Pořád bez signálu. Čeká to dál.' : 'Pořád bez signálu. V zařízení není místo, před dalším odesláním zkontroluj text.', true); return ''; }
   }, () => ukazZFronty(x.id, v));
 }
 
