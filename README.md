@@ -677,14 +677,15 @@ Data jen čtená: `CLAUDE_SCHRANKA/VZDELAVANI/kurzy/<id>.json` píše Claude (fo
 (vadný soubor přeskočí). Ukázka má vymyšlený kurz.
 
 ## Archero (mobilní hra)
-Stránka Archero: Účet · Poradna · Co teď · Peníze · Kniha · Zdroje. Data `js/archero_data.js`, celé odpovědi `js/archero_poradna_plne.js`.
-
-**Co teď = seznam úkolů** (od 21. 12. 2026, `js/archero_ukoly_data.js` + `js/archero_ukoly.js`): fronty Hned, Nákup, Eventy, Každý den, Výbava, Runy, PvP…
-- U každého úkolu Hotovo · Nebudu · Později, filtry nahoře, „Nejbližší konce“ a „Zkopírovat stav pro Clauda“.
-- Denní úkoly se samy vrátí v 17:00 (nový herní den), týdenní v den obnovy. Úkol s termínem po konci zešedne.
-- Stav se ukládá do zařízení a s motorem 2026-12-21.1 (akce `archeroUkoly`, `archeroUkolyUlozit`) do `CLAUDE_SCHRANKA/ARCHERO/ukoly.json`,
-  takže je stejný na mobilu i na PC. Bez nového motoru platí jen pro zařízení.
-- `id` úkolu se nemění, visí na něm zaškrtnutí. Testy `testy/test_archero_ukoly.js`, snímky `testy/snimky_archero.js`.
+Čtyři záložky: **Dnes** (úkoly) · **Postava** (výbava a systémy) · **Farmení** · **Zásoby**. Každé téma, kus výbavy, skill i boss má
+**vlastní stránku** `#archero/<id>` (přes 110 stránek), odevšad se otevře tatáž. Oddíl má adresu `#archero/trident/barvy`, Zpět vrací na stejné místo.
+- **Podrobně / Stručně** je jeden přepínač nahoře na stránce a platí všude. Výchozí je Podrobně, Stručně ukáže u dlouhých oddílů krátký výtah.
+- Souhrnná stránka (Trident, Warbracer, Athena…) skládá i oddíly z jiných stránek: text je na jednom místě a jinam se vkládá `{ vloz: [stránka, oddíl] }`.
+- Data: `js/archero_data.js` (témata, zásoby, akce), `js/archero_boss_data.js` (bossové), `js/archero_cil_data.js` (výbava a cíl), `js/archero_ukoly_data.js`
+  (úkoly). Model stránek `js/archero_stranky.js` (formát bloků v hlavičce), vykreslení `js/archero.js`, hledání `js/archero_hledat.js` (pole na stránce i Ctrl K).
+- **Úkoly:** Hotovo · Nebudu · Později; denní se vrátí v 17:00. Tentýž úkol je v Dnes i na stránce tématu. Stav se ukládá do zařízení a přes motor
+  (`archeroUkoly`, `archeroUkolyUlozit`) do `CLAUDE_SCHRANKA/ARCHERO/ukoly.json`. `id` úkolu se nemění, visí na něm zaškrtnutí.
+- **Testy:** `test_archero_aktualnost.mjs` (data, odkazy, obrázky), `test_archero_stranky.js` (klikání), `test_archero_ukoly.js`, `snimky_archero.js` (vzhled všech stránek).
 
 ## Auto (náklady a tankování)
 Stránka Auto čte Michalovu tabulku Google (listy **Náklady**, **Tankování**, **Přehled**) – tabulka zůstává hlavní a je i záloha.
