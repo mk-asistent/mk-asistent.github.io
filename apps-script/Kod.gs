@@ -4308,12 +4308,12 @@ function igKroky_(o) {
   const upozorni = function (fn, tagy, priorita, odkaz) {
     try { const u = fn(); upozorni_(u.titulek, u.text, tagy, priorita, odkaz); } catch (e) { /* bez upozornění */ }
   };
-  const chyba = function (text) {
+  const chyba = function (text, zmena) { // zmena = co se má zapsat zároveň (jeden zápis, přerušený běh nenechá půlku)
     // kontejner, který se už zkoušel zveřejnit, zůstává k ověření (Zkusit znovu nejdřív zjistí, jestli přece jen nevyšel)
     // (stav zverejnuji bez kroku = starý kontejner po Zkusit znovu už ověřeně vyšel – zahodit ho by příště znamenalo vydat ho podruhé)
     const zkouselo = z.stav === 'zverejnuji' || !!(z.kroky && z.kroky.zverejnuji);
-    krok('chyba', { stav: 'chyba', chyba: String(text).slice(0, 150), kontejner: zkouselo ? z.kontejner || '' : '',
-      kontejnerPribeh: zkouselo ? z.kontejnerPribeh || '' : '', strana2: zkouselo && z.strana2 ? z.strana2 : null, strany: zkouselo && z.strany ? z.strany : null, vypadek: null, deti: null });
+    krok('chyba', Object.assign({ stav: 'chyba', chyba: String(text).slice(0, 150), kontejner: zkouselo ? z.kontejner || '' : '',
+      kontejnerPribeh: zkouselo ? z.kontejnerPribeh || '' : '', strana2: zkouselo && z.strana2 ? z.strana2 : null, strany: zkouselo && z.strany ? z.strany : null, vypadek: null, deti: null }, zmena));
     upozorni(function () { return o.chyba(z); }, ['warning'], 4);
     return 'chyba';
   };
@@ -4391,8 +4391,8 @@ function igKroky_(o) {
       // Instagram kontejner nezná (vypršel, smazaný); jiná chyba (spojení, klíč) = zkusit příště
       if (!igNezna_(e)) return vypadek(e);
       // k ověření zůstává jen kontejner, který se už zkoušel zveřejnit → rozhodne člověk, další Zkusit znovu už projde
-      nastav({ kontejnerOverit: null, kontejnerPribehOverit: null, strana2Overit: null, stranyOverit: null });
-      return chyba('Instagram už neumí říct, jestli to minule přece jen nevyšlo. Podívej se na profil, a když to tam není, dej Zkusit znovu.');
+      return chyba('Instagram už neumí říct, jestli to minule přece jen nevyšlo. Podívej se na profil, a když to tam není, dej Zkusit znovu.',
+        { kontejnerOverit: null, kontejnerPribehOverit: null, strana2Overit: null, stranyOverit: null });
     }
     if (s0 && s0.status_code === 'PUBLISHED') {
       const chce = z.pribeh || z.jenPribeh; // mezitím přepnuté na jen příspěvek → starý příběh ven nejde
