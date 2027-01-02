@@ -7514,10 +7514,10 @@ test('Studio – víc příběhů z karuselu: jdou hned po příspěvku za sebou
   const k = p.kontejnery(), pr = k.filter((y) => y.media_type === 'STORIES'), z = p.plan()[id];
   assert.deepStrictEqual([k.map((y) => y.media_type || 'dítě').join(), pr.map((y) => (/pribeh(-\d)?\.jpg/.exec(y.image_url) || [])[0]), pr.map((y) => !!y.user_tags)], ['dítě,dítě,dítě,CAROUSEL,STORIES,STORIES,STORIES', ['pribeh.jpg', 'pribeh-2.jpg', 'pribeh-3.jpg'], [true, false, false]]);
   assert.deepStrictEqual([z.stav, z.pribehChyba, z.pribehu, z.pribehuVenku, p.ig.zverejneno, 'strany' in z, 'sdileno' in z, p.verejne()], ['hotovo', '', 3, 3, 4, false, false, []]);
-  // jen příspěvek: uložené příběhy ven nejdou
-  p.zmenPlan(id, { stav: 'ceka', kdy: p.T }); p.ctx.upravPlan_((plan) => { delete plan[id].pribeh; }, 'STUDIO_PLAN');
-  const pred = p.ig.zverejneno; p.ctx.studioZverejni_(id);
-  assert.deepStrictEqual([p.ig.zverejneno - pred, p.plan()[id].pribehu], [1, undefined]);
+  // přepnuto na jen příspěvek: uložené příběhy ven nejdou
+  const sam = p.volej('studioUlozit', zadostStudia('karusel', 'S', Object.assign({ kdy: STUDIO_T + 61 * 60e3 }, tri('s'))), klic).data.id, pred = p.ig.zverejneno;
+  p.volej('studioZmenit', { id: sam, kam: 'prispevek' }, klic); p.nastavCas(STUDIO_T + 62 * 60e3); p.volej('studioKrok', { id: sam, ted: true }, klic);
+  assert.deepStrictEqual([p.plan()[sam].stav, p.ig.zverejneno - pred, p.plan()[sam].pribehu, p.plan()[sam].pribehChyba], ['hotovo', 1, undefined, '']);
 });
 
 test('Studio – víc příběhů: výpadek, ztracená odpověď i ukončený běh uprostřed → pokračuje se dalším, nic nevyjde dvakrát ani se nevynechá', () => {
@@ -7542,7 +7542,7 @@ test('Studio – víc příběhů: výpadek, ztracená odpověď i ukončený b�
 });
 
 test('Studio – víc příběhů: co Instagram nevezme, zastaví další; zbylé jde poslat znovu bez těch, které už venku jsou, i opakovaně', () => {
-  const p = studioProstredi(), klic = p.pristup('Ukázka', 'zverejnit').pristup, uloz = (z) => p.volej('studioUlozit', zadostStudia('karusel', z, { kdy: p.T || STUDIO_T, oznacit: 'hrac_ukazka1', pribeh: jpegStudia(z + 1), pribehDalsi: [2, 3, 4].map((i) => jpegStudia(z + i)) }), klic).data.id;
+  const p = studioProstredi(), klic = p.pristup('Ukázka', 'zverejnit').pristup, uloz = (z) => p.volej('studioUlozit', zadostStudia('karusel', z, { kdy: STUDIO_T, oznacit: 'hrac_ukazka1', pribeh: jpegStudia(z + 1), pribehDalsi: [2, 3, 4].map((i) => jpegStudia(z + i)) }), klic).data.id;
   const vadny = (jmeno) => { const volej = p.ctx.igVolej_; p.ctx.igVolej_ = (cesta, metoda, prm) => { if (prm && prm.media_type === 'STORIES' && prm.image_url.indexOf(jmeno) >= 0) throw new Error('Instagram: vadný obrázek'); return volej(cesta, metoda, prm); }; return () => { p.ctx.igVolej_ = volej; }; };
   const pribehy = () => p.kontejnery().filter((y) => y.media_type === 'STORIES').map((y) => y.image_url.replace(/^.*?(pribeh(-\d)?|\d\d)\.jpg.*$/, '$1') + (y.user_tags ? ' @' : ''));
   let id = uloz('K'), oprav = vadny('pribeh-3.jpg');
