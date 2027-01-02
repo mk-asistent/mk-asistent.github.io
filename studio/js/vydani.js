@@ -4,7 +4,7 @@
 import { tvar } from '../../js/pomocne.js';
 import { IKONY } from '../../js/ikony.js';
 import { nactiObrazek } from './kresli.js';
-import { S, $, esc, hooky, uloziste, motor, prevezmi, prijmiPlan, nactiPlan, umi, smiZverejnit, jeMichal, toast } from './jadro.js';
+import { S, $, esc, hooky, uloziste, motor, prevezmi, prijmiPlan, nactiPlan, umi, smiZverejnit, jeMichal, toast, nekdoJiny } from './jadro.js';
 import { otiskObrazku, obrazekDoPribehu, zmensi, spoluProMotor, prepniDoPribehu } from './ig.js';
 import { oknoVydani, naPozadi, volbaZKam, kamZVolby } from './okno_vydani.js';
 import { chystaTed } from './chysta_ted.js';
@@ -40,7 +40,8 @@ export function otevriVydani(id, w) {
   if (!d) return toast('Tohle už v plánu není.', true);
   const p = C.vydaniDilu(d), karusel = C.jeKarusel(d), smi = smiZverejnit(), michal = jeMichal(), ted = Date.now(), media = C.maMedia(d), vych = vychozi(d);
   const bezi = !!p && /^(nahrava|zverejnuji)$/.test(p.stav), navrh = !!p && p.stav === 'navrh', naplanovano = !!p && /^(ceka|chyba)$/.test(p.stav);
-  const stav = !media ? 'vyroba' : bezi ? 'bezi' : navrh ? 'navrh' : p && p.stav === 'chyba' ? 'chyba' : naplanovano ? 'plan' : 'novy', zamceno = bezi || (!media && !smi) || (naplanovano && !smi) || (navrh && !smi && !p.moje);
+  const planuje = naplanovano ? nekdoJiny(p.kdo) : '', cizi = !!(p && p.id && !p.moje && !michal); // položku Studia smí měnit jen ten, kdo ji poslal, a Michal; reel každý, kdo smí zveřejnit
+  const stav = !media ? 'vyroba' : bezi ? 'bezi' : navrh ? 'navrh' : p && p.stav === 'chyba' ? 'chyba' : naplanovano ? 'plan' : 'novy', zamceno = bezi || (!media && !smi) || (naplanovano && (!smi || cizi)) || (navrh && !smi && !p.moje);
   // co je vybrané v motoru (k porovnání, jestli stačí změna, nebo jdou snímky znovu) a jestli výběr někdo udělal, nebo je to zatím „všechny“
   let puvodni = String(vych.snimky), vybrano = !!(w || (p && p.snimky) || (d.koncept || {}).snimky);
   /** Které snímky jdou do příběhu: označené v pořadí karuselu, bez označení první. Starší motor umí jen jeden. */
@@ -49,7 +50,7 @@ export function otevriVydani(id, w) {
   /** Výběr podle snímků, které na Disku opravdu jsou (číslo může chybět). */
   const srovnej = (v, s) => { v.snimky = vybrano ? v.snimky.filter((c) => s.cisla.indexOf(c) >= 0) : s.cisla.slice(0, MAX_SNIMKU); if (!vybrano) puvodni = String(v.snimky); };
   const kontrola = bezi || stav === 'plan' ? C.kontrolaVydani(p, p.kam, ted, (t) => U.kdyKratce(t, ted)) : null;
-  const hlaska = bezi ? null : stav === 'chyba' ? ['pozor', 'Nevyšlo: ' + (p.chyba || 'Instagram to nepřijal.')] : stav === 'plan' ? (zamceno ? ['', 'Změnu domluv s Michalem.'] : null) :
+  const hlaska = bezi ? null : stav === 'chyba' ? ['pozor', 'Nevyšlo: ' + (p.chyba || 'Instagram to nepřijal.')] : stav === 'plan' ? (zamceno || planuje ? ['', [planuje && 'Plánuje ' + planuje + '.', zamceno && (smi ? 'Změnu domluvte spolu.' : 'Změnu domluv s Michalem.')].filter(Boolean).join(' ')] : null) :
     navrh ? ['', michal ? 'Navrhuje ' + (p.kdo || 'kolega') + ' na ' + U.kdyKratce(p.kdy, ted) + '.' : p.moje ? 'Čeká na schválení. Můžeš to ještě upravit.' : 'Ke schválení už to poslal někdo jiný: ' + p.kdo + '.'] :
       d.pribehVysel ? ['', 'Do příběhu už vyšel ' + U.kdyKratce(d.pribehVysel, ted) + '.'] : !media ? ['', 'Ještě se vyrábí' + (C.ETAPY[d.stav] ? ': ' + C.ETAPY[d.stav] : '') + '.' + (smi ? ' Název, popisek a termín jdou nachystat už teď.' : '')] : null;
   let url = '', video = null, snimky = karusel ? snimkyHned(d) : null;
@@ -63,7 +64,7 @@ export function otevriVydani(id, w) {
     navic: vzkazHtml(d),
     vedlejsi: [
       smi && !naplanovano && !navrh ? { id: 'ulozit', text: !media ? 'Uložit změny' : umi('koncept') ? 'Uložit koncept' : 'Uložit popisek a termín', hlavni: !media } : null,
-      naplanovano && smi ? { id: 'zrusit', text: 'Zrušit plán', nebezpecne: true } : null,
+      naplanovano && !zamceno ? { id: 'zrusit', text: 'Zrušit plán', nebezpecne: true } : null,
       navrh && (michal || p.moje) ? { id: 'zrusit', text: 'Zahodit návrh', nebezpecne: true } : null
     ].filter(Boolean)
   });

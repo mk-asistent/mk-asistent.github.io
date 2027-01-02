@@ -197,6 +197,9 @@ test('chystá se: co čeká, co vyjde samo, co je hotové', () => {
   const k = C.chystaSe(plan, polozky, [], false, ted);
   assert.deepEqual(k.cekaNaTebe.map((r) => r.klic), ['dil:spadl']); assert.ok(k.keSchvaleni.some((r) => r.klic === 'polozka:s1' && r.stav === 'navrh'));
   assert.deepEqual(klice(C.chystaSe(null, [], [], true, ted)), [[], [], [], [], []]);
+  // co naplánovali nebo navrhli ostatní: se jménem, návrh zvlášť, hotové ne
+  const j = C.chystaSe({ dily: [dil('jejich', Object.assign({ ig: { stav: 'ceka', kdy: ted + h, kam: 'prispevek', kdo: 'Kája' } }, reel))], jine: [{ typ: 'studio', id: 'a', druh: 'pribeh', stav: 'navrh', kdy: ted + h, nazev: 'Návrh', kdo: 'Kája' }, { typ: 'studio', id: 'b', druh: 'karusel', stav: 'ceka', kdy: ted + 3 * h, nazev: 'Karusel', kdo: 'Robin' }] }, [], [], false, ted);
+  assert.deepEqual([j.keSchvaleni, j.vyjde].map((l) => l.map((r) => [r.klic, r.stav, r.kdo])), [[['studio:a', 'navrh', 'Kája']], [['dil:jejich', 'plan', 'Kája'], ['studio:b', 'plan', 'Robin']]]);
   // dva příspěvky v jeden den hlásí, samotný příběh ne
   assert.equal(C.kolizeDne(m, 'dil:hotovy', ted + 8 * h), 'karusel'); assert.equal(C.kolizeDne(m, 'dil:karusel', ted + 90 * h), '');
   assert.equal(C.kolizeDne({ vyjde: [{ klic: 'x', kdy: ted, kam: 'pribeh', nazev: 'P' }] }, 'y', ted), '');

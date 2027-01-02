@@ -14,7 +14,7 @@ import { ulozFotku, nactiFotku, uklidFotky, uklidMedia, ulozZasilku, smazZasilku
 
 export { esc, uloziste };
 export const VERZE_STUDIA = '1.0';
-const K = { pripojeni: 'studio.pripojeni', data: 'studio.data', prubeh: 'studio.prubeh', sestavy: 'studio.sestavy', prace: 'studio.prace', vlastni: 'studio.vlastni', trener: 'studio.trener', tymy: 'studio.tymy', sady: 'studio.sady', oslavy: 'studio.oslavy', plan: 'studio.plan' };
+const K = { pripojeni: 'studio.pripojeni', data: 'studio.data', prubeh: 'studio.prubeh', sestavy: 'studio.sestavy', prace: 'studio.prace', vlastni: 'studio.vlastni', trener: 'studio.trener', tymy: 'studio.tymy', sady: 'studio.sady', oslavy: 'studio.oslavy', plan: 'studio.plan', videno: 'studio.videno' };
 
 export const S = {
   data: uloziste.cti(K.data), sablony: [], zdroje: { dres: null, pantery: {} }, nas: null, ukazka: null,
@@ -43,13 +43,22 @@ export const jeDemo = () => !!(pripojeni() || {}).demo;
 export const jeHost = () => !!uloziste.cti(K.pripojeni);
 export const maAsistenta = () => !!uloziste.cti('asistent.pripojeni');
 export const jeMichal = () => !!(S.data && S.data.kdo && S.data.kdo.michal);
+/** Jméno, když to není ten, kdo se dívá (jinak ''). */
+export const nekdoJiny = (jmeno) => (jmeno && jmeno !== ((S.data && S.data.kdo) || {}).jmeno ? jmeno : '');
+/** Co naplánoval někdo jiný a tady je to vidět nejvýš den: true u nových klíčů. Poprvé nic nové není. */
+export function noveOdJinych(klice) {
+  const bylo = uloziste.cti(K.videno), ted = Date.now(), v = {};
+  klice.forEach((k) => { v[k] = bylo ? (k in bylo ? bylo[k] : ted) : 0; });
+  if (JSON.stringify(v) !== JSON.stringify(bylo)) uloziste.pis(K.videno, v);
+  return (k) => ted - (v[k] || 0) < 864e5;
+}
 /** Co motor umí navíc (studioData → umi); starší motor nic z toho nehlásí. */
 export const umi = (co) => ((S.data && S.data.umi) || []).indexOf(co) >= 0;
 export const smiZverejnit = () => jeMichal() || !!(S.data && S.data.kdo && S.data.kdo.prava === 'zverejnit');
 
 export function pripoj(p) { zapomenData(); uloziste.pis(K.pripojeni, p); }
 export function odpoj() { uloziste.smaz(K.pripojeni); zapomenData(); uklidMedia(); }
-function zapomenData() { S.data = S.plan = null; uloziste.smaz(K.data); uloziste.smaz(K.plan); }
+function zapomenData() { S.data = S.plan = null; uloziste.smaz(K.data); uloziste.smaz(K.plan); uloziste.smaz(K.videno); }
 
 export async function motor(akce, data) {
   try { return await volej(akce, data || {}, pripojeni()); } catch (e) {

@@ -4563,9 +4563,11 @@ function igKroky_(o) {
   return 'hotovo';
 }
 
+/** Instagram říká, že takový kontejner nezná (už vypršel) – ne že zrovna neodpovídá. */
+function igNezna_(e) { return /does not exist|Unsupported get request|nonexisting|Invalid parameter/i.test(String((e && e.message) || e)); }
+
 /** Kontejner už vyšel, ale id příspěvku chybí (ztracená odpověď) → najít ho mezi posledními příspěvky účtu podle času
  *  (příběh mezi příběhy posledních 24 h – hrana stories). */
-function igNezna_(e) { return /does not exist|Unsupported get request|nonexisting|Invalid parameter/i.test(String((e && e.message) || e)); }
 function igNajdiMedia_(ucet, od, pribeh) {
   try {
     const j = igVolej_(ucet.id + (pribeh ? '/stories' : '/media'), 'get', { fields: 'id,timestamp', limit: 5 });

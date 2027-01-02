@@ -396,12 +396,12 @@ const studioDilyUkazka = [
   { id: 'su3', nazev: 'Podzim v číslech', tym: '', format: 'karusel', termin: iso(pridejDny(dnes, 5)), cas: '', stav: 'nachystano', snimku: 3, cisla: [1, 2, 4], snimkyZmena: ted - 5 * H, snimkyOtisk: 'ukazka000001', nahled: STUDIO_OBRAZEK, popisek: '',
     navrhy: ['Podzim v číslech: 102 gólů za tři týmy. 📊\n\n#fkagrovnorovy', 'Kolik gólů padlo po 80. minutě? Listujte. ➡️\n\n#fkagrovnorovy'] },
   { id: 'su4', nazev: 'Áčko – Soupeř F', tym: 'A', format: 'reel', termin: iso(pridejDny(dnes, 1)), cas: '18:00', stav: 'naplanovano', reel: 'reel_a-tym_souperf', delka: 58, pribehDelka: 0, reelZmena: ted - 70 * H, nahled: deska('3:1', '#2e7a4d'),
-    popisek: 'Áčko vyhrálo nad Soupeřem F. 💪\n\n#fkagrovnorovy', navrhy: [], ig: { stav: 'ceka', kdy: den(1, 18), kam: 'oboje', oznacit: ['hrac_ukazka1', 'trener_ukazka'] } },
+    popisek: 'Áčko vyhrálo nad Soupeřem F. 💪\n\n#fkagrovnorovy', navrhy: [], ig: { stav: 'ceka', kdy: den(1, 18), kam: 'oboje', oznacit: ['hrac_ukazka1', 'trener_ukazka'], kdo: 'Kája Zkušební' } },
   { id: 'su5', nazev: 'Hráč 1: nejlepší střelec', tym: 'A', format: 'reel', termin: iso(pridejDny(dnes, 20)), cas: '', stav: 'plan', popisek: '', navrhy: [] }
 ];
 // co vyšlo mimo obrázky Studia v posledních dnech (motor: plány Instagramu)
 const studioVysloUkazka = [{ typ: 'reel', id: 'reel_a-tym_souperd', nazev: 'Áčko – Soupeř D', tym: 'A', nahled: deska('2:0', '#2e7a4d'), stav: 'hotovo', kdy: den(-1, 18), zverejneno: den(-1, 18) + 3 * 6e4, kam: 'oboje', odkaz: 'https://www.instagram.com/fkagrovnorovy/', kroky: { zverejnuji: den(-1, 18) + 2 * 6e4 }, oznacit: ['hrac_ukazka1', 'hrac_ukazka2'], neoznaceni: ['hrac_ukazka2'] }];
-const studioPlanBezOtisku = () => kopie({ ted: Date.now(), skupiny: skupinyUkazka, jmena: jmenaUkazka, jine: [{ typ: 'plakat', id: 'ukazka', stav: 'ceka', kdy: den(3, 18), kam: 'oboje', nazev: 'Plakát na víkend' }],
+const studioPlanBezOtisku = () => kopie({ ted: Date.now(), skupiny: skupinyUkazka, jmena: jmenaUkazka, jine: [{ typ: 'plakat', id: 'ukazka', stav: 'ceka', kdy: den(3, 18), kam: 'oboje', nazev: 'Plakát na víkend', kdo: STUDIO_JA }],
   vyslo: studioVysloUkazka.concat(studioDilyUkazka.filter((d) => d.ig && d.ig.stav === 'hotovo').map((d) => Object.assign({ typ: 'reel', id: d.reel, nazev: d.nazev, nahled: d.nahled, tym: d.tym }, d.ig))),
   dily: studioDilyUkazka.filter((d) => !(d.ig && d.ig.stav === 'hotovo')).map((d) => {
     const x = studioUkazka.find((y) => y.dil === d.id && y.plan.stav !== 'hotovo');
@@ -1288,7 +1288,7 @@ const akce = {
     const x = studioDilUkazky('reel', d.reel);
     if (d.kam === 'pribeh' && x.delka > 60 && !x.pribehDelka) throw new Error('Reel je na příběh moc dlouhý – Instagram bere nejvýš 60 s.');
     if (d.popisek) x.popisek = d.popisek;
-    x.ig = { stav: 'ceka', kdy: Number(d.kdy), kam: d.kam, oznacit: d.oznacit || [], spoluautori: d.spoluautori || [] };
+    x.ig = { stav: 'ceka', kdo: STUDIO_JA, kdy: Number(d.kdy), kam: d.kam, oznacit: d.oznacit || [], spoluautori: d.spoluautori || [] };
     return { plan: studioPlanUkazka(), polozky: studioPolozky() };
   },
   studioReelZrusit: (d) => { delete studioDilUkazky('reel', d.reel).ig; return { plan: studioPlanUkazka() }; },

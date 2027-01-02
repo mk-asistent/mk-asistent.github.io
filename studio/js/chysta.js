@@ -2,7 +2,7 @@
 // s obrázky. Jen nevydané věci; klepnutí na řádek otevře vždycky totéž okno vydání.
 
 import { IKONY } from '../../js/ikony.js';
-import { S, esc, hooky, zapas, zapasy, prubeh, vyberZapas, sadaPro, sablona, novaStrana, kresliNahled, nahledy, jineSkore, nactiPlan, mojeFronta, jeMichal, smiZverejnit, maAsistenta, chybaHtml, toast } from './jadro.js';
+import { S, esc, hooky, zapas, zapasy, prubeh, vyberZapas, sadaPro, sablona, novaStrana, kresliNahled, nahledy, jineSkore, nactiPlan, mojeFronta, jeMichal, smiZverejnit, maAsistenta, chybaHtml, toast, nekdoJiny, noveOdJinych } from './jadro.js';
 import { kartaZapasu, kresliZnaky, klikPrehled } from './prehled.js';
 import { otevriVydani, presunProsle } from './vydani.js';
 import { oknoVydani, volbaZKam } from './okno_vydani.js';
@@ -16,17 +16,23 @@ const ETAPA = { nachystano: 'klipy nachystané', drahy: 'skládá se' };
 const ucty = (n) => (n ? n + (n === 1 ? ' účet' : n < 5 ? ' účty' : ' účtů') : '');
 const bezHodin = (t) => t.replace(/ \d+:\d+$/, '');
 
+/** Kdo za tím stojí, když to není ten, kdo se dívá. */
+const kdoTo = (r) => { const k = nekdoJiny(r.kdo); return k && ({ navrh: 'navrhuje ', plan: 'plánuje ', bezi: 'plánuje ' }[r.stav] || '') + k; };
+const klicNoveho = (r) => r.klic + '@' + r.kdy;
+let jeNove = () => false;
+
 function stitek(r) {
   const p = r.typ === 'polozka' && polozka(r.id), tise = S.odesila.find((x) => x.pro === r.klic && x.tise && !x.chyba);
   if (tise) return ['plan', tise.tise];
   if (p && jineSkore(p)) return ['chyba', 'Starý výsledek'];
   if (r.stav === 'navrh' && !jeMichal()) return ['ceka', 'Čeká na schválení'];
   if (r.vzkaz && r.vzkaz.text && !r.vzkaz.vyrizeno) return r.vzkaz.odpoved ? ['ceka', 'Claude odpověděl'] : ['plan', 'Upravuje Claude'];
+  if (r.stav === 'plan' && nekdoJiny(r.kdo) && jeNove(klicNoveho(r))) return ['nove', 'Nové'];
   return STITEK[r.stav] || (r.prosly ? ['chyba', 'Termín prošel'] : null);
 }
 function radek(r, ted) {
   const st = stitek(r), ceka = r.stav === 'pripraveno' || r.stav === 'vyroba', den = r.kdy ? U.kdyKratce(r.kdy, ted) : '';
-  const meta = [C.DRUHY[r.druh] || '', r.kam && r.kam !== 'prispevek' && r.druh !== 'pribeh' ? (r.kam === 'oboje' ? '+ příběh' : 'jen příběh') : '', r.stav === 'vyroba' ? ETAPA[r.etapa] || '' : '', ucty(r.ucty), r.kdo && r.stav !== 'plan' ? r.kdo : ''].filter(Boolean).join(' · ');
+  const meta = [C.DRUHY[r.druh] || '', r.kam && r.kam !== 'prispevek' && r.druh !== 'pribeh' ? (r.kam === 'oboje' ? '+ příběh' : 'jen příběh') : '', r.stav === 'vyroba' ? ETAPA[r.etapa] || '' : '', ucty(r.ucty), kdoTo(r)].filter(Boolean).join(' · ');
   const termin = ceka ? (r.kdy ? bezHodin(den) : 'bez termínu') : den;
   return '<button class="radek chy" data-a="chy" data-id="' + esc(r.klic) + '">' + (r.nahled ? '<img src="' + esc(r.nahled) + '" alt="" loading="lazy">' : r.typ === 'dil' ? '<canvas data-obalka="' + esc(r.id) + '" aria-hidden="true"></canvas>' : '<i class="chy__bez">' + IKONY.obrazek + '</i>') +
     '<span><b>' + esc(r.nazev) + '</b><small>' + esc(meta) + '</small></span><em>' + (st ? '<i class="stitek stitek--' + st[0] + '">' + st[1] + '</i>' : '') + (termin ? '<time>' + esc(termin) + '</time>' : '') + '</em></button>';
@@ -55,6 +61,7 @@ function zapasyHtml(l, ted) {
 const ted_ = () => C.chystaSe(S.plan, (S.data && S.data.polozky) || [], mojeFronta(), jeMichal(), Date.now(), S.odesila);
 export function vykresliChysta(el) {
   const ted = Date.now(), v = ted_(), z = zapas(), f = U.faze(z, ted), smi = smiZverejnit();
+  if (S.plan && S.data) jeNove = noveOdJinych(v.vyjde.filter((r) => r.stav === 'plan' && nekdoJiny(r.kdo)).map(klicNoveho));
   const naposled = naposledVyslo();
   const nic = !v.cekaNaTebe.length && !v.vyjde.length && !v.pripravene.length && !v.keSchvaleni.length && !v.vyroba.length, hraje = /^(dnes|pred|hraje|po)$/.test(f), prosle = smi ? C.posunProsle(v, ted).length : 0;
   // v sezóně jsou zápasy první (na PC vlevo), v zimě až za vydáváním (na PC vpravo)
@@ -76,11 +83,12 @@ export function vykresliChysta(el) {
 
 /** Plakát, příběh z fotky nebo obrázek někoho jiného: vlastní okno jen ke čtení, změna tam, kde to vzniklo. */
 function ukazJine(r) {
-  const kde = { plakat: 'plakaty', pribeh: 'reely' }[r.kde];
+  const kde = { plakat: 'plakaty', pribeh: 'reely' }[r.kde], ted = Date.now(), kdo = nekdoJiny(r.kdo);
+  const veta = r.stav === 'navrh' ? 'Navrhuje ' + (kdo || 'kolega') + (r.kdy > ted ? ' na ' + U.kdyKratce(r.kdy, ted) : '') + '. Čeká, až to Michal schválí.' : kdo && r.stav === 'plan' ? 'Plánuje ' + kdo + '. Kdyby se to s něčím potkalo, domluvte se spolu.' : '';
   const o = oknoVydani({
-    klic: r.klic, nazev: r.nazev, stav: 'bezi', meta: [C.DRUHY[r.druh], r.kdo].filter(Boolean).join(' · '), zamceno: true, bezPopisku: true,
-    hlaska: r.stav === 'chyba' ? ['pozor', 'Nevyšlo.'] : null, kontrola: C.kontrolaVydani({ stav: r.stav === 'plan' ? 'ceka' : r.stav === 'bezi' ? 'zverejnuji' : '', kdy: r.kdy }, r.kam, Date.now(), (t) => U.kdyKratce(t, Date.now())), jde: { pribeh: true, prispevek: r.druh !== 'pribeh' }, v: volbaZKam(r.kam),
-    nahled: (el) => { el.innerHTML = r.nahled ? '<div class="vyd__video"><img src="' + esc(r.nahled) + '" alt=""></div>' : '<p class="prazdno">Náhled je v Asistentovi.</p>'; },
+    klic: r.klic, nazev: r.nazev, stav: 'bezi', meta: C.DRUHY[r.druh] || '', zamceno: true, bezPopisku: true,
+    hlaska: r.stav === 'chyba' ? ['pozor', 'Nevyšlo' + (kdo ? '. Posílá to ' + kdo : '') + '.'] : veta ? ['', veta] : null, kontrola: C.kontrolaVydani({ stav: r.stav === 'plan' ? 'ceka' : r.stav === 'bezi' ? 'zverejnuji' : '', kdy: r.kdy }, r.kam, Date.now(), (t) => U.kdyKratce(t, Date.now())), jde: { pribeh: true, prispevek: r.druh !== 'pribeh' }, v: volbaZKam(r.kam),
+    nahled: (el) => { el.innerHTML = r.nahled ? '<div class="vyd__video"><img src="' + esc(r.nahled) + '" alt=""></div>' : '<p class="prazdno">' + (kde ? 'Náhled je v Asistentovi.' : 'Náhled chybí.') + '</p>'; },
     vedlejsi: kde && jeMichal() && maAsistenta() ? [{ id: 'asistent', text: 'Otevřít v Asistentovi', hlavni: true }] : [], klik: () => { location.href = '../?otevri=' + kde; }
   });
   return o;
@@ -97,7 +105,7 @@ export function klikChysta(el) {
   if (typ === 'dil') return otevriVydani(id);
   if (typ === 'fronta') return ukazZFronty(id);
   if (typ === 'polozka') { const p = polozka(id); return p ? ukaz(p) : toast('Tohle už tu není.', true); }
-  const v = ted_(), r = v.vyjde.concat(v.cekaNaTebe).find((x) => x.klic === klic);
+  const v = ted_(), r = v.vyjde.concat(v.cekaNaTebe, v.keSchvaleni).find((x) => x.klic === klic);
   if (!r) return hooky.prekresli();
   if (r.typ !== 'pozadi') return ukazJine(r);
   if (!r.chyba) return toast('Ještě se ukládá, za chvíli to půjde otevřít.');

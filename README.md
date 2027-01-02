@@ -620,6 +620,9 @@ i někomu jinému .. aby měl přístup jen jakoby k tomuhle“ – proto do ní
 Od 2. 1. 2027 je **všechno kolem Instagramu na jednom místě ve Studiu** (Michal: „chtěl bych to mít vše ve studiu“): v pásu i menu
 Asistenta je místo Reelů jen odkaz na Studio; stránka Reely (plán, dráhy, zápasy) zůstává na `?otevri=reely` a vede na ni odkaz dole ve Studiu.
 - **Lišta** má čtyři stránky: Chystá se · Vytvořit · Zápas · Co nás čeká. Sestava je uvnitř Zápasu. Zpět z editoru vrátí tam, odkud člověk přišel.
+- **Kdo co naplánoval** (Michal 2. 1. 2027: „aby se to ukázalo i ostatním lidem“): u věcí od jiných je „plánuje …“ / „navrhuje …“ (`nekdoJiny`, u svých jméno není), cizí návrhy jsou
+  v Čeká na schválení a co od jiných přibylo od poslední návštěvy, má den štítek **Nové** (`studio.videno` v zařízení, `noveOdJinych`). Popisek ani označené lidi ostatní nevidí a změnit to může
+  jen autor a Michal (reel každý, kdo smí zveřejnit). Motor: `studioPlan.jine` i s návrhy, jméno u reelu `REELY_PLAN[…].kdo` (od 2027-01-02.6; starší motor jméno u reelu neposílá).
 - **Chystá se** = první stránka, jen nevydané věci (`studio/js/chysta.js`, třídění čistě v `chysta_data.js`): Čeká na tebe · Nejbližší zápasy ·
   Vyjde samo · Hotové, čeká na termín · Ještě se vyrábí. Díl bez náhledu má nakreslenou obálku (`obalky.js`), nebo záběr z klipu, který připraví domácí PC
   (`REELY/nahledy_dilu.json`). Prošlé termíny jde jedním klepnutím dát na nejbližší volné dny. U dílu, který se vyrábí, jde upravit název, popisek a termín

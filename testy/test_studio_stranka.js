@@ -435,6 +435,39 @@ test('kolega: co se chystá a reel ke schválení', () => {
   }));
 });
 
+for (const [kde, zarizeni, prava] of [['telefon', TELEFON, 'navrh'], ['PC', { viewport: { width: 1280, height: 860 } }, 'zverejnit']]) test('co naplánoval někdo jiný: jméno, štítek Nové a okno jen ke čtení – ' + kde, () => {
+  const ted = Date.now(), H = 36e5, kdo = { jmeno: 'Kája Zkušební', prava, michal: false }, dil = { tym: 'A', termin: null, cas: '', navrhy: [], nahled: '', popisek: 'Text' };
+  const plan = { ted, skupiny: [], jmena: {}, vyslo: [], dily: [
+    Object.assign({ id: 'd1', nazev: 'Áčko – Soupeř F', format: 'reel', reel: 'reel_x', delka: 40, stav: 'naplanovano', ig: { stav: 'ceka', kdy: ted + 30 * H, kam: 'prispevek', oznacit: [], kdo: 'Michal' } }, dil),
+    Object.assign({ id: 'd2', nazev: 'Moje čísla', format: 'karusel', snimku: 3, stav: 'nachystano', studio: { id: 's2', druh: 'karusel', stav: 'ceka', kdy: ted + 50 * H, kam: 'prispevek', kdo: kdo.jmeno, moje: true, oznacit: [] } }, dil),
+    Object.assign({ id: 'd3', nazev: 'Cizí čísla', format: 'karusel', snimku: 3, stav: 'nachystano', studio: { id: 's3', druh: 'karusel', stav: 'ceka', kdy: ted + 70 * H, kam: 'prispevek', kdo: 'Robin Vymyšlený', moje: false } }, dil)],
+    jine: [{ typ: 'studio', id: 'n1', druh: 'pribeh', stav: 'navrh', kdy: ted + 20 * H, kam: 'pribeh', nazev: 'Pozvánka', kdo: 'Robin Vymyšlený' }] };
+  return studio(Object.assign({ hash: '#/' }, zarizeni), { 'studio.pripojeni': { url: 'https://script.google.com/macros/s/ZKOUSKA/exec', klic: 'st_' + 'd'.repeat(64) } }, async (p) => {
+    const radek = (t) => p.locator('.chy', { hasText: t }), zavri = () => p.locator('.okno__zavrit').first().click();
+    await radek('Soupeř F').waitFor();
+    assert.ok(/plánuje Michal/.test(await radek('Soupeř F').innerText()) && /plánuje Robin/.test(await radek('Cizí čísla').innerText()) && /navrhuje Robin/.test(await radek('Pozvánka').innerText()));
+    assert.ok(!/Kája|plánuje/.test(await radek('Moje čísla').innerText()), 'u svého jméno není');
+    assert.ok(/Pozvánka/.test(await p.locator('.chy-oddil', { hasText: 'Čeká na schválení' }).first().innerText()));
+    assert.strictEqual(await p.locator('.stitek--nove').count(), 0, 'poprvé nic nové není');
+    // někdo mezitím naplánoval další věc → po návratu je vidět jako nová a zůstane tak i po dalším načtení
+    plan.jine.push({ typ: 'studio', id: 'n2', druh: 'prispevek', stav: 'ceka', kdy: ted + 26 * H, kam: 'oboje', nazev: 'Díky fanouškům', kdo: 'Robin Vymyšlený' });
+    for (let i = 0; i < 2; i++) {
+      await p.reload(); await radek('Díky fanouškům').waitFor();
+      assert.deepStrictEqual(await p.locator('.stitek--nove').evaluateAll((l) => l.map((x) => x.closest('.chy').querySelector('b').textContent)), ['Díky fanouškům']);
+    }
+    const pretika = await p.evaluate(() => [...document.querySelectorAll('.chy')].filter((x) => x.scrollWidth > x.clientWidth + 1).length + (document.documentElement.scrollWidth > innerWidth ? 1 : 0)); assert.strictEqual(pretika, 0);
+    await snimek(p, 'kdo_planuje_' + kde.toLowerCase());
+    await radek('Díky fanouškům').click(); assert.ok(/Plánuje Robin/.test(await p.locator('.okno').innerText())); assert.strictEqual(await p.locator('.okno [data-a="poslat"], .okno [data-a="zrusit"]').count(), 0); await snimek(p, 'kdo_planuje_okno_' + kde.toLowerCase()); await zavri();
+    await radek('Pozvánka').click(); assert.ok(/Navrhuje Robin.*Čeká, až to Michal schválí/s.test(await p.locator('.okno').innerText())); await zavri();
+    await radek('Cizí čísla').click(); assert.ok(/Plánuje Robin.*Změnu domluv/s.test(await p.locator('.okno').innerText())); assert.strictEqual(await p.locator('.okno [data-a="poslat"], .okno [data-a="zrusit"]').count(), 0, 'cizí karusel nejde měnit'); await zavri();
+    await radek('Soupeř F').click(); assert.ok(/Plánuje Michal/.test(await p.locator('.okno').innerText())); assert.strictEqual(await p.locator('.okno [data-a="zrusit"]').count(), prava === 'zverejnit' ? 1 : 0);
+  }, (k) => k.route('https://script.google.com/**', (r) => {
+    const d = JSON.parse(r.request().postData());
+    const data = d.akce === 'studioData' ? { verze: 'test', umi: ['plan', 'oznacit', 'oslavy'], kdo, ted, zapasy: [], hraci: {}, youtube: { vychozi: '', zapasy: {} }, polozky: [] } : d.akce === 'studioPlan' ? plan : { plan, polozky: [] };
+    r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, data }) });
+  }));
+});
+
 test('víc snímků do příběhu: starší motor umí jen jeden, klepnutí ho přepne', () => studio(Object.assign({ hash: '#/' }, TELEFON), DEMO, async (p) => {
   await p.locator('#obsah button', { hasText: 'Podzim v číslech' }).first().waitFor();
   await p.evaluate(async () => { const { S } = await import('./js/jadro.js'); S.data.umi = S.data.umi.filter((x) => x !== 'pribehy'); });
