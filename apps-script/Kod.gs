@@ -46,7 +46,7 @@
  * Postup nasazení: README.md v kořeni repozitáře.
  */
 
-const VERZE = '2027-01-02.3';
+const VERZE = '2027-01-02.4';
 const NAZEV_SLOZKY = 'CLAUDE_SCHRANKA';
 const CASOVE_PASMO = 'Europe/Prague';
 const DNI_POSTY = 30;  // Doručená pošta za 30 dní (oznámení starší 14 dní aplikace schová)
@@ -3329,6 +3329,13 @@ function igOznacit_(x) {
   return ven;
 }
 
+/** Účty pozvané ke společnému příspěvku (nejvýš 3) – příspěvek, karusel a reel; příběh je nemá. */
+function igSpoluautori_(x) {
+  const ven = igOznacit_(x);
+  if (ven.length > IG_MAX_SPOLUAUTORU) throw new Error('Spoluautoři můžou být nejvýš ' + IG_MAX_SPOLUAUTORU + '.');
+  return ven;
+}
+
 // ---------------------------------------------------------------- Instagram: skupiny účtů k označení (Michal 16. 10.)
 // „chtěl bych si udělat nějaké skupiny na Instagram reely k označení … a mít tam pak možnost přidávat si do těch skupin lidi“.
 // REELY/skupiny.json { skupiny: [ { id, nazev, ucty: ['uzivatelske_jmeno', …], barva? } ], jmena: { 'uzivatelske_jmeno': 'Jméno' } }
@@ -3832,8 +3839,7 @@ function naplanujReel_(id, kdy, oznacit, popisek, pribeh, jenPribeh, spoluautori
   const zPribehu = !!stary && stary.stav === 'hotovo' && !!stary.jenPribeh; // vyšel jen příběh – reel jde poslat znovu
   if (stavReelu_()[id] && !zPribehu) throw new Error('Reel už je označený jako zveřejněný.');
   const ucty = igOznacit_(oznacit);
-  const spolu = jenPribeh ? [] : igOznacit_(spoluautori);
-  if (spolu.length > IG_MAX_SPOLUAUTORU) throw new Error('Spoluautoři můžou být nejvýš ' + IG_MAX_SPOLUAUTORU + '.');
+  const spolu = jenPribeh ? [] : igSpoluautori_(spoluautori);
   const text = jenPribeh || popisek == null ? '' : String(popisek).replace(/\r\n/g, '\n').trim();
   if (text.length > 2200) throw new Error('Popisek je delší než 2 200 znaků – Instagram ho nevezme.');
   const puvodni = String(reel.popisek || '').trim();
@@ -5094,7 +5100,7 @@ const STUDIO_HRAC = /^\p{L}[\p{L} .'’-]{1,39}$/u;
 const STUDIO_OSLAVA = /^[a-z]{2,20}$/;
 const STUDIO_DIL = /^[a-z0-9][a-z0-9_-]{0,59}$/i; // jako ID v jádru plánu – díl „mimo plán“ má id reelu (reel_a-tym_…)
 const STUDIO_KAM = ['prispevek', 'oboje', 'pribeh'];
-const STUDIO_UMI = ['plan', 'oznacit', 'oslavy', 'upravit', 'zapasy', 'tabulky', 'karusel', 'snimky', 'nazev', 'vzkaz', 'pribehznovu', 'video', 'zmenit', 'koncept']; // co umí tenhle motor navíc proti prvnímu Studiu (stránka podle toho ukáže ovládání)
+const STUDIO_UMI = ['plan', 'oznacit', 'oslavy', 'upravit', 'zapasy', 'tabulky', 'karusel', 'snimky', 'nazev', 'vzkaz', 'pribehznovu', 'video', 'zmenit', 'koncept', 'spoluautori']; // co umí tenhle motor navíc proti prvnímu Studiu (stránka podle toho ukáže ovládání)
 const STUDIO_TYM = /^[A-Za-z][A-Za-z0-9-]{0,19}$/;
 const STUDIO_ZAPAS = /^[0-9a-z][\w-]{0,79}$/i;
 
@@ -5327,7 +5333,7 @@ function studioFotbal_() { try { return fotbalData_(); } catch (chyba) { return 
 /** Průběh položky plánu Instagramu – jen pole, která stránka ukazuje. */
 function studioPrubeh_(z) {
   const p = {};
-  ['stav', 'kdy', 'chyba', 'odkaz', 'zverejneno', 'kroky', 'zacatek', 'kontrola', 'stavIg', 'pokusy', 'vypadek', 'pribehChyba', 'zminkyChyba', 'neoznaceni'].forEach(function (k) { if (z[k] != null) p[k] = z[k]; });
+  ['stav', 'kdy', 'chyba', 'odkaz', 'zverejneno', 'kroky', 'zacatek', 'kontrola', 'stavIg', 'pokusy', 'vypadek', 'pribehChyba', 'zminkyChyba', 'neoznaceni', 'vynechano'].forEach(function (k) { if (z[k] != null) p[k] = z[k]; });
   return p;
 }
 
@@ -5345,6 +5351,7 @@ function studioPolozky_(kdo) {
     else Object.assign(p, { stav: 'chyba', kdy: x.vytvoreno, chyba: 'Uložení se nedokončilo – ulož ji ve Studiu znovu.' });
     return Object.assign({ id: id, druh: x.druh, nazev: x.nazev, nahled: x.nahled || '', popisek: x.popisek || '', kdo: (x.kdo || {}).jmeno || '', moje: (x.kdo || {}).id === kdo.id,
       pocet: Number(x.pocet) || 1, vytvoreno: Number(x.vytvoreno) || 0, otisk: x.otisk || '', plan: p, kam: studioKam_(x), oznacit: x.oznacit || [] },
+    x.spoluautori ? { spoluautori: x.spoluautori } : null,
     x.video ? { video: true } : null, x.druh !== 'pribeh' && (x.pribeh || x.video) ? { maPribeh: true } : null, x.snimky ? { snimky: x.snimky } : null, x.pribehZnovu ? { pribehZnovu: x.pribehZnovu } : null, x.reel ? { reel: x.reel } : null, x.dil ? { dil: x.dil } : null, x.prace ? { upravit: true } : null, x.zapas ? { zapas: x.zapas } : null, x.skore ? { skore: x.skore } : null);
   }).sort(function (a, b) { return b.vytvoreno - a.vytvoreno; });
 }
@@ -5615,10 +5622,11 @@ function studioNaDisk_(slozka, nazev, base64, typ) {
 }
 
 /**
- * Akce studioUlozit { druh, nazev, obrazky, nahled, otisk, popisek?, kdy, oznacit?, pribeh?, dil?, video? } → { id, polozky }. Michal a přístup
+ * Akce studioUlozit { druh, nazev, obrazky, nahled, otisk, popisek?, kdy, oznacit?, spoluautori?, pribeh?, dil?, video? } → { id, polozky }. Michal a přístup
  * „zverejnit“ rovnou plánují (stav ceka), přístup „navrh“ jen navrhuje (stav navrh, Michal dostane upozornění).
  * oznacit = účty (u příspěvku na obrázku, s příběhem jen jako zmínky v něm – Michal 30. 11. u reelů), pribeh = obrázek 9:16, který
- * vyjde jako příběh hned po příspěvku, dil = díl plánu, který se po vyjití označí jako hotový.
+ * vyjde jako příběh hned po příspěvku, dil = díl plánu, který se po vyjití označí jako hotový, spoluautori = nejvýš 3 účty pozvané ke
+ * společnému příspěvku (Michal 2. 1. 2027; příběh je nemá).
  * Karusel podle dílu: { druh: 'karusel', dil, zDilu: true, snimky: [čísla v pořadí], zmena } místo obrazky – jdou ven originály z REELY/karusely/<dil>,
  * telefon posílá jen obrázek příběhu. video = MP4 k příběhu nebo příspěvku (obrazky[0] je jeho obálka 9:16): příběh, nebo reel s popiskem;
  * pribeh: true = totéž video i do příběhu.
@@ -5642,14 +5650,14 @@ function studioUlozit_(d, kdo) {
   const nazev = String(d.nazev == null ? '' : d.nazev).replace(/\s+/g, ' ').trim().slice(0, 80) || nazevDruhu;
   const nahled = NAHLED_PRIBEHU.test(String(d.nahled || '')) && String(d.nahled).length <= MAX_NAHLED_PRIBEHU ? String(d.nahled) : '';
   const otisk = /^[0-9a-f]{16,64}$/.test(String(d.otisk || '')) ? String(d.otisk) : '';
-  const oznacit = igOznacit_(d.oznacit);
+  const oznacit = igOznacit_(d.oznacit), spoluautori = druh === 'pribeh' ? [] : igSpoluautori_(d.spoluautori);
   const nahrazuje = STUDIO_ID.test(String(d.nahrazuje || '')) ? String(d.nahrazuje) : '', prace = String(d.prace || '');
   if (prace && (prace.length > MAX_PRACE || prace.charAt(0) !== '{')) throw new Error('Rozdělaný obrázek je moc velký – zkus menší fotky.');
   const videoIPribeh = !!video && druh !== 'pribeh' && !!d.pribeh, doPribehu = druh !== 'pribeh' && d.pribeh && !video ? studioJpeg_(d.pribeh, MAX_FOTKA_PRIBEHU, 'Obrázek do příběhu') : '';
   const kdy = studioKdy_(d.kdy);
   if (smi) igKlic_();
   const navic = (oznacit.length ? ['oznacit ' + oznacit.join(' ')] : []).concat(doPribehu ? ['pribeh ' + otiskKlice_(doPribehu)] : [], dil ? ['dil ' + dil] : [],
-    originaly ? ['snimky ' + originaly.snimky.join(' ') + ' ' + (d.snimkyOtisk ? String(d.snimkyOtisk) : Number(d.zmena))] : [], video ? ['video ' + otiskKlice_(video) + (videoIPribeh ? ' i pribeh' : '')] : []);
+    originaly ? ['snimky ' + originaly.snimky.join(' ') + ' ' + (d.snimkyOtisk ? String(d.snimkyOtisk) : Number(d.zmena))] : [], video ? ['video ' + otiskKlice_(video) + (videoIPribeh ? ' i pribeh' : '')] : [], spoluautori.length ? ['spoluautori ' + spoluautori.join(' ')] : []);
   const obsah = [kdo.id, druh, popisek].concat(obrazky.map(otiskKlice_), navic), s = studioSoubor_('studio.json', true);
   let id = 'studio_' + otiskKlice_(obsah.join('\n')).slice(0, 32);
   // položku pod tímhle id mezitím změnil studioZmenit → tohle není opakování téže žádosti, ale nové znění
@@ -5693,6 +5701,7 @@ function studioUlozit_(d, kdo) {
       x[id] = { druh: druh, nazev: nazev, nahled: nahled, popisek: popisek, kdo: { id: kdo.id, jmeno: kdo.jmeno }, vytvoreno: Date.now(), pocet: soubory.length,
         otisk: otisk, soubory: soubory };
       if (oznacit.length) x[id].oznacit = oznacit;
+      if (spoluautori.length) x[id].spoluautori = spoluautori;
       if (pribehId) x[id].pribeh = pribehId;
       if (pribehId && studioPribehSnimek_(d.pribehSnimek)) x[id].pribehSnimek = studioPribehSnimek_(d.pribehSnimek);
       if (originaly) Object.assign(x[id], { snimky: originaly.snimky, snimkyOtisk: originaly.otisk });
@@ -5765,7 +5774,7 @@ function studioSchvalit_(d) {
   const x = studioPolozka_(STUDIO_MICHAL, d.id);
   const kdy = studioKdy_(d.kdy);
   if (x.druh === 'reel') {
-    naplanujReel_(x.reel, kdy, x.oznacit, x.popisek, x.kam === 'oboje', x.kam === 'pribeh');
+    naplanujReel_(x.reel, kdy, x.oznacit, x.popisek, x.kam === 'oboje', x.kam === 'pribeh', x.spoluautori);
     return { id: d.id, reel: x.reel, polozky: studioPolozky_(STUDIO_MICHAL) };
   }
   upravPlan_(function (p) {
@@ -5778,7 +5787,7 @@ function studioSchvalit_(d) {
 }
 
 /**
- * Akce studioZmenit { id, kdy?, popisek?, oznacit?, kam?, pribeh?, schvalit? } → { id, polozky }: změna položky, která ještě nevyšla, bez
+ * Akce studioZmenit { id, kdy?, popisek?, oznacit?, spoluautori?, kam?, pribeh?, schvalit? } → { id, polozky }: změna položky, která ještě nevyšla, bez
  * nového nahrání obrázků. Mění se jen to, co v žádosti je. kam přepíná příspěvek ↔ příspěvek i příběh (na obojí je potřeba obrázek příběhu
  * – uložený, nebo nový v pribeh; při přepnutí zpět zůstane uložený). schvalit = Michal návrh rovnou schválí na kdy, bez něj hned.
  * Kdo jen navrhuje, smí měnit svůj návrh, dokud čeká; jeho změněný obsah dostane nové id – Michal tak neschválí znění, které neviděl.
@@ -5788,6 +5797,7 @@ function studioZmenit_(d, kdo) {
   if (schvalit && !kdo.michal) throw new Error('Schválit návrh může jen Michal.');
   const kdy = d.kdy != null ? studioKdy_(d.kdy) : schvalit ? Date.now() : 0;
   const popisek = d.popisek == null ? null : studioPopisek_(d.popisek).trim(), oznacit = d.oznacit == null ? null : igOznacit_(d.oznacit), kam = d.kam == null ? '' : String(d.kam);
+  const spoluautori = d.spoluautori == null ? null : igSpoluautori_(d.spoluautori);
   if (d.kam != null && STUDIO_KAM.indexOf(kam) < 0) throw new Error('Vyber, jestli má vyjít příspěvek, nebo příběh.');
   const obrazek = d.pribeh && typeof d.pribeh === 'string' ? studioJpeg_(d.pribeh, MAX_FOTKA_PRIBEHU, 'Obrázek do příběhu') : '';
 
@@ -5805,6 +5815,7 @@ function studioZmenit_(d, kdo) {
     if (obrazek && (x.video || (x.druh !== 'prispevek' && x.druh !== 'karusel'))) throw new Error('Obrázek příběhu patří jen k příspěvku a karuselu.');
     if (pribehId) { x.pribeh = pribehId; x.pribehSnimek = studioPribehSnimek_(d.pribehSnimek); }
     if (oznacit) { if (oznacit.length || x.druh === 'reel') x.oznacit = oznacit; else delete x.oznacit; }
+    if (spoluautori) { if (spoluautori.length && x.druh !== 'pribeh') x.spoluautori = spoluautori; else delete x.spoluautori; }
     if (popisek !== null && x.druh !== 'pribeh') x.popisek = popisek;
     if (kam && x.druh !== 'reel' && kam !== studioKam_(x)) {
       if (x.druh === 'pribeh') throw new Error('Příběh na příspěvek přepnout nejde – vytvoř příspěvek ze šablony.');
@@ -5824,15 +5835,15 @@ function studioZmenit_(d, kdo) {
     const reel = studioReelDisku_(x0.reel);
     if (kam === 'pribeh' && reel && reel.delka > IG_PRIBEH_VIDEO_S + 0.5) throw new Error('Do příběhu jde video nejvýš ' + IG_PRIBEH_VIDEO_S + ' s – tenhle reel je delší.');
     if (schvalit) { // jako studioSchvalit: do plánu reelů, návrh zmizí
-      naplanujReel_(x0.reel, kdy, x0.oznacit, x0.popisek, x0.kam === 'oboje', x0.kam === 'pribeh', undefined, reel);
+      naplanujReel_(x0.reel, kdy, x0.oznacit, x0.popisek, x0.kam === 'oboje', x0.kam === 'pribeh', x0.spoluautori, reel);
       return { id: id, reel: x0.reel, polozky: studioPolozky_(kdo) };
     }
   }
   if (smi && kdy) igKlic_();
 
   // nový obrázek mimo zámek, záznam i plán pak v jednom krátkém
-  const pribehId = obrazek ? studioNaDisk_(podslozka_(slozkaStudia_(), id), 'pribeh.jpg', obrazek) : '', obsah = popisek !== null || !!oznacit || !!kam || !!pribehId;
-  const noveId = !smi && obsah ? 'studio_' + otiskKlice_([id, popisek, oznacit, kam, pribehId].join('\n')).slice(0, 32) : id;
+  const pribehId = obrazek ? studioNaDisk_(podslozka_(slozkaStudia_(), id), 'pribeh.jpg', obrazek) : '', obsah = popisek !== null || !!oznacit || !!spoluautori || !!kam || !!pribehId;
+  const noveId = !smi && obsah ? 'studio_' + otiskKlice_([id, popisek, oznacit, kam, pribehId].concat(spoluautori ? ['spoluautori ' + spoluautori.join(' ')] : []).join('\n')).slice(0, 32) : id;
   let puvodniPribeh = '';
   try {
     upravStudio_('studio.json', function (s) {
@@ -5919,13 +5930,15 @@ function studioZverejni_(id, volby) {
       if (!soubory.length) throw new Error('Obrázky ze Studia na Disku nejsou – ulož je znovu.');
       // s příběhem se účty zmíní jen v něm (jako u reelu), jinak jsou na obrázku; u karuselu nejvýš 20 označení dohromady
       const naPrispevku = plan && plan.pribeh ? [] : ucty;
+      // společný příspěvek: patří na příspěvek, reel nebo celý karusel (ne na jeho snímky); co Instagram odmítne, vynechá igKontejner_
+      const spolecne = (p.spoluautori || []).length ? { collaborators: JSON.stringify(p.spoluautori) } : null;
       if (p.video) { // animovaný obrázek ze Studia: příběh s videem, nebo reel; totéž video jde i do příběhu k reelu
         return { souborId: p.video, pribehId: p.video, obalkaId: p.druh === 'pribeh' || (plan && plan.bezObalky) ? '' : soubory[0],
           pribeh: function (url) { return igPribehParametry_({ video_url: url }, ucty); },
           kontejner: function (z, url, sPribehem, urlObalky) {
             if (p.druh === 'pribeh') return igPribehParametry_({ video_url: url }, ucty);
             return Object.assign({ media_type: 'REELS', share_to_feed: 'true', video_url: url }, p.popisek ? { caption: p.popisek } : null, urlObalky ? { cover_url: urlObalky } : null,
-              naPrispevku.length ? { user_tags: JSON.stringify(naPrispevku.map(function (u) { return { username: u }; })) } : null);
+              naPrispevku.length ? { user_tags: JSON.stringify(naPrispevku.map(function (u) { return { username: u }; })) } : null, spolecne);
           } };
       }
       const ven = { souborId: soubory[0], pribehId: p.pribeh || '', pribeh: function (url) { return igPribehParametry_({ image_url: url }, ucty); } };
@@ -5938,7 +5951,7 @@ function studioZverejni_(id, volby) {
       ven.kontejner = function (z, url) {
         if (p.druh === 'pribeh') return igPribehParametry_({ image_url: url }, ucty);
         const popisek = p.popisek ? { caption: p.popisek } : null;
-        return p.druh === 'karusel' ? Object.assign({ media_type: 'CAROUSEL', children: z.deti.join(',') }, popisek) : igOznacObrazek_(Object.assign({ image_url: url }, popisek), naPrispevku);
+        return p.druh === 'karusel' ? Object.assign({ media_type: 'CAROUSEL', children: z.deti.join(',') }, popisek, spolecne) : igOznacObrazek_(Object.assign({ image_url: url }, popisek, spolecne), naPrispevku);
       };
       return ven;
     },
@@ -5959,6 +5972,7 @@ function studioZverejni_(id, volby) {
 // nevyšly, a k nim všechno, co je potřeba k vydání: popisek, návrhy, účty k označení, náhled. Kolega s přístupem „navrh“ pošle
 // reel ke schválení (záznam druh 'reel' ve studio.json + stav navrh ve STUDIO_PLAN), do plánu reelů ho dá až Michal.
 
+const STUDIO_VYSLO_MS = 3 * 864e5; // jak dlouho plán Studia ukazuje, co právě vyšlo
 const MAX_NAHLED_REELU = 9 * 1048576; // malý náhled reelu z domácího PC (REELY/nahledy/<id>.mp4)
 
 /** Stálý otisk karuselu dílu – stejný počítá aplikace (js/dil_karusel.js); podle něj patří položka Studia k dílu. */
@@ -6273,7 +6287,8 @@ function studioNahledDilu_(z, d, r) {
 }
 
 /** Plán ze základu pro toho, kdo se ptá. Jen vyjmenovaná pole – odkazy na Veo a Disk, poznámky, audit ani lidé bez účtu ven nejdou.
- *  jine = co je naplánované mimo díly (plakáty, příběhy z fotky, obrázky Studia). */
+ *  jine = co je naplánované mimo díly (plakáty, příběhy z fotky, obrázky Studia), vyslo = co v posledních 3 dnech opravdu vyšlo
+ *  (reely, plakáty, příběhy z fotky, obrázky ostatních) – Michal 2. 1. 2027: „ověření, jestli to je již nahráno … máme?“ */
 function studioPlanZ_(z, kdo) {
   const v = studioVystup_(z), reely = {}, studio = studioSoubor_('studio.json'), planS = nactiPlan_('STUDIO_PLAN'), nastaveni = studioSoubor_('nastaveni.json');
   v.reely.forEach(function (r) { reely[r.id] = r; });
@@ -6295,7 +6310,7 @@ function studioPlanZ_(z, kdo) {
       const p = v.planIg[r.id];
       Object.assign(ven, { reel: r.id, delka: r.delka, pribehDelka: r.pribehDelka || 0 });
       if (z.nahledy[r.id]) ven.reelZmena = z.nahledy[r.id];
-      if (p && !(p.stav === 'hotovo')) ven.ig = Object.assign(studioPrubeh_(p), { kam: p.jenPribeh ? 'pribeh' : p.pribeh ? 'oboje' : 'prispevek', oznacit: p.oznacit || [] });
+      if (p && !(p.stav === 'hotovo')) ven.ig = Object.assign(studioPrubeh_(p), { kam: p.jenPribeh ? 'pribeh' : p.pribeh ? 'oboje' : 'prispevek', oznacit: p.oznacit || [] }, p.spoluautori ? { spoluautori: p.spoluautori } : null);
       else if (p) ven.pribehVysel = p.zverejneno || p.kdy || 0;
     }
     if (d.snimku) Object.assign(ven, { snimku: d.snimku, snimkyZmena: d.snimkyZmena || 0, snimkyOtisk: (z.karusely[d.id] || {}).otisk || '' });
@@ -6303,7 +6318,7 @@ function studioPlanZ_(z, kdo) {
     if (nahled || ven.reel || d.snimku) ven.nahled = nahled;
     const koncept = studioZDilu_(nastaveni.koncepty, d.id);
     if (koncept && !(ven.pribehVysel >= koncept.kdy)) {
-      ven.koncept = { kam: koncept.kam || '', oznacit: koncept.oznacit || [] };
+      ven.koncept = Object.assign({ kam: koncept.kam || '', oznacit: koncept.oznacit || [] }, (koncept.spoluautori || []).length ? { spoluautori: koncept.spoluautori } : null);
       // vybrané snímky platí, dokud je díl má pořád stejné
       if (koncept.snimky && koncept.zeSnimku === ven.snimkyOtisk) Object.assign(ven.koncept, { snimky: koncept.snimky, pribehSnimek: koncept.pribehSnimek || 0 });
     }
@@ -6322,16 +6337,19 @@ function studioPlanZ_(z, kdo) {
     if (moje[0]) {
       const x = studio[moje[0]];
       ven.studio = Object.assign(studioPrubeh_(planS[moje[0]]), { id: moje[0], druh: x.druh, kdo: (x.kdo || {}).jmeno || '', moje: vidi(moje[0]), kam: studioKam_(x) }, x.snimky ? { snimky: x.snimky, snimkyOtisk: x.snimkyOtisk || '' } : null, x.pribehSnimek ? { pribehSnimek: x.pribehSnimek } : null);
-      if (vidi(moje[0])) Object.assign(ven.studio, { popisek: x.popisek || '', oznacit: x.oznacit || [] });
+      if (vidi(moje[0])) Object.assign(ven.studio, { popisek: x.popisek || '', oznacit: x.oznacit || [] }, x.spoluautori ? { spoluautori: x.spoluautori } : null);
     }
     return ven;
   });
-  const jine = [], pridej = function (typ, plan, popis) {
+  const jine = [], venku = [], nedavno = Date.now() - STUDIO_VYSLO_MS, pridej = function (typ, plan, popis) {
     Object.keys(plan).forEach(function (id) {
-      const p = plan[id], n = p.stav !== 'hotovo' && p.stav !== 'navrh' && popis(id);
-      if (n) jine.push(Object.assign({ typ: typ, id: id, stav: p.stav, kdy: p.kdy || 0, kam: p.jenPribeh ? 'pribeh' : p.pribeh ? 'oboje' : 'prispevek' }, n));
+      const p = plan[id], hotovo = p.stav === 'hotovo', n = (hotovo ? Number(p.zverejneno) > nedavno : p.stav !== 'navrh' && typ !== 'reel') && popis(id);
+      if (!n) return;
+      const x = Object.assign({ typ: typ, id: id, stav: p.stav, kdy: p.kdy || 0, kam: p.jenPribeh ? 'pribeh' : p.pribeh ? 'oboje' : 'prispevek' }, n);
+      if (hotovo) venku.push(Object.assign(studioPrubeh_(p), x, { oznacit: p.oznacit || [] }, p.spoluautori ? { spoluautori: p.spoluautori } : null)); else jine.push(x);
     });
   };
+  pridej('reel', v.planIg, function (id) { const r = reely[id], d = v.dily.filter(function (y) { return y.reel === id; })[0]; return { nazev: (d && d.nazev) || (r && r.nazev) || 'Reel', nahled: (r && r.nahled) || '', tym: (d && d.tym) || '' }; });
   pridej('plakat', nactiPlan_('PLAKATY_PLAN'), function (id) { return { nazev: 'Plakát na víkend ' + vikendText_(id) }; });
   let pribehy = null; // seznam s náhledy jen když nějaký příběh čeká
   const nahledPribehu = function (id) {
@@ -6342,7 +6360,7 @@ function studioPlanZ_(z, kdo) {
   // obrázky Studia od ostatních (vlastní má stránka ve studioData): jen že jsou naplánované, ať se dva příspěvky nepotkají
   pridej('studio', planS, function (id) { return studio[id] && !kDilu[id] && !vidi(id) ? { nazev: studio[id].nazev, druh: studio[id].druh, kdo: (studio[id].kdo || {}).jmeno || '', nahled: studio[id].nahled || '' } : null; });
   const sk = skupinyIgVse_(false);
-  return { ted: Date.now(), otisk: md5_(JSON.stringify([dily, jine, sk.skupiny, sk.jmena])), dily: dily, jine: jine, skupiny: sk.skupiny, jmena: sk.jmena };
+  return { ted: Date.now(), otisk: md5_(JSON.stringify([dily, jine, venku, sk.skupiny, sk.jmena])), dily: dily, jine: jine, vyslo: venku, skupiny: sk.skupiny, jmena: sk.jmena };
 }
 
 /** Záznam dílu z { '<díl>': {…} }, nebo null. */
@@ -6373,12 +6391,12 @@ function studioPopisek_(text) {
 
 const MAX_KONCEPTU = 60;
 
-/** Akce studioDilUlozit { dil, popisek?, termin?, cas?, nazev?, kam?, oznacit?, snimky?, snimkyOtisk?, pribehSnimek? } (přístup „zverejnit“ a Michal): úprava dílu bez vydání –
+/** Akce studioDilUlozit { dil, popisek?, termin?, cas?, nazev?, kam?, oznacit?, spoluautori?, snimky?, snimkyOtisk?, pribehSnimek? } (přístup „zverejnit“ a Michal): úprava dílu bez vydání –
  *  popisek má jednu pravdu s Asistentem, termín, čas a název (prázdný = původní) jdou do Michalova plánu, kam a účty zůstanou
  *  u dílu rozmyšlené do vydání (koncept), u karuselu i vybrané snímky. Vrací { plan }. */
 function studioDilUlozit_(d, kdo) {
   studioJenZverejnit_(kdo);
-  const kam = d.kam == null ? '' : String(d.kam), oznacit = d.oznacit == null ? null : igOznacit_(d.oznacit);
+  const kam = d.kam == null ? '' : String(d.kam), oznacit = d.oznacit == null ? null : igOznacit_(d.oznacit), spoluautori = d.spoluautori == null ? null : igSpoluautori_(d.spoluautori);
   if (d.kam != null && STUDIO_KAM.indexOf(kam) < 0) throw new Error('Vyber, jestli má vyjít příspěvek, nebo příběh.');
   const snimky = Array.isArray(d.snimky) ? d.snimky.map(studioPribehSnimek_).filter(function (c, i, l) { return c && l.indexOf(c) === i; }).slice(0, MAX_KARUSEL) : null;
   const n = studioDil_(d.dil), dil = n.dil, zmeny = {}, popisek = d.popisek == null ? null : studioPopisek_(d.popisek);
@@ -6392,10 +6410,10 @@ function studioDilUlozit_(d, kdo) {
   if (!dil.mimo) ['termin', 'cas'].forEach(function (k) { if (d[k] != null) zmeny[k] = String(d[k]); });
   if (Object.keys(zmeny).length) studioUpravMoje_({ dil: { id: dil.id, zmeny: zmeny } });
   if (popisek !== null && dil.popisekReel) reelPopisekZapis_(n.reel, popisek);
-  if (kam || oznacit || snimky) {
+  if (kam || oznacit || spoluautori || snimky) {
     upravStudio_('nastaveni.json', function (s) {
       const k = s.koncepty && typeof s.koncepty === 'object' ? s.koncepty : {};
-      k[dil.id] = Object.assign({}, studioZDilu_(k, dil.id), kam ? { kam: kam } : null, oznacit ? { oznacit: oznacit } : null,
+      k[dil.id] = Object.assign({}, studioZDilu_(k, dil.id), kam ? { kam: kam } : null, oznacit ? { oznacit: oznacit } : null, spoluautori ? { spoluautori: spoluautori } : null,
         snimky ? { snimky: snimky, pribehSnimek: studioPribehSnimek_(d.pribehSnimek), zeSnimku: String(d.snimkyOtisk || '').slice(0, 64) } : null, { kdy: Date.now() });
       s.koncepty = studioNejnovejsi_(k, MAX_KONCEPTU);
     });
@@ -6451,7 +6469,7 @@ function studioNavrhReeluPryc_(reel) {
 }
 
 /**
- * Akce studioReel { reel, kdy, kam: 'prispevek' | 'oboje' | 'pribeh', popisek?, oznacit? } → { plan, polozky }. Michal a přístup „zverejnit“
+ * Akce studioReel { reel, kdy, kam: 'prispevek' | 'oboje' | 'pribeh', popisek?, oznacit?, spoluautori? } → { plan, polozky }. Michal a přístup „zverejnit“
  * reel rovnou naplánují (jako reelNaplanovat), přístup „navrh“ ho pošle ke schválení – novější návrh téhož člověka nahradí starší.
  */
 function studioReel_(d, kdo) {
@@ -6459,10 +6477,11 @@ function studioReel_(d, kdo) {
   if (!REELY_.platneId(reel)) throw new Error('Neplatný reel.');
   if (STUDIO_KAM.indexOf(kam) < 0) throw new Error('Vyber, jestli má vyjít příspěvek, nebo příběh.');
   const kdy = studioKdy_(d.kdy), oznacit = igOznacit_(d.oznacit), popisek = kam === 'pribeh' ? '' : String(d.popisek == null ? '' : d.popisek).replace(/\r\n/g, '\n').trim();
+  const spoluautori = kam === 'pribeh' ? [] : igSpoluautori_(d.spoluautori);
   if (popisek.length > MAX_POPISEK_IG) throw new Error('Popisek je delší než 2 200 znaků – Instagram ho nevezme.');
   const r = studioReelDisku_(reel);
   if (kdo.prava === 'zverejnit') {
-    naplanujReel_(reel, kdy, oznacit, popisek, kam === 'oboje', kam === 'pribeh', undefined, r);
+    naplanujReel_(reel, kdy, oznacit, popisek, kam === 'oboje', kam === 'pribeh', spoluautori, r);
     return { plan: studioPlanPoZapisu_(kdo), polozky: studioPolozky_(kdo) };
   }
   const vPlanu = planReelu_()[reel];
@@ -6471,7 +6490,7 @@ function studioReel_(d, kdo) {
   if (vPlanu && vPlanu.stav === 'hotovo' && !vPlanu.jenPribeh || stavReelu_()[reel] && !vPlanu) throw new Error('Reel už na Instagramu je.');
   if (kam !== 'pribeh' && !popisek) throw new Error('Napiš k reelu popisek.');
   if (kam === 'pribeh' && r.delka > IG_PRIBEH_VIDEO_S + 0.5) throw new Error('Do příběhu jde video nejvýš ' + IG_PRIBEH_VIDEO_S + ' s – tenhle reel je delší.');
-  const id = 'studio_' + otiskKlice_([kdo.id, 'reel', reel, kam, popisek, oznacit.join(' ')].join('\n')).slice(0, 32);
+  const id = 'studio_' + otiskKlice_([kdo.id, 'reel', reel, kam, popisek, oznacit.join(' ')].concat(spoluautori.length ? ['spoluautori ' + spoluautori.join(' ')] : []).join('\n')).slice(0, 32);
   let novy = true;
   const stare = upravStudio_('studio.json', function (s) {
     const pryc = Object.keys(s).filter(function (k) { return k !== id && s[k].druh === 'reel' && s[k].reel === reel && (s[k].kdo || {}).id === kdo.id; });
@@ -6480,6 +6499,7 @@ function studioReel_(d, kdo) {
     if (novy && Object.keys(s).length >= MAX_STUDIO * 2) throw new Error('Ve Studiu čeká moc věcí – nejdřív některou zruš nebo nech schválit.');
     s[id] = { druh: 'reel', reel: reel, kam: kam, nazev: String(r.nazev || reel).slice(0, 80), nahled: NAHLED_PRIBEHU.test(r.nahled) && r.nahled.length <= MAX_NAHLED_PRIBEHU ? r.nahled : '',
       popisek: popisek, oznacit: oznacit, kdo: { id: kdo.id, jmeno: kdo.jmeno }, vytvoreno: Date.now(), pocet: 1, otisk: '', soubory: [] };
+    if (spoluautori.length) s[id].spoluautori = spoluautori;
     return pryc;
   });
   upravPlan_(function (p) { stare.forEach(function (k) { delete p[k]; }); p[id] = { kdy: kdy, stav: 'navrh' }; }, 'STUDIO_PLAN');

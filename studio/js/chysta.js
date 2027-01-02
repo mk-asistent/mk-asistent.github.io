@@ -6,12 +6,12 @@ import { S, esc, hooky, zapas, zapasy, prubeh, vyberZapas, sadaPro, sablona, nov
 import { kartaZapasu, kresliZnaky, klikPrehled } from './prehled.js';
 import { otevriVydani, presunProsle } from './vydani.js';
 import { oknoVydani, volbaZKam } from './okno_vydani.js';
-import { ukaz, ukazZFronty, polozka } from './polozky.js';
+import { ukaz, ukazZFronty, polozka, naposledVyslo } from './polozky.js';
 import { kresliObalku } from './obalky.js';
 import * as C from './chysta_data.js';
 import * as U from './udaje.js';
 
-const STITEK = { signal: ['ceka', 'Čeká na signál'], navrh: ['ceka', 'Ke schválení'], chyba: ['chyba', 'Nevyšlo'], bezi: ['plan', 'Zveřejňuje se'], uklada: ['plan', 'Ukládám…'], neulozeno: ['chyba', 'Neuloženo'] };
+const STITEK = { plan: ['ok', 'Uloženo'], signal: ['ceka', 'Čeká na signál'], navrh: ['ceka', 'Ke schválení'], chyba: ['chyba', 'Nevyšlo'], bezi: ['plan', 'Zveřejňuje se'], uklada: ['plan', 'Ukládám…'], neulozeno: ['chyba', 'Neuloženo'] };
 const ETAPA = { nachystano: 'klipy nachystané', drahy: 'skládá se' };
 const ucty = (n) => (n ? n + (n === 1 ? ' účet' : n < 5 ? ' účty' : ' účtů') : '');
 const bezHodin = (t) => t.replace(/ \d+:\d+$/, '');
@@ -55,6 +55,7 @@ function zapasyHtml(l, ted) {
 const ted_ = () => C.chystaSe(S.plan, (S.data && S.data.polozky) || [], mojeFronta(), jeMichal(), Date.now(), S.odesila);
 export function vykresliChysta(el) {
   const ted = Date.now(), v = ted_(), z = zapas(), f = U.faze(z, ted), smi = smiZverejnit();
+  const naposled = naposledVyslo();
   const nic = !v.cekaNaTebe.length && !v.vyjde.length && !v.pripravene.length && !v.keSchvaleni.length && !v.vyroba.length, hraje = /^(dnes|pred|hraje|po)$/.test(f), prosle = smi ? C.posunProsle(v, ted).length : 0;
   // v sezóně jsou zápasy první (na PC vlevo), v zimě až za vydáváním (na PC vpravo)
   const nejblizsi = U.nejblizsiZapasy(zapasy(), ted).filter((x) => !(hraje && x.id === z.id)), brzy = nejblizsi.some((x) => U.cas(x) - ted < TYDEN), zap = zapasyHtml(nejblizsi, ted);
@@ -66,7 +67,7 @@ export function vykresliChysta(el) {
     (!S.plan ? zap + '<p class="prazdno">' + (S.chybaPlanu ? esc(S.chybaPlanu) + '<br><button class="tl" data-a="znovu">Zkusit znovu</button>' : 'Načítám, co se chystá…') + '</p></div></div>' :
       (brzy ? zap + '</div><div>' + vlevo + vyrobaHtml(v.vyroba, ted) : vlevo + '</div><div>' + vyrobaHtml(v.vyroba, ted) + zap) + '</div></div>' +
       (nic ? '<p class="prazdno">Nic se nechystá. Vytvoř příběh nebo příspěvek ze šablony.</p>' : '')) +
-    '<p class="chy-pata"><button class="odkazove" data-kam="odeslane">Co už vyšlo ze Studia</button>' + (jeMichal() && maAsistenta() ? '<a class="odkazove" href="../?otevri=reely">Plán a dráhy v Asistentovi</a>' : '') + '</p>';
+    '<p class="chy-pata"><button class="odkazove" data-kam="odeslane">Co už vyšlo' + (naposled ? ', naposled ' + esc(U.kdyKratce(naposled, ted)) : '') + '</button>' + (jeMichal() && maAsistenta() ? '<a class="odkazove" href="../?otevri=reely">Plán a dráhy v Asistentovi</a>' : '') + '</p>';
   kresliZnaky(el);
   const dily = (S.plan && S.plan.dily) || [];
   el.querySelectorAll('canvas[data-obalka]').forEach((c) => kresliObalku(c, dily.find((d) => d.id === c.dataset.obalka)));
@@ -78,7 +79,7 @@ function ukazJine(r) {
   const kde = { plakat: 'plakaty', pribeh: 'reely' }[r.kde];
   const o = oknoVydani({
     klic: r.klic, nazev: r.nazev, stav: 'bezi', meta: [C.DRUHY[r.druh], r.kdo].filter(Boolean).join(' · '), zamceno: true, bezPopisku: true,
-    hlaska: [r.stav === 'chyba' ? 'pozor' : '', r.stav === 'chyba' ? 'Nevyšlo.' : r.stav === 'bezi' ? 'Právě se zveřejňuje.' : 'Vyjde ' + U.kdyKratce(r.kdy, Date.now()) + '.'], jde: { pribeh: true, prispevek: r.druh !== 'pribeh' }, v: volbaZKam(r.kam),
+    hlaska: r.stav === 'chyba' ? ['pozor', 'Nevyšlo.'] : null, kontrola: C.kontrolaVydani({ stav: r.stav === 'plan' ? 'ceka' : r.stav === 'bezi' ? 'zverejnuji' : '', kdy: r.kdy }, r.kam, Date.now(), (t) => U.kdyKratce(t, Date.now())), jde: { pribeh: true, prispevek: r.druh !== 'pribeh' }, v: volbaZKam(r.kam),
     nahled: (el) => { el.innerHTML = r.nahled ? '<div class="vyd__video"><img src="' + esc(r.nahled) + '" alt=""></div>' : '<p class="prazdno">Náhled je v Asistentovi.</p>'; },
     vedlejsi: kde && jeMichal() && maAsistenta() ? [{ id: 'asistent', text: 'Otevřít v Asistentovi', hlavni: true }] : [], klik: () => { location.href = '../?otevri=' + kde; }
   });

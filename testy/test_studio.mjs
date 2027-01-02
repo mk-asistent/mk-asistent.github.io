@@ -311,4 +311,19 @@ test('panter jde dát kamkoli, střed zůstane v obrázku', () => {
   assert.ok(!panterNavrch(hrana, {}) && !panterNavrch(hrana, { dx: 50 }) && panterNavrch(hrana, { dy: -80 }) && panterNavrch(v, { dx: 20 }));
 });
 
+test('kontrola uložení a vydání po řádcích', () => {
+  const ted = 1e12, min = 6e4, kdy = (x) => '<' + (x - ted) / min + '>', k = (p, kam) => C.kontrolaVydani(p, kam || 'oboje', ted, kdy).map((r) => r.st + ': ' + r.text);
+  assert.deepEqual(k({ stav: 'ceka', kdy: ted + 60 * min }), ['ok: Uloženo. Studio můžeš zavřít, vyjde to samo.', 'ceka: Příspěvek vyjde <60>, nejpozději o pár minut později. Příběh hned po něm.']);
+  assert.ok(/během pár minut/.test(k({ stav: 'ceka', kdy: ted - 5 * min })[1])); assert.ok(/^pozor: Příběh měl vyjít <-40>/.test(k({ stav: 'ceka', kdy: ted - 40 * min }, 'pribeh')[1]), 'spouštěč neběží');
+  assert.deepEqual(k({ stav: 'zverejnuji', kroky: { pribeh: ted } }), ['ok: Příspěvek vyšel.', 'bezi: Příběh se právě zveřejňuje.']);
+  const hotovo = { stav: 'hotovo', zverejneno: ted - min, kroky: { zverejnuji: ted - 2 * min } };
+  assert.deepEqual(k(hotovo), ['ok: Příspěvek vyšel <-2>.', 'ok: Příběh vyšel <-1>.']);
+  assert.deepEqual(k(hotovo, 'prispevek'), ['ok: Příspěvek vyšel <-1>.']); assert.deepEqual(k(hotovo, 'pribeh'), ['ok: Příběh vyšel <-1>.']);
+  // každá věc, kterou Instagram nevzal, je vidět zvlášť
+  const vady = k(Object.assign({ pribehChyba: 'Zkouška', neoznaceni: ['hrac_ukazka2'], spoluautori: ['hrac_ukazka1'], vynechano: { spoluautori: 'x' } }, hotovo));
+  assert.equal(vady.filter((x) => /^pozor/.test(x)).length, 3); assert.ok(/Příběh nevyšel: Zkouška/.test(vady[1]) && /@hrac_ukazka2/.test(vady[2]) && /nevzal/.test(vady[3]));
+  assert.ok(/Musí ho přijmout/.test(k(Object.assign({ spoluautori: ['hrac_ukazka1'] }, hotovo)).pop()), 'přijetí pozvánky neumíme zjistit, řekne se to');
+  assert.deepEqual(k({ stav: 'navrh' }), []); assert.deepEqual(k({ stav: 'chyba' }), []);
+});
+
 console.log((process.exitCode ? 'NEPROŠLO, v pořádku ' : 'Studio: v pořádku ') + ok + ' testů');

@@ -4,11 +4,11 @@
 import { IKONY } from '../../js/ikony.js';
 import { zmenaOblasti } from '../../js/ucet.js';
 import { nactiObrazek } from './kresli.js';
-import { obrazekDoPribehu, souborZ, stahniSoubory, naIphonu } from './ig.js';
+import { obrazekDoPribehu, souborZ, stahniSoubory, naIphonu, spoluProMotor } from './ig.js';
 import { oknoVydani, naPozadi, volbaZKam } from './okno_vydani.js';
 import { obrazkyPolozky, videoPolozky, hned } from './media.js';
 import { prohlizec, nahledyHtml } from './prohlizec.js';
-import { DRUHY } from './chysta_data.js';
+import { DRUHY, kontrolaVydani } from './chysta_data.js';
 import { S, $, esc, hooky, rozbalPraci, jineSkore, umi, motor, prevezmi, zFronty, mojeFronta, nactiPlan, jeMichal, smiZverejnit, toast, chybaHtml } from './jadro.js';
 import * as U from './udaje.js';
 
@@ -48,7 +48,7 @@ async function uprav(p) {
   toast('Otevírám…');
   try {
     const l = p.plan || {}, vyslo = l.stav === 'hotovo';
-    await rozbalPraci((await motor('studioPrace', { id: p.id })).prace, { nahrazuje: vyslo ? undefined : p.id, popisek: p.popisek, kam: p.kam, ucty: p.oznacit || [], kdy: l.kdy > Date.now() ? l.kdy : 0 });
+    await rozbalPraci((await motor('studioPrace', { id: p.id })).prace, { nahrazuje: vyslo ? undefined : p.id, popisek: p.popisek, kam: p.kam, ucty: p.oznacit || [], spolu: p.spoluautori || [], kdy: l.kdy > Date.now() ? l.kdy : 0 });
     hooky.pokracuj();
     toast(vyslo ? 'Ten na Instagramu se nezmění. Oprav ho, pošli znovu a původní tam smaž.' : jineSkore(p) ? 'Výsledek je opravený na ' + jineSkore(p) + '. Zkontroluj a dej Hotovo.' : 'Uprav, co potřebuješ, a dej Hotovo.');
   } catch (e) { toast(e.message, true); }
@@ -115,14 +115,14 @@ export function ukaz(p, w) {
   const s = navrh ? 'navrh' : l.stav === 'chyba' ? 'chyba' : vyslo ? 'ven' : l.stav === 'ceka' ? 'plan' : 'bezi';
   const zmenit = umi('zmenit') && !reel && (michal || (p.moje && (navrh || smi))), kdy = zmenit || michal, kam = p.kam || (p.druh === 'pribeh' ? 'pribeh' : 'prispevek');
   const n = sNahledy(p.druh, p.nahled, () => (reel ? { obrazky: [p.nahled], pribeh: '' } : obrazkyPolozky(p)), () => videoPolozky(p));
-  const kdo = p.kdo && !p.moje ? p.kdo : '', veta = s === 'chyba' ? 'Nevyšlo: ' + (l.chyba || 'Instagram to nepřijal.') : s === 'ven' ? 'Vyšlo' + (l.zverejneno ? ' ' + U.kdyKratce(l.zverejneno, ted) : '') + '.' + (l.pribehChyba ? ' Příběh nevyšel: ' + l.pribehChyba : '') + (l.zminkyChyba ? ' Příběh vyšel bez označení.' : '') + ((l.neoznaceni || []).length ? ' Instagram neoznačil: ' + l.neoznaceni.map((u) => '@' + u).join(', ') + '.' : '') :
-    s === 'bezi' ? 'Právě se zveřejňuje.' : navrh ? (p.moje && !michal ? 'Čeká na schválení.' : 'Navrhuje ' + (kdo || 'kolega') + (l.kdy > ted ? ' na ' + U.kdyKratce(l.kdy, ted) : '') + '.') : 'Vyjde ' + (l.kdy > ted ? U.kdyKratce(l.kdy, ted) : 'během pár minut') + '.';
+  const kdo = p.kdo && !p.moje ? p.kdo : '', kontrola = navrh || s === 'chyba' ? null : kontrolaVydani(Object.assign({ spoluautori: p.spoluautori, pribehZnovu: p.pribehZnovu }, l), kam, ted, (t) => U.kdyKratce(t, ted));
+  const veta = s === 'chyba' ? 'Nevyšlo: ' + (l.chyba || 'Instagram to nepřijal.') : navrh ? (p.moje && !michal ? 'Čeká na schválení.' : 'Navrhuje ' + (kdo || 'kolega') + (l.kdy > ted ? ' na ' + U.kdyKratce(l.kdy, ted) : '') + '.') : '';
   const o = oknoVydani({
     klic: 'polozka:' + p.id, nazev: p.nazev, stav: s, meta: [DRUHY[p.druh], p.pocet > 1 ? p.pocet + ' ' + (p.pocet < 5 ? 'snímky' : 'snímků') : '', kdo].filter(Boolean).join(' · '),
-    hlaska: nove ? ['pozor', 'Na obrázku je ' + p.skore + ', výsledek je teď ' + nove + '. ' + veta] : [s === 'chyba' || l.pribehChyba ? 'pozor' : '', veta],
+    hlaska: nove ? ['pozor', 'Na obrázku je ' + p.skore + ', výsledek je teď ' + nove + '. ' + veta] : veta ? [s === 'chyba' ? 'pozor' : '', veta] : null, kontrola,
     zamceno: !(kdy || (s === 'chyba' && smi)), meni: { kam: zmenit, popisek: zmenit, ucty: zmenit, kdy },
     jde: { pribeh: true, prispevek: p.druh !== 'pribeh' }, pevne: p.druh === 'pribeh' ? 'pribeh' : 'prispevek', sUcty: true,
-    v: Object.assign(volbaZKam(kam), { ucty: (p.oznacit || []).slice(), popisek: p.popisek || '', rezim: l.kdy > ted || navrh ? 'cas' : 'ted', cas: l.kdy > ted ? l.kdy : ted + 36e5 }, w || {}),
+    v: Object.assign(volbaZKam(kam), { ucty: (p.oznacit || []).slice(), spolu: (p.spoluautori || []).slice(), popisek: p.popisek || '', rezim: l.kdy > ted || navrh ? 'cas' : 'ted', cas: l.kdy > ted ? l.kdy : ted + 36e5 }, w || {}),
     nahled: n.kresli, otazka: () => (nove ? 'Na obrázku je ' + p.skore + '. Opravdu zveřejnit?' : ''),
     vedlejsi: [
       umi('pribehznovu') && vyslo && l.pribehChyba && (michal || (p.moje && smi)) ? { id: 'pribeh-znovu', text: 'Zkusit znovu příběh', hlavni: true } : null,
@@ -145,7 +145,7 @@ export function ukaz(p, w) {
         if (s === 'chyba' && v.hned && !zmenit) { sleduj(p.id, true); return 'Zkouším to znovu…'; }
         if (zmenit) {
           const z = { id: p.id, kdy: v.kdy, oznacit: v.ucty };
-          if (p.druh !== 'pribeh') z.popisek = v.popisek.trim();
+          if (p.druh !== 'pribeh') Object.assign(z, { popisek: v.popisek.trim() }, spoluProMotor(v));
           if (v.kam !== kam) Object.assign(z, { kam: v.kam }, v.pribeh && !p.video && !(n.data() || {}).pribeh ? { pribeh: await n.pribehHotovy() } : null); // animace má pro obojí jedno video
           if (navrh && michal) z.schvalit = true;
           prevezmi({ polozky: (await motor('studioZmenit', z)).polozky });
@@ -172,7 +172,7 @@ export function ukazZFronty(id, w) {
   const o = oknoVydani({
     klic: 'fronta:' + id, nazev: d.nazev, stav: 'signal', meta: DRUHY[d.druh], hlaska: pozde ? ['pozor', PUVODNI_VYSLO] : ['', 'Čeká na signál. Samo to neodejde.'],
     jde: { pribeh: d.druh === 'pribeh' || !!d.pribeh, prispevek: d.druh !== 'pribeh' }, pevne: 'vse', meni: { kam: false, popisek: true, ucty: true, kdy: true }, sUcty: umi('oznacit'),
-    v: Object.assign({ pribeh: d.druh === 'pribeh' || !!d.pribeh, prispevek: d.druh !== 'pribeh', popisek: d.popisek || '', ucty: (d.oznacit || []).slice(), rezim: d.kdy > ted ? 'cas' : 'ted', cas: d.kdy > ted ? d.kdy : ted + 36e5 }, w || {}),
+    v: Object.assign({ pribeh: d.druh === 'pribeh' || !!d.pribeh, prispevek: d.druh !== 'pribeh', popisek: d.popisek || '', ucty: (d.oznacit || []).slice(), spolu: (d.spoluautori || []).slice(), rezim: d.kdy > ted ? 'cas' : 'ted', cas: d.kdy > ted ? d.kdy : ted + 36e5 }, w || {}),
     nahled: n.kresli, otazka: () => (pozde ? 'Opravdu zveřejnit jako další?' : x.otazka),
     vedlejsi: [d.prace ? { id: 'upravit', text: 'Upravit obrázek' } : null, { id: 'stahnout', text: 'Stáhnout', ikona: IKONY.stahnout }, { id: 'pryc', text: 'Zahodit', nebezpecne: true }].filter(Boolean),
     async klik(a, el, okno) {
@@ -195,7 +195,7 @@ function posliZFronty(x, v) {
       prevezmi(await motor('studioData'));
       if (!mojeFronta().some((y) => y.id === x.id)) return 'Tohle už odeslané je.';
       if (smiZverejnit() !== smel) throw new Error('Mezitím se změnilo tvoje oprávnění. Zkontroluj to a pošli znovu.');
-      const data = Object.assign({}, d, { kdy: v.kdy, popisek: d.druh === 'pribeh' ? '' : v.popisek, oznacit: v.ucty });
+      const data = Object.assign({}, d, { kdy: v.kdy, popisek: d.druh === 'pribeh' ? '' : v.popisek, oznacit: v.ucty }, spoluProMotor(v));
       if (data.nahrazuje && !opravovany(data) && !v.jakoDalsi) throw new Error(PUVODNI_VYSLO); // o dalším příspěvku rozhodne člověk, ne výpadek
       const r = await motor('studioUlozit', data);
       await zFronty(x.id); prevezmi({ polozky: r.polozky });
@@ -207,16 +207,33 @@ function posliZFronty(x, v) {
 
 // ---------------------------------------------------------------- Co už vyšlo
 
+/** Vydané mimo položky Studia (reely, plakáty, příběhy z fotky) z posledních dnů, jak je hlásí plán motoru. */
+const vysloJinde = () => (S.plan && S.plan.vyslo) || [];
+/** Kdy naposledy něco opravdu vyšlo (ms), 0 = nevím. */
+export const naposledVyslo = () => Math.max(0, ...((S.data && S.data.polozky) || []).filter((p) => (p.plan || {}).stav === 'hotovo').map((p) => p.plan.zverejneno || 0), ...vysloJinde().map((x) => x.zverejneno || 0));
+function ukazVydane(x) {
+  const ted = Date.now(), odkaz = /^https:\/\//.test(x.odkaz || '') ? x.odkaz : '';
+  oknoVydani({
+    klic: 'vyslo:' + x.id, nazev: x.nazev, stav: 'ven', zamceno: true, bezPopisku: true, sUcty: true, meta: [DRUHY[x.druh || x.typ], U.TYMY[x.tym] || x.tym, x.kdo].filter(Boolean).join(' · '),
+    kontrola: kontrolaVydani(x, x.kam, ted, (t) => U.kdyKratce(t, ted)), jde: { pribeh: true, prispevek: x.typ !== 'pribeh' && x.druh !== 'pribeh' }, v: Object.assign(volbaZKam(x.kam), { ucty: x.oznacit || [], spolu: x.spoluautori || [] }),
+    nahled: (el) => { el.innerHTML = x.nahled ? '<div class="vyd__video"><img src="' + esc(x.nahled) + '" alt=""></div>' : ''; },
+    vedlejsi: odkaz ? [{ id: 'otevrit', text: 'Otevřít na Instagramu', hlavni: true }] : [], klik: () => window.open(odkaz, '_blank', 'noopener')
+  });
+}
+
 export function vykresliOdeslane(el) {
   // nevydané věci má stránka Chystá se (když ji motor umí), tady pak zůstává jen to, co vyšlo
   const chysta = umi('plan'), l = ((S.data && S.data.polozky) || []).filter((p) => !chysta || (p.plan || {}).stav === 'hotovo').sort((a, b) => ((b.plan || {}).stav === 'navrh') - ((a.plan || {}).stav === 'navrh') || (b.vytvoreno || 0) - (a.vytvoreno || 0));
   const karta = (a, id, nahled, nazev, meta, st) => '<button class="karta polozka" data-a="' + a + '" data-id="' + esc(id) + '"><img src="' + esc(nahled || '') + '" alt="" loading="lazy"><span><b>' + esc(nazev) + '</b><small>' + esc(meta) + '</small><i class="stitek stitek--' + st[0] + '">' + esc(st[1]) + '</i></span></button>';
   const ceka = (chysta ? [] : mojeFronta()).map((x) => karta('fronta-ukaz', x.id, x.data.nahled, x.data.nazev, DRUHY[x.data.druh] + ' · ' + U.kdyKratce(x.vzniklo, Date.now()), ['ceka', 'Čeká na signál']));
-  el.innerHTML = '<h1>' + (chysta ? 'Co už vyšlo ze Studia' : 'Odeslané') + '</h1>' + chybaHtml() + (ceka.length || l.length ? '<div class="odeslane">' + ceka.concat(l.map((p) => karta('ukaz', p.id, p.nahled, p.nazev, DRUHY[p.druh] + (p.pocet > 1 ? ' · ' + p.pocet + ' snímků' : '') + (p.kdo ? ' · ' + p.kdo : ''), stav(p)))).join('') + '</div>' : '<p class="prazdno">Co pošleš přes Studio, uvidíš tady i s tím, jestli to vyšlo.</p>');
+  const venku = l.map((p) => ({ kdy: (p.plan || {}).zverejneno || 0, html: karta('ukaz', p.id, p.nahled, p.nazev, DRUHY[p.druh] + (p.pocet > 1 ? ' · ' + p.pocet + ' snímků' : '') + (p.kdo ? ' · ' + p.kdo : ''), stav(p)) })).concat(vysloJinde().map((x) => ({ kdy: x.zverejneno || 0, html: karta('ukaz-vydane', x.typ + ':' + x.id, x.nahled, x.nazev, [DRUHY[x.druh || x.typ], x.kdo].filter(Boolean).join(' · '), stav({ plan: x })) })));
+  if (chysta) venku.sort((a, b) => b.kdy - a.kdy);
+  el.innerHTML = '<h1>' + (chysta ? 'Co už vyšlo' : 'Odeslané') + '</h1>' + chybaHtml() + (ceka.length || venku.length ? '<div class="odeslane">' + ceka.concat(venku.map((x) => x.html)).join('') + '</div>' : '<p class="prazdno">Co pošleš přes Studio, uvidíš tady i s tím, jestli to vyšlo.</p>');
 }
 export function klikOdeslane(el) {
   const a = el.dataset.a, id = el.dataset.id, p = polozka(id);
   if (a === 'fronta-ukaz') return ukazZFronty(id);
   if (a === 'ukaz' && p) return ukaz(p);
+  if (a === 'ukaz-vydane') { const x = vysloJinde().find((y) => y.typ + ':' + y.id === id); return x && ukazVydane(x); }
   return hooky.akce(el);
 }

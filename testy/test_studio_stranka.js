@@ -471,8 +471,8 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC]]) {
     assert.strictEqual(await p.locator('.okno .kam .je').count(), 2, 'reel jde rovnou i do příběhu');
     await p.locator('.okno .ucty [data-u="skupina"]').first().click();
     assert.strictEqual(await p.locator('.okno .cip--vybrany').count(), 3, 'skupina přidá všechny své účty');
-    await p.locator('.okno .ucty input').fill('fanda');
-    await p.locator('.okno [data-nalezene] .cip').first().click();
+    await p.locator('.okno [data-ucty] input').fill('fanda');
+    await p.locator('.okno [data-ucty] .clovek').first().click();
     assert.strictEqual(await p.locator('.okno .cip--vybrany').count(), 4, 'člověk jde najít podle jména');
     assert.ok(await p.evaluate(() => { const o = document.querySelector('.okno .okno__obal') || document.querySelector('.okno'); return o.scrollWidth <= o.clientWidth + 1; }), 'okno přetéká do strany');
     await snimek(p, jmeno + '_vydani');
@@ -695,6 +695,74 @@ for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC]]) {
     await p.waitForFunction(() => /Druhý gól zkrátit/.test(document.querySelector('.okno [data-vzkaz]').textContent) && /Čeká na Clauda/.test(document.querySelector('.okno [data-vzkaz]').textContent));
     await p.locator('.okno [data-popisek]').fill('Nachystaný popisek'); await snimek(p, jmeno + '_vyrabi_se'); await p.locator('.okno [data-a="ulozit"]').click();
     await p.waitForFunction(() => /Uloženo/.test(document.querySelector('#toast').textContent));
+  }));
+}
+
+for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC], ['ipad', { viewport: { width: 820, height: 1180 }, hasTouch: true }]]) {
+  test('koho označit a spolupráce – ' + jmeno, () => studio(Object.assign({ hash: '#/' }, volby), DEMO, async (p) => {
+    await p.waitForSelector('.chy');
+    // skupina o 24 lidech a dlouhé jméno (ukázka jich má málo)
+    await p.evaluate(async () => { const { S } = await import('./js/jadro.js'); S.plan.skupiny.push({ id: 'sk_velka', nazev: 'Všichni hráči', ucty: Array.from({ length: 24 }, (_, i) => 'hrac_velky' + (i + 1)) }); for (let i = 1; i <= 24; i++) S.plan.jmena['hrac_velky' + i] = 'Vymyšlený Hráč ' + i; S.plan.jmena.hrac_velky1 = 'Maxmilián Dlouhojmenný-Vymyšlený'; });
+    await p.locator('.chy', { hasText: 'Soupeř P' }).click(); await p.waitForSelector('.okno [data-ucty] .ucty');
+    const u = p.locator('.okno [data-ucty]'), s = p.locator('.okno [data-spolu]'), vybrano = (k) => k.locator('.cip--vybrany').count(), sirka = () => p.evaluate(() => { const o = document.querySelector('.okno .okno__obal'); return o.scrollWidth - o.clientWidth; });
+    assert.strictEqual(await u.locator('.clovek').count(), 0, 'seznam je sbalený, dokud o něj nejde');
+    await u.locator('[data-u="seznam"]').click();
+    assert.strictEqual(await u.locator('.clovek').count(), 29, 'všichni ze skupin i adresáře, každý jednou');
+    assert.strictEqual(await u.locator('.clovek').last().locator('b').innerText(), '@hrac_ukazka3', 'bez jména až na konci');
+    // jednotlivci: klepnutí přidá, druhé ubere; seznam se při tom nepohne
+    await u.locator('[data-lide]').evaluate((x) => { x.scrollTop = 120; });
+    await u.locator('.clovek[data-id="hrac_velky12"]').click(); await u.locator('.clovek[data-id="hrac_velky13"]').click();
+    assert.ok(await u.locator('[data-lide]').evaluate((x) => x.scrollTop > 0), 'seznam zůstal posunutý');
+    assert.deepStrictEqual([await vybrano(u), await u.locator('.clovek[aria-pressed="true"]').count(), await u.locator('[data-pocet]').innerText()], [2, 2, '2 z 20']);
+    await u.locator('.clovek[data-id="hrac_velky12"]').click(); assert.strictEqual(await vybrano(u), 1);
+    // filtr na skupinu a hledání bez diakritiky
+    await u.locator('[data-u="filtr"]', { hasText: 'Trenéři' }).click(); assert.strictEqual(await u.locator('.clovek').count(), 1);
+    await u.locator('input').fill('simon'); assert.deepStrictEqual(await u.locator('.clovek b').allInnerTexts(), ['Šimon Ukázkový', '@simon'], 'najde i bez háčku a nabídne účet, který v seznamu není');
+    await u.locator('input').fill(''); await u.locator('[data-u="filtr"]').first().click();
+    await u.scrollIntoViewIfNeeded(); await snimek(p, jmeno + '_vyber_lidi');
+    assert.ok(await sirka() <= 1, 'okno přetéká do strany');
+    // přes 20: řekne to v okně, kde to jde přečíst, a kdo se nevešel, zůstane napsané u pole
+    await u.locator('[data-u="skupina"]', { hasText: 'Všichni hráči' }).click();
+    assert.strictEqual(await u.locator('[data-pocet]').innerText(), '20 z 20');
+    await p.waitForTimeout(350); // vyjede
+    const hlaska = await p.evaluate(() => { const t = document.querySelector('#toast'), r = t.getBoundingClientRect(); return { vOkne: !!t.closest('dialog[open]'), text: t.textContent, navrchu: t.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) || getComputedStyle(t).pointerEvents === 'none', vidim: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, kde: [r.left, r.top, r.right, r.bottom].map(Math.round) }; });
+    assert.ok(hlaska.vOkne && hlaska.navrchu && hlaska.vidim && /nejvýš 20/.test(hlaska.text), JSON.stringify(hlaska));
+    await snimek(p, jmeno + '_limit_hlaska');
+    assert.ok(/Nevešli se .*Hráč 24/.test(await u.locator('[data-plno]').innerText()), 'kdo se nevešel, je napsané u pole');
+    const naPlno = async (kde) => { await kde.evaluate((x) => x.scrollIntoView({ block: 'center' })); await kde.click({ force: true }); }; // zašedlý, ale klepnout jde a řekne proč
+    await naPlno(u.locator('.clovek[aria-disabled]').first()); assert.strictEqual(await u.locator('[data-pocet]').innerText(), '20 z 20');
+    await u.locator('[data-u="skupina"]', { hasText: 'Všichni hráči' }).click(); assert.ok(await u.locator('[data-plno]').isVisible() && await vybrano(u) > 0, 'klepnutí na plný seznam mezitím skupinu zase přidává');
+    await u.locator('[data-u="skupina"]', { hasText: 'Všichni hráči' }).click(); assert.ok(await u.locator('[data-plno]').isHidden() && await vybrano(u) === 0, 'druhé klepnutí vypne i skupinu, která se nevešla celá');
+    // spolupráce: nejvýš 3, jen u příspěvku
+    await s.locator('[data-u="seznam"]').click();
+    for (const x of ['hrac_ukazka1', 'trener_ukazka', 'hrac_velky5']) await s.locator('.clovek[data-id="' + x + '"]').click();
+    await naPlno(s.locator('.clovek[data-id="hrac_velky6"]'));
+    assert.deepStrictEqual([await vybrano(s), await s.locator('[data-pocet]').innerText(), /nejvýš 3/.test(await s.locator('[data-plno]').innerText())], [3, '3 z 3', true]);
+    await s.locator('.clovek[data-id="hrac_velky5"]').click();
+    await s.scrollIntoViewIfNeeded(); await snimek(p, jmeno + '_spoluprace');
+    await p.locator('.okno [data-a="kam-vyjde"][data-id="prispevek"]').click(); assert.ok(await s.isHidden(), 'jen příběh společný být nemůže'); await p.locator('.okno [data-a="kam-vyjde"][data-id="prispevek"]').click();
+    await p.locator('.okno [data-a="poslat"]').click(); await p.waitForFunction(() => !document.querySelector('.okno') && !/Ukládám/.test(document.querySelector('#obsah').textContent));
+    // hláška po zavření okna zůstane na stránce; v okně je vidět, že je to uložené, a pozvaní zůstali
+    assert.strictEqual(await p.evaluate(() => document.querySelector('#toast').parentNode === document.body), true);
+    assert.ok(/Uloženo/.test(await p.locator('.chy', { hasText: 'Soupeř P' }).innerText()), 'řádek říká, že je uložený');
+    await p.locator('.chy', { hasText: 'Soupeř P' }).click(); await p.waitForSelector('.okno .kontrola');
+    assert.ok(/Uloženo\. Studio můžeš zavřít/.test(await p.locator('.okno .kontrola').innerText()) && /Příběh hned po něm/.test(await p.locator('.okno .kontrola').innerText()));
+    assert.strictEqual(await vybrano(s), 2, 'pozvaní se uložili');
+    await p.waitForTimeout(300); await snimek(p, jmeno + '_ulozeno');
+    await p.locator('.okno__zavrit').first().click();
+  }));
+}
+
+for (const [jmeno, volby] of [['telefon', TELEFON], ['pc', PC]]) {
+  test('co už vyšlo – ' + jmeno, () => studio(Object.assign({ hash: '#/' }, volby), DEMO, async (p) => {
+    await p.waitForSelector('.chy'); assert.ok(/Co už vyšlo, naposled/.test(await p.locator('.chy-pata').innerText()), 'na první stránce je, kdy naposled něco vyšlo');
+    await p.locator('.chy-pata [data-kam="odeslane"]').click(); await p.waitForFunction(() => document.body.dataset.stranka === 'odeslane');
+    assert.ok(await preteka(p) <= 0); await snimek(p, jmeno + '_co_vyslo', true);
+    await p.locator('[data-a="ukaz-vydane"]', { hasText: 'Soupeř D' }).click(); await p.waitForSelector('.okno .kontrola');
+    const t = await p.locator('.okno .kontrola').innerText();
+    assert.ok(/Příspěvek vyšel/.test(t) && /Příběh vyšel/.test(t) && /neoznačil: @hrac_ukazka2/.test(t), t);
+    assert.strictEqual(await p.locator('.okno [data-a="poslat"], .okno [data-a="zrusit"]').count(), 0, 'vydané se už nemění');
+    await p.waitForTimeout(300); await snimek(p, jmeno + '_vyslo_okno');
   }));
 }
 

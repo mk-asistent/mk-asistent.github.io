@@ -22,6 +22,37 @@ export function pribehReelu(d) {
 }
 /** Jde díl i do příběhu? Delší reel jen s krátkou ukázkou. */
 export const jdeDoPribehu = (d) => !d.reel || !(d.delka > PRIBEH_MAX_S + 0.5) || !!d.pribehDelka;
+const POZDE = 20 * 6e4; // spouštěč motoru chodí po 10 minutách
+/**
+ * Co se s věcí děje, po řádcích: uložená · kdy vyjde · příspěvek a příběh zvlášť · co Instagram odmítl. `p` = průběh z motoru (+ oznacit,
+ * spoluautori), `kdy(t)` napíše čas. Vrací [{ st: 'ok' | 'ceka' | 'bezi' | 'pozor', text }]; návrh a chyba mají vlastní hlášku.
+ */
+export function kontrolaVydani(p, kam, ted, kdy) {
+  const l = [], k = p.kroky || {}, obe = kam === 'oboje', pribeh = kam === 'pribeh', co = pribeh ? 'Příběh' : 'Příspěvek', dej = (st, text) => l.push({ st, text }), jmena = (x) => x.map((u) => '@' + u).join(', '), v = p.vynechano || {};
+  if (p.stav === 'ceka') {
+    dej('ok', 'Uloženo. Studio můžeš zavřít, vyjde to samo.');
+    if (p.kdy < ted - POZDE) dej('pozor', co + ' měl vyjít ' + kdy(p.kdy) + ' a zatím nevyšel.');
+    else dej('ceka', co + (p.kdy > ted ? ' vyjde ' + kdy(p.kdy) + ', nejpozději o pár minut později.' : ' vyjde během pár minut.') + (obe ? ' Příběh hned po něm.' : ''));
+  } else if (p.stav === 'nahrava' || p.stav === 'zverejnuji') {
+    if (k.pribeh && obe) dej('ok', 'Příspěvek vyšel.');
+    dej('bezi', k.pribeh && obe ? 'Příběh se právě zveřejňuje.' : p.stav === 'nahrava' ? 'Instagram to zpracovává, pak to vyjde samo.' : co + ' se právě zveřejňuje.');
+    if (p.vypadek) dej('pozor', 'Instagram teď neodpovídá, za chvíli se to zkusí znovu.');
+  } else if (p.stav === 'hotovo') {
+    const t = p.zverejneno || p.kdy || 0, cas = (x) => (x ? ' ' + kdy(x) : '');
+    if (!pribeh) dej('ok', 'Příspěvek vyšel' + cas(obe ? k.zverejnuji || t : t) + '.');
+    if (obe || pribeh) {
+      if (p.pribehZnovu) dej('ceka', 'Příběh jde ven znovu jako samostatná věc.');
+      else if (p.pribehChyba) dej('pozor', /^Vyšla jen/.test(p.pribehChyba) ? p.pribehChyba : 'Příběh nevyšel: ' + p.pribehChyba);
+      else dej('ok', 'Příběh vyšel' + cas(t) + '.');
+    }
+    if (p.zminkyChyba) dej('pozor', 'V příběhu chybí označení lidí, Instagram ho nevzal.');
+    if ((p.neoznaceni || []).length) dej('pozor', 'Instagram neoznačil: ' + jmena(p.neoznaceni) + '.');
+    if (v.spoluautori) dej('pozor', 'Pozvání ke spolupráci Instagram nevzal, příspěvek vyšel bez něj.');
+    else if (!pribeh && (p.spoluautori || []).length) dej('ceka', 'Pozvání ke spolupráci odešlo: ' + jmena(p.spoluautori) + '. Musí ho přijmout v Instagramu.');
+    if (v.obalka) dej('pozor', 'Obálku reelu Instagram nevzal, vybral si vlastní.');
+  }
+  return l;
+}
 /** Jak daleko je díl, který se ještě vyrábí. */
 export const ETAPY = { plan: 'v plánu', nachystano: 'klipy jsou nachystané, čeká na dráhy', drahy: 'dráhy jsou hotové, skládá se' };
 

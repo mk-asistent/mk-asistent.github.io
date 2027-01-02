@@ -343,7 +343,7 @@ export function zabalPraci(p) {
   }
   return '';
 }
-/** Zabalený obrázek zpátky mezi rozdělané; `navic` = { nahrazuje?, zasilka?, kam, ucty, kdy }. Novější skóre a sestava z tohohle zařízení zůstanou. */
+/** Zabalený obrázek zpátky mezi rozdělané; `navic` = { nahrazuje?, zasilka?, kam, ucty, spolu, kdy }. Novější skóre a sestava z tohohle zařízení zůstanou. */
 export async function rozbalPraci(text, navic) {
   const b = JSON.parse(text), p = b.prace;
   if (!p || !Array.isArray(p.strany) || !p.strany.length || !p.strany.every((s) => sablona(s.sablona))) throw new Error('Tenhle obrázek už otevřít nejde. Vytvoř ho znovu ze šablony.');
@@ -543,9 +543,14 @@ export function nahledy(kde, fn) {
 
 // ---------------------------------------------------------------- drobnosti stránky
 
+// Otevřené okno (<dialog>) leží nad celou stránkou, i nad hláškou – ta se proto stěhuje do toho, které je navrchu, a po zavření zpátky.
+const hlaskaNavrch = () => { const t = $('#toast'), kam = Array.from(document.querySelectorAll('dialog[open]')).pop() || document.body; if (t.parentNode !== kam) kam.appendChild(t); return t; };
+/** Zavřené okno pryč ze stránky; hláška, která v něm zrovna je, zůstane vidět. */
+export const uklidOkno = (d) => d.addEventListener('close', () => { if (d.contains($('#toast'))) hlaskaNavrch(); d.remove(); });
 let casToastu = 0;
 export function toast(text, chyba) {
-  const t = $('#toast');
+  const t = hlaskaNavrch(), vv = window.visualViewport;
+  t.style.setProperty('--toast-y', (vv ? vv.offsetTop : 0) + 'px'); // s klávesnicí na iPhonu je vidět jen část okna
   t.textContent = text; t.className = 'toast je' + (chyba ? ' toast--chyba' : '');
   clearTimeout(casToastu); casToastu = setTimeout(() => { t.className = 'toast'; }, chyba ? 6000 : 3000);
 }
@@ -561,7 +566,7 @@ export function okno(html, akce, trida) {
     const el = e.target.closest('[data-a]');
     if (el && akce) akce(el, e);
   });
-  d.addEventListener('close', () => d.remove());
+  uklidOkno(d);
   document.body.appendChild(d); d.showModal();
   return d;
 }

@@ -150,7 +150,7 @@ export async function otevriHotovo(w) {
   d = oknoVydani({
     klic: 'nove', nazev: nazevPrace(p), meta: [p.druh === 'karusel' ? DRUHY.karusel + ' · ' + p.strany.length + ' ' + (p.strany.length < 5 ? 'strany' : 'stran') : '', puvodni ? 'nahradí to, co už je odeslané' : ''].filter(Boolean).join(' · '),
     stav: st === 'ceka' ? 'plan' : st === 'navrh' && !smiZverejnit() ? 'navrh' : 'novy', jde, pevne: p.druh === 'karusel' ? 'prispevek' : '',
-    v: Object.assign(volbaPrace(p), { popisek: p.popisek, ucty: (p.ucty || []).slice(), rezim: vhodny > ted ? 'cas' : 'ted', cas: vhodny > ted ? vhodny : ted + 36e5 }, w || {}),
+    v: Object.assign(volbaPrace(p), { popisek: p.popisek, ucty: (p.ucty || []).slice(), spolu: (p.spolu || []).slice(), rezim: vhodny > ted ? 'cas' : 'ted', cas: vhodny > ted ? vhodny : ted + 36e5 }, w || {}),
     hlaska: p.puvodniVyslo ? ['pozor', 'Původní obrázek už na Instagramu je. Tohle vyjde jako další příspěvek, původní tam smaž.'] : null,
     navrhy, sUcty: sit && umi('oznacit'), nahled, otazka: () => veta, meni: { kam: true, popisek: true, ucty: true, kdy: sit },
     popisKam: (v) => (hybe ? (v.prispevek ? 'Video vyjde mezi příspěvky jako reel' + (v.pribeh ? ' a hned po něm i v příběhu.' : '.') : 'Hudbu nebo anketu přidáš jen přes Sdílet.') : !jde.prispevek ? 'Tenhle vzhled je jen na výšku, do příspěvku vyber jiný.' : v.pribeh && v.prispevek ? 'Vyjde obojí naráz: nejdřív příspěvek, hned po něm příběh.' : v.pribeh ? 'Nálepku, hudbu nebo anketu přidáš jen přes Sdílet.' : ''),
@@ -158,7 +158,7 @@ export async function otevriHotovo(w) {
     navic: s.skupina === 'stream' ? '<section class="postup"><h3>Odkaz na přenos</h3>' + (y ? '<p class="drobne">Odkaz jde do příběhu jen jako nálepka: zkopíruj ho, dej Sdílet a v Instagramu přidej nálepku Odkaz.</p><button type="button" class="tl tl--male" data-a="yt">' + IKONY.kopirovat + 'Zkopírovat odkaz</button>' : '<p class="drobne">Ještě není zadaný. Přidáš ho na stránce Zápas.</p>') + '</section>' : '',
     brani: () => (hybe && !umi('video') ? 'Animaci zatím jde jen sdílet nebo stáhnout.' : (ven.video || {}).chyba || ''),
     psal: (v) => { // rozdělané se pamatuje i po zavření okna
-      const i = navrhy.indexOf(v.popisek); p.popisek = v.popisek; p.kam = kamZVolby(v); p.ucty = v.ucty;
+      const i = navrhy.indexOf(v.popisek); p.popisek = v.popisek; p.kam = kamZVolby(v); p.ucty = v.ucty; p.spolu = v.spolu;
       if (i >= 0) p.navrh = i; else { delete p.navrh; p.skorePopisku = h.skore; }
       if (v.casZmenen || v.rezim === 'ted') p.kdy = v.rezim === 'ted' ? 0 : v.cas;
       ulozPraci();
@@ -184,7 +184,7 @@ export async function otevriHotovo(w) {
 /** Odeslání na pozadí: člověk je hned zpátky na Chystá se a vidí řádek „Ukládám…“. */
 function posli(p, v, ven, veta) {
   const smi = smiZverejnit(), jenPribeh = v.kam === 'pribeh', hotove = async (k) => (ven[k] && (ven[k].slib || ven[k])) || priprav(p, k), nazev = nazevPrace(p), druh = jenPribeh ? 'pribeh' : p.strany.length > 1 ? 'karusel' : 'prispevek';
-  Object.assign(p, { kam: v.kam, ucty: v.ucty, kdy: v.hned ? 0 : v.kdy });
+  Object.assign(p, { kam: v.kam, ucty: v.ucty, spolu: v.spolu, kdy: v.hned ? 0 : v.kdy });
   if (p.druh !== 'karusel') p.druh = jenPribeh ? 'pribeh' : p.druh === 'pribeh' && v.kam === 'prispevek' ? 'prispevek' : p.druh;
   hooky.prejdi(umi('plan') ? 'chysta' : 'odeslane');
   naPozadi({ klic: 'nove:' + Date.now(), nazev, nahled: '', druh, kdy: v.kdy, kam: v.kam, ucty: v.ucty.length }, async (r) => {
@@ -193,6 +193,7 @@ function posli(p, v, ven, veta) {
     r.nahled = nahled; hooky.prekresli();
     const data = { druh, nazev, obrazky, nahled, otisk, popisek: jenPribeh ? '' : v.popisek, kdy: v.kdy };
     if (v.ucty.length) data.oznacit = v.ucty;
+    if (v.spolu.length) data.spoluautori = v.spolu;
     if (video) data.video = await naData(video.soubory[0]);
     if (v.kam === 'oboje') data.pribeh = video ? true : await naData((await hotove('pribeh')).soubory[0]);
     if (umi('upravit')) { // ať jde obrázek i po odeslání znovu otevřít a opravit
